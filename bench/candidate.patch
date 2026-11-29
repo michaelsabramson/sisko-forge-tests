@@ -1,5 +1,5 @@
 diff --git a/forge-ai/src/main/java/forge/ai/SmartCombat.java b/forge-ai/src/main/java/forge/ai/SmartCombat.java
-index 9bc59d29..c54e57b9 100644
+index 9bc59d29..1db4089c 100644
 --- a/forge-ai/src/main/java/forge/ai/SmartCombat.java
 +++ b/forge-ai/src/main/java/forge/ai/SmartCombat.java
 @@ -26,29 +26,125 @@ import forge.game.player.Player;
@@ -153,16 +153,21 @@ index 9bc59d29..c54e57b9 100644
                      left.remove(a);
                      break;
                  }
-@@ -98,6 +194,8 @@ public final class SmartCombat {
+@@ -98,6 +194,13 @@ public final class SmartCombat {
   *  opening on the top threat, T turtle, TP turtle + police, PR read the table with each opponent's own target choice),
   *  rank3 (leader: the planner; contender: free attacks at the leader; trailing: -Dsisko.trail; rounds 1-4: the planner) */
      static final String MODE = System.getProperty("sisko.attackMode", "smart");
-+    /** -Dsisko.alone: plan (default: weigh a lone attack with exalted/alone bonuses against the group), forge (hand those players to Forge), off */
++    /** -Dsisko.alone: plan (default: weigh a lone attack with exalted/alone bonuses against the group), forge (hand those players to Forge),
++     *  voltron (the strongest lone attacker swings every turn it survives a block), off */
 +    static final String ALONE_MODE = System.getProperty("sisko.alone", "plan");
++    /** -Dsisko.voltron=true: also treat a creature carrying 2+ equipment/auras (or an equipped/enchanted commander) as a voltron threat */
++    static final boolean VOLTRON_DETECT = Boolean.getBoolean("sisko.voltron");
++    /** -Dsisko.voltronSafe=false: the voltron creature attacks without the crack-back check */
++    static final boolean VOLTRON_SAFE = !"false".equals(System.getProperty("sisko.voltronSafe"));
  
      /** -Dsisko.lifeAware=true: the lower our life, the more we keep in reserve: after the worst swing we want
       *  (30 - life) / 3 life left over, 0 at 30+ life up to 8 at 6 or less */
-@@ -127,6 +225,7 @@ public final class SmartCombat {
+@@ -127,6 +230,7 @@ public final class SmartCombat {
      /** an attack no blocker of o can punish: every blocker that could block it dies or bounces off without killing it */
      static boolean free(Card a, Player o, List<Card> obl) {
          if (!canAttack(a, o)) return false;
@@ -170,7 +175,7 @@ index 9bc59d29..c54e57b9 100644
          for (Card b : obl) {
              boolean can;
              try { can = CombatUtil.canBlock(a, b); } catch (Throwable t) { can = true; }
-@@ -153,7 +252,7 @@ public final class SmartCombat {
+@@ -153,7 +257,7 @@ public final class SmartCombat {
          for (Player o : opps) {
              if (!o.canLoseLife() || o.cantLoseForZeroOrLessLife()) continue;
              List<Card> a = attackersFor(able, o);
@@ -179,16 +184,66 @@ index 9bc59d29..c54e57b9 100644
              killable.add(o);
              List<Player> rest = new ArrayList<>(opps); rest.remove(o);
              List<Card> home = new ArrayList<>();
-@@ -201,6 +300,8 @@ public final class SmartCombat {
+@@ -201,6 +305,58 @@ public final class SmartCombat {
              if (d > worst) { worst = d; threat = q; }
          }
          if ("lethal".equals(MODE)) return false;   // no kill on: Forge's own attack logic decides
 +        boolean alone = attacksAlone(me);
 +        if (alone && "forge".equals(ALONE_MODE)) { note(me, "alone"); return false; }   // -Dsisko.alone=forge: Forge attacks alone for these
++        // voltron (-Dsisko.alone=voltron for attack-alone decks; -Dsisko.voltron=true also for equipment/aura carriers): the big threat
++        // attacks every turn it survives any single block, even into chump blockers (pressure is the plan), at the best target:
++        // lethal (life or commander damage) first, then a player who can't block it, then the fewest blockers, then the lowest life
++        Card volt = null;
++        if (alone && "voltron".equals(ALONE_MODE)) {
++            Bonus ab = aloneBonus(me); int best = -1;
++            for (Card c : able) {
++                ALONE.set(new Object[] { c, ab });
++                try { int v = judging(me, opps.get(0), () -> dmg(c) * 10 + life(c)); if (v > best) { best = v; volt = c; } } finally { ALONE.remove(); }
++            }
++        } else if (VOLTRON_DETECT) {
++            int best = -1;
++            for (Card c : able) {
++                int att = c.getAttachedCards().size();
++                if (att >= 2 || (att >= 1 && c.isCommander())) { int v = pow(c) * 10 + att; if (v > best) { best = v; volt = c; } }
++            }
++        }
++        if (volt != null) {
++            final Card v = volt;
++            final Bonus ab = alone ? aloneBonus(me) : NONE;
++            Player tgt = null; int rank = -1;
++            for (Player o : opps) {
++                if (!canAttack(v, o)) continue;
++                ALONE.set(alone ? new Object[] { v, ab } : null);
++                try {
++                    List<Card> ob = blockers(o), one = new ArrayList<>(); one.add(v);
++                    boolean survives = judging(me, o, () -> { for (Card b : ob) { boolean can; try { can = CombatUtil.canBlock(v, b); } catch (Throwable t) { can = true; } if (can && blockKills(b, v)) return false; } return true; });
++                    if (!survives) continue;
++                    int hit = judging(me, o, () -> dmg(v));
++                    int canBlock = 0; for (Card b : ob) { boolean can; try { can = CombatUtil.canBlock(v, b); } catch (Throwable t) { can = true; } if (can) canBlock++; }
++                    boolean lethal = o.canLoseLife() && (judging(me, o, () -> unblocked(one, ob)) >= o.getLife()
++                            || (canBlock == 0 && v.isCommander() && o.getCommanderDamage(v) + hit >= 21));
++                    int r = lethal ? 1000000 : canBlock == 0 ? 500000 + hit * 100 - o.getLife() : 100000 - canBlock * 1000 - o.getLife();
++                    if (r > rank) { rank = r; tgt = o; }
++                } finally { ALONE.remove(); }
++            }
++            if (tgt != null) {
++                List<Card> home = new ArrayList<>(me.getCreaturesInPlay());
++                if (!v.hasKeyword(Keyword.VIGILANCE)) home.remove(v);
++                List<Player> likely = new ArrayList<>();
++                for (Player q : opps) if (q != tgt && predictedTarget(q) == me) likely.add(q);
++                if (rank >= 1000000 || !VOLTRON_SAFE || safe(me, home, likely, false)) {
++                    note(me, rank >= 1000000 ? "voltron-lethal" : "voltron");
++                    combat.addAttacker(v, tgt);
++                    if (alone) return validOrUndo(me, combat);
++                    able.remove(v);   // equipment voltron: the rest of the team plans as usual
++                } else note(me, "voltron-hold");
++            }
++            if (alone) return validOrUndo(me, combat);
++        }
  
          if (DOOMED && threat != null && me.canLoseLife() && worst >= me.getLife() && (predict ? predictedTarget(threat) == me : easiestTarget(threat, me))) {
              if (threat != null && killable.contains(threat)) {
-@@ -243,6 +344,33 @@ public final class SmartCombat {
+@@ -243,6 +399,33 @@ public final class SmartCombat {
              for (Card c : able) if (!home.contains(c) || c.hasKeyword(Keyword.VIGILANCE)) spare.add(c);
          }
          if (spare.isEmpty()) { note(me, "hold"); return validOrUndo(me, combat); }
@@ -222,7 +277,7 @@ index 9bc59d29..c54e57b9 100644
          if (turtle) {   // TP: police the top threat only when it is about to win; evasive chip damage at it otherwise
              List<Card> tb = blockers(top);
              boolean winning = leaderWinning(top);
-@@ -308,7 +436,8 @@ public final class SmartCombat {
+@@ -308,7 +491,8 @@ public final class SmartCombat {
              boolean allFree = true;
              for (Card c : spare) if (canAttack(c, o)) { a.add(c); if (!free(c, o, obl)) allFree = false; }
              if (!allFree || a.isEmpty()) continue;
