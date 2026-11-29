@@ -210,10 +210,10 @@ index ab974487..0d52766a 100644
          for (Combo combo : combos(p)) {
 diff --git a/forge-ai/src/main/java/forge/ai/SmartCombat.java b/forge-ai/src/main/java/forge/ai/SmartCombat.java
 new file mode 100644
-index 00000000..b4dfc3f2
+index 00000000..de1c0303
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/SmartCombat.java
-@@ -0,0 +1,408 @@
+@@ -0,0 +1,426 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -292,7 +292,8 @@ index 00000000..b4dfc3f2
 +     *  threat (the planner, with Forge's top threat getting the free attacks first instead of only a runaway leader),
 + *  role (threat when behind; the plain planner when we lead),
 + *  hybA / hybB / hybAB / hybT / hybTP / hybPR (the planner when we lead; when behind: A defensive posture, B wait for an
-+ *  opening on the top threat, T turtle, TP turtle + police, PR read the table with each opponent's own target choice) */
++ *  opening on the top threat, T turtle, TP turtle + police, PR read the table with each opponent's own target choice),
++ *  rank3 (leader: the planner; contender: free attacks at the leader; trailing: -Dsisko.trail; rounds 1-4: the planner) */
 +    static final String MODE = System.getProperty("sisko.attackMode", "smart");
 +
 +    static boolean safe(Player me, List<Card> home, List<Player> opps) { return safe(me, home, opps, CRACK_TWO); }
@@ -357,15 +358,26 @@ index 00000000..b4dfc3f2
 +        //  TP turtle + police: as T, plus free attacks at the top threat when it is about to win, and evasive chip damage at it
 +        //  PR predict: read the table with each opponent's own target choice; the crack-back check and the doomed rule only
 +        //     count opponents likely to attack us
-+        boolean hyb = MODE.startsWith("hyb"), behind = false; Player top = null;
++        // rank3: three roles by board score. Leader: the planner. Contender (any non-leader within reach of the leader): free attacks
++        // at the leader plus safe kills. Trailing (the rest): the behind logic from -Dsisko.trail (T, TP or PR; default TP).
++        // Rounds 1-4: everyone plays the planner (chip damage is cheap while nobody can punish it).
++        boolean rank3 = "rank3".equals(MODE);
++        boolean hyb = MODE.startsWith("hyb") || rank3, behind = false, contender = false; Player top = null;
++        String bm = rank3 ? "hyb" + System.getProperty("sisko.trail", "TP") : MODE;
 +        if (hyb && opps.size() > 1) {
-+            int best = Integer.MIN_VALUE;
-+            for (Player o : opps) { int sc = score(me, o); if (sc > best) { best = sc; top = o; } }
-+            behind = score(me, me) <= best;
-+            note(me, behind ? "hyb-behind" : "hyb-lead");
++            int best = Integer.MIN_VALUE, second = Integer.MIN_VALUE;
++            for (Player o : opps) { int sc = score(me, o); if (sc > best) { second = best; best = sc; top = o; } else if (sc > second) second = sc; }
++            int mine = score(me, me);
++            behind = mine <= best;
++            if (rank3 && behind) {
++                int round = (me.getGame().getPhaseHandler().getTurn() - 1) / Math.max(1, me.getGame().getRegisteredPlayers().size()) + 1;
++                if (round <= 4) behind = false;   // early game: the planner for everyone
++                else if (mine * 10 >= best * 6) contender = true;   // within reach of the leader (60%+ of its score), whatever our place
++            }
++            note(me, contender ? "rank-contend" : behind ? "hyb-behind" : "hyb-lead");
 +        }
-+        boolean turtle = hyb && behind && (MODE.equals("hybT") || MODE.equals("hybTP"));
-+        boolean predict = hyb && behind && MODE.equals("hybPR");
++        boolean turtle = hyb && behind && !contender && (bm.equals("hybT") || bm.equals("hybTP"));
++        boolean predict = hyb && behind && !contender && bm.equals("hybPR");
 +
 +        // doomed: even holding everything back, someone's swing next turn kills us. In order: kill the player who
 +        // threatens us, else throw everything at them to shrink their attack, else take whatever kill there is.
@@ -396,8 +408,8 @@ index 00000000..b4dfc3f2
 +            }
 +        }
 +
-+        boolean two = hyb && behind && MODE.contains("A") ? true : CRACK_TWO;
-+        if (turtle && MODE.equals("hybT")) { note(me, "turtle"); return validOrUndo(me, combat); }
++        boolean two = hyb && behind && !contender && bm.contains("A") ? true : CRACK_TWO;
++        if (turtle && bm.equals("hybT")) { note(me, "turtle"); return validOrUndo(me, combat); }
 +        List<Player> danger = opps;
 +        if (predict) {   // only the opponents likely to swing at us next turn
 +            danger = new ArrayList<>();
@@ -431,7 +443,13 @@ index 00000000..b4dfc3f2
 +            note(me, sent ? (winning ? "police" : "evasive") : "turtle");
 +            return validOrUndo(me, combat);
 +        }
-+        if (hyb && behind && MODE.contains("B")) {   // wait for the opening on the top threat
++        if (contender) {   // pressure the leader: every spare creature with a free attack on them; the rest stays home
++            List<Card> tb = blockers(top); boolean sent = false;
++            for (Card c : spare) if (free(c, top, tb)) { combat.addAttacker(c, top); sent = true; }
++            note(me, sent ? "contend" : "hold");
++            return validOrUndo(me, combat);
++        }
++        if (hyb && behind && !contender && bm.contains("B")) {   // wait for the opening on the top threat
 +            List<Card> tb = blockers(top), a = new ArrayList<>();
 +            boolean allFree = true;
 +            for (Card c : spare) if (canAttack(c, top)) { a.add(c); if (!free(c, top, tb)) allFree = false; }
