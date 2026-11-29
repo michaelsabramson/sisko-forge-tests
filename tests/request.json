@@ -1,5 +1,5 @@
 {
-  "name": "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end",
+  "name": "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end_2",
   "title": "Par games (new attack AI): the bracket 3 pool against itself, played to the end",
   "arms": [
     {
@@ -16,7 +16,7 @@
         "Tatyova_B3",
         "Kykar_B3"
       ],
-      "key": "701ec9461d23f3d789f1",
+      "key": "cd189edee36a8423f388",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -35,7 +35,7 @@
         "Tatyova_B3",
         "Kykar_B3"
       ],
-      "key": "2527ccf8838f548741b7",
+      "key": "06b4140d0950b24a6fdd",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -54,7 +54,7 @@
         "Tatyova_B3",
         "Kykar_B3"
       ],
-      "key": "acecb70d1aa02655f224",
+      "key": "7d4479252e5a715feeb3",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -73,7 +73,7 @@
         "Tatyova_B3",
         "Kykar_B3"
       ],
-      "key": "48b186353ac206fef566",
+      "key": "2ea8c43fd37816a67290",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -92,7 +92,7 @@
         "Tatyova_B3",
         "Kykar_B3"
       ],
-      "key": "a8ef8436960393df15e0",
+      "key": "cbf4d8a8f33d7d8efdf8",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -111,7 +111,7 @@
         "Tatyova_B3",
         "Kykar_B3"
       ],
-      "key": "b7326632bfab148e044f",
+      "key": "2552caa586e4b458012a",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -130,7 +130,7 @@
         "Tatyova_B3",
         "Kykar_B3"
       ],
-      "key": "18a4673a6e17eedac6d0",
+      "key": "4d51675edf5acfeb30f9",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -149,7 +149,7 @@
         "Tatyova_B3",
         "Kykar_B3"
       ],
-      "key": "dfeb43211e8f5d4a17ee",
+      "key": "e11c28588406c81e2df8",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -168,7 +168,7 @@
         "TuvasatheSunlit_B3",
         "Kykar_B3"
       ],
-      "key": "569624bb693d80e399db",
+      "key": "639158b17c4b5500325b",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -187,7 +187,7 @@
         "TuvasatheSunlit_B3",
         "Tatyova_B3"
       ],
-      "key": "7ec627fca23087ea3422",
+      "key": "f3c6b2bfb6f94cf0a808",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -198,8 +198,8 @@
   "minutes": 60,
   "shards": 96,
   "mode": "ladder",
-  "queued_from": "20261129-152210-par-pool.json",
-  "started": "2026-11-29T16:09:54Z",
+  "queued_from": "20261129-163100-par-pool.json",
+  "started": "2026-11-29T16:55:26Z",
   "full": true,
   "hidden": true,
   "game_timeout": 900,
@@ -207,5 +207,5 @@
   "main_shards": 38,
   "helper": "magic-the-science/sisko-forge-helper",
   "allcached": false,
-  "seedbase": 186571800
+  "seedbase": 186581000
 }
