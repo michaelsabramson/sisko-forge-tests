@@ -50,6 +50,14 @@ def tracked_deaths(turns, winner, tracked, dec, d):
     if not tracked:
         return
     d["games"] += 1
+    # was it the board leader (more creature power than every opponent) on its last turn by round 6?
+    early = [t for t in turns if t["p"] == tracked and (t["t"] - 1) // 4 + 1 <= 6 and "me" in t]
+    if early:
+        e = early[-1]; mine = int(e["me"].split(":")[0])
+        lead = all(mine > o["boardPow"] for o in e["opps"] if o["life"] > 0)
+        d["leadG" if lead else "chaseG"] += 1
+        if winner == tracked:
+            d["leadW" if lead else "chaseW"] += 1
     if winner == tracked:
         d["won"] += 1
         return
@@ -164,6 +172,8 @@ def main(folder, proc="b"):
         print(f"- killed by the opponent with the biggest board {pct(deaths['byBiggest'], d)}, by another {pct(deaths['byOther'], d)}; outside its opponents' combat (own turn, combo, drain) {pct(deaths['noCombatTurn'], d)}")
         print(f"- on its last turn it had attacked: {pct(deaths['lastAttacked'], d)} (sending {deaths['lastAttPow'] / max(1, deaths['lastAttacked']):.0f}% of its power on average); held everything back: {pct(deaths['lastHeld'], d)}")
         print(f"- killed in the round right after attacking, by a player it did not attack: {pct(deaths['exposed'], d)}")
+        if deaths["leadG"] or deaths["chaseG"]:
+            print(f"- leading the board in round 6: {deaths['leadG']} games, won {pct(deaths['leadW'], deaths['leadG'])}; behind: {deaths['chaseG']} games, won {pct(deaths['chaseW'], deaths['chaseG'])}")
         print(f"- knocked out by round: " + ", ".join(f"{k} {deaths['r' + k]}" for k in ("1-6", "7-9", "10-12", "13+")))
         ks = sorted((k[4:], v) for k, v in deaths.items() if k.startswith("kind"))
         if ks:

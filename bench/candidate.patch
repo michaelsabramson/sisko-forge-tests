@@ -210,10 +210,10 @@ index ab974487..0d52766a 100644
          for (Combo combo : combos(p)) {
 diff --git a/forge-ai/src/main/java/forge/ai/SmartCombat.java b/forge-ai/src/main/java/forge/ai/SmartCombat.java
 new file mode 100644
-index 00000000..e62f5986
+index 00000000..a37eaad3
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/SmartCombat.java
-@@ -0,0 +1,330 @@
+@@ -0,0 +1,339 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -289,7 +289,8 @@ index 00000000..e62f5986
 +    static final boolean DOOMED = !"false".equals(System.getProperty("sisko.doomed"));
 +
 +    /** -Dsisko.attackMode: smart (default: the full planner), lethal (cross-table lethal check, then Forge's own logic),
-+     *  threat (the planner, with Forge's top threat getting the free attacks first instead of only a runaway leader) */
++     *  threat (the planner, with Forge's top threat getting the free attacks first instead of only a runaway leader),
++ *  role (threat when behind; the plain planner when we lead) */
 +    static final String MODE = System.getProperty("sisko.attackMode", "smart");
 +
 +    static boolean safe(Player me, List<Card> home, List<Player> opps) {
@@ -394,13 +395,17 @@ index 00000000..e62f5986
 +        List<Player> byBoard = new ArrayList<>(opps);
 +        byBoard.sort(Comparator.comparingInt(SmartCombat::boardPow).reversed());
 +        if (byBoard.size() > 1 && boardPow(byBoard.get(0)) >= 20 && boardPow(byBoard.get(0)) >= 2 * Math.max(1, boardPow(byBoard.get(1)))) leader = byBoard.get(0);
-+        if ("threat".equals(MODE) && opps.size() > 1) {   // Forge's top threat (its board score) gets the free attacks first
-+            int best = Integer.MIN_VALUE;
++        // threat: Forge's top threat (its board score) gets the free attacks first.
++        // role: the same when we are behind (everyone piles on the leader); when we lead, the planner as is (pick off open/weak players)
++        if (("threat".equals(MODE) || "role".equals(MODE)) && opps.size() > 1) {
++            int best = Integer.MIN_VALUE; Player top = null;
 +            for (Player o : opps) {
-+                int sc;
-+                try { sc = ComputerUtil.evaluateBoardPosition(me, o); } catch (Throwable t) { sc = boardPow(o); }
-+                if (sc > best) { best = sc; leader = o; }
++                int sc = score(me, o);
++                if (sc > best) { best = sc; top = o; }
 +            }
++            boolean iLead = score(me, me) > best;
++            if ("threat".equals(MODE) || !iLead) leader = top;
++            if ("role".equals(MODE)) note(me, iLead ? "role-lead" : "role-chase");
 +        }
 +        if (leader != null) {
 +            List<Card> lb = blockers(leader), sent = new ArrayList<>();
@@ -497,6 +502,10 @@ index 00000000..e62f5986
 +        int mine = boardPow(q), next = 0;
 +        for (Player r : q.getGame().getPlayers()) if (r != q && !r.hasLost()) next = Math.max(next, boardPow(r));
 +        return mine >= 20 && mine >= 2 * Math.max(1, next);
++    }
++
++    static int score(Player me, Player p) {
++        try { return ComputerUtil.evaluateBoardPosition(me, p); } catch (Throwable t) { return boardPow(p); }
 +    }
 +
 +    static List<Card> attackersOf(Player q) {
