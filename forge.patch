@@ -1243,10 +1243,10 @@ index 00000000..e763b845
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/SmartCombat.java b/forge-ai/src/main/java/forge/ai/SmartCombat.java
 new file mode 100644
-index 00000000..9bc59d29
+index 00000000..a7be80a8
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/SmartCombat.java
-@@ -0,0 +1,455 @@
+@@ -0,0 +1,526 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -1275,29 +1275,97 @@ index 00000000..9bc59d29
 + * single opponent's all-out attack next turn below our life.
 + * Blocking (SmartBlock, hooked into AiBlockController): always take fair trades unless the blocker is needed against the
 + * next player's swing or is precious (commander, combo piece, engine) and the attacker isn't a runaway leader's; chump only when this combat would leave us dead to that swing (Forge: a fixed life threshold).
++ * Predicts what a creature's own attack triggers give it against each target (attackBonus); players with "attacks alone"
++ * bonuses (exalted, Rafiq) get Forge's own attack logic, which attacks alone for them.
 + * Returns false (Forge's own attack logic then runs) when the declaration would be illegal, e.g. must-attack creatures.
 + */
 +public final class SmartCombat {
 +    private SmartCombat() { }
 +
-+    static int pow(Card c) { return Math.max(0, c.getNetCombatDamage()); }
-+    static int life(Card c) { return Math.max(1, c.getNetToughness() - c.getDamage()); }
++    static int pow(Card c) { return Math.max(0, c.getNetCombatDamage() + bonus(c).p); }
++    static int life(Card c) { return Math.max(1, c.getNetToughness() - c.getDamage() + bonus(c).t); }
++    static boolean has(Card c, Keyword k) { return c.hasKeyword(k) || bonus(c).kw.contains(k); }
++
++    // ---- what a creature's own "whenever this attacks" triggers will give it, per target (e.g. Agent of the Shadow Thieves:
++    // a +1/+1 counter, deathtouch and indestructible when it attacks a player with the most life). While the planner judges an
++    // attack on a target, CTX holds {us, target} and our creatures' power, toughness and keywords include those bonuses.
++    record Bonus(int p, int t, java.util.Set<Keyword> kw) { }
++    static final Bonus NONE = new Bonus(0, 0, java.util.Collections.emptySet());
++    static final ThreadLocal<Player[]> CTX = new ThreadLocal<>();
++
++    static Bonus bonus(Card c) {
++        Player[] x = CTX.get();
++        if (x == null || c.getController() != x[0] || x[1] == null) return NONE;
++        return attackBonus(c, x[0], x[1]);
++    }
++
++    static <T> T judging(Player me, Player target, java.util.function.Supplier<T> f) {
++        Player[] prev = CTX.get();
++        CTX.set(new Player[] { me, target });
++        try { return f.get(); } finally { CTX.set(prev); }
++    }
++
++    static Bonus attackBonus(Card c, Player me, Player target) {
++        int p = 0, t = 0; java.util.Set<Keyword> kw = null;
++        for (forge.game.trigger.Trigger tr : c.getTriggers()) {
++            try {
++                if (tr.getMode() != forge.game.trigger.TriggerType.Attacks || !"Card.Self".equals(tr.getParam("ValidCard")) || tr.hasParam("Alone")) continue;
++                if (tr.hasParam("Attacked") && !tr.getParam("Attacked").equals("Player")) continue;
++                if (tr.hasParam("IsPresent") || tr.hasParam("NoResolvingCheck")) continue;
++                if (tr.hasParam("CheckSVar")) {   // only conditions we can read per target
++                    String sv = tr.getParam("CheckSVar"), cmp = tr.getParamOrDefault("SVarCompare", "");
++                    if (sv.equals("TriggeredDefendingPlayer$LifeTotal") && cmp.equals("GECount$OppGreatestLifeTotal")) {
++                        int most = 0;
++                        for (Player o : me.getGame().getPlayers()) if (!o.hasLost() && o.isOpponentOf(me)) most = Math.max(most, o.getLife());
++                        if (target.getLife() < most) continue;
++                    } else continue;
++                }
++                forge.game.spellability.SpellAbility sa = tr.ensureAbility();
++                for (; sa != null; sa = sa.getSubAbility()) {
++                    String def = sa.getParamOrDefault("Defined", "Self");
++                    if (!def.equals("Self")) continue;
++                    if (sa.getApi() == forge.game.ability.ApiType.Pump) {
++                        p += num(sa.getParamOrDefault("NumAtt", "0")); t += num(sa.getParamOrDefault("NumDef", "0"));
++                        if (sa.hasParam("KW")) for (String k : sa.getParam("KW").split(" & ")) {
++                            Keyword kk = Keyword.smartValueOf(k.trim());
++                            if (kk != null) { if (kw == null) kw = new java.util.HashSet<>(); kw.add(kk); }
++                        }
++                    } else if (sa.getApi() == forge.game.ability.ApiType.PutCounter && "P1P1".equals(sa.getParam("CounterType"))) {
++                        int n = num(sa.getParamOrDefault("CounterNum", "1")); p += n; t += n;
++                    }
++                }
++            } catch (Throwable x) { /* an ability we can't read: no bonus */ }
++        }
++        return p == 0 && t == 0 && kw == null ? NONE : new Bonus(p, t, kw == null ? java.util.Collections.emptySet() : kw);
++    }
++
++    static int num(String s) { try { return Integer.parseInt(s.replace("+", "")); } catch (Exception e) { return 0; } }
++
++    /** "attacks alone" bonuses (exalted, Rafiq, Finest Hour...): Forge's own attack logic handles these, so the planner steps aside */
++    static boolean attacksAlone(Player me) {
++        for (Card c : me.getCardsIn(forge.game.zone.ZoneType.Battlefield)) {
++            if (c.hasKeyword(Keyword.EXALTED)) return true;
++            for (forge.game.trigger.Trigger tr : c.getTriggers())
++                if (tr.getMode() == forge.game.trigger.TriggerType.Attacks && "True".equalsIgnoreCase(tr.getParamOrDefault("Alone", ""))) return true;
++        }
++        return false;
++    }
 +
 +    /** combat damage dealt in a fight: double strike deals it twice */
-+    static int dmg(Card c) { return pow(c) * (c.hasKeyword(Keyword.DOUBLE_STRIKE) ? 2 : 1); }
-+    static boolean firstStrike(Card c) { return c.hasKeyword(Keyword.FIRST_STRIKE) || c.hasKeyword(Keyword.DOUBLE_STRIKE); }
++    static int dmg(Card c) { return pow(c) * (has(c, Keyword.DOUBLE_STRIKE) ? 2 : 1); }
++    static boolean firstStrike(Card c) { return has(c, Keyword.FIRST_STRIKE) || has(c, Keyword.DOUBLE_STRIKE); }
 +
 +    /** src's combat damage alone kills dst */
 +    static boolean kills(Card src, Card dst) {
-+        if (pow(src) <= 0 || dst.hasKeyword(Keyword.INDESTRUCTIBLE)) return false;
-+        return src.hasKeyword(Keyword.DEATHTOUCH) || dmg(src) >= life(dst);
++        if (pow(src) <= 0 || has(dst, Keyword.INDESTRUCTIBLE)) return false;
++        return has(src, Keyword.DEATHTOUCH) || dmg(src) >= life(dst);
 +    }
 +
 +    /** in a block between them, does blocker b kill attacker a? Not if a strikes first (and b doesn't) and kills b before it deals damage */
 +    static boolean blockKills(Card b, Card a) {
 +        if (!kills(b, a)) return false;
 +        if (firstStrike(a) && !firstStrike(b)) {
-+            boolean firstHitKills = !b.hasKeyword(Keyword.INDESTRUCTIBLE) && (a.hasKeyword(Keyword.DEATHTOUCH) || pow(a) >= life(b));
++            boolean firstHitKills = !has(b, Keyword.INDESTRUCTIBLE) && (has(a, Keyword.DEATHTOUCH) || pow(a) >= life(b));
 +            if (firstHitKills) return false;
 +        }
 +        return true;
@@ -1305,7 +1373,7 @@ index 00000000..9bc59d29
 +
 +    /** damage a trampler gets past blocker b: lethal damage to b first (1 with deathtouch), the rest goes through */
 +    static int trampleOver(Card a, Card b) {
-+        return Math.max(0, dmg(a) - (a.hasKeyword(Keyword.DEATHTOUCH) ? 1 : life(b)));
++        return Math.max(0, dmg(a) - (has(a, Keyword.DEATHTOUCH) ? 1 : life(b)));
 +    }
 +
 +    static List<Card> blockers(Player o) {
@@ -1324,7 +1392,7 @@ index 00000000..9bc59d29
 +                boolean can;
 +                try { can = CombatUtil.canBlock(a, b); } catch (Throwable t) { can = true; }
 +                if (can) {
-+                    if (a.hasKeyword(Keyword.TRAMPLE)) dmg += trampleOver(a, b);
++                    if (has(a, Keyword.TRAMPLE)) dmg += trampleOver(a, b);
 +                    left.remove(a);
 +                    break;
 +                }
@@ -1376,6 +1444,7 @@ index 00000000..9bc59d29
 +    /** an attack no blocker of o can punish: every blocker that could block it dies or bounces off without killing it */
 +    static boolean free(Card a, Player o, List<Card> obl) {
 +        if (!canAttack(a, o)) return false;
++        if (CTX.get() == null) return judging(a.getController(), o, () -> free(a, o, obl));
 +        for (Card b : obl) {
 +            boolean can;
 +            try { can = CombatUtil.canBlock(a, b); } catch (Throwable t) { can = true; }
@@ -1402,7 +1471,7 @@ index 00000000..9bc59d29
 +        for (Player o : opps) {
 +            if (!o.canLoseLife() || o.cantLoseForZeroOrLessLife()) continue;
 +            List<Card> a = attackersFor(able, o);
-+            if (a.isEmpty() || unblocked(a, blockers(o)) < o.getLife()) continue;
++            if (a.isEmpty() || judging(me, o, () -> unblocked(a, blockers(o))) < o.getLife()) continue;
 +            killable.add(o);
 +            List<Player> rest = new ArrayList<>(opps); rest.remove(o);
 +            List<Card> home = new ArrayList<>();
@@ -1450,6 +1519,7 @@ index 00000000..9bc59d29
 +            if (d > worst) { worst = d; threat = q; }
 +        }
 +        if ("lethal".equals(MODE)) return false;   // no kill on: Forge's own attack logic decides
++        if (attacksAlone(me)) { note(me, "alone"); return false; }   // exalted and friends: Forge attacks alone for these
 +
 +        if (DOOMED && threat != null && me.canLoseLife() && worst >= me.getLife() && (predict ? predictedTarget(threat) == me : easiestTarget(threat, me))) {
 +            if (threat != null && killable.contains(threat)) {
@@ -1557,7 +1627,8 @@ index 00000000..9bc59d29
 +            boolean allFree = true;
 +            for (Card c : spare) if (canAttack(c, o)) { a.add(c); if (!free(c, o, obl)) allFree = false; }
 +            if (!allFree || a.isEmpty()) continue;
-+            int d = unblocked(a, obl);
++            final Player oo = o;
++            int d = judging(me, oo, () -> unblocked(a, obl));
 +            if (d > openDmg) { open = o; openDmg = d; }
 +        }
 +        if (open != null) {
