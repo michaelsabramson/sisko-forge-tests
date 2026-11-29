@@ -870,6 +870,15 @@
   ],
   "wins": 2260
  },
+ "06b4140d0950b24a6fdd": {
+  "card": "",
+  "deck": "UrDragon",
+  "games": 3624,
+  "runs": [
+   "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end_2:46286701472"
+  ],
+  "wins": 1306.8333333333333
+ },
  "08bc346ec58253ffdf25": {
   "card": "",
   "deck": "Tatyova_B2",
@@ -2338,6 +2347,15 @@
   ],
   "wins": 895.5
  },
+ "2552caa586e4b458012a": {
+  "card": "",
+  "deck": "Krenko_B3",
+  "games": 3208,
+  "runs": [
+   "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end_2:46286701472"
+  ],
+  "wins": 797.8333333333335
+ },
  "280f3ac1fc92e1c08915": {
   "card": "Pact of Negation",
   "deck": "SiskoFinal",
@@ -2355,6 +2373,15 @@
    "tail_check_of_ironman_lookahead:45488510483"
   ],
   "wins": 326
+ },
+ "2ea8c43fd37816a67290": {
+  "card": "",
+  "deck": "Meren",
+  "games": 3601,
+  "runs": [
+   "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end_2:46286701472"
+  ],
+  "wins": 752.0
  },
  "30ac7c8515a6b078ba6f": {
   "card": "",
@@ -5747,6 +5774,15 @@
   ],
   "wins": 0
  },
+ "4d51675edf5acfeb30f9": {
+  "card": "",
+  "deck": "RafiqoftheMany_B3",
+  "games": 3176,
+  "runs": [
+   "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end_2:46286701472"
+  ],
+  "wins": 421.08333333333326
+ },
  "4e497ac4b88d3239e29a": {
   "card": "Assassin's Trophy",
   "deck": "SiskoFinal",
@@ -7031,6 +7067,15 @@
    "par_games_the_bracket_3_pool_against_itself_played_to_the_end:46077260987"
   ],
   "wins": 516.3333333333333
+ },
+ "639158b17c4b5500325b": {
+  "card": "",
+  "deck": "Tatyova_B3",
+  "games": 2013,
+  "runs": [
+   "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end_2:46286701472"
+  ],
+  "wins": 578.7500000000001
  },
  "64c63a0a17778856c22c": {
   "card": "",
@@ -8794,6 +8839,15 @@
    "caesar_vs_cultivate_and_manamorphose:44769997296"
   ],
   "wins": 1293
+ },
+ "7d4479252e5a715feeb3": {
+  "card": "",
+  "deck": "Prossh",
+  "games": 3349,
+  "runs": [
+   "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end_2:46286701472"
+  ],
+  "wins": 826.4166666666667
  },
  "7e383638a190ff64145a": {
   "card": "@audit",
@@ -13659,6 +13713,24 @@
   ],
   "wins": 0
  },
+ "cbf4d8a8f33d7d8efdf8": {
+  "card": "",
+  "deck": "Talrand_B3",
+  "games": 2825,
+  "runs": [
+   "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end_2:46286701472"
+  ],
+  "wins": 431.9166666666667
+ },
+ "cd189edee36a8423f388": {
+  "card": "",
+  "deck": "Edgar",
+  "games": 3584,
+  "runs": [
+   "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end_2:46286701472"
+  ],
+  "wins": 1450.5833333333333
+ },
  "cdaccf726c353099749f": {
   "card": "@usage",
   "deck": "KW-Najeela-1123",
@@ -15365,6 +15437,15 @@
    "power_ladder_calibration:45290614068"
   ],
   "wins": 61
+ },
+ "e11c28588406c81e2df8": {
+  "card": "",
+  "deck": "TuvasatheSunlit_B3",
+  "games": 2758,
+  "runs": [
+   "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end_2:46286701472"
+  ],
+  "wins": 838.8333333333334
  },
  "e172b2d042666dadc331": {
   "card": "",
@@ -18812,6 +18893,15 @@
    "pilot_test_lookahead_normal_vs_desktop_maximum_round_cap:45732117568"
   ],
   "wins": 702.5
+ },
+ "f3c6b2bfb6f94cf0a808": {
+  "card": "",
+  "deck": "Kykar_B3",
+  "games": 3135,
+  "runs": [
+   "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end_2:46286701472"
+  ],
+  "wins": 358.25
  },
  "f4a0a8c7a07f00454c52": {
   "card": "@audit",
