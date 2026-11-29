@@ -1,13 +1,13 @@
 {
-  "name": "ranking_of_siskofinal_7",
-  "title": "Ranking of SiskoFinal",
+  "name": "ranking_of_norinb3_3",
+  "title": "Ranking of NorinB3",
   "arms": [
     {
-      "deck": "SiskoFinal",
+      "deck": "NorinB3",
       "card": "@audit",
-      "label": "Audit of SiskoFinal",
+      "label": "Audit of NorinB3",
       "mc": "on",
-      "key": "8d1ba84d55fba0da0752",
+      "key": "5fbfdd00dda3ab1fec04",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 16423,
@@ -16,11 +16,11 @@
   ],
   "compare": [],
   "band": 0,
-  "minutes": 72,
+  "minutes": 53,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261129-163144-audit-siskofinal.json",
-  "started": "2026-11-29T17:58:18Z",
+  "queued_from": "20261129-163145-audit-norinb3.json",
+  "started": "2026-11-29T18:53:31Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -425,7 +425,7 @@
     0
   ],
   "gpm": [
-    0.869
+    1.188
   ],
   "quota": [
     43
@@ -435,12 +435,12 @@
     12
   ],
   "batch": [
-    35
+    48
   ],
   "batches": [
-    338
+    247
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 186593600
+  "seedbase": 186604600
 }
