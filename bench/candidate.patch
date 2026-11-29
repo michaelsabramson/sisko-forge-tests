@@ -210,10 +210,10 @@ index ab974487..0d52766a 100644
          for (Combo combo : combos(p)) {
 diff --git a/forge-ai/src/main/java/forge/ai/SmartCombat.java b/forge-ai/src/main/java/forge/ai/SmartCombat.java
 new file mode 100644
-index 00000000..6632f623
+index 00000000..b4dfc3f2
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/SmartCombat.java
-@@ -0,0 +1,365 @@
+@@ -0,0 +1,408 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -291,7 +291,8 @@ index 00000000..6632f623
 +    /** -Dsisko.attackMode: smart (default: the full planner), lethal (cross-table lethal check, then Forge's own logic),
 +     *  threat (the planner, with Forge's top threat getting the free attacks first instead of only a runaway leader),
 + *  role (threat when behind; the plain planner when we lead),
-+ *  hybA / hybB / hybAB (the planner when we lead; when behind: A defensive posture, B wait for an opening on the top threat) */
++ *  hybA / hybB / hybAB / hybT / hybTP / hybPR (the planner when we lead; when behind: A defensive posture, B wait for an
++ *  opening on the top threat, T turtle, TP turtle + police, PR read the table with each opponent's own target choice) */
 +    static final String MODE = System.getProperty("sisko.attackMode", "smart");
 +
 +    static boolean safe(Player me, List<Card> home, List<Player> opps) { return safe(me, home, opps, CRACK_TWO); }
@@ -349,6 +350,23 @@ index 00000000..6632f623
 +                return validOrUndo(me, combat);
 +            }
 +        }
++        // hybrid modes (hybA, hybB, hybAB): when we lead, the planner as is. When behind:
++        //  A  defensive posture: keep enough home for the two strongest swings combined; spare creatures hit the top threat first
++        //  B  wait for the opening: attack only the top threat, and only when its guard is down (all our spare attackers free on it)
++        //  T  turtle: only safe lethal, or killing the player about to kill us; hold everything else
++        //  TP turtle + police: as T, plus free attacks at the top threat when it is about to win, and evasive chip damage at it
++        //  PR predict: read the table with each opponent's own target choice; the crack-back check and the doomed rule only
++        //     count opponents likely to attack us
++        boolean hyb = MODE.startsWith("hyb"), behind = false; Player top = null;
++        if (hyb && opps.size() > 1) {
++            int best = Integer.MIN_VALUE;
++            for (Player o : opps) { int sc = score(me, o); if (sc > best) { best = sc; top = o; } }
++            behind = score(me, me) <= best;
++            note(me, behind ? "hyb-behind" : "hyb-lead");
++        }
++        boolean turtle = hyb && behind && (MODE.equals("hybT") || MODE.equals("hybTP"));
++        boolean predict = hyb && behind && MODE.equals("hybPR");
++
 +        // doomed: even holding everything back, someone's swing next turn kills us. In order: kill the player who
 +        // threatens us, else throw everything at them to shrink their attack, else take whatever kill there is.
 +        // Doomed only if we are also the threat's easiest kill: its all-out swing leaves us lower than any other player it could hit.
@@ -359,18 +377,18 @@ index 00000000..6632f623
 +        }
 +        if ("lethal".equals(MODE)) return false;   // no kill on: Forge's own attack logic decides
 +
-+        if (DOOMED && threat != null && me.canLoseLife() && worst >= me.getLife() && easiestTarget(threat, me)) {
++        if (DOOMED && threat != null && me.canLoseLife() && worst >= me.getLife() && (predict ? predictedTarget(threat) == me : easiestTarget(threat, me))) {
 +            if (threat != null && killable.contains(threat)) {
 +                note(me, "doomed-kill-threat");
 +                for (Card c : attackersFor(able, threat)) combat.addAttacker(c, threat);
 +                return validOrUndo(me, combat);
 +            }
-+            if (threat != null && !attackersFor(able, threat).isEmpty()) {
++            if (!turtle && threat != null && !attackersFor(able, threat).isEmpty()) {
 +                note(me, "doomed-attack-threat");
 +                for (Card c : attackersFor(able, threat)) combat.addAttacker(c, threat);
 +                return validOrUndo(me, combat);
 +            }
-+            if (!killable.isEmpty()) {
++            if (!turtle && !killable.isEmpty()) {
 +                note(me, "doomed-kill-other");
 +                Player o = killable.get(0);
 +                for (Card c : attackersFor(able, o)) combat.addAttacker(c, o);
@@ -378,17 +396,13 @@ index 00000000..6632f623
 +            }
 +        }
 +
-+        // hybrid modes (hybA, hybB, hybAB): when we lead, the planner as is. When behind:
-+        //  A  defensive posture: keep enough home for the two strongest swings combined; spare creatures hit the top threat first
-+        //  B  wait for the opening: attack only the top threat, and only when its guard is down (all our spare attackers free on it)
-+        boolean hyb = MODE.startsWith("hyb"), behind = false; Player top = null;
-+        if (hyb && opps.size() > 1) {
-+            int best = Integer.MIN_VALUE;
-+            for (Player o : opps) { int sc = score(me, o); if (sc > best) { best = sc; top = o; } }
-+            behind = score(me, me) <= best;
-+            note(me, behind ? "hyb-behind" : "hyb-lead");
-+        }
 +        boolean two = hyb && behind && MODE.contains("A") ? true : CRACK_TWO;
++        if (turtle && MODE.equals("hybT")) { note(me, "turtle"); return validOrUndo(me, combat); }
++        List<Player> danger = opps;
++        if (predict) {   // only the opponents likely to swing at us next turn
++            danger = new ArrayList<>();
++            for (Player q : opps) if (predictedTarget(q) == me) danger.add(q);
++        }
 +
 +        // what has to stay home: keep the best blockers back until the strongest crack-back is survivable
 +        List<Card> byDefence = new ArrayList<>(able);
@@ -397,13 +411,26 @@ index 00000000..6632f623
 +        for (Card c : me.getCreaturesInPlay()) if (!able.contains(c)) home.add(c);
 +        List<Card> spare = new ArrayList<>();
 +        int k = 0;
-+        while (!safe(me, withVigilance(home, able), opps, two) && k < byDefence.size()) home.add(byDefence.get(k++));
-+        if (!safe(me, withVigilance(home, able), opps, two)) {
++        while (!safe(me, withVigilance(home, able), danger, two) && k < byDefence.size()) home.add(byDefence.get(k++));
++        if (!safe(me, withVigilance(home, able), danger, two)) {
 +            for (Card c : able) if (c.hasKeyword(Keyword.VIGILANCE)) spare.add(c);   // under threat: only attacks that don't leave home
 +        } else {
 +            for (Card c : able) if (!home.contains(c) || c.hasKeyword(Keyword.VIGILANCE)) spare.add(c);
 +        }
 +        if (spare.isEmpty()) { note(me, "hold"); return validOrUndo(me, combat); }
++        if (turtle) {   // TP: police the top threat only when it is about to win; evasive chip damage at it otherwise
++            List<Card> tb = blockers(top);
++            boolean winning = leaderWinning(top);
++            boolean sent = false;
++            for (Card c : spare) {
++                if (!canAttack(c, top)) continue;
++                boolean evasive = true;
++                for (Card b : tb) { boolean can; try { can = CombatUtil.canBlock(c, b); } catch (Throwable t) { can = true; } if (can) { evasive = false; break; } }
++                if (evasive || (winning && free(c, top, tb))) { combat.addAttacker(c, top); sent = true; }
++            }
++            note(me, sent ? (winning ? "police" : "evasive") : "turtle");
++            return validOrUndo(me, combat);
++        }
 +        if (hyb && behind && MODE.contains("B")) {   // wait for the opening on the top threat
 +            List<Card> tb = blockers(top), a = new ArrayList<>();
 +            boolean allFree = true;
@@ -528,6 +555,22 @@ index 00000000..6632f623
 +        int mine = boardPow(q), next = 0;
 +        for (Player r : q.getGame().getPlayers()) if (r != q && !r.hasLost()) next = Math.max(next, boardPow(r));
 +        return mine >= 20 && mine >= 2 * Math.max(1, next);
++    }
++
++    /** whom q's own AI would attack (Forge's defender choice from q's seat) */
++    static Player predictedTarget(Player q) {
++        try { return AiAttackController.choosePreferredDefenderPlayer(q, true); } catch (Throwable t) { return null; }
++    }
++
++    /** is p about to win: a runaway board, or lethal on some player next turn? */
++    static boolean leaderWinning(Player p) {
++        if (leader(p)) return true;
++        List<Card> att = attackersOf(p);
++        for (Player r : p.getGame().getPlayers()) {
++            if (r == p || r.hasLost() || !r.isOpponentOf(p) || !r.canLoseLife()) continue;
++            if (unblocked(att, r.getCreaturesInPlay()) >= r.getLife()) return true;
++        }
++        return false;
 +    }
 +
 +    static int score(Player me, Player p) {
