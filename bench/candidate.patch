@@ -210,10 +210,10 @@ index ab974487..0d52766a 100644
          for (Combo combo : combos(p)) {
 diff --git a/forge-ai/src/main/java/forge/ai/SmartCombat.java b/forge-ai/src/main/java/forge/ai/SmartCombat.java
 new file mode 100644
-index 00000000..de1c0303
+index 00000000..5bb5e293
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/SmartCombat.java
-@@ -0,0 +1,426 @@
+@@ -0,0 +1,436 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -296,6 +296,16 @@ index 00000000..de1c0303
 + *  rank3 (leader: the planner; contender: free attacks at the leader; trailing: -Dsisko.trail; rounds 1-4: the planner) */
 +    static final String MODE = System.getProperty("sisko.attackMode", "smart");
 +
++    /** -Dsisko.lifeAware=true: the lower our life, the more we keep in reserve: after the worst swing we want
++     *  (30 - life) / 3 life left over, 0 at 30+ life up to 8 at 6 or less */
++    static final boolean LIFE_AWARE = Boolean.getBoolean("sisko.lifeAware");
++    /** -Dsisko.earlyChip=true: in rounds 1-4 everyone plays the planner, whatever their standing */
++    static final boolean EARLY_CHIP = Boolean.getBoolean("sisko.earlyChip");
++
++    static int lifeBuffer(Player me) {
++        return LIFE_AWARE ? Math.max(0, Math.min(8, (30 - me.getLife()) / 3)) : 0;
++    }
++
 +    static boolean safe(Player me, List<Card> home, List<Player> opps) { return safe(me, home, opps, CRACK_TWO); }
 +
 +    static boolean safe(Player me, List<Card> home, List<Player> opps, boolean two) {
@@ -304,7 +314,7 @@ index 00000000..de1c0303
 +            int d = unblocked(attackersOf(q), home);
 +            if (d > worst) { second = worst; worst = d; } else if (d > second) second = d;
 +        }
-+        return !me.canLoseLife() || (two ? worst + second : worst) < me.getLife();
++        return !me.canLoseLife() || (two ? worst + second : worst) + lifeBuffer(me) < me.getLife();
 +    }
 +
 +    static boolean canAttack(Card c, Player o) {
@@ -369,10 +379,10 @@ index 00000000..de1c0303
 +            for (Player o : opps) { int sc = score(me, o); if (sc > best) { second = best; best = sc; top = o; } else if (sc > second) second = sc; }
 +            int mine = score(me, me);
 +            behind = mine <= best;
-+            if (rank3 && behind) {
++            if ((rank3 || EARLY_CHIP) && behind) {
 +                int round = (me.getGame().getPhaseHandler().getTurn() - 1) / Math.max(1, me.getGame().getRegisteredPlayers().size()) + 1;
 +                if (round <= 4) behind = false;   // early game: the planner for everyone
-+                else if (mine * 10 >= best * 6) contender = true;   // within reach of the leader (60%+ of its score), whatever our place
++                else if (rank3 && mine * 10 >= best * 6) contender = true;   // within reach of the leader (60%+ of its score), whatever our place
 +            }
 +            note(me, contender ? "rank-contend" : behind ? "hyb-behind" : "hyb-lead");
 +        }
