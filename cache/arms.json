@@ -7059,6 +7059,367 @@
   ],
   "wins": 850
  },
+ "5cb4853e4c320da6c37a": {
+  "card": "@audit",
+  "cards": {
+   "An Offer You Can't Refuse": [
+    33,
+    5
+   ],
+   "Arcane Signet": [
+    28,
+    1
+   ],
+   "Archmage Emeritus": [
+    36,
+    6
+   ],
+   "Archmage's Charm": [
+    39,
+    4
+   ],
+   "Baleful Strix": [
+    37,
+    2
+   ],
+   "Bedevil": [
+    31,
+    3
+   ],
+   "Big Score": [
+    37,
+    3
+   ],
+   "Blasphemous Act": [
+    36,
+    0
+   ],
+   "Bloodstained Mire": [
+    40,
+    1
+   ],
+   "Chaos Warp": [
+    30,
+    4
+   ],
+   "Command Tower": [
+    53,
+    3
+   ],
+   "Consider": [
+    38,
+    2
+   ],
+   "Coruscation Mage": [
+    31,
+    8
+   ],
+   "Counterspell": [
+    44,
+    1
+   ],
+   "Diabolic Intent": [
+    30,
+    3
+   ],
+   "Dig Through Time": [
+    39,
+    4
+   ],
+   "Dimir Signet": [
+    40,
+    3
+   ],
+   "Dragon's Rage Channeler": [
+    45,
+    4
+   ],
+   "Dragonskull Summit": [
+    44,
+    4
+   ],
+   "Drowned Catacomb": [
+    53,
+    5
+   ],
+   "Evolving Wilds": [
+    48,
+    6
+   ],
+   "Exotic Orchard": [
+    41,
+    8
+   ],
+   "Expressive Iteration": [
+    43,
+    4
+   ],
+   "Faithless Looting": [
+    28,
+    1
+   ],
+   "Feed the Swarm": [
+    31,
+    4
+   ],
+   "Force of Negation": [
+    46,
+    1
+   ],
+   "Frantic Search": [
+    41,
+    3
+   ],
+   "Glen Elendra's Answer": [
+    35,
+    1
+   ],
+   "Goblin Electromancer": [
+    42,
+    2
+   ],
+   "Guttersnipe": [
+    37,
+    7
+   ],
+   "Harmonized Trio": [
+    41,
+    4
+   ],
+   "Invert Polarity": [
+    36,
+    6
+   ],
+   "Island": [
+    341,
+    27
+   ],
+   "Izzet Signet": [
+    35,
+    6
+   ],
+   "Ledger Shredder": [
+    30,
+    4
+   ],
+   "Lightning Bolt": [
+    46,
+    3
+   ],
+   "Mission Briefing": [
+    39,
+    5
+   ],
+   "Mountain": [
+    192,
+    13
+   ],
+   "Murktide Regent": [
+    33,
+    3
+   ],
+   "Narset's Reversal": [
+    40,
+    3
+   ],
+   "Night's Whisper": [
+    43,
+    5
+   ],
+   "Opt": [
+    41,
+    1
+   ],
+   "Pact of Negation": [
+    41,
+    7
+   ],
+   "Polluted Delta": [
+    62,
+    4
+   ],
+   "Ponder": [
+    34,
+    3
+   ],
+   "Preordain": [
+    45,
+    5
+   ],
+   "Ruby Medallion": [
+    29,
+    4
+   ],
+   "Sapphire Medallion": [
+    48,
+    6
+   ],
+   "Serum Visions": [
+    38,
+    4
+   ],
+   "Sheoldred's Edict": [
+    43,
+    1
+   ],
+   "Sleight of Hand": [
+    26,
+    2
+   ],
+   "Snapcaster Mage": [
+    31,
+    1
+   ],
+   "Sol Ring": [
+    38,
+    3
+   ],
+   "Spellbook Seeker": [
+    46,
+    2
+   ],
+   "Spirebluff Canal": [
+    46,
+    2
+   ],
+   "Steam Vents": [
+    56,
+    3
+   ],
+   "Storm-Kiln Artist": [
+    45,
+    4
+   ],
+   "Stormcarved Coast": [
+    42,
+    3
+   ],
+   "Sulfur Falls": [
+    45,
+    5
+   ],
+   "Swamp": [
+    261,
+    22
+   ],
+   "Talisman of Creativity": [
+    41,
+    3
+   ],
+   "Talisman of Dominance": [
+    47,
+    8
+   ],
+   "Talisman of Indulgence": [
+    36,
+    0
+   ],
+   "Talrand, Sky Summoner": [
+    39,
+    3
+   ],
+   "Temple of Epiphany": [
+    42,
+    2
+   ],
+   "Third Path Iconoclast": [
+    31,
+    2
+   ],
+   "This Town Ain't Big Enough": [
+    32,
+    1
+   ],
+   "Three Steps Ahead": [
+    42,
+    3
+   ],
+   "Torment of Hailfire": [
+    42,
+    8
+   ],
+   "Toxic Deluge": [
+    45,
+    4
+   ],
+   "Tyrant's Scorn": [
+    39,
+    3
+   ],
+   "Unexpected Windfall": [
+    42,
+    0
+   ],
+   "Unholy Heat": [
+    40,
+    2
+   ],
+   "Vandalblast": [
+    51,
+    2
+   ],
+   "Xander's Lounge": [
+    41,
+    6
+   ],
+   "Young Pyromancer": [
+    40,
+    1
+   ]
+  },
+  "deck": "Kess",
+  "games": 411,
+  "lands": {
+   "2": [
+    23,
+    2
+   ],
+   "3": [
+    76,
+    8
+   ],
+   "4": [
+    133,
+    13
+   ],
+   "5": [
+    110,
+    7
+   ],
+   "6": [
+    59,
+    4
+   ],
+   "7": [
+    9,
+    0
+   ],
+   "8": [
+    1,
+    0
+   ]
+  },
+  "pace": {
+   "games": 410,
+   "stalls": 0,
+   "won": [
+    0,
+    2,
+    6,
+    10,
+    18,
+    22,
+    25,
+    28,
+    30,
+    32
+   ]
+  },
+  "runs": [
+   "ranking_of_kess_9:46303558372"
+  ],
+  "wins": 34
+ },
  "5fbfdd00dda3ab1fec04": {
   "card": "@audit",
   "cards": {
