@@ -2,6 +2,7 @@ name: dispatcher
 # Starts the next queued test (queue/*.json) whenever no swap-test run is active.
 on:
   push:
+    branches: [main]   # only main runs the queue (a bench branch carrying queue files must not start tests)
     paths: ['queue/**']
   workflow_dispatch: {}
   workflow_run:   # a finished run may have queued a follow-up (a Rank's tail check): start it without waiting for the cron
@@ -17,6 +18,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   next:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
