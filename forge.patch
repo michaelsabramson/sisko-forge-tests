@@ -1,7 +1,79 @@
 diff --git a/forge-ai/src/main/java/forge/ai/AiBlockController.java b/forge-ai/src/main/java/forge/ai/AiBlockController.java
-index 4dfcdd59..a98cff4d 100644
+index 4dfcdd59..6e30e15f 100644
 --- a/forge-ai/src/main/java/forge/ai/AiBlockController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiBlockController.java
+@@ -177,7 +177,7 @@ public class AiBlockController {
+         }
+         CardLists.sortByPowerDesc(firstAttacker);
+ 
+-        if (!sortedAttackers.isEmpty() && !firstAttacker.isEmpty() && ComputerUtilCombat.lifeInDanger(ai, combat)) {
++        if (!sortedAttackers.isEmpty() && !firstAttacker.isEmpty() && inDanger(combat)) {
+             // add creatures attacking the Player to the front of the list
+             sortedAttackers.addAll(0, firstAttacker);
+         } else {
+@@ -479,7 +479,7 @@ public class AiBlockController {
+                         // only one blocker can be killed
+                         || currentValue + addedValue - 50 <= evalAttackerValue
+                         // or attacker is worth more
+-                        || (lifeInDanger && ComputerUtilCombat.lifeInDanger(ai, combat)))
++                        || (lifeInDanger && inDanger(combat)))
+                         // or life is in danger
+                         && CombatUtil.canBlock(attacker, blocker, combat)) {
+                     // this is needed for attackers that can't be blocked by more than 1
+@@ -534,7 +534,7 @@ public class AiBlockController {
+                             // or attacker is worth more
+                             || (thirdBlocker.isToken() && absorbedDamage2 + absorbedDamage > netCombatDamage)
+                             // or third blocker is a token and no more than two blockers will die, one of which is the third blocker (token)
+-                            || (lifeInDanger && ComputerUtilCombat.lifeInDanger(ai, combat)))
++                            || (lifeInDanger && inDanger(combat)))
+                             // or life is in danger
+                             && CombatUtil.canBlock(attacker, secondBlocker, combat)
+                             && CombatUtil.canBlock(attacker, thirdBlocker, combat)) {
+@@ -627,7 +627,7 @@ public class AiBlockController {
+ 
+                 if (lifeInDanger && needsRefresh) {
+                     // is it very likely to end up in danger again if we weren't already?
+-                    lifeInDanger = ComputerUtilCombat.lifeInDanger(ai, combat);
++                    lifeInDanger = inDanger(combat);
+                 }
+ 
+                 // Randomly trade creatures with lower power and [hopefully] worse abilities, if enabled in profile
+@@ -660,7 +660,7 @@ public class AiBlockController {
+     // an attacker leaves the combat unchanged and the previous result still holds
+     private void makeChumpBlocks(final Combat combat, List<Card> attackers, boolean recheckDanger) {
+         AITimeoutTracker.check();
+-        if (recheckDanger && !ComputerUtilCombat.lifeInDanger(ai, combat)) {
++        if (recheckDanger && !inDanger(combat)) {
+             lifeInDanger = false;
+             return;
+         }
+@@ -777,7 +777,7 @@ public class AiBlockController {
+                 if (blocker.hasKeyword(Keyword.BANDING) || blocker.hasKeyword(Keyword.BANDSWITH)) {
+                     if (ComputerUtilCombat.getAttack(attacker) > ComputerUtilCombat.totalShieldDamage(attacker, combat.getBlockers(attacker))
+                             && ComputerUtilCombat.shieldDamage(attacker, blocker) > 0
+-                            && CombatUtil.canBlock(attacker, blocker, combat) && ComputerUtilCombat.lifeInDanger(ai, combat)) {
++                            && CombatUtil.canBlock(attacker, blocker, combat) && inDanger(combat)) {
+                         combat.addBlocker(attacker, blocker);
+                         needsMoreChumpBlockers = false;
+                         break;
+@@ -795,7 +795,7 @@ public class AiBlockController {
+                     // enough and the new one would suck some of the damage
+                     if (ComputerUtilCombat.getAttack(attacker) > ComputerUtilCombat.totalShieldDamage(attacker, combat.getBlockers(attacker))
+                             && ComputerUtilCombat.shieldDamage(attacker, blocker) > 0
+-                            && CombatUtil.canBlock(attacker, blocker, combat) && ComputerUtilCombat.lifeInDanger(ai, combat)) {
++                            && CombatUtil.canBlock(attacker, blocker, combat) && inDanger(combat)) {
+                         combat.addBlocker(attacker, blocker);
+                     }
+                 }
+@@ -1046,7 +1046,7 @@ public class AiBlockController {
+             }
+         }
+         attackersLeft = unblocked;
+-        lifeInDanger = ComputerUtilCombat.lifeInDanger(ai, combat);
++        lifeInDanger = inDanger(combat);
+         if (lifeInDanger && !unblocked.isEmpty()) {
+             makeChumpBlocks(combat, new ArrayList<>(unblocked));
+         }
 @@ -1073,6 +1073,11 @@ public class AiBlockController {
          }
      }
@@ -14,8 +86,83 @@ index 4dfcdd59..a98cff4d 100644
          // TODO plan blocks together with teammates (CR 805.10d)
          List<Card> possibleBlockers = ai.getCreaturesInPlay();
          if (excludedBlockers != null && !excludedBlockers.isEmpty()) {
+@@ -1153,7 +1158,7 @@ public class AiBlockController {
+ 
+         // When the AI holds some Fog effect, don't bother about lifeInDanger
+         if (!ComputerUtil.hasAFogEffect(ai, ai, checkingOther)) {
+-            lifeInDanger = ComputerUtilCombat.lifeInDanger(ai, combat);
++            lifeInDanger = inDanger(combat);
+             makeTradeBlocks(combat);
+ 
+             if (lifeInDanger) {
+@@ -1161,7 +1166,7 @@ public class AiBlockController {
+             }
+ 
+             // Reinforce blockers blocking attackers with trample if life is still in danger
+-            if (lifeInDanger && ComputerUtilCombat.lifeInDanger(ai, combat)) {
++            if (lifeInDanger && inDanger(combat)) {
+                 reinforceBlockersAgainstTrample(combat);
+             } else {
+                 lifeInDanger = false;
+@@ -1174,7 +1179,7 @@ public class AiBlockController {
+ 
+             // TODO could be made more accurate if this would be inside each blocker choosing loop instead
+             if (removeUnpayableBlocks(combat) || lifeInDanger) {
+-                lifeInDanger = ComputerUtilCombat.lifeInDanger(ai, combat);
++                lifeInDanger = inDanger(combat);
+             }
+ 
+             // == 2. If the AI life would still be in danger make a safer approach ==
+@@ -1186,7 +1191,7 @@ public class AiBlockController {
+                 makeChumpBlocks(combat);
+ 
+                 // Reinforce blockers blocking attackers with trample if life is still in danger
+-                if (lifeInDanger && ComputerUtilCombat.lifeInDanger(ai, combat)) {
++                if (lifeInDanger && inDanger(combat)) {
+                     reinforceBlockersAgainstTrample(combat);
+                 } else {
+                     lifeInDanger = false;
+@@ -1201,13 +1206,13 @@ public class AiBlockController {
+                 clearBlockers(combat, possibleBlockers);
+                 makeChumpBlocks(combat);
+ 
+-                if (lifeInDanger && ComputerUtilCombat.lifeInDanger(ai, combat)) {
++                if (lifeInDanger && inDanger(combat)) {
+                     makeTradeBlocks(combat);
+                 } else {
+                     lifeInDanger = false;
+                 }
+ 
+-                if (lifeInDanger && ComputerUtilCombat.lifeInDanger(ai, combat)) {
++                if (lifeInDanger && inDanger(combat)) {
+                     reinforceBlockersAgainstTrample(combat);
+                 } else {
+                     lifeInDanger = false;
+@@ -1340,7 +1345,22 @@ public class AiBlockController {
+         return first;
+     }
+ 
++    /** testing (SmartBlock): "in danger" = this combat leaves us dead to the strongest other opponent's swing next turn;
++     *  Forge's own fixed life threshold otherwise */
++    private boolean inDanger(Combat combat) {
++        if (!SmartCombat.blocks(ai)) return ComputerUtilCombat.lifeInDanger(ai, combat);
++        if (ComputerUtilCombat.lifeInSeriousDanger(ai, combat)) return true;
++        return SmartCombat.deadToNextSwing(ai, ComputerUtilCombat.lifeThatWouldRemain(ai, combat), combat);
++    }
++
+     private boolean wouldLikeToRandomlyTrade(Card attacker, Card blocker, Combat combat) {
++        // testing (SmartBlock): always take a fair trade (the attacker is worth at least the blocker),
++        // unless losing the blocker leaves us dead to another opponent's swing next turn
++        if (SmartCombat.blocks(ai)) {
++            if (ComputerUtilCard.evaluateCreature(attacker, true, false) < ComputerUtilCard.evaluateCreature(blocker, true, false)) return false;
++            if (SmartCombat.precious(blocker) && !SmartCombat.leader(attacker.getController())) return false;
++            return !SmartCombat.blockerNeeded(ai, blocker, attacker.getController());
++        }
+         // Determines if the AI would like to randomly trade its blocker for the attacker in given combat
+         boolean enableRandomTrades = false;
+         boolean randomTradeIfBehindOnBoard = false;
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index 2d74bcf6..5b16081f 100644
+index 2d74bcf6..6a60ac62 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -990,7 +990,10 @@ public class AiController {
@@ -30,7 +177,33 @@ index 2d74bcf6..5b16081f 100644
          } finally {
              // in addition to engine some AI api can also switch host
              if (sa.getHostCard() != host) {
-@@ -1717,6 +1720,22 @@ public class AiController {
+@@ -1683,6 +1686,11 @@ public class AiController {
+         }
+     }
+ 
++    /** testing: plan attacks with SmartCombat. -Dsisko.smartCombat=all switches it on for every AI player; the runner can set it per player. */
++    public boolean smartCombat = "all".equals(System.getProperty("sisko.smartCombat"));
++    /** testing: SmartBlock rules in AiBlockController. -Dsisko.smartBlock=all for every AI player; the runner can set it per player. */
++    public boolean smartBlock = "all".equals(System.getProperty("sisko.smartBlock"));
++
+     public void declareAttackers(Player attacker, Combat combat) {
+         if (attackOverride != null) {
+             declareOverriddenAttackers(combat);
+@@ -1696,7 +1704,12 @@ public class AiController {
+         Object limit = null;
+         try {
+             limit = AITimeoutTracker.arm(AITimeoutTracker.deadlineNanos(id, timeoutNanos), false);
+-            lastAttackAggression = aiAtk.declareAttackers(combat);
++            // testing: the multiplayer attack planner (SmartCombat) for players switched on; Forge's own logic otherwise
++            if (smartCombat && SmartCombat.declare(attacker, combat)) {
++                lastAttackAggression = 3;
++            } else {
++                lastAttackAggression = aiAtk.declareAttackers(combat);
++            }
+ 
+             aiAtk.reinforceWithBanding(combat);
+             // a creature for this attack commited
+@@ -1717,6 +1730,22 @@ public class AiController {
          // Correctness-critical and cheap, so it also runs when the deadline fired (outside the armed region).
          removeUnpayableAttackers(attacker, combat);
  
@@ -53,7 +226,7 @@ index 2d74bcf6..5b16081f 100644
          // if invalid: just try an attack declaration that we know to be legal
          if (!CombatUtil.validateAttackers(combat)) {
              // only this player's attackers are replaced, so a teammate's part of a team attack stays (CR 805.10b)
-@@ -1856,10 +1875,28 @@ public class AiController {
+@@ -1856,10 +1885,28 @@ public class AiController {
          // Reset priority mana reservation that's meant to work for one spell only
          memory.clearMemorySet(AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_NEXT_SPELL);
  
@@ -84,10 +257,10 @@ index 2d74bcf6..5b16081f 100644
          }
 diff --git a/forge-ai/src/main/java/forge/ai/ComboShortcut.java b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
 new file mode 100644
-index 00000000..ab974487
+index 00000000..0d52766a
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
-@@ -0,0 +1,825 @@
+@@ -0,0 +1,843 @@
 +package forge.ai;
 +
 +import java.io.BufferedReader;
@@ -742,6 +915,24 @@ index 00000000..ab974487
 +        return out;
 +    }
 +
++    /** Is this card a piece of one of p's combos, or a payoff for its engines? (testing: blockers worth protecting) */
++    public static boolean isComboPiece(final Player p, final Card card) {
++        if (!enabled()) {
++            return false;
++        }
++        if (payoffs().containsKey(card.getName())) {
++            return true;
++        }
++        for (Combo combo : combos(p)) {
++            for (Piece piece : combo.pieces) {
++                if (piece.name.startsWith("#") ? fitsTemplate(card, piece.name) : nameMatches(card, piece.name)) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++
 +    /** Is this card the last missing piece of one of p's combos? */
 +    private static boolean isLastPiece(final Player p, final Card card) {
 +        for (Combo combo : combos(p)) {
@@ -1048,6 +1239,448 @@ index 00000000..e763b845
 +            }
 +        }
 +        return null;
++    }
++}
+diff --git a/forge-ai/src/main/java/forge/ai/SmartCombat.java b/forge-ai/src/main/java/forge/ai/SmartCombat.java
+new file mode 100644
+index 00000000..5bb5e293
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/SmartCombat.java
+@@ -0,0 +1,436 @@
++package forge.ai;
++
++import java.util.ArrayList;
++import java.util.Comparator;
++import java.util.List;
++
++import forge.game.GameEntity;
++import forge.game.card.Card;
++import forge.game.combat.Combat;
++import forge.game.combat.CombatUtil;
++import forge.game.keyword.Keyword;
++import forge.game.player.Player;
++
++/**
++ * Testing: a multiplayer attack planner (-Dsisko.smartCombat=all, or per player via AiController.smartCombat).
++ * Decides attacks the way a real Commander player tends to, in this order:
++ *  1. lethal on any opponent, if what is left of the table can't kill us on the swing back (always on the last one);
++ *     when the threat's all-out swing would kill us and we are its easiest target: kill the threat, else throw
++ *     everything at it to shrink its attack, else take any kill there is;
++ *  a runaway leader (board power 20+, double anyone else's) gets every free attack first;
++ *  2. an open player (none of their blockers can block our spare attackers well): swing at them with the
++ *     creatures not needed at home;
++ *  3/4. otherwise only free attacks: a spare creature that no blocker of that player can kill in a block,
++ *     aimed at a runaway leader first; everything else stays home.
++ * "Safe" = after attacking, the creatures left untapped at home (plus vigilance attackers) keep the strongest
++ * single opponent's all-out attack next turn below our life.
++ * Blocking (SmartBlock, hooked into AiBlockController): always take fair trades unless the blocker is needed against the
++ * next player's swing or is precious (commander, combo piece, engine) and the attacker isn't a runaway leader's; chump only when this combat would leave us dead to that swing (Forge: a fixed life threshold).
++ * Returns false (Forge's own attack logic then runs) when the declaration would be illegal, e.g. must-attack creatures.
++ */
++public final class SmartCombat {
++    private SmartCombat() { }
++
++    static int pow(Card c) { return Math.max(0, c.getNetCombatDamage()); }
++    static int life(Card c) { return Math.max(1, c.getNetToughness() - c.getDamage()); }
++
++    /** src's combat damage alone kills dst */
++    static boolean kills(Card src, Card dst) {
++        if (pow(src) <= 0 || dst.hasKeyword(Keyword.INDESTRUCTIBLE)) return false;
++        return src.hasKeyword(Keyword.DEATHTOUCH) || pow(src) >= life(dst);
++    }
++
++    static List<Card> blockers(Player o) {
++        List<Card> out = new ArrayList<>();
++        for (Card b : o.getCreaturesInPlay()) if (CombatUtil.canBlock(b)) out.add(b);
++        return out;
++    }
++
++    /** damage that gets through if each blocker chumps the biggest attacker it can block (trample spills over) */
++    static int unblocked(List<Card> attackers, List<Card> blockers) {
++        List<Card> left = new ArrayList<>(attackers);
++        left.sort(Comparator.comparingInt(SmartCombat::pow).reversed());
++        int dmg = 0;
++        for (Card b : blockers) {
++            for (Card a : left) {
++                boolean can;
++                try { can = CombatUtil.canBlock(a, b); } catch (Throwable t) { can = true; }
++                if (can) {
++                    if (a.hasKeyword(Keyword.TRAMPLE)) dmg += Math.max(0, pow(a) - life(b));
++                    left.remove(a);
++                    break;
++                }
++            }
++        }
++        for (Card a : left) dmg += pow(a);
++        return dmg;
++    }
++
++    /** the strongest single opponent's all-out attack next turn, against what we keep untapped at home */
++    /** -Dsisko.crackback=two: guard against the two strongest opponents' swings together (default: the strongest one) */
++    static final boolean CRACK_TWO = "two".equals(System.getProperty("sisko.crackback"));
++    /** -Dsisko.doomed=false: no doomed rule (a player facing a lethal swing plays like anyone else) */
++    static final boolean DOOMED = !"false".equals(System.getProperty("sisko.doomed"));
++
++    /** -Dsisko.attackMode: smart (default: the full planner), lethal (cross-table lethal check, then Forge's own logic),
++     *  threat (the planner, with Forge's top threat getting the free attacks first instead of only a runaway leader),
++ *  role (threat when behind; the plain planner when we lead),
++ *  hybA / hybB / hybAB / hybT / hybTP / hybPR (the planner when we lead; when behind: A defensive posture, B wait for an
++ *  opening on the top threat, T turtle, TP turtle + police, PR read the table with each opponent's own target choice),
++ *  rank3 (leader: the planner; contender: free attacks at the leader; trailing: -Dsisko.trail; rounds 1-4: the planner) */
++    static final String MODE = System.getProperty("sisko.attackMode", "smart");
++
++    /** -Dsisko.lifeAware=true: the lower our life, the more we keep in reserve: after the worst swing we want
++     *  (30 - life) / 3 life left over, 0 at 30+ life up to 8 at 6 or less */
++    static final boolean LIFE_AWARE = Boolean.getBoolean("sisko.lifeAware");
++    /** -Dsisko.earlyChip=true: in rounds 1-4 everyone plays the planner, whatever their standing */
++    static final boolean EARLY_CHIP = Boolean.getBoolean("sisko.earlyChip");
++
++    static int lifeBuffer(Player me) {
++        return LIFE_AWARE ? Math.max(0, Math.min(8, (30 - me.getLife()) / 3)) : 0;
++    }
++
++    static boolean safe(Player me, List<Card> home, List<Player> opps) { return safe(me, home, opps, CRACK_TWO); }
++
++    static boolean safe(Player me, List<Card> home, List<Player> opps, boolean two) {
++        int worst = 0, second = 0;
++        for (Player q : opps) {
++            int d = unblocked(attackersOf(q), home);
++            if (d > worst) { second = worst; worst = d; } else if (d > second) second = d;
++        }
++        return !me.canLoseLife() || (two ? worst + second : worst) + lifeBuffer(me) < me.getLife();
++    }
++
++    static boolean canAttack(Card c, Player o) {
++        try { return CombatUtil.canAttack(c, o); } catch (Throwable t) { return false; }
++    }
++
++    /** an attack no blocker of o can punish: every blocker that could block it dies or bounces off without killing it */
++    static boolean free(Card a, Player o, List<Card> obl) {
++        if (!canAttack(a, o)) return false;
++        for (Card b : obl) {
++            boolean can;
++            try { can = CombatUtil.canBlock(a, b); } catch (Throwable t) { can = true; }
++            if (can && kills(b, a)) return false;
++        }
++        return true;
++    }
++
++    public static boolean declare(Player me, Combat combat) {
++        List<Player> opps = new ArrayList<>();
++        for (GameEntity d : combat.getDefenders()) if (d instanceof Player p && !p.hasLost() && p.isOpponentOf(me)) opps.add(p);
++        if (opps.isEmpty()) return false;
++        List<Card> able = new ArrayList<>();
++        for (Card c : me.getCreaturesInPlay()) {
++            boolean ok;
++            try { ok = CombatUtil.canAttack(c); } catch (Throwable t) { ok = false; }
++            if (ok && pow(c) > 0) able.add(c);
++        }
++        if (able.isEmpty()) return validOrUndo(me, combat);
++
++        // 1. lethal on anyone, if the rest of the table can't kill us back
++        opps.sort(Comparator.comparingInt(Player::getLife));
++        List<Player> killable = new ArrayList<>();
++        for (Player o : opps) {
++            if (!o.canLoseLife() || o.cantLoseForZeroOrLessLife()) continue;
++            List<Card> a = attackersFor(able, o);
++            if (a.isEmpty() || unblocked(a, blockers(o)) < o.getLife()) continue;
++            killable.add(o);
++            List<Player> rest = new ArrayList<>(opps); rest.remove(o);
++            List<Card> home = new ArrayList<>();
++            for (Card c : me.getCreaturesInPlay()) if (!a.contains(c) || c.hasKeyword(Keyword.VIGILANCE)) home.add(c);
++            if (rest.isEmpty() || safe(me, home, rest)) {
++                note(me, "lethal");
++                for (Card c : a) combat.addAttacker(c, o);
++                return validOrUndo(me, combat);
++            }
++        }
++        // hybrid modes (hybA, hybB, hybAB): when we lead, the planner as is. When behind:
++        //  A  defensive posture: keep enough home for the two strongest swings combined; spare creatures hit the top threat first
++        //  B  wait for the opening: attack only the top threat, and only when its guard is down (all our spare attackers free on it)
++        //  T  turtle: only safe lethal, or killing the player about to kill us; hold everything else
++        //  TP turtle + police: as T, plus free attacks at the top threat when it is about to win, and evasive chip damage at it
++        //  PR predict: read the table with each opponent's own target choice; the crack-back check and the doomed rule only
++        //     count opponents likely to attack us
++        // rank3: three roles by board score. Leader: the planner. Contender (any non-leader within reach of the leader): free attacks
++        // at the leader plus safe kills. Trailing (the rest): the behind logic from -Dsisko.trail (T, TP or PR; default TP).
++        // Rounds 1-4: everyone plays the planner (chip damage is cheap while nobody can punish it).
++        boolean rank3 = "rank3".equals(MODE);
++        boolean hyb = MODE.startsWith("hyb") || rank3, behind = false, contender = false; Player top = null;
++        String bm = rank3 ? "hyb" + System.getProperty("sisko.trail", "TP") : MODE;
++        if (hyb && opps.size() > 1) {
++            int best = Integer.MIN_VALUE, second = Integer.MIN_VALUE;
++            for (Player o : opps) { int sc = score(me, o); if (sc > best) { second = best; best = sc; top = o; } else if (sc > second) second = sc; }
++            int mine = score(me, me);
++            behind = mine <= best;
++            if ((rank3 || EARLY_CHIP) && behind) {
++                int round = (me.getGame().getPhaseHandler().getTurn() - 1) / Math.max(1, me.getGame().getRegisteredPlayers().size()) + 1;
++                if (round <= 4) behind = false;   // early game: the planner for everyone
++                else if (rank3 && mine * 10 >= best * 6) contender = true;   // within reach of the leader (60%+ of its score), whatever our place
++            }
++            note(me, contender ? "rank-contend" : behind ? "hyb-behind" : "hyb-lead");
++        }
++        boolean turtle = hyb && behind && !contender && (bm.equals("hybT") || bm.equals("hybTP"));
++        boolean predict = hyb && behind && !contender && bm.equals("hybPR");
++
++        // doomed: even holding everything back, someone's swing next turn kills us. In order: kill the player who
++        // threatens us, else throw everything at them to shrink their attack, else take whatever kill there is.
++        // Doomed only if we are also the threat's easiest kill: its all-out swing leaves us lower than any other player it could hit.
++        Player threat = null; int worst = -1;
++        for (Player q : opps) {
++            int d = unblocked(attackersOf(q), me.getCreaturesInPlay());
++            if (d > worst) { worst = d; threat = q; }
++        }
++        if ("lethal".equals(MODE)) return false;   // no kill on: Forge's own attack logic decides
++
++        if (DOOMED && threat != null && me.canLoseLife() && worst >= me.getLife() && (predict ? predictedTarget(threat) == me : easiestTarget(threat, me))) {
++            if (threat != null && killable.contains(threat)) {
++                note(me, "doomed-kill-threat");
++                for (Card c : attackersFor(able, threat)) combat.addAttacker(c, threat);
++                return validOrUndo(me, combat);
++            }
++            if (!turtle && threat != null && !attackersFor(able, threat).isEmpty()) {
++                note(me, "doomed-attack-threat");
++                for (Card c : attackersFor(able, threat)) combat.addAttacker(c, threat);
++                return validOrUndo(me, combat);
++            }
++            if (!turtle && !killable.isEmpty()) {
++                note(me, "doomed-kill-other");
++                Player o = killable.get(0);
++                for (Card c : attackersFor(able, o)) combat.addAttacker(c, o);
++                return validOrUndo(me, combat);
++            }
++        }
++
++        boolean two = hyb && behind && !contender && bm.contains("A") ? true : CRACK_TWO;
++        if (turtle && bm.equals("hybT")) { note(me, "turtle"); return validOrUndo(me, combat); }
++        List<Player> danger = opps;
++        if (predict) {   // only the opponents likely to swing at us next turn
++            danger = new ArrayList<>();
++            for (Player q : opps) if (predictedTarget(q) == me) danger.add(q);
++        }
++
++        // what has to stay home: keep the best blockers back until the strongest crack-back is survivable
++        List<Card> byDefence = new ArrayList<>(able);
++        byDefence.sort(Comparator.comparingInt((Card c) -> life(c) * 2 + pow(c)).reversed());
++        List<Card> home = new ArrayList<>();
++        for (Card c : me.getCreaturesInPlay()) if (!able.contains(c)) home.add(c);
++        List<Card> spare = new ArrayList<>();
++        int k = 0;
++        while (!safe(me, withVigilance(home, able), danger, two) && k < byDefence.size()) home.add(byDefence.get(k++));
++        if (!safe(me, withVigilance(home, able), danger, two)) {
++            for (Card c : able) if (c.hasKeyword(Keyword.VIGILANCE)) spare.add(c);   // under threat: only attacks that don't leave home
++        } else {
++            for (Card c : able) if (!home.contains(c) || c.hasKeyword(Keyword.VIGILANCE)) spare.add(c);
++        }
++        if (spare.isEmpty()) { note(me, "hold"); return validOrUndo(me, combat); }
++        if (turtle) {   // TP: police the top threat only when it is about to win; evasive chip damage at it otherwise
++            List<Card> tb = blockers(top);
++            boolean winning = leaderWinning(top);
++            boolean sent = false;
++            for (Card c : spare) {
++                if (!canAttack(c, top)) continue;
++                boolean evasive = true;
++                for (Card b : tb) { boolean can; try { can = CombatUtil.canBlock(c, b); } catch (Throwable t) { can = true; } if (can) { evasive = false; break; } }
++                if (evasive || (winning && free(c, top, tb))) { combat.addAttacker(c, top); sent = true; }
++            }
++            note(me, sent ? (winning ? "police" : "evasive") : "turtle");
++            return validOrUndo(me, combat);
++        }
++        if (contender) {   // pressure the leader: every spare creature with a free attack on them; the rest stays home
++            List<Card> tb = blockers(top); boolean sent = false;
++            for (Card c : spare) if (free(c, top, tb)) { combat.addAttacker(c, top); sent = true; }
++            note(me, sent ? "contend" : "hold");
++            return validOrUndo(me, combat);
++        }
++        if (hyb && behind && !contender && bm.contains("B")) {   // wait for the opening on the top threat
++            List<Card> tb = blockers(top), a = new ArrayList<>();
++            boolean allFree = true;
++            for (Card c : spare) if (canAttack(c, top)) { a.add(c); if (!free(c, top, tb)) allFree = false; }
++            if (allFree && !a.isEmpty()) {
++                note(me, "opening");
++                for (Card c : a) combat.addAttacker(c, top);
++            } else note(me, "wait");
++            return validOrUndo(me, combat);
++        }
++
++        // a runaway leader comes first: every spare creature with a free attack on them takes it
++        Player leader = null;
++        List<Player> byBoard = new ArrayList<>(opps);
++        byBoard.sort(Comparator.comparingInt(SmartCombat::boardPow).reversed());
++        if (byBoard.size() > 1 && boardPow(byBoard.get(0)) >= 20 && boardPow(byBoard.get(0)) >= 2 * Math.max(1, boardPow(byBoard.get(1)))) leader = byBoard.get(0);
++        // threat: Forge's top threat (its board score) gets the free attacks first.
++        // role: the same when we are behind (everyone piles on the leader); when we lead, the planner as is (pick off open/weak players)
++        if (("threat".equals(MODE) || "role".equals(MODE)) && opps.size() > 1) {
++            int best = Integer.MIN_VALUE; Player tt = null;
++            for (Player o : opps) {
++                int sc = score(me, o);
++                if (sc > best) { best = sc; tt = o; }
++            }
++            boolean iLead = score(me, me) > best;
++            if ("threat".equals(MODE) || !iLead) leader = tt;
++            if ("role".equals(MODE)) note(me, iLead ? "role-lead" : "role-chase");
++        }
++        if (hyb && behind && top != null) leader = top;
++        if (leader != null) {
++            List<Card> lb = blockers(leader), sent = new ArrayList<>();
++            for (Card c : spare) if (free(c, leader, lb)) { combat.addAttacker(c, leader); sent.add(c); }
++            if (!sent.isEmpty()) note(me, "leader");
++            spare.removeAll(sent);
++            if (spare.isEmpty()) return validOrUndo(me, combat);
++            opps.remove(leader);
++            if (opps.isEmpty()) return validOrUndo(me, combat);
++        }
++
++        // 2. an open player: every spare attacker that can reach them attacks freely
++        Player open = null; int openDmg = 0;
++        for (Player o : opps) {
++            List<Card> obl = blockers(o), a = new ArrayList<>();
++            boolean allFree = true;
++            for (Card c : spare) if (canAttack(c, o)) { a.add(c); if (!free(c, o, obl)) allFree = false; }
++            if (!allFree || a.isEmpty()) continue;
++            int d = unblocked(a, obl);
++            if (d > openDmg) { open = o; openDmg = d; }
++        }
++        if (open != null) {
++            note(me, "open");
++            for (Card c : spare) if (canAttack(c, open)) combat.addAttacker(c, open);
++            return validOrUndo(me, combat);
++        }
++
++        // 3/4. free attacks only, lowest life first (the leader was offered its free attacks above)
++        List<Player> order = new ArrayList<>(opps);   // already lowest life first
++        note(me, "free");
++        for (Card c : spare) {
++            for (Player o : order) {
++                if (free(c, o, blockers(o))) { combat.addAttacker(c, o); break; }
++            }
++        }
++        return validOrUndo(me, combat);
++    }
++
++    // ---- blocking (testing: -Dsisko.smartBlock=all, or per player via AiController.smartBlock) ----
++
++    static boolean blocks(Player p) {
++        return p.getController() instanceof PlayerControllerAi pc && pc.getAi().smartBlock;
++    }
++
++    /** the strongest single opponent's all-out swing next turn against all our creatures (they untap), other than skip */
++    static int nextSwing(Player me, Player skip, List<Card> ours) {
++        int worst = 0;
++        for (Player q : me.getGame().getPlayers()) {
++            if (q == me || q == skip || q.hasLost() || !q.isOpponentOf(me)) continue;
++            worst = Math.max(worst, unblocked(attackersOf(q), ours));
++        }
++        return worst;
++    }
++
++    /** would we be left dead to the next player's swing, with lifeAfter life once this combat is over? */
++    static boolean deadToNextSwing(Player me, int lifeAfter, Combat combat) {
++        if (!me.canLoseLife()) return false;
++        Player attacker = combat.getAttackingPlayer();
++        return lifeAfter <= nextSwing(me, attacker, me.getCreaturesInPlay());
++    }
++
++    /** is this blocker needed at home against the other opponents' swings (we'd be dead without it)? */
++    static boolean blockerNeeded(Player me, Card blocker, Player attackerCtrl) {
++        if (!me.canLoseLife()) return false;
++        List<Card> rest = new ArrayList<>(me.getCreaturesInPlay());
++        rest.remove(blocker);
++        return nextSwing(me, attackerCtrl, rest) >= me.getLife() && nextSwing(me, attackerCtrl, me.getCreaturesInPlay()) < me.getLife();
++    }
++
++    /** a creature worth more than its stats to its deck: the commander, a combo piece or payoff, or an engine
++     *  (a repeatable trigger, an effect on other permanents, or a non-mana activated ability). Not traded in a block. */
++    static boolean precious(Card c) {
++        if (c.isToken()) return false;
++        if (c.isCommander()) return true;
++        try { if (ComboShortcut.isComboPiece(c.getController(), c)) return true; } catch (Throwable t) { }
++        for (forge.game.trigger.Trigger t : c.getTriggers()) {
++            String vc = t.getParamOrDefault("ValidCard", "");
++            boolean selfOnly = vc.equals("Card.Self") && (t.getMode() == forge.game.trigger.TriggerType.ChangesZone
++                    || t.getMode() == forge.game.trigger.TriggerType.Attacks || t.getMode() == forge.game.trigger.TriggerType.DamageDone);
++            if (!selfOnly) return true;   // whenever another creature dies / you cast / at upkeep ...: an engine
++        }
++        for (forge.game.staticability.StaticAbility st : c.getStaticAbilities()) {
++            String aff = st.getParamOrDefault("Affected", st.getParamOrDefault("ValidCard", ""));
++            if (!aff.isEmpty() && !aff.equals("Card.Self")) return true;   // anthems, cost reducers, ...
++        }
++        for (forge.game.spellability.SpellAbility sa : c.getSpellAbilities()) {
++            if (sa.isActivatedAbility() && !sa.isManaAbility()) return true;
++        }
++        return false;
++    }
++
++    /** is the attacker's controller a runaway leader (board power 20+, double anyone else's)? Then precious blockers trade too. */
++    static boolean leader(Player q) {
++        int mine = boardPow(q), next = 0;
++        for (Player r : q.getGame().getPlayers()) if (r != q && !r.hasLost()) next = Math.max(next, boardPow(r));
++        return mine >= 20 && mine >= 2 * Math.max(1, next);
++    }
++
++    /** whom q's own AI would attack (Forge's defender choice from q's seat) */
++    static Player predictedTarget(Player q) {
++        try { return AiAttackController.choosePreferredDefenderPlayer(q, true); } catch (Throwable t) { return null; }
++    }
++
++    /** is p about to win: a runaway board, or lethal on some player next turn? */
++    static boolean leaderWinning(Player p) {
++        if (leader(p)) return true;
++        List<Card> att = attackersOf(p);
++        for (Player r : p.getGame().getPlayers()) {
++            if (r == p || r.hasLost() || !r.isOpponentOf(p) || !r.canLoseLife()) continue;
++            if (unblocked(att, r.getCreaturesInPlay()) >= r.getLife()) return true;
++        }
++        return false;
++    }
++
++    static int score(Player me, Player p) {
++        try { return ComputerUtil.evaluateBoardPosition(me, p); } catch (Throwable t) { return boardPow(p); }
++    }
++
++    static List<Card> attackersOf(Player q) {
++        List<Card> att = new ArrayList<>();
++        for (Card c : q.getCreaturesInPlay()) if (pow(c) > 0 && !c.hasKeyword(Keyword.DEFENDER)) att.add(c);
++        return att;
++    }
++
++    /** would q's all-out swing leave me lower than any other player q could aim it at? */
++    static boolean easiestTarget(Player q, Player me) {
++        List<Card> att = attackersOf(q);
++        int mine = me.getLife() - unblocked(att, me.getCreaturesInPlay());
++        for (Player r : q.getGame().getPlayers()) {
++            if (r == me || r == q || r.hasLost() || !r.isOpponentOf(q)) continue;
++            if (r.getLife() - unblocked(att, r.getCreaturesInPlay()) < mine) return false;
++        }
++        return true;
++    }
++
++    static List<Card> attackersFor(List<Card> able, Player o) {
++        List<Card> a = new ArrayList<>();
++        for (Card c : able) if (canAttack(c, o)) a.add(c);
++        return a;
++    }
++
++    static final boolean LOG = Boolean.getBoolean("sisko.combatLog");
++    static void note(Player me, String kind) { if (LOG) System.out.println("SMART " + kind + " p=" + me.getName().replace(' ', '_') + " t=" + me.getGame().getPhaseHandler().getTurn()); }
++
++    static List<Card> withVigilance(List<Card> home, List<Card> able) {
++        List<Card> h = new ArrayList<>(home);
++        for (Card c : able) if (c.hasKeyword(Keyword.VIGILANCE) && !h.contains(c)) h.add(c);
++        return h;
++    }
++
++    static int boardPow(Player p) {
++        int s = 0;
++        for (Card c : p.getCreaturesInPlay()) s += pow(c);
++        return s;
++    }
++
++    static boolean validOrUndo(Player me, Combat combat) {
++        boolean ok;
++        try { ok = CombatUtil.validateAttackers(combat); } catch (Throwable t) { ok = false; }
++        if (!ok) for (Card c : new ArrayList<>(combat.getAttackers())) if (c.getController() == me) combat.removeFromCombat(c);
++        return ok;
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
