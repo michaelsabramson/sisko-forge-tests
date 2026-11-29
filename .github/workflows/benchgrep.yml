@@ -22,3 +22,4 @@ jobs:
           for b in b0 b1 b2 b3; do
             echo "== $b"; cat out/*/${b}_*.log 2>/dev/null | grep -E "${{ inputs.pattern }}" | cut -c1-220 | sort | uniq -c | sort -rn | head -25
           done | tee -a $GITHUB_STEP_SUMMARY
+          echo "== files with matches (count, file)"; grep -cE "${{ inputs.pattern }}" out/*/b*_*.log | grep -v ":0$" | sort -t: -k2 -rn | head -15
