@@ -55,3 +55,15 @@ are underrated in Rankings and slot tests.
   effects and the like. The work is evaluating each trigger's condition (CheckSVar etc.) against each target.
 - Do it with the next engine change (any engine change means a par rebuild and re-ranks), or before slot-testing a card
   that relies on it.
+
+## Next engine update (planned 2026-11-29, after the re-ranks on the new attack AI)
+Build each as a candidate, bench it like the attack AI (tested deck only vs current, then every seat), then ship
+everything that passes as one engine update with one par rebuild and one round of re-ranks.
+1. Removal / counterspell / burn targeting from the table read (SmartCombat's leader and predicted-attacker logic):
+   aim interaction at whoever is winning or about to swing at us, not just the most valuable-looking card.
+2. Combo assembly: keep combo pieces out of trades, chumps and sacrifices; cast pieces first when one card away; prefer
+   going off while holding protection.
+3. Retaliation: remember who attacked us in the last couple of turns and weigh it in the table read.
+4. Attack triggers (section above).
+5. Combo coverage: fix only the uncovered Commander Spellbook combos that appear in our decks and the pool.
+(Springheart Nantuko's land-copy loop: low priority, the loop breaker handles it.)
