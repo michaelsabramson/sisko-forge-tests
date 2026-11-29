@@ -42,3 +42,16 @@ From Rank opening hands (kept hand + 3 draws; `extract-hands` workflow pulls the
 - **Engines** summary on the Rank tab: only combinations that clearly stand out (Norin x damage-on-enter cards:
   37% together vs ~23% apart, synergy +10.5 ± 3.5). Pairs are ~±6 pts each at ~34k games, so no full pair grid.
 - Needs each Rank to store its opening hands (~0.4 MB per Rank).
+
+## Attack AI: predict attack triggers (noted 2026-11-29, batch into the next engine update)
+SmartCombat (the multiplayer attack planner) judges attacks from the keywords a creature has now, before it attacks, so
+"whenever this attacks" triggers are invisible to it. Example: Agent of the Shadow Thieves gives the commander a +1/+1
+counter, deathtouch and indestructible only when it attacks a player with the highest life total; the planner may hold
+the commander back as "not free" and doesn't prefer that player. Forge's own attack AI has the same gap (it only
+predicts activated pump abilities). The game itself resolves these correctly; only the AI's choice is off, so such cards
+are underrated in Rankings and slot tests.
+- Fix: before planning, read each creature's Attacks triggers (ValidCard Self) and, per possible target player, add what
+  the trigger would grant when its condition holds (Pump KW, +X/+X, P1P1 counters); covers battle cry, attack-the-leader
+  effects and the like. The work is evaluating each trigger's condition (CheckSVar etc.) against each target.
+- Do it with the next engine change (any engine change means a par rebuild and re-ranks), or before slot-testing a card
+  that relies on it.
