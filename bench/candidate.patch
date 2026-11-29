@@ -210,10 +210,10 @@ index ab974487..0d52766a 100644
          for (Combo combo : combos(p)) {
 diff --git a/forge-ai/src/main/java/forge/ai/SmartCombat.java b/forge-ai/src/main/java/forge/ai/SmartCombat.java
 new file mode 100644
-index 00000000..a37eaad3
+index 00000000..6632f623
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/SmartCombat.java
-@@ -0,0 +1,339 @@
+@@ -0,0 +1,365 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -290,16 +290,19 @@ index 00000000..a37eaad3
 +
 +    /** -Dsisko.attackMode: smart (default: the full planner), lethal (cross-table lethal check, then Forge's own logic),
 +     *  threat (the planner, with Forge's top threat getting the free attacks first instead of only a runaway leader),
-+ *  role (threat when behind; the plain planner when we lead) */
++ *  role (threat when behind; the plain planner when we lead),
++ *  hybA / hybB / hybAB (the planner when we lead; when behind: A defensive posture, B wait for an opening on the top threat) */
 +    static final String MODE = System.getProperty("sisko.attackMode", "smart");
 +
-+    static boolean safe(Player me, List<Card> home, List<Player> opps) {
++    static boolean safe(Player me, List<Card> home, List<Player> opps) { return safe(me, home, opps, CRACK_TWO); }
++
++    static boolean safe(Player me, List<Card> home, List<Player> opps, boolean two) {
 +        int worst = 0, second = 0;
 +        for (Player q : opps) {
 +            int d = unblocked(attackersOf(q), home);
 +            if (d > worst) { second = worst; worst = d; } else if (d > second) second = d;
 +        }
-+        return !me.canLoseLife() || (CRACK_TWO ? worst + second : worst) < me.getLife();
++        return !me.canLoseLife() || (two ? worst + second : worst) < me.getLife();
 +    }
 +
 +    static boolean canAttack(Card c, Player o) {
@@ -375,6 +378,18 @@ index 00000000..a37eaad3
 +            }
 +        }
 +
++        // hybrid modes (hybA, hybB, hybAB): when we lead, the planner as is. When behind:
++        //  A  defensive posture: keep enough home for the two strongest swings combined; spare creatures hit the top threat first
++        //  B  wait for the opening: attack only the top threat, and only when its guard is down (all our spare attackers free on it)
++        boolean hyb = MODE.startsWith("hyb"), behind = false; Player top = null;
++        if (hyb && opps.size() > 1) {
++            int best = Integer.MIN_VALUE;
++            for (Player o : opps) { int sc = score(me, o); if (sc > best) { best = sc; top = o; } }
++            behind = score(me, me) <= best;
++            note(me, behind ? "hyb-behind" : "hyb-lead");
++        }
++        boolean two = hyb && behind && MODE.contains("A") ? true : CRACK_TWO;
++
 +        // what has to stay home: keep the best blockers back until the strongest crack-back is survivable
 +        List<Card> byDefence = new ArrayList<>(able);
 +        byDefence.sort(Comparator.comparingInt((Card c) -> life(c) * 2 + pow(c)).reversed());
@@ -382,13 +397,23 @@ index 00000000..a37eaad3
 +        for (Card c : me.getCreaturesInPlay()) if (!able.contains(c)) home.add(c);
 +        List<Card> spare = new ArrayList<>();
 +        int k = 0;
-+        while (!safe(me, withVigilance(home, able), opps) && k < byDefence.size()) home.add(byDefence.get(k++));
-+        if (!safe(me, withVigilance(home, able), opps)) {
++        while (!safe(me, withVigilance(home, able), opps, two) && k < byDefence.size()) home.add(byDefence.get(k++));
++        if (!safe(me, withVigilance(home, able), opps, two)) {
 +            for (Card c : able) if (c.hasKeyword(Keyword.VIGILANCE)) spare.add(c);   // under threat: only attacks that don't leave home
 +        } else {
 +            for (Card c : able) if (!home.contains(c) || c.hasKeyword(Keyword.VIGILANCE)) spare.add(c);
 +        }
 +        if (spare.isEmpty()) { note(me, "hold"); return validOrUndo(me, combat); }
++        if (hyb && behind && MODE.contains("B")) {   // wait for the opening on the top threat
++            List<Card> tb = blockers(top), a = new ArrayList<>();
++            boolean allFree = true;
++            for (Card c : spare) if (canAttack(c, top)) { a.add(c); if (!free(c, top, tb)) allFree = false; }
++            if (allFree && !a.isEmpty()) {
++                note(me, "opening");
++                for (Card c : a) combat.addAttacker(c, top);
++            } else note(me, "wait");
++            return validOrUndo(me, combat);
++        }
 +
 +        // a runaway leader comes first: every spare creature with a free attack on them takes it
 +        Player leader = null;
@@ -398,15 +423,16 @@ index 00000000..a37eaad3
 +        // threat: Forge's top threat (its board score) gets the free attacks first.
 +        // role: the same when we are behind (everyone piles on the leader); when we lead, the planner as is (pick off open/weak players)
 +        if (("threat".equals(MODE) || "role".equals(MODE)) && opps.size() > 1) {
-+            int best = Integer.MIN_VALUE; Player top = null;
++            int best = Integer.MIN_VALUE; Player tt = null;
 +            for (Player o : opps) {
 +                int sc = score(me, o);
-+                if (sc > best) { best = sc; top = o; }
++                if (sc > best) { best = sc; tt = o; }
 +            }
 +            boolean iLead = score(me, me) > best;
-+            if ("threat".equals(MODE) || !iLead) leader = top;
++            if ("threat".equals(MODE) || !iLead) leader = tt;
 +            if ("role".equals(MODE)) note(me, iLead ? "role-lead" : "role-chase");
 +        }
++        if (hyb && behind && top != null) leader = top;
 +        if (leader != null) {
 +            List<Card> lb = blockers(leader), sent = new ArrayList<>();
 +            for (Card c : spare) if (free(c, leader, lb)) { combat.addAttacker(c, leader); sent.add(c); }
