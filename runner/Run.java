@@ -101,6 +101,11 @@ public class Run {
         for(Player pl:game.getPlayers()) if(pl.getController() instanceof PlayerControllerAi){
           String m=trackedNames.contains(pl.getName()) ? mt : mo;
           ((PlayerControllerAi)pl.getController()).getAi().setFlatMonteCarloOverride(!m.equals("off")); } }
+      // testing: -Dsisko.smartCombat=tracked switches the SmartCombat attack planner on for the tracked deck only (=all: the AI turns it on for everyone)
+      if("tracked".equals(System.getProperty("sisko.smartCombat"))) for(Player pl:game.getPlayers()) if(pl.getController() instanceof PlayerControllerAi && trackedNames.contains(pl.getName())){
+        try{ Object ai=((PlayerControllerAi)pl.getController()).getAi(); ai.getClass().getField("smartCombat").setBoolean(ai,true); }catch(Throwable x){} }
+      if("tracked".equals(System.getProperty("sisko.smartBlock"))) for(Player pl:game.getPlayers()) if(pl.getController() instanceof PlayerControllerAi && trackedNames.contains(pl.getName())){
+        try{ Object ai=((PlayerControllerAi)pl.getController()).getAi(); ai.getClass().getField("smartBlock").setBoolean(ai,true); }catch(Throwable x){} }
       /* -DroundCap=N: end the game as a draw once round N is over (a round = every player's turn). Unlike the
          real-time limit, every deck and AI setting gets the same amount of game, whatever its speed. */
       final boolean[] cut={false};
@@ -137,7 +142,7 @@ public class Run {
          who was attacked, every opponent's state at the start of combat (life, Forge's threat score, untapped blockers
          and their power, total board power), and what combat did. bench/combat.py summarises the lines. */
       if(Boolean.getBoolean("sisko.combatLog")) game.subscribeToEvents(new Object(){
-        Player act; String snap; int able; long ablePow; Map<Player,Integer> life0=new HashMap<>();
+        Player act; String snap; int able; long ablePow, myPow; Map<Player,Integer> life0=new HashMap<>();
         Set<forge.game.card.Card> atk=new HashSet<>(), blk=new HashSet<>(); Map<String,Integer> tgt=new TreeMap<>(); long attPow; boolean done;
         String nm(Player p){ return p.getName().replace(' ','_'); }
         void flush(){
@@ -149,8 +154,9 @@ public class Run {
           StringBuilder tg=new StringBuilder(); for(Map.Entry<String,Integer> en:tgt.entrySet()) tg.append(tg.length()>0?",":"").append(en.getKey()).append(':').append(en.getValue());
           StringBuilder dead=new StringBuilder(); for(Player o:life0.keySet()) if(o.hasLost()) dead.append(dead.length()>0?",":"").append(nm(o));
           System.out.println("COMBAT t="+game.getPhaseHandler().getTurn()+" p="+nm(act)+" able="+able+" ablePow="+ablePow+" att="+atk.size()+" attPow="+attPow
-            +" tgt="+(tg.length()>0?tg:"-")+" dmg="+dmg+" attDied="+ad+" blocks="+blk.size()+" blkDied="+bd+" dead="+(dead.length()>0?dead:"-")+" opps="+snap); }
+            +" me="+myPow+":"+act.getLife()+" tgt="+(tg.length()>0?tg:"-")+" dmg="+dmg+" attDied="+ad+" blocks="+blk.size()+" blkDied="+bd+" dead="+(dead.length()>0?dead:"-")+" opps="+snap); }
         void take(){   // the board at the start of combat
+          myPow=0; for(forge.game.card.Card c:act.getCreaturesInPlay()) myPow+=Math.max(0,c.getNetPower());
           able=0; ablePow=0; for(forge.game.card.Card c:act.getCreaturesInPlay()){ boolean ok; try{ ok=forge.game.combat.CombatUtil.canAttack(c); }catch(Throwable x){ ok=!c.isTapped() && !c.isSick(); }
             if(ok){ able++; ablePow+=Math.max(0,c.getNetCombatDamage()); } }
           StringBuilder sb=new StringBuilder(); life0.clear();
