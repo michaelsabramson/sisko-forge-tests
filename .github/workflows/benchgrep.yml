@@ -1,0 +1,24 @@
+name: bench-grep
+# Count matching lines in the saved game logs of an engine-bench run, per process (b0..b3), most common first.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { description: 'engine-bench run id', required: true }
+      pattern: { description: 'line prefix (grep -E)', default: '^LOOP ' }
+permissions:
+  contents: read
+  actions: read
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bench-out-*
+          path: out
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - run: |
+          for b in b0 b1 b2 b3; do
+            echo "== $b"; cat out/*/${b}_*.log 2>/dev/null | grep -E "${{ inputs.pattern }}" | cut -c1-220 | sort | uniq -c | sort -rn | head -25
+          done | tee -a $GITHUB_STEP_SUMMARY
