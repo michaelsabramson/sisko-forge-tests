@@ -1804,6 +1804,15 @@
   ],
   "wins": 17
  },
+ "18a4673a6e17eedac6d0": {
+  "card": "",
+  "deck": "RafiqoftheMany_B3",
+  "games": 2494,
+  "runs": [
+   "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end:46282447006"
+  ],
+  "wins": 364.58333333333337
+ },
  "1a466e898b35adecc348": {
   "card": "",
   "deck": "Tatyova_B3",
@@ -2319,6 +2328,15 @@
    "manamorphose_slot_retest_with_ai_hints:44867356632"
   ],
   "wins": 1198
+ },
+ "2527ccf8838f548741b7": {
+  "card": "",
+  "deck": "UrDragon",
+  "games": 2556,
+  "runs": [
+   "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end:46282447006"
+  ],
+  "wins": 895.5
  },
  "280f3ac1fc92e1c08915": {
   "card": "Pact of Negation",
@@ -4824,6 +4842,15 @@
   ],
   "wins": 758
  },
+ "48b186353ac206fef566": {
+  "card": "",
+  "deck": "Meren",
+  "games": 2557,
+  "runs": [
+   "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end:46282447006"
+  ],
+  "wins": 545.8333333333333
+ },
  "48dd5489aa4fd9458d30": {
   "card": "@audit",
   "cards": {
@@ -6960,6 +6987,15 @@
   ],
   "wins": 4804.333333333335
  },
+ "569624bb693d80e399db": {
+  "card": "",
+  "deck": "Tatyova_B3",
+  "games": 1493,
+  "runs": [
+   "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end:46282447006"
+  ],
+  "wins": 422.16666666666663
+ },
  "577a50a6ff7fd38d693e": {
   "card": "",
   "deck": "SiskoFinal",
@@ -7859,6 +7895,15 @@
    "power_ladder_calibration:45290614068"
   ],
   "wins": 26
+ },
+ "701ec9461d23f3d789f1": {
+  "card": "",
+  "deck": "Edgar",
+  "games": 2641,
+  "runs": [
+   "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end:46282447006"
+  ],
+  "wins": 1123.75
  },
  "7099b0fbb80e924ca8f0F": {
   "card": "",
@@ -9125,6 +9170,15 @@
    "seven_of_nine_for_sylvan_library:45260062213"
   ],
   "wins": 662
+ },
+ "7ec627fca23087ea3422": {
+  "card": "",
+  "deck": "Kykar_B3",
+  "games": 2227,
+  "runs": [
+   "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end:46282447006"
+  ],
+  "wins": 279.4166666666667
  },
  "7f874c33dc7964624a4a": {
   "card": "",
@@ -11815,6 +11869,15 @@
   ],
   "wins": 34
  },
+ "a8ef8436960393df15e0": {
+  "card": "",
+  "deck": "Talrand_B3",
+  "games": 1936,
+  "runs": [
+   "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end:46282447006"
+  ],
+  "wins": 268.0
+ },
  "a9ea762e42ea79e4e97b": {
   "card": "Caesar, Legion's Emperor",
   "deck": "SiskoCaesarM",
@@ -11832,6 +11895,15 @@
    "grand_abolisher_vs_cultivate_and_manamorphose:44815372817"
   ],
   "wins": 809
+ },
+ "acecb70d1aa02655f224": {
+  "card": "",
+  "deck": "Prossh",
+  "games": 2252,
+  "runs": [
+   "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end:46282447006"
+  ],
+  "wins": 561.4166666666667
  },
  "b056bf769fa9125be7c8": {
   "card": "@audit",
@@ -12832,6 +12904,15 @@
    "imperial_recruiter_for_pact_of_negation_hard_ai:45112943288"
   ],
   "wins": 1025
+ },
+ "b7326632bfab148e044f": {
+  "card": "",
+  "deck": "Krenko_B3",
+  "games": 2171,
+  "runs": [
+   "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end:46282447006"
+  ],
+  "wins": 568.3333333333334
  },
  "b7c51fb1dd32a90e1c62": {
   "card": "@audit",
@@ -15266,6 +15347,15 @@
    "ranking_of_ironman_3:46100632906"
   ],
   "wins": 1245.416666666667
+ },
+ "dfeb43211e8f5d4a17ee": {
+  "card": "",
+  "deck": "TuvasatheSunlit_B3",
+  "games": 2035,
+  "runs": [
+   "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end:46282447006"
+  ],
+  "wins": 627.75
  },
  "e0032c5c7c705f0bd28f": {
   "card": "",
