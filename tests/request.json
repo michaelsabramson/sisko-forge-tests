@@ -1,13 +1,13 @@
 {
-  "name": "ranking_of_necrobloom_6",
-  "title": "Ranking of Necrobloom",
+  "name": "ranking_of_kw_najeela_1123_3",
+  "title": "Ranking of KW-Najeela-1123",
   "arms": [
     {
-      "deck": "Necrobloom",
+      "deck": "KW-Najeela-1123",
       "card": "@audit",
-      "label": "Audit of Necrobloom",
+      "label": "Audit of KW-Najeela-1123",
       "mc": "on",
-      "key": "d652d94464fb5dcdf812",
+      "key": "8b2e7a662bc5053bceca",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 16423,
@@ -16,11 +16,11 @@
   ],
   "compare": [],
   "band": 0,
-  "minutes": 145,
+  "minutes": 63,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261127-220503-audit-necrobloom.json",
-  "started": "2026-11-28T05:01:22Z",
+  "queued_from": "20261129-152209-audit-kw-najeela-1123.json",
+  "started": "2026-11-29T15:22:26Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -425,7 +425,7 @@
     0
   ],
   "gpm": [
-    0.419
+    0.984
   ],
   "quota": [
     43
@@ -435,12 +435,12 @@
     12
   ],
   "batch": [
-    17
+    40
   ],
   "batches": [
-    695
+    296
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 186150200
+  "seedbase": 186562400
 }
