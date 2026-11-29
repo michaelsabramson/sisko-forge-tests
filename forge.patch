@@ -1243,10 +1243,10 @@ index 00000000..e763b845
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/SmartCombat.java b/forge-ai/src/main/java/forge/ai/SmartCombat.java
 new file mode 100644
-index 00000000..5bb5e293
+index 00000000..9bc59d29
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/SmartCombat.java
-@@ -0,0 +1,436 @@
+@@ -0,0 +1,455 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -1283,10 +1283,29 @@ index 00000000..5bb5e293
 +    static int pow(Card c) { return Math.max(0, c.getNetCombatDamage()); }
 +    static int life(Card c) { return Math.max(1, c.getNetToughness() - c.getDamage()); }
 +
++    /** combat damage dealt in a fight: double strike deals it twice */
++    static int dmg(Card c) { return pow(c) * (c.hasKeyword(Keyword.DOUBLE_STRIKE) ? 2 : 1); }
++    static boolean firstStrike(Card c) { return c.hasKeyword(Keyword.FIRST_STRIKE) || c.hasKeyword(Keyword.DOUBLE_STRIKE); }
++
 +    /** src's combat damage alone kills dst */
 +    static boolean kills(Card src, Card dst) {
 +        if (pow(src) <= 0 || dst.hasKeyword(Keyword.INDESTRUCTIBLE)) return false;
-+        return src.hasKeyword(Keyword.DEATHTOUCH) || pow(src) >= life(dst);
++        return src.hasKeyword(Keyword.DEATHTOUCH) || dmg(src) >= life(dst);
++    }
++
++    /** in a block between them, does blocker b kill attacker a? Not if a strikes first (and b doesn't) and kills b before it deals damage */
++    static boolean blockKills(Card b, Card a) {
++        if (!kills(b, a)) return false;
++        if (firstStrike(a) && !firstStrike(b)) {
++            boolean firstHitKills = !b.hasKeyword(Keyword.INDESTRUCTIBLE) && (a.hasKeyword(Keyword.DEATHTOUCH) || pow(a) >= life(b));
++            if (firstHitKills) return false;
++        }
++        return true;
++    }
++
++    /** damage a trampler gets past blocker b: lethal damage to b first (1 with deathtouch), the rest goes through */
++    static int trampleOver(Card a, Card b) {
++        return Math.max(0, dmg(a) - (a.hasKeyword(Keyword.DEATHTOUCH) ? 1 : life(b)));
 +    }
 +
 +    static List<Card> blockers(Player o) {
@@ -1298,20 +1317,20 @@ index 00000000..5bb5e293
 +    /** damage that gets through if each blocker chumps the biggest attacker it can block (trample spills over) */
 +    static int unblocked(List<Card> attackers, List<Card> blockers) {
 +        List<Card> left = new ArrayList<>(attackers);
-+        left.sort(Comparator.comparingInt(SmartCombat::pow).reversed());
++        left.sort(Comparator.comparingInt(SmartCombat::dmg).reversed());
 +        int dmg = 0;
 +        for (Card b : blockers) {
 +            for (Card a : left) {
 +                boolean can;
 +                try { can = CombatUtil.canBlock(a, b); } catch (Throwable t) { can = true; }
 +                if (can) {
-+                    if (a.hasKeyword(Keyword.TRAMPLE)) dmg += Math.max(0, pow(a) - life(b));
++                    if (a.hasKeyword(Keyword.TRAMPLE)) dmg += trampleOver(a, b);
 +                    left.remove(a);
 +                    break;
 +                }
 +            }
 +        }
-+        for (Card a : left) dmg += pow(a);
++        for (Card a : left) dmg += dmg(a);
 +        return dmg;
 +    }
 +
@@ -1360,7 +1379,7 @@ index 00000000..5bb5e293
 +        for (Card b : obl) {
 +            boolean can;
 +            try { can = CombatUtil.canBlock(a, b); } catch (Throwable t) { can = true; }
-+            if (can && kills(b, a)) return false;
++            if (can && blockKills(b, a)) return false;
 +        }
 +        return true;
 +    }
