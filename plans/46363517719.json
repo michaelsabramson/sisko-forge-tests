@@ -1,19 +1,31 @@
 {
  "weights": {
-  "@natural": 1.0
+  "@natural": 0.25,
+  "Pyroblast": 0.0625,
+  "An Offer You Can't Refuse": 0.0625,
+  "Deadly Rollick": 0.0625,
+  "Test of Priorities": 0.0625,
+  "Counterspell": 0.0625,
+  "Fatal Push": 0.0625,
+  "Llanowar Elves": 0.0625,
+  "Panharmonicon": 0.0625,
+  "Utopia Sprawl": 0.0625,
+  "Path to Exile": 0.0625,
+  "Test of Conviction": 0.0625,
+  "Jeska's Will": 0.0625
  },
  "open": [
-  "An Offer You Can't Refuse",
   "Pyroblast",
-  "Utopia Sprawl",
-  "Polluted Delta",
-  "Boros Charm",
-  "Jeska's Will",
-  "Collective Effort",
+  "An Offer You Can't Refuse",
+  "Deadly Rollick",
+  "Test of Priorities",
+  "Counterspell",
   "Fatal Push",
-  "Abrade",
+  "Llanowar Elves",
+  "Panharmonicon",
+  "Utopia Sprawl",
   "Path to Exile",
-  "Parallel Lives",
-  "Llanowar Elves"
+  "Test of Conviction",
+  "Jeska's Will"
  ]
 }
