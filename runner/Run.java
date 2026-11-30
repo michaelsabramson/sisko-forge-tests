@@ -181,6 +181,36 @@ public class Run {
         @com.google.common.eventbus.Subscribe public void ad(forge.game.event.GameEventAttackersDeclared e){
           for(var en:e.attackersMap().entries()) if(en.getValue().isCommander()) log(e.player(),"attack:"+nm(en.getValue().getName())+">"+nm(String.valueOf(en.getKey())));
         } });
+      /* -Dsisko.removalLog=true: diagnostics only (no effect on play). One RMV line per spell or ability put on the stack
+         that targets an opponent's permanent or spell: who cast it, the card, its effect (api), the round, each target
+         (name, controller, type, power, mana value, commander or not), and every opponent's life, creature power,
+         permanents and cards in hand at that moment. bench/removal.py summarises them. */
+      if(Boolean.getBoolean("sisko.removalLog")) game.subscribeToEvents(new Object(){
+        String nm(String s){ return s.replace(' ','_').replace(',',''); }
+        @com.google.common.eventbus.Subscribe public void cast(forge.game.event.GameEventSpellAbilityCast e){
+          try{
+            var sa=game.getStack().peekAbility(); if(sa==null || sa.getHostCard()==null) return;
+            Player me=sa.getActivatingPlayer(); if(me==null) return;
+            List<String> tg=new ArrayList<>();
+            for(var s0=sa; s0!=null; s0=s0.getSubAbility()){
+              if(s0.getTargetRestrictions()==null) continue;
+              String api=s0.getApi()==null?"?":s0.getApi().name();
+              for(var tc:s0.getAllTargetChoices()){ if(tc==null) continue;
+                for(forge.game.card.Card c:tc.getTargetCards()) if(c.getController()!=null && c.getController()!=me)
+                  tg.add(api+":"+nm(c.getName())+":"+nm(c.getController().getName())+":"+(c.isCreature()?"C":c.isPlaneswalker()?"P":c.isArtifact()?"A":c.isEnchantment()?"E":c.isLand()?"L":"O")
+                    +":"+(c.isCreature()?c.getNetPower():0)+":"+c.getCMC()+":"+(c.isCommander()?1:0));
+                for(var t:tc.getTargetSpells()){ var h=t.getHostCard(); if(t.getActivatingPlayer()!=null && t.getActivatingPlayer()!=me)
+                  tg.add(api+":"+nm(h.getName())+":"+nm(t.getActivatingPlayer().getName())+":S:0:"+h.getCMC()+":"+(h.isCommander()?1:0)); } } }
+            if(tg.isEmpty()) return;
+            StringBuilder ops=new StringBuilder();
+            for(Player o:game.getPlayers()) if(o!=me && !o.hasLost()){ int pw=0;
+              for(forge.game.card.Card c:o.getCreaturesInPlay()) pw+=Math.max(0,c.getNetPower());
+              ops.append(ops.length()>0?",":"").append(nm(o.getName())).append(":").append(o.getLife()).append(":").append(pw).append(":")
+                 .append(o.getCardsIn(forge.game.zone.ZoneType.Battlefield).size()).append(":").append(o.getCardsIn(forge.game.zone.ZoneType.Hand).size()); }
+            int mypw=0; for(forge.game.card.Card c:me.getCreaturesInPlay()) mypw+=Math.max(0,c.getNetPower());
+            System.out.println("RMV t="+game.getPhaseHandler().getTurn()+" p="+nm(me.getName())+" card="+nm(sa.getHostCard().getName())+" me="+me.getLife()+":"+mypw
+              +" spell="+(sa.isSpell()?1:0)+" tg="+String.join(",",tg)+" opps="+ops);
+          }catch(Exception ex){ } } });
       /* -Dsisko.combatLog=true: diagnostics only (no effect on play). One COMBAT line per player turn: who could attack,
          who was attacked, every opponent's state at the start of combat (life, Forge's threat score, untapped blockers
          and their power, total board power), and what combat did. bench/combat.py summarises the lines. */

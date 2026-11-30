@@ -105,6 +105,7 @@ jobs:
         run: |
           python3 bench/combat.py out | tee -a $GITHUB_STEP_SUMMARY
           if grep -qs "^CMDR" out/*/b0_*.log; then python3 bench/cmdr.py out | tee -a $GITHUB_STEP_SUMMARY; fi
+          if grep -qs "^RMV" out/*/b0_*.log; then python3 bench/removal.py out | tee -a $GITHUB_STEP_SUMMARY; fi
       - if: ${{ inputs.mode == 'profile' }}
         run: |
           python3 bench/slowstacks.py | tee -a $GITHUB_STEP_SUMMARY
