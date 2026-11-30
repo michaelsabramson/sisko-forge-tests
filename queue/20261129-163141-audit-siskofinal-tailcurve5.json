@@ -1,0 +1,22 @@
+{
+  "mode": "audit",
+  "base": "SiskoFinal",
+  "name": "Tail Rank of SiskoFinal (study, curve method, run 5)",
+  "precision": 3.3,
+  "shards": 38,
+  "tail_rank": true,
+  "hidden": true,
+  "opponents": [
+    "Edgar",
+    "UrDragon",
+    "Prossh",
+    "Meren",
+    "Talrand_B3",
+    "Krenko_B3",
+    "RafiqoftheMany_B3",
+    "TuvasatheSunlit_B3",
+    "Tatyova_B3",
+    "Kykar_B3"
+  ],
+  "submitted": "2026-11-30T06:24:34+00:00"
+}
