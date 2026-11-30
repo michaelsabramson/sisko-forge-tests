@@ -42,20 +42,20 @@
    14
   ],
   "par": [
-   1.22,
-   4.5,
-   9.96,
-   15.57,
-   19.7,
-   22.1,
-   23.44,
-   24.14,
-   24.49,
-   24.67
+   1.42,
+   5.06,
+   11.1,
+   16.53,
+   20.3,
+   22.39,
+   23.52,
+   24.1,
+   24.41,
+   24.53
   ],
-  "games": 31273,
-  "final": 24.64,
-  "from": "pool-only full games: par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end_2",
+  "games": 32403,
+  "final": 25.21,
+  "from": "pool-only full games: par_games_attack_ai_v2_the_bracket_3_pool_against_itself_played_to_the_end",
   "note": "average seat's share of games won by the end of each round at a table of pool decks; games cut off unfinished count as no winner; final = share won once every game has ended"
  }
 }
