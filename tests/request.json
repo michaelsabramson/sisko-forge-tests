@@ -1,13 +1,13 @@
 {
-  "name": "ranking_of_chatterfang_5",
-  "title": "Ranking of Chatterfang",
+  "name": "ranking_of_kw_najeela_1123_4",
+  "title": "Ranking of KW-Najeela-1123",
   "arms": [
     {
-      "deck": "Chatterfang",
+      "deck": "KW-Najeela-1123",
       "card": "@audit",
-      "label": "Audit of Chatterfang",
+      "label": "Audit of KW-Najeela-1123",
       "mc": "on",
-      "key": "ed4afda0ac9cb593cf69",
+      "key": "503899ec4b634c0d44c7",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 16423,
@@ -16,11 +16,11 @@
   ],
   "compare": [],
   "band": 0,
-  "minutes": 102,
+  "minutes": 54,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261129-163149-audit-chatterfang.json",
-  "started": "2026-11-30T10:32:13Z",
+  "queued_from": "20261129-194040-audit-kw-najeela-1123.json",
+  "started": "2026-11-30T11:33:29Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -425,7 +425,7 @@
     0
   ],
   "gpm": [
-    0.6
+    1.158
   ],
   "quota": [
     43
@@ -435,12 +435,12 @@
     12
   ],
   "batch": [
-    25
+    47
   ],
   "batches": [
-    473
+    252
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 186792400
+  "seedbase": 186804600
 }
