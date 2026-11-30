@@ -363,28 +363,28 @@
  ],
  "*|Default+mc": [
   [
-   6027,
-   318062572
+   2194,
+   55569577
   ],
   [
-   6035,
-   339240732
+   2208,
+   57161738
   ],
   [
-   5421,
-   272861259
+   2362,
+   63157442
   ],
   [
-   16434,
-   1212346867
+   2145,
+   59598605
   ],
   [
-   16433,
-   948850339
+   2148,
+   55474998
   ],
   [
-   16452,
-   679500870
+   2071,
+   54143879
   ]
  ],
  "SiskoFinal|Atraxa,Prossh,UrDragon,Edgar,Meren|Hard+mc": [
@@ -783,6 +783,54 @@
   [
    16430,
    758948021
+  ]
+ ],
+ "NorinB3|Atraxa,Prossh,UrDragon,Edgar,Meren|Default+mc": [
+  [
+   2305,
+   48855550
+  ]
+ ],
+ "NorinB3__WinterOrb__for__Pandemonium|Atraxa,Prossh,UrDragon,Edgar,Meren|Default+mc": [
+  [
+   2132,
+   58156586
+  ]
+ ],
+ "NorinB3__StaticOrb__for__Pandemonium|Atraxa,Prossh,UrDragon,Edgar,Meren|Default+mc": [
+  [
+   2194,
+   55569577
+  ]
+ ],
+ "NorinB3__TangleWire__for__Pandemonium|Atraxa,Prossh,UrDragon,Edgar,Meren|Default+mc": [
+  [
+   2208,
+   57161738
+  ]
+ ],
+ "NorinB3__DampingSphere__for__Pandemonium|Atraxa,Prossh,UrDragon,Edgar,Meren|Default+mc": [
+  [
+   2362,
+   63157442
+  ]
+ ],
+ "NorinB3__Trinisphere__for__Pandemonium|Atraxa,Prossh,UrDragon,Edgar,Meren|Default+mc": [
+  [
+   2145,
+   59598605
+  ]
+ ],
+ "NorinB3__GodPharaohsStatue__for__Pandemonium|Atraxa,Prossh,UrDragon,Edgar,Meren|Default+mc": [
+  [
+   2148,
+   55474998
+  ]
+ ],
+ "NorinB3__CursedTotem__for__Pandemonium|Atraxa,Prossh,UrDragon,Edgar,Meren|Default+mc": [
+  [
+   2071,
+   54143879
   ]
  ]
 }
