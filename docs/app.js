@@ -236,7 +236,7 @@ function parseResult(path, md) {
     for (const [b, i] of d.compare) {
       const A = arms[b], B = arms[i]; const p0 = A.wins / Math.max(1, A.games), p1 = B.wins / Math.max(1, B.games);
       const se = Math.sqrt(p0 * (1 - p0) / Math.max(1, A.games) + p1 * (1 - p1) / Math.max(1, B.games));
-      gaps.push({ label: lab(B) + (d.profile && d.profile !== 'Default' && d.opp_profile !== d.profile ? ` (${d.profile} AI)` : ''), vs: lab(A), diff: 100 * (p1 - p0), ci: 196 * se, base: A.deck, mode: d.mode || 'swap', games: B.games, swap: B.swap, other: B.deck, pool, aswap: A.swap, agames: A.games });
+      gaps.push({ label: lab(B) + (d.profile && d.profile !== 'Default' && d.opp_profile !== d.profile ? ` (${d.profile} AI)` : ''), vs: lab(A), diff: 100 * (p1 - p0), ci: 196 * se, base: A.deck, mode: d.mode || 'swap', games: B.games, swap: B.swap, other: B.deck, pool, aswap: A.swap, agames: A.games, natural: (d.mode || '') === 'package' && !B.card });
     }
   } else {
     for (const m of md.matchAll(/^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*([\d.]+)%\s*\|$/gm)) arms.push({ deck: m[1], card: m[2], games: +m[3], wins: +m[4] });
@@ -550,6 +550,10 @@ async function drawDeckTests(body, name) {
   for (let [key, gs] of slots) {
     const [slot, pool] = key.split('\u0002');
     const isDecks = slot === '\u0000decks', isPkg = slot === '\u0001pkg';
+    // packages: a short name per swap set (A, B, ...) so the chart labels fit; the swaps are listed in a table below
+    const pkNames = new Map(), pkKey = sw => [...sw.out].sort().join('|') + '>' + [...sw.in].sort().join('|');
+    const pkName = sw => { const k = pkKey(sw); if (!pkNames.has(k)) pkNames.set(k, { name: 'Package ' + String.fromCharCode(65 + pkNames.size), sw }); return pkNames.get(k).name; };
+    if (isPkg) gs = [...gs].sort((a, b) => (a.date || '').localeCompare(b.date || '')).map(g => g.swap ? { ...g, label: pkName(g.swap) + (g.aswap ? ' vs ' + pkName(g.aswap) : '') + (g.natural ? '' : ', dealt'), vs: g.aswap ? pkName(g.aswap) : 'current list' } : g);
     const direct = gs.filter(g => g.direct); gs = gs.filter(g => !g.direct); if (!gs.length && !direct.length) continue;
     // which card holds this slot now: the original, or a candidate that was promoted into it
     const candidates = new Set([...gs.map(g => g.label), ...direct.flatMap(g => [g.label, g.aswap.in[0]])]);
@@ -590,6 +594,8 @@ async function drawDeckTests(body, name) {
       ${h2h.length ? `<div class="seg panes" style="margin-top:12px"><button class="on" data-pane="cur">vs current card</button><button data-pane="cvc">Challengers <span class="muted">${h2h.length}</span></button></div>` : ''}
       <div class="pane" data-pane-body="cur">
       ${sorted.length ? forestSVG(sorted.map(g => ({ ...g, label: g.label + (g.peek ? ' (early)' : '') }))) : `<p class="small muted">No challengers tested against ${esc(cur)} yet.</p>`}
+      ${isPkg && pkNames.size ? `<table class="dt pkswaps" style="margin-top:10px"><tbody>${[...pkNames.values()].map(p => `<tr><td colspan="2"><b>${esc(p.name)}</b> <span class="small muted">· ${p.sw.in.length} swap${p.sw.in.length > 1 ? 's' : ''}</span></td></tr>${p.sw.out.map((o, i) => `<tr><td class="small">${esc(o)}</td><td class="small">→ ${esc(p.sw.in[i] || '')}</td></tr>`).join('')}`).join('')}</tbody></table>
+        <p class="small muted" style="margin:6px 0 0">Bars without a tag: natural draws, the list's overall win rate against the current list. <i>Dealt</i>: each game dealt one package card into the opening hand (the effect when you open with it).</p>` : ''}
       ${(() => {
         // one row per card (its latest result); repeats from earlier tests tucked away
         const cur0 = detailRows.filter(g => latest.get(g.label) === g), older = detailRows.filter(g => latest.get(g.label) !== g);
