@@ -31,6 +31,33 @@ public class Run {
       for(int i=0;i<c.size();i++) if(r<w.get(i)[0]) return c.get(i).equals("@natural")?null:c.get(i);
     }catch(Exception e){ }
     return null; }
+  /* tail Rank: once this process has played its share of the first block of normal games (-DtailN0), hold until the run's
+     first early read publishes a targeting plan (any card besides "@natural"), so the targeted games aren't spent before
+     the plan exists. Waits at most -DtailWait seconds (default 900), once per process; a STOP file ends the wait. */
+  static boolean planWaited=false;
+  static void waitForPlan(String pf,String poolFile){
+    if(planWaited) return; planWaited=true;
+    long end=System.currentTimeMillis()+1000L*Integer.getInteger("tailWait",900); boolean said=false;
+    java.io.File stop=poolFile==null?null:new java.io.File(new java.io.File(poolFile).getAbsoluteFile().getParentFile(),"STOP");
+    while(System.currentTimeMillis()<end){
+      try{ for(String l:java.nio.file.Files.readAllLines(java.nio.file.Paths.get(pf))){ String[] q=l.split("\t",2);
+          if(q.length==2 && !q[1].trim().equals("@natural") && Double.parseDouble(q[0])>0){ System.out.println("PLAN ready"); return; } } }catch(Exception e){ }
+      if(stop!=null && stop.exists()) return;
+      if(!said){ System.out.println("PLAN waiting"); said=true; }
+      try{ Thread.sleep(5000); }catch(InterruptedException e){ return; } }
+    System.out.println("PLAN wait timed out"); }
+  /* tail Rank: put card c among p's first 10 cards: a random slot among the kept hand (k cards) and the next 3 draws. A slot in
+     the hand swaps it with a random hand card, which goes back into the library below the next 3 draws. */
+  static void placeEarly(forge.game.Game game, Player p, String c, Random r){
+    forge.game.card.Card card=null; var lib=p.getCardsIn(forge.game.zone.ZoneType.Library);
+    for(var x:p.getCardsIn(forge.game.zone.ZoneType.Hand)) if(x.getName().equals(c)) return;   // already in the kept hand
+    int i=0; for(var x:lib){ if(i++>=3) break; if(x.getName().equals(c)) return; }               // already among the next 3 draws
+    for(var x:lib) if(x.getName().equals(c)) { card=x; break; }
+    if(card==null) return;
+    var hand=new ArrayList<>(p.getCardsIn(forge.game.zone.ZoneType.Hand)); int k=hand.size(); int slot=r.nextInt(k+3);
+    if(slot<k){ var out=hand.get(slot); game.getAction().moveToHand(card,null);
+      int n=p.getCardsIn(forge.game.zone.ZoneType.Library).size(); game.getAction().moveToLibrary(out, Math.min(n, 3+r.nextInt(Math.max(1,n-3))), null); }
+    else game.getAction().moveToLibrary(card, Math.min(slot-k, p.getCardsIn(forge.game.zone.ZoneType.Library).size()-1), null); }
   // concession thresholds (runaway boards): creatures at least CONCEDE_MIN, total power at least CONCEDE_POWER x the
   // opponents' combined life, creatures at least CONCEDE_RATIO x theirs + 10
   static final int CONCEDE_MIN=Integer.getInteger("sisko.concedeMin",40);
@@ -185,10 +212,13 @@ public class Run {
           for(Player x:game.getRegisteredPlayers()) if(mine.contains(x.getName())){ any=true; if(!x.hasLost()) alive=true; }
           if(any && !alive){ trackedOut[0]=true; game.setGameOver(forge.game.GameEndReason.Draw); } } }); }
       final String auditDeck=System.getProperty("audit"); // deck audit: log the kept opening hand + next 3 draws ("TOP" line, before the G line)
+      final String[] earlyCard={null}; final Random[] earlyRng={null};   // tail Rank: the card to deal early this game (set below)
       if(auditDeck!=null){ final boolean[] said={false};
         game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void tbA(forge.game.event.GameEventTurnBegan e){
           if(said[0]) return; said[0]=true;
-          for(Player p:game.getRegisteredPlayers()) if(p.getName().equals(auditDeck)){ List<String> top=new ArrayList<>();
+          for(Player p:game.getRegisteredPlayers()) if(p.getName().equals(auditDeck)){
+            if(earlyCard[0]!=null) placeEarly(game,p,earlyCard[0],earlyRng[0]);
+            List<String> top=new ArrayList<>();
             for(var c:p.getCardsIn(forge.game.zone.ZoneType.Hand)) top.add(c.getName());
             int i=0; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Library)){ if(i++>=3) break; top.add(c.getName()); }
             System.out.println("TOP "+String.join("|",top)); } } }); }
@@ -257,18 +287,14 @@ public class Run {
         int[][] rng={{0,6},{1,3},{4,7},{8,12},{13,20},{21,35}};
         pos[0]=rng[band[0]][0]+gr.nextInt(rng[band[0]][1]-rng[band[0]][0]+1);
         final Map<String,String> want=new HashMap<>(); for(String kv:strat.split(";")){ String[] kvp=kv.split("=",2); String[] op=kvp[1].split("\\|"); want.put(kvp[0],op[Math.floorMod(g,op.length)]); } // "A|B|C": packages rotate which card is forced
-        { String pf=System.getProperty("plan"); String pc=pf==null?null:planPick(pf,seed,g);
+        { String pf=System.getProperty("plan");
+          if(pf!=null && Boolean.getBoolean("early") && g-g0>=Integer.getInteger("tailN0",0) && Integer.getInteger("tailN0",0)>0) waitForPlan(pf,poolFile);
+          String pc=pf==null?null:planPick(pf,seed,g);
           if(pc!=null && Boolean.getBoolean("early")){
-            // tail Rank: no forcing into the hand. Before the opening hands are drawn, move the card to a random spot among the
-            // top 10 of the shuffled library: the game is then a normal game in which the card shows up early (CR shuffle kept)
-            final String ec=pc; final Set<String> who=new HashSet<>(want.keySet()); final Random er=new Random(seed*7919L+g);
-            System.out.println("EARLY "+ec);
-            game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void gs(forge.game.event.GameEventGameStarted e){
-              for(Player p:game.getRegisteredPlayers()){ if(!who.contains(p.getName())) continue;
-                forge.game.card.Card card=null; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Library)) if(c.getName().equals(ec)) { card=c; break; }
-                if(card==null) continue;
-                int n=p.getCardsIn(forge.game.zone.ZoneType.Library).size();
-                game.getAction().moveToLibrary(card, er.nextInt(Math.max(1, Math.min(10, n))), null); } } });
+            // tail Rank: no forcing into the hand. After the mulligans (as the first turn begins, just before the TOP line is
+            // logged) the card goes to a random one of the first 10 cards: the kept hand or the next 3 draws (placeEarly)
+            earlyCard[0]=pc; earlyRng[0]=new Random(seed*7919L+g);
+            System.out.println("EARLY "+pc);
           } else if(pc!=null){ for(String wk:new ArrayList<>(want.keySet())) want.put(wk,pc); System.out.println("FORCE "+pc); } }
         final boolean[] done={false};
         game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void tb(forge.game.event.GameEventTurnBegan e){

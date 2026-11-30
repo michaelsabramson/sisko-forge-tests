@@ -349,6 +349,9 @@ def main():
             if req.get("tail_rank"):
                 # tail Rank: each early read narrows the suspects, so read often (the first read publishes the targeting plan)
                 req["checkpoint"] = 4
+                # first block of ~TAIL_N0 normal games spread over every process (4 per runner); then each process waits
+                # for the targeting plan (Run.waitForPlan), so the rest of the budget really goes to targeted games
+                req["tail_n0"] = max(2, math.ceil(int(r.get("tail_n0_total", 1200)) / (4 * req["shards"])))
             # 30% up front for every run (2026-11-26: with 60%, a process that drew a few long games was still playing its
             # up-front share an hour after most runners finished; Kess 6 ended shards between 74 and 136 minutes)
             frac = 0.3
