@@ -1331,6 +1331,371 @@
   ],
   "wins": 52
  },
+ "0d4f87380a243991eef7": {
+  "card": "@audit",
+  "cards": {
+   "An Offer You Can't Refuse": [
+    326,
+    32
+   ],
+   "Arcane Signet": [
+    255,
+    21
+   ],
+   "Archmage Emeritus": [
+    295,
+    32
+   ],
+   "Archmage's Charm": [
+    274,
+    23.333333333333336
+   ],
+   "Baleful Strix": [
+    275,
+    27
+   ],
+   "Bedevil": [
+    323,
+    30.333333333333332
+   ],
+   "Big Score": [
+    300,
+    16
+   ],
+   "Blasphemous Act": [
+    271,
+    28.5
+   ],
+   "Bloodstained Mire": [
+    366,
+    31.5
+   ],
+   "Chaos Warp": [
+    294,
+    19
+   ],
+   "Command Tower": [
+    388,
+    40
+   ],
+   "Consider": [
+    294,
+    29
+   ],
+   "Coruscation Mage": [
+    289,
+    35
+   ],
+   "Counterspell": [
+    284,
+    24
+   ],
+   "Diabolic Intent": [
+    310,
+    26
+   ],
+   "Dig Through Time": [
+    316,
+    23
+   ],
+   "Dimir Signet": [
+    276,
+    16
+   ],
+   "Dragon's Rage Channeler": [
+    268,
+    24
+   ],
+   "Dragonskull Summit": [
+    364,
+    33
+   ],
+   "Drowned Catacomb": [
+    349,
+    33
+   ],
+   "Evolving Wilds": [
+    373,
+    39
+   ],
+   "Exotic Orchard": [
+    379,
+    38
+   ],
+   "Expressive Iteration": [
+    274,
+    21
+   ],
+   "Faithless Looting": [
+    321,
+    23
+   ],
+   "Feed the Swarm": [
+    300,
+    15
+   ],
+   "Force of Negation": [
+    300,
+    23
+   ],
+   "Frantic Search": [
+    315,
+    30
+   ],
+   "Glen Elendra's Answer": [
+    320,
+    21
+   ],
+   "Goblin Electromancer": [
+    308,
+    24
+   ],
+   "Guttersnipe": [
+    299,
+    28
+   ],
+   "Harmonized Trio": [
+    275,
+    19
+   ],
+   "Invert Polarity": [
+    290,
+    24.333333333333336
+   ],
+   "Island": [
+    2560,
+    229.83333333333331
+   ],
+   "Izzet Signet": [
+    278,
+    30.5
+   ],
+   "Ledger Shredder": [
+    274,
+    23
+   ],
+   "Lightning Bolt": [
+    296,
+    18
+   ],
+   "Mission Briefing": [
+    280,
+    21
+   ],
+   "Mountain": [
+    1449,
+    126.33333333333334
+   ],
+   "Murktide Regent": [
+    285,
+    29
+   ],
+   "Narset's Reversal": [
+    295,
+    24
+   ],
+   "Night's Whisper": [
+    321,
+    31.333333333333336
+   ],
+   "Opt": [
+    269,
+    21
+   ],
+   "Pact of Negation": [
+    313,
+    16
+   ],
+   "Polluted Delta": [
+    365,
+    33.333333333333336
+   ],
+   "Ponder": [
+    274,
+    30
+   ],
+   "Preordain": [
+    256,
+    20
+   ],
+   "Ruby Medallion": [
+    289,
+    21
+   ],
+   "Sapphire Medallion": [
+    312,
+    28
+   ],
+   "Serum Visions": [
+    286,
+    28
+   ],
+   "Sheoldred's Edict": [
+    288,
+    30
+   ],
+   "Sleight of Hand": [
+    293,
+    24
+   ],
+   "Snapcaster Mage": [
+    291,
+    31
+   ],
+   "Sol Ring": [
+    289,
+    38.5
+   ],
+   "Spellbook Seeker": [
+    273,
+    25.5
+   ],
+   "Spirebluff Canal": [
+    384,
+    41
+   ],
+   "Steam Vents": [
+    324,
+    30
+   ],
+   "Storm-Kiln Artist": [
+    297,
+    37.33333333333333
+   ],
+   "Stormcarved Coast": [
+    354,
+    27.5
+   ],
+   "Sulfur Falls": [
+    362,
+    36
+   ],
+   "Swamp": [
+    2057,
+    178
+   ],
+   "Talisman of Creativity": [
+    282,
+    22
+   ],
+   "Talisman of Dominance": [
+    299,
+    27
+   ],
+   "Talisman of Indulgence": [
+    291,
+    21
+   ],
+   "Talrand, Sky Summoner": [
+    300,
+    28
+   ],
+   "Temple of Epiphany": [
+    353,
+    34
+   ],
+   "Third Path Iconoclast": [
+    276,
+    32
+   ],
+   "This Town Ain't Big Enough": [
+    260,
+    9
+   ],
+   "Three Steps Ahead": [
+    264,
+    15
+   ],
+   "Torment of Hailfire": [
+    265,
+    42
+   ],
+   "Toxic Deluge": [
+    293,
+    22
+   ],
+   "Tyrant's Scorn": [
+    287,
+    29.5
+   ],
+   "Unexpected Windfall": [
+    311,
+    24
+   ],
+   "Unholy Heat": [
+    281,
+    26
+   ],
+   "Vandalblast": [
+    317,
+    21
+   ],
+   "Xander's Lounge": [
+    355,
+    32.333333333333336
+   ],
+   "Young Pyromancer": [
+    282,
+    28
+   ]
+  },
+  "deck": "Kess",
+  "games": 3166,
+  "lands": {
+   "1": [
+    2,
+    0
+   ],
+   "2": [
+    151,
+    6
+   ],
+   "3": [
+    597,
+    45
+   ],
+   "4": [
+    1003,
+    87.5
+   ],
+   "5": [
+    854,
+    94.33333333333334
+   ],
+   "6": [
+    434,
+    39
+   ],
+   "7": [
+    118,
+    5
+   ],
+   "8": [
+    7,
+    2
+   ]
+  },
+  "pace": {
+   "games": 3166,
+   "stalls": 2,
+   "won": [
+    0,
+    3,
+    20,
+    53,
+    101,
+    146,
+    187,
+    225,
+    250,
+    258
+   ]
+  },
+  "runs": [
+   "ranking_of_kess_9:46361098967"
+  ],
+  "wins": 278.83333333333337
+ },
  "0ed983b17bc9badccc5b": {
   "card": "",
   "deck": "Krenko_B4",
