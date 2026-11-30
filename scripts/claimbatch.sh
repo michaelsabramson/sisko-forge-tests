@@ -23,7 +23,12 @@ create() {
   # the checkout's saved credentials are for its own repo (on helpers: another organization's), so clear them and
   # authenticate with this job's token in the URL
   if git -c "http.https://github.com/.extraheader=" push --porcelain --force-with-lease="$ref:" \
-       "https://x-access-token:${GH_TOKEN}@github.com/$R" "$SHA:$ref" >"$ERR" 2>&1; then return 0; fi
+       "https://x-access-token:${GH_TOKEN}@github.com/$R" "$SHA:$ref" >"$ERR" 2>&1; then
+    # every claim points at the same commit, so a push onto a batch someone already holds "succeeds" as up to date
+    # ("=" in the porcelain output); only a newly created ref ("*") is ours
+    grep -q $'^\*\t' "$ERR" && return 0
+    echo "Reference already exists" >> "$ERR"; return 1
+  fi
   sed -i 's#x-access-token:[^@]*@##g' "$ERR"   # never let the token reach claims.log (uploaded with the results)
   grep -q "stale info\|already exists" "$ERR" && { echo "Reference already exists" >> "$ERR"; return 1; }
   # git failed for another reason (network, missing object): try the API once
