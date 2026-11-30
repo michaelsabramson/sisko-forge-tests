@@ -15222,12 +15222,13 @@
  "858c3d690491bea8645b": {
   "card": "",
   "deck": "NorinB3",
-  "games": 1945,
+  "games": 6916,
   "runs": [
    "norin_stax_package_natural_draws_light_vs_heavy:46497743226",
-   "norin_stax_package_natural_draws_careful_light_vs_heavy_static_orb:46506897541"
+   "norin_stax_package_natural_draws_careful_light_vs_heavy_static_orb:46506897541",
+   "norin_stax_package_natural_draws_careful_light_chalice_winter_orb_arbiter_vs_hea:46508154430"
   ],
-  "wins": 194.33333333333334
+  "wins": 693.8333333333331
  },
  "863ecc553deddcb0a4a0": {
   "card": "@audit",
@@ -19600,6 +19601,15 @@
    "ranking_of_siskofinal_3:45991059027"
   ],
   "wins": 14565.75000000001
+ },
+ "9cdddc53bad55d5d588f": {
+  "card": "",
+  "deck": "NorinB3__pkg_cf31ec1f",
+  "games": 11843,
+  "runs": [
+   "norin_stax_package_natural_draws_careful_light_chalice_winter_orb_arbiter_vs_hea:46508154430"
+  ],
+  "wins": 1323.416666666667
  },
  "9ecf12605f39a35a816b": {
   "card": "@audit",
@@ -32762,10 +32772,11 @@
  "fead876396eace10a633": {
   "card": "",
   "deck": "NorinB3__pkg_ceb9466e",
-  "games": 222,
+  "games": 11825,
   "runs": [
-   "norin_stax_package_natural_draws_careful_light_vs_heavy_static_orb:46506897541"
+   "norin_stax_package_natural_draws_careful_light_vs_heavy_static_orb:46506897541",
+   "norin_stax_package_natural_draws_careful_light_chalice_winter_orb_arbiter_vs_hea:46508154430"
   ],
-  "wins": 21
+  "wins": 1373.0833333333333
  }
 }
