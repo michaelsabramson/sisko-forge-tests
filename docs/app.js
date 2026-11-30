@@ -582,7 +582,7 @@ async function drawDeckTests(body, name) {
           const banked = { [cur]: Math.max(0, ...sorted.filter(g => !engineDate || (g.date || '') >= engineDate).map(g => g.agames || 0)) };
           for (const g of sorted) banked[g.label] = !engineDate || (g.date || '') >= engineDate ? g.games || 0 : 0;
           return `<a class="btn sm" href="#test/${encodeURIComponent(name)}?out=${encodeURIComponent(cur)}&ins=${encodeURIComponent(sorted.slice(0, 7).map(g => g.label).join('|'))}${sorted.length > 7 ? `&left=${encodeURIComponent(sorted.slice(7).map(g => g.label).join('|'))}` : ''}&prec=${next[0]}&pool=${pool}&banked=${encodeURIComponent(JSON.stringify(banked))}">Increase precision</a>`;
-        })()}<a class="btn sm" href="#test/${encodeURIComponent(name)}?out=${encodeURIComponent(cur)}&pool=${pool}">Test more here</a>`}</div></div>
+        })()}<a class="btn sm" href="#test/${encodeURIComponent(name)}?out=${encodeURIComponent(cur)}&pool=${deckBracket(name)}">Test more here</a>`}</div></div>
       ${h2h.length ? `<div class="seg panes" style="margin-top:12px"><button class="on" data-pane="cur">vs current card</button><button data-pane="cvc">Challengers <span class="muted">${h2h.length}</span></button></div>` : ''}
       <div class="pane" data-pane-body="cur">
       ${sorted.length ? forestSVG(sorted.map(g => ({ ...g, label: g.label + (g.peek ? ' (early)' : '') }))) : `<p class="small muted">No challengers tested against ${esc(cur)} yet.</p>`}
@@ -1102,6 +1102,10 @@ async function viewTest(v) {
         <optgroup label="Other lists">${mine.filter(n => !primary().includes(n)).map(n => `<option ${n === dn ? 'selected' : ''}>${esc(n)}</option>`).join('')}</optgroup></select></label>`).join('')}</div>
       ${T.decks.length < 4 ? '<div><button class="sm" id="addDk">+ Add another deck</button></div>' : ''}
       <p class="small muted">Each deck plays its own games against the same opponent pool and seats, as built, with nothing forced into the opening hand. Works across different commanders too. Small differences between similar lists need more games to show up than a single-card swap.</p>`}
+      ${(() => {   // opponents from an older pool (Increase precision on a slot first tested against it): say so
+        const pk = poolOf(T.opps), cur = String(deckBracket(T.base));
+        return pk !== cur && POOLS()[pk] && POOLS()[cur] ? `<div class="note" style="margin:0 0 10px">These opponents are the ${esc(POOLS()[pk].label.split(' · ').slice(1).join(' · ') || POOLS()[pk].label)}, kept so earlier games can be reused. This deck's Rank uses the ${esc(POOLS()[cur].label.split(' · ')[0])} pool, so results won't line up with it. <a href="#" id="usePool">Use the current pool</a> (starts fresh).</div>` : '';
+      })()}
       <details class="more opp" ${S.oppOpen ? 'open' : ''}><summary>Opponents: <b>${poolOf(T.opps) === 'custom' ? 'custom mix' : 'bracket ' + poolOf(T.opps) + ' pool'}</b> <span class="muted small">· change</span></summary><div class="stack" style="margin-top:10px">
       <div class="fld"><span>Target bracket</span><div class="seg">${Object.keys(POOLS()).map(b => `<button data-pool="${b}" class="${poolOf(T.opps) === b ? 'on' : ''}">Bracket ${b}</button>`).join('')}${poolOf(T.opps) === 'custom' ? '<button class="on">Custom</button>' : ''}</div>
         <div class="small muted" style="margin-top:6px">${esc(POOLS()[poolOf(T.opps)]?.label || 'Custom opponent mix. Results won’t line up with the standard pools.')}</div></div>
@@ -1144,6 +1148,7 @@ async function viewTest(v) {
   $$('[data-opp]').forEach(c => c.onchange = () => { const n = c.dataset.opp; T.opps = c.checked ? [...T.opps, n] : T.opps.filter(x => x !== n); T.oppsTouched = true; viewTest(v); });
   $$('[data-pool]').forEach(b => b.onclick = () => { T.opps = [...POOLS()[b.dataset.pool].decks]; T.oppsTouched = true; viewTest(v); });
   $('#addOpp').onchange = e => { if (e.target.value) { T.opps.push(e.target.value); viewTest(v); } };
+  const up = $('#usePool'); if (up) up.onclick = e => { e.preventDefault(); T.opps = [...POOLS()[String(deckBracket(T.base))].decks]; T.oppsTouched = true; T.banked = null; viewTest(v); };
   $('#tmin').onchange = e => { T.precision = +e.target.value; T.precTouched = true; viewTest(v); };
   $('#tname').oninput = e => T.name = e.target.value;
   $('#queueBtn').onclick = () => queueTest(autoName);
