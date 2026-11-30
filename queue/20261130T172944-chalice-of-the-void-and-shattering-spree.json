@@ -1,0 +1,29 @@
+{
+  "mode": "swap",
+  "base": "NorinB3",
+  "slots": [
+    {
+      "out": "Pandemonium",
+      "ins": [
+        "Chalice of the Void",
+        "Shattering Spree",
+        "Winter Orb",
+        "Silent Arbiter",
+        "Smoke",
+        "Damping Sphere",
+        "God-Pharaoh's Statue"
+      ]
+    }
+  ],
+  "name": "Chalice of the Void and Shattering Spree and Winter Orb and Silent Arbiter and Smoke and Damping Sphere and God-Pharaoh's Statue for Pandemonium",
+  "precision": 1.5,
+  "shards": 38,
+  "opponents": [
+    "Atraxa",
+    "Prossh",
+    "UrDragon",
+    "Edgar",
+    "Meren"
+  ],
+  "submitted": "2026-11-30T17:29:44.329Z"
+}
