@@ -1243,10 +1243,10 @@ index 00000000..e763b845
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/SmartCombat.java b/forge-ai/src/main/java/forge/ai/SmartCombat.java
 new file mode 100644
-index 00000000..9bc59d29
+index 00000000..4a991215
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/SmartCombat.java
-@@ -0,0 +1,455 @@
+@@ -0,0 +1,651 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -1275,29 +1275,125 @@ index 00000000..9bc59d29
 + * single opponent's all-out attack next turn below our life.
 + * Blocking (SmartBlock, hooked into AiBlockController): always take fair trades unless the blocker is needed against the
 + * next player's swing or is precious (commander, combo piece, engine) and the attacker isn't a runaway leader's; chump only when this combat would leave us dead to that swing (Forge: a fixed life threshold).
++ * Predicts what a creature's own attack triggers give it against each target (attackBonus); players with "attacks alone"
++ * bonuses (exalted, Rafiq) get Forge's own attack logic, which attacks alone for them.
 + * Returns false (Forge's own attack logic then runs) when the declaration would be illegal, e.g. must-attack creatures.
 + */
 +public final class SmartCombat {
 +    private SmartCombat() { }
 +
-+    static int pow(Card c) { return Math.max(0, c.getNetCombatDamage()); }
-+    static int life(Card c) { return Math.max(1, c.getNetToughness() - c.getDamage()); }
++    static int pow(Card c) { return Math.max(0, c.getNetCombatDamage() + bonus(c).p); }
++    static int life(Card c) { return Math.max(1, c.getNetToughness() - c.getDamage() + bonus(c).t); }
++    static boolean has(Card c, Keyword k) { return c.hasKeyword(k) || bonus(c).kw.contains(k); }
++
++    // ---- what a creature's own "whenever this attacks" triggers will give it, per target (e.g. Agent of the Shadow Thieves:
++    // a +1/+1 counter, deathtouch and indestructible when it attacks a player with the most life). While the planner judges an
++    // attack on a target, CTX holds {us, target} and our creatures' power, toughness and keywords include those bonuses.
++    record Bonus(int p, int t, java.util.Set<Keyword> kw) { }
++    static final Bonus NONE = new Bonus(0, 0, java.util.Collections.emptySet());
++    static final ThreadLocal<Player[]> CTX = new ThreadLocal<>();
++
++    /** {candidate card, Bonus}: while judging a lone attack, that creature also gets the attack-alone bonus */
++    static final ThreadLocal<Object[]> ALONE = new ThreadLocal<>();
++
++    static Bonus bonus(Card c) {
++        Player[] x = CTX.get();
++        if (x == null || c.getController() != x[0] || x[1] == null) return NONE;
++        Bonus b = attackBonus(c, x[0], x[1]);
++        Object[] al = ALONE.get();
++        if (al != null && al[0] == c) {
++            Bonus a = (Bonus) al[1];
++            java.util.Set<Keyword> kw = new java.util.HashSet<>(b.kw); kw.addAll(a.kw);
++            b = new Bonus(b.p + a.p, b.t + a.t, kw);
++        }
++        return b;
++    }
++
++    /** what attacking alone gives a creature: +1/+1 per exalted instance, plus keywords from "attacks alone" triggers (Rafiq: double strike) */
++    static Bonus aloneBonus(Player me) {
++        int n = 0; java.util.Set<Keyword> kw = new java.util.HashSet<>();
++        for (Card c : me.getCardsIn(forge.game.zone.ZoneType.Battlefield)) {
++            n += c.getAmountOfKeyword(Keyword.EXALTED);
++            for (forge.game.trigger.Trigger tr : c.getTriggers()) {
++                try {
++                    if (tr.getMode() != forge.game.trigger.TriggerType.Attacks || !"True".equalsIgnoreCase(tr.getParamOrDefault("Alone", ""))) continue;
++                    for (forge.game.spellability.SpellAbility sa = tr.ensureAbility(); sa != null; sa = sa.getSubAbility()) {
++                        if (sa.getApi() != forge.game.ability.ApiType.Pump) continue;
++                        if (sa.hasParam("KW")) for (String k : sa.getParam("KW").split(" & ")) { Keyword kk = Keyword.smartValueOf(k.trim()); if (kk != null) kw.add(kk); }
++                    }
++                } catch (Throwable x) { }
++            }
++        }
++        return new Bonus(n, n, kw);
++    }
++
++    static <T> T judging(Player me, Player target, java.util.function.Supplier<T> f) {
++        Player[] prev = CTX.get();
++        CTX.set(new Player[] { me, target });
++        try { return f.get(); } finally { CTX.set(prev); }
++    }
++
++    static Bonus attackBonus(Card c, Player me, Player target) {
++        int p = 0, t = 0; java.util.Set<Keyword> kw = null;
++        for (forge.game.trigger.Trigger tr : c.getTriggers()) {
++            try {
++                if (tr.getMode() != forge.game.trigger.TriggerType.Attacks || !"Card.Self".equals(tr.getParam("ValidCard")) || tr.hasParam("Alone")) continue;
++                if (tr.hasParam("Attacked") && !tr.getParam("Attacked").equals("Player")) continue;
++                if (tr.hasParam("IsPresent") || tr.hasParam("NoResolvingCheck")) continue;
++                if (tr.hasParam("CheckSVar")) {   // only conditions we can read per target
++                    String sv = tr.getParam("CheckSVar"), cmp = tr.getParamOrDefault("SVarCompare", "");
++                    if (sv.equals("TriggeredDefendingPlayer$LifeTotal") && cmp.equals("GECount$OppGreatestLifeTotal")) {
++                        int most = 0;
++                        for (Player o : me.getGame().getPlayers()) if (!o.hasLost() && o.isOpponentOf(me)) most = Math.max(most, o.getLife());
++                        if (target.getLife() < most) continue;
++                    } else continue;
++                }
++                forge.game.spellability.SpellAbility sa = tr.ensureAbility();
++                for (; sa != null; sa = sa.getSubAbility()) {
++                    String def = sa.getParamOrDefault("Defined", "Self");
++                    if (!def.equals("Self")) continue;
++                    if (sa.getApi() == forge.game.ability.ApiType.Pump) {
++                        p += num(sa.getParamOrDefault("NumAtt", "0")); t += num(sa.getParamOrDefault("NumDef", "0"));
++                        if (sa.hasParam("KW")) for (String k : sa.getParam("KW").split(" & ")) {
++                            Keyword kk = Keyword.smartValueOf(k.trim());
++                            if (kk != null) { if (kw == null) kw = new java.util.HashSet<>(); kw.add(kk); }
++                        }
++                    } else if (sa.getApi() == forge.game.ability.ApiType.PutCounter && "P1P1".equals(sa.getParam("CounterType"))) {
++                        int n = num(sa.getParamOrDefault("CounterNum", "1")); p += n; t += n;
++                    }
++                }
++            } catch (Throwable x) { /* an ability we can't read: no bonus */ }
++        }
++        return p == 0 && t == 0 && kw == null ? NONE : new Bonus(p, t, kw == null ? java.util.Collections.emptySet() : kw);
++    }
++
++    static int num(String s) { try { return Integer.parseInt(s.replace("+", "")); } catch (Exception e) { return 0; } }
++
++    /** "attacks alone" bonuses (exalted, Rafiq, Finest Hour...): Forge's own attack logic handles these, so the planner steps aside */
++    static boolean attacksAlone(Player me) {
++        for (Card c : me.getCardsIn(forge.game.zone.ZoneType.Battlefield)) {
++            if (c.hasKeyword(Keyword.EXALTED)) return true;
++            for (forge.game.trigger.Trigger tr : c.getTriggers())
++                if (tr.getMode() == forge.game.trigger.TriggerType.Attacks && "True".equalsIgnoreCase(tr.getParamOrDefault("Alone", ""))) return true;
++        }
++        return false;
++    }
 +
 +    /** combat damage dealt in a fight: double strike deals it twice */
-+    static int dmg(Card c) { return pow(c) * (c.hasKeyword(Keyword.DOUBLE_STRIKE) ? 2 : 1); }
-+    static boolean firstStrike(Card c) { return c.hasKeyword(Keyword.FIRST_STRIKE) || c.hasKeyword(Keyword.DOUBLE_STRIKE); }
++    static int dmg(Card c) { return pow(c) * (has(c, Keyword.DOUBLE_STRIKE) ? 2 : 1); }
++    static boolean firstStrike(Card c) { return has(c, Keyword.FIRST_STRIKE) || has(c, Keyword.DOUBLE_STRIKE); }
 +
 +    /** src's combat damage alone kills dst */
 +    static boolean kills(Card src, Card dst) {
-+        if (pow(src) <= 0 || dst.hasKeyword(Keyword.INDESTRUCTIBLE)) return false;
-+        return src.hasKeyword(Keyword.DEATHTOUCH) || dmg(src) >= life(dst);
++        if (pow(src) <= 0 || has(dst, Keyword.INDESTRUCTIBLE)) return false;
++        return has(src, Keyword.DEATHTOUCH) || dmg(src) >= life(dst);
 +    }
 +
 +    /** in a block between them, does blocker b kill attacker a? Not if a strikes first (and b doesn't) and kills b before it deals damage */
 +    static boolean blockKills(Card b, Card a) {
 +        if (!kills(b, a)) return false;
 +        if (firstStrike(a) && !firstStrike(b)) {
-+            boolean firstHitKills = !b.hasKeyword(Keyword.INDESTRUCTIBLE) && (a.hasKeyword(Keyword.DEATHTOUCH) || pow(a) >= life(b));
++            boolean firstHitKills = !has(b, Keyword.INDESTRUCTIBLE) && (has(a, Keyword.DEATHTOUCH) || pow(a) >= life(b));
 +            if (firstHitKills) return false;
 +        }
 +        return true;
@@ -1305,7 +1401,7 @@ index 00000000..9bc59d29
 +
 +    /** damage a trampler gets past blocker b: lethal damage to b first (1 with deathtouch), the rest goes through */
 +    static int trampleOver(Card a, Card b) {
-+        return Math.max(0, dmg(a) - (a.hasKeyword(Keyword.DEATHTOUCH) ? 1 : life(b)));
++        return Math.max(0, dmg(a) - (has(a, Keyword.DEATHTOUCH) ? 1 : life(b)));
 +    }
 +
 +    static List<Card> blockers(Player o) {
@@ -1324,7 +1420,7 @@ index 00000000..9bc59d29
 +                boolean can;
 +                try { can = CombatUtil.canBlock(a, b); } catch (Throwable t) { can = true; }
 +                if (can) {
-+                    if (a.hasKeyword(Keyword.TRAMPLE)) dmg += trampleOver(a, b);
++                    if (has(a, Keyword.TRAMPLE)) dmg += trampleOver(a, b);
 +                    left.remove(a);
 +                    break;
 +                }
@@ -1347,6 +1443,13 @@ index 00000000..9bc59d29
 + *  opening on the top threat, T turtle, TP turtle + police, PR read the table with each opponent's own target choice),
 + *  rank3 (leader: the planner; contender: free attacks at the leader; trailing: -Dsisko.trail; rounds 1-4: the planner) */
 +    static final String MODE = System.getProperty("sisko.attackMode", "smart");
++    /** -Dsisko.alone: plan (default: weigh a lone attack with exalted/alone bonuses against the group), forge (hand those players to Forge),
++     *  voltron (the strongest lone attacker swings every turn it survives a block), off */
++    static final String ALONE_MODE = System.getProperty("sisko.alone", "plan");
++    /** -Dsisko.voltron=true: also treat a creature carrying 2+ equipment/auras (or an equipped/enchanted commander) as a voltron threat */
++    static final boolean VOLTRON_DETECT = Boolean.getBoolean("sisko.voltron");
++    /** -Dsisko.voltronSafe=false: the voltron creature attacks without the crack-back check */
++    static final boolean VOLTRON_SAFE = !"false".equals(System.getProperty("sisko.voltronSafe"));
 +
 +    /** -Dsisko.lifeAware=true: the lower our life, the more we keep in reserve: after the worst swing we want
 +     *  (30 - life) / 3 life left over, 0 at 30+ life up to 8 at 6 or less */
@@ -1376,6 +1479,7 @@ index 00000000..9bc59d29
 +    /** an attack no blocker of o can punish: every blocker that could block it dies or bounces off without killing it */
 +    static boolean free(Card a, Player o, List<Card> obl) {
 +        if (!canAttack(a, o)) return false;
++        if (CTX.get() == null) return judging(a.getController(), o, () -> free(a, o, obl));
 +        for (Card b : obl) {
 +            boolean can;
 +            try { can = CombatUtil.canBlock(a, b); } catch (Throwable t) { can = true; }
@@ -1402,7 +1506,7 @@ index 00000000..9bc59d29
 +        for (Player o : opps) {
 +            if (!o.canLoseLife() || o.cantLoseForZeroOrLessLife()) continue;
 +            List<Card> a = attackersFor(able, o);
-+            if (a.isEmpty() || unblocked(a, blockers(o)) < o.getLife()) continue;
++            if (a.isEmpty() || judging(me, o, () -> unblocked(a, blockers(o))) < o.getLife()) continue;
 +            killable.add(o);
 +            List<Player> rest = new ArrayList<>(opps); rest.remove(o);
 +            List<Card> home = new ArrayList<>();
@@ -1450,6 +1554,59 @@ index 00000000..9bc59d29
 +            if (d > worst) { worst = d; threat = q; }
 +        }
 +        if ("lethal".equals(MODE)) return false;   // no kill on: Forge's own attack logic decides
++        boolean alone = attacksAlone(me);
++        if (alone && "forge".equals(ALONE_MODE)) { note(me, "alone"); return false; }   // -Dsisko.alone=forge: Forge attacks alone for these
++        // voltron (-Dsisko.alone=voltron for attack-alone decks; -Dsisko.voltron=true also for equipment/aura carriers): the big threat
++        // attacks every turn it survives any single block, even into chump blockers (pressure is the plan), at the best target:
++        // lethal (life or commander damage) first, then a player who can't block it, then the fewest blockers, then the lowest life
++        Card volt = null;
++        if (alone && "voltron".equals(ALONE_MODE)) {
++            Bonus ab = aloneBonus(me); int best = -1;
++            for (Card c : able) {
++                ALONE.set(new Object[] { c, ab });
++                try { int v = judging(me, opps.get(0), () -> dmg(c) * 10 + life(c)); if (v > best) { best = v; volt = c; } } finally { ALONE.remove(); }
++            }
++        } else if (VOLTRON_DETECT) {
++            int best = -1;
++            for (Card c : able) {
++                int att = 0; for (Card a : c.getAttachedCards()) if (a.getController() == me) att++;   // only our own gear (not an opponent's curse)
++                if (att >= 2 || (att >= 1 && c.isCommander())) { int v = pow(c) * 10 + att; if (v > best) { best = v; volt = c; } }
++            }
++        }
++        if (volt != null) {
++            final Card v = volt;
++            final Bonus ab = alone ? aloneBonus(me) : NONE;
++            Player tgt = null; int rank = -1;
++            for (Player o : opps) {
++                if (!canAttack(v, o)) continue;
++                ALONE.set(alone ? new Object[] { v, ab } : null);
++                try {
++                    List<Card> ob = blockers(o), one = new ArrayList<>(); one.add(v);
++                    boolean survives = judging(me, o, () -> { for (Card b : ob) { boolean can; try { can = CombatUtil.canBlock(v, b); } catch (Throwable t) { can = true; } if (can && blockKills(b, v)) return false; } return true; });
++                    if (!survives) continue;
++                    int hit = judging(me, o, () -> dmg(v));
++                    int canBlock = 0; for (Card b : ob) { boolean can; try { can = CombatUtil.canBlock(v, b); } catch (Throwable t) { can = true; } if (can) canBlock++; }
++                    boolean lethal = o.canLoseLife() && (judging(me, o, () -> unblocked(one, ob)) >= o.getLife()
++                            || (canBlock == 0 && v.isCommander() && o.getCommanderDamage(v) + hit >= 21));
++                    int r = lethal ? 1000000 : canBlock == 0 ? 500000 + hit * 100 - o.getLife() : 100000 - canBlock * 1000 - o.getLife();
++                    if (!lethal && attackBonus(v, me, o) != NONE) r += 50000;   // its attack trigger pays off against this player
++                    if (r > rank) { rank = r; tgt = o; }
++                } finally { ALONE.remove(); }
++            }
++            if (tgt != null) {
++                List<Card> home = new ArrayList<>(me.getCreaturesInPlay());
++                if (!v.hasKeyword(Keyword.VIGILANCE)) home.remove(v);
++                List<Player> likely = new ArrayList<>();
++                for (Player q : opps) if (q != tgt && predictedTarget(q) == me) likely.add(q);
++                if (rank >= 1000000 || !VOLTRON_SAFE || safe(me, home, likely, false)) {
++                    note(me, rank >= 1000000 ? "voltron-lethal" : "voltron");
++                    combat.addAttacker(v, tgt);
++                    if (alone) return validOrUndo(me, combat);
++                    able.remove(v);   // equipment voltron: the rest of the team plans as usual
++                } else note(me, "voltron-hold");
++            }
++            if (alone) return validOrUndo(me, combat);
++        }
 +
 +        if (DOOMED && threat != null && me.canLoseLife() && worst >= me.getLife() && (predict ? predictedTarget(threat) == me : easiestTarget(threat, me))) {
 +            if (threat != null && killable.contains(threat)) {
@@ -1492,6 +1649,33 @@ index 00000000..9bc59d29
 +            for (Card c : able) if (!home.contains(c) || c.hasKeyword(Keyword.VIGILANCE)) spare.add(c);
 +        }
 +        if (spare.isEmpty()) { note(me, "hold"); return validOrUndo(me, combat); }
++        // attack-alone decks (exalted, Rafiq): weigh the best lone attack (with the alone bonus) against the usual group attack
++        if (alone && !"off".equals(ALONE_MODE)) {
++            Bonus ab = aloneBonus(me);
++            Card bestC = null; Player bestO = null; int bestV = 0;
++            for (Card c : spare) for (Player o : opps) {
++                if (!canAttack(c, o)) continue;
++                ALONE.set(new Object[] { c, ab });
++                try {
++                    List<Card> one = new ArrayList<>(); one.add(c);
++                    int through = judging(me, o, () -> unblocked(one, blockers(o)));
++                    boolean ok = free(c, o, blockers(o));
++                    int v = through >= o.getLife() && o.canLoseLife() ? 1000 : ok ? judging(me, o, () -> dmg(c)) : 0;
++                    if (v > bestV) { bestV = v; bestC = c; bestO = o; }
++                } finally { ALONE.remove(); }
++            }
++            int group = 0;   // what the group would deal: every spare creature's free attack at its best target, no alone bonus
++            for (Card c : spare) {
++                int g = 0;
++                for (Player o : opps) if (free(c, o, blockers(o))) g = Math.max(g, judging(me, o, () -> dmg(c)));
++                group += g;
++            }
++            if (bestC != null && bestV >= group) {
++                note(me, bestV >= 1000 ? "alone-lethal" : "alone");
++                combat.addAttacker(bestC, bestO);
++                return validOrUndo(me, combat);
++            }
++        }
 +        if (turtle) {   // TP: police the top threat only when it is about to win; evasive chip damage at it otherwise
 +            List<Card> tb = blockers(top);
 +            boolean winning = leaderWinning(top);
@@ -1557,12 +1741,22 @@ index 00000000..9bc59d29
 +            boolean allFree = true;
 +            for (Card c : spare) if (canAttack(c, o)) { a.add(c); if (!free(c, o, obl)) allFree = false; }
 +            if (!allFree || a.isEmpty()) continue;
-+            int d = unblocked(a, obl);
++            final Player oo = o;
++            int d = judging(me, oo, () -> unblocked(a, obl));
 +            if (d > openDmg) { open = o; openDmg = d; }
 +        }
 +        if (open != null) {
 +            note(me, "open");
-+            for (Card c : spare) if (canAttack(c, open)) combat.addAttacker(c, open);
++            final Player op = open;
++            for (Card c : spare) {
++                // a creature whose own attack trigger pays off against another player (Agent of the Shadow Thieves: the highest-life
++                // player) goes there if it can attack that player safely; the rest of the team hits the open player
++                Player tt = null;
++                if (attackBonus(c, me, op) == NONE)
++                    for (Player o : opps) if (o != op && attackBonus(c, me, o) != NONE && free(c, o, blockers(o))) { tt = o; break; }
++                if (tt != null) { note(me, "trigger-target"); combat.addAttacker(c, tt); }
++                else if (canAttack(c, op)) combat.addAttacker(c, op);
++            }
 +            return validOrUndo(me, combat);
 +        }
 +
@@ -1570,7 +1764,9 @@ index 00000000..9bc59d29
 +        List<Player> order = new ArrayList<>(opps);   // already lowest life first
 +        note(me, "free");
 +        for (Card c : spare) {
-+            for (Player o : order) {
++            List<Player> mine = new ArrayList<>(order);   // targets its own attack trigger rewards go first
++            mine.sort(Comparator.comparingInt((Player o) -> attackBonus(c, me, o) != NONE ? 0 : 1));
++            for (Player o : mine) {
 +                if (free(c, o, blockers(o))) { combat.addAttacker(c, o); break; }
 +            }
 +        }
