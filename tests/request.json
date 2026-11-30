@@ -1,13 +1,13 @@
 {
-  "name": "ranking_of_norinb3_4",
-  "title": "Ranking of NorinB3",
+  "name": "ranking_of_ironman_4",
+  "title": "Ranking of Ironman",
   "arms": [
     {
-      "deck": "NorinB3",
+      "deck": "Ironman",
       "card": "@audit",
-      "label": "Audit of NorinB3",
+      "label": "Audit of Ironman",
       "mc": "on",
-      "key": "e9411f5c995aea0626c4",
+      "key": "711e17df0df047e890d5",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 16423,
@@ -16,11 +16,11 @@
   ],
   "compare": [],
   "band": 0,
-  "minutes": 45,
+  "minutes": 70,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261129-163103-audit-norinb3.json",
-  "started": "2026-11-30T04:37:14Z",
+  "queued_from": "20261129-163146-audit-ironman.json",
+  "started": "2026-11-30T05:17:19Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -425,7 +425,7 @@
     0
   ],
   "gpm": [
-    1.421
+    0.889
   ],
   "quota": [
     43
@@ -435,12 +435,12 @@
     12
   ],
   "batch": [
-    57
+    36
   ],
   "batches": [
-    208
+    329
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 186721400
+  "seedbase": 186729400
 }
