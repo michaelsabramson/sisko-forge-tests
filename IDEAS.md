@@ -63,7 +63,7 @@ everything that passes as one engine update with one par rebuild and one round o
    aim interaction at whoever is winning or about to swing at us, not just the most valuable-looking card.
 2. Combo assembly: keep combo pieces out of trades, chumps and sacrifices; cast pieces first when one card away; prefer
    going off while holding protection.
-3. Retaliation: remember who attacked us in the last couple of turns and weigh it in the table read.
-4. Attack triggers (section above).
-5. Combo coverage: fix only the uncovered Commander Spellbook combos that appear in our decks and the pool.
+3. Attack triggers (section above).
+4. Combo coverage: fix only the uncovered Commander Spellbook combos that appear in our decks and the pool.
 (Springheart Nantuko's land-copy loop: low priority, the loop breaker handles it.)
+(Retaliation, remembering who attacked us, was dropped on 2026-11-30: not worth a place.)
