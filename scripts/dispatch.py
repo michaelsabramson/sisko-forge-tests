@@ -345,6 +345,9 @@ def main():
                 # about five looks per run: every 5 minutes for short runs, every 10 for the longest
                 est = max(need[i] / (per[i] * measured_gpm(arms[i]["deck"], opps, speed_profile(arms[i], req))) for i in todo)
                 req["checkpoint"] = int(min(10, max(5, math.ceil(est / 5))))
+            if req.get("tail_rank"):
+                # tail Rank: each early read narrows the suspects, so read often (the first read publishes the targeting plan)
+                req["checkpoint"] = 4
             # 30% up front for every run (2026-11-26: with 60%, a process that drew a few long games was still playing its
             # up-front share an hour after most runners finished; Kess 6 ended shards between 74 and 136 minutes)
             frac = 0.3
