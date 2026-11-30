@@ -282,6 +282,7 @@ def main():
         # tail Rank (aggregate.py): normal games first, then the early reads narrow down the cards that may be dragging the
         # deck down and deal them into the first 10 cards more often, until each is cleared or confirmed
         req["tail_rank"] = True; req["adaptive"] = True
+        if r.get("tail_method"): req["tail_method"] = r["tail_method"]   # curve (default) | ci
     if r.get("adaptive") and r.get("mode") == "audit":   # off by default (2026-11-25): more games beat targeted ones
         req["adaptive"] = True   # one-job Rank: targeted games for its uncertain cards in the second half (aggregate.py)
     if r.get("hidden"):

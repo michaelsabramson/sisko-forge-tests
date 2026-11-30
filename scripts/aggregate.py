@@ -226,7 +226,11 @@ if req.get('mode') == 'audit' and req.get('tail_rank') and audit:
     played = N + sum(e[0] for e in early_g.values())
     stage = min(TAIL_STAGES - 1, int(played * TAIL_STAGES / total)) if total else 0
     open_ = []
-    if stage >= 1:
+    if stage >= 1 and req.get('tail_method') == 'ci':
+        # evidence-based narrowing: after the first part (normal games), every card stays a suspect until its own 99%
+        # range clears it (surely no more than TAIL_MARGIN below a typical card) or confirms it as a drag
+        open_ = [r['card'] for r in trows if r['verdict'] == 'open']
+    elif stage >= 1:
         open_ = [r['card'] for r in trows][:max(2, math.ceil(len(trows) / 2 ** stage))]
     plan = {"weights": {"@natural": 1.0}, "stage": stage}
     if open_:
@@ -236,7 +240,7 @@ if req.get('mode') == 'audit' and req.get('tail_rank') and audit:
                      "placed_early": {k: [e[2], e[0]] for k, e in early_g.items()}, "rows": trows}
     t.append(f"\nTail check: the cards that drag the deck down. A typical card scores {med:+.1f}; a card is a drag when it is surely (99%) "
              f"below that, fine when it is surely no more than {TAIL_MARGIN:.1f} below it. Targeted games deal a suspect among the first "
-             f"10 cards, the bottom half of the deck, then the bottom quarter, ... (stage {stage}/{TAIL_STAGES - 1}); {N:,} normal games{', ' + str(sum(e[0] for e in early_g.values())) + ' targeted' if early_g else ''}.\n")
+             f"10 cards, {"every card its 99% range hasn't cleared yet" if req.get('tail_method') == 'ci' else "the bottom half of the deck, then the bottom quarter, ..."} (stage {stage}/{TAIL_STAGES - 1}, {len(open_)} suspects); {N:,} normal games{', ' + str(sum(e[0] for e in early_g.values())) + ' targeted' if early_g else ''}.\n")
     if early_g:
         tg, te = sum(e[0] for e in early_g.values()), sum(e[2] for e in early_g.values())
         t.append(f"Targeted games where the card really was among the first 10 cards: {100 * te / max(1, tg):.0f}% of {tg:,}.\n")
