@@ -236,7 +236,7 @@ function parseResult(path, md) {
     for (const [b, i] of d.compare) {
       const A = arms[b], B = arms[i]; const p0 = A.wins / Math.max(1, A.games), p1 = B.wins / Math.max(1, B.games);
       const se = Math.sqrt(p0 * (1 - p0) / Math.max(1, A.games) + p1 * (1 - p1) / Math.max(1, B.games));
-      gaps.push({ label: lab(B) + (d.profile && d.profile !== 'Default' && d.opp_profile !== d.profile ? ` (${d.profile} AI)` : ''), vs: lab(A), diff: 100 * (p1 - p0), ci: 196 * se, base: A.deck, mode: d.mode || 'swap', games: B.games, swap: B.swap, other: B.deck, pool, aswap: A.swap, agames: A.games, natural: (d.mode || '') === 'package' && !B.card });
+      gaps.push({ label: lab(B) + (d.profile && d.profile !== 'Default' && d.opp_profile !== d.profile ? ` (${d.profile} AI)` : ''), vs: lab(A), diff: 100 * (p1 - p0), ci: 196 * se, base: A.deck, mode: d.mode || 'swap', games: B.games, swap: B.swap, other: B.deck, pool, aswap: A.swap, agames: A.games, natural: (d.mode || '') === 'package' && !B.card, pace: d.arms[i].pace, apace: d.arms[b].pace });
     }
   } else {
     for (const m of md.matchAll(/^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*([\d.]+)%\s*\|$/gm)) arms.push({ deck: m[1], card: m[2], games: +m[3], wins: +m[4] });
@@ -347,6 +347,29 @@ function manaBalance(rows, games, curve, only) {
 }
 // Speed curve: share of games the deck has won by the end of each round, against the pool's par (the average
 // opponent's share, cache/par.json). Stalls count as no win on both sides.
+/* Packages: each natural list's win curve (share of games won by each round) against the current list's, from the
+   natural-draws package tests that record it (from Nov 30, 2026). Shows whether a package wins earlier or just later. */
+function pkCurve(rows) {
+  const withP = rows.filter(g => g.natural && g.pace && !g.aswap);
+  if (!withP.length) return '';
+  const base = withP.map(g => g.apace).find(Boolean); if (!base) return '';
+  const R = base.rounds.filter(r => r >= 6 && r <= 14), val = p => R.map(r => p.won[p.rounds.indexOf(r)]);
+  const series = [{ name: 'Current', v: val(base), cur: true }, ...withP.map(g => ({ name: g.label.replace('Package ', '').replace(' (early)', ''), v: val(g.pace) }))];
+  const W = 340, H = 150, pl = 30, pr2 = 26, pt = 8, pb = 22, ymax = Math.max(10, Math.ceil(Math.max(...series.flatMap(s => s.v)) / 5) * 5);
+  const x = i => pl + i * (W - pl - pr2) / (R.length - 1), y = v => pt + (1 - v / ymax) * (H - pt - pb);
+  const ticks = []; for (let v = 0; v <= ymax; v += 5) ticks.push(v);
+  const line = vs => vs.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  return `<div class="sect" style="margin-top:14px">Win curve</div>
+  <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:520px;display:block;margin-top:6px" role="img" aria-label="Share of games won by each round, each list">
+  ${ticks.map(v => `<line x1="${pl}" x2="${W - pr2}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl - 5}" y="${y(v) + 3.5}" text-anchor="end" font-size="10" fill="var(--muted)">${v}%</text>`).join('')}
+  ${R.map((r, i) => i % 2 ? '' : `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--muted)">${i ? '' : 'Round '}${r}</text>`).join('')}
+  ${(() => {   // end labels spread apart so close lines don't print on top of each other
+    const ly = new Map(); let last = -1e9;
+    for (const sr of [...series].sort((a, b) => y(a.v[a.v.length - 1]) - y(b.v[b.v.length - 1]))) { const want = y(sr.v[sr.v.length - 1]) + 3.5; last = Math.max(want, last + 11); ly.set(sr, last); }
+    return series.map(sr => `<path d="${line(sr.v)}" fill="none" stroke="${sr.cur ? 'var(--muted)' : 'var(--accent)'}" stroke-width="${sr.cur ? 1.5 : 2}" ${sr.cur ? 'stroke-dasharray="4 4"' : ''}/>
+    <text x="${x(R.length - 1) + 4}" y="${ly.get(sr)}" font-size="10" fill="${sr.cur ? 'var(--muted)' : 'var(--accent)'}" font-weight="${sr.cur ? 400 : 600}">${sr.cur ? 'now' : esc(sr.name.slice(0, 2))}</text>`).join(''); })()}</svg>
+  <p class="small muted" style="margin:4px 0 0">Share of games won by each round. Dashed (now): the current list; solid: each package, lettered at the right.</p>`;
+}
 function speedCurve(pace, pool, only) {
   if (!pace) return '';
   const R = pace.rounds.filter(r => r >= 6 && r <= 13), me = R.map(r => pace.won[pace.rounds.indexOf(r)]);
@@ -598,6 +621,7 @@ async function drawDeckTests(body, name) {
       <div class="pane" data-pane-body="cur">
       ${sorted.length ? forestSVG(sorted.map(g => ({ ...g, label: g.label + (g.peek ? ' (early)' : '') }))) : `<p class="small muted">No challengers tested against ${esc(cur)} yet.</p>`}
       ${isPkg && pkNames.size ? `<table class="dt pkswaps" style="margin-top:10px"><tbody>${[...pkNames.values()].filter(p => sorted.some(g => g.label.startsWith(p.name))).map(p => `<tr><td colspan="2"><b>${esc(p.name)}</b> <span class="small muted">· ${p.sw.in.length} swap${p.sw.in.length > 1 ? 's' : ''}</span></td></tr>${p.sw.out.map((o, i) => `<tr><td class="small">${esc(o)}</td><td class="small">→ ${esc(p.sw.in[i] || '')}</td></tr>`).join('')}`).join('')}</tbody></table>
+        ${pkCurve(sorted)}
         <p class="small muted" style="margin:6px 0 0">${sorted.some(g => g.natural) ? 'Natural draws: each list\'s overall win rate against the current list. Results that dealt a package card into the opening hand every game are in Details.' : 'Each game dealt one package card into the opening hand (the effect when you open with it).'}</p>` : ''}
       ${(() => {
         // one row per card (its latest result); repeats from earlier tests tucked away
