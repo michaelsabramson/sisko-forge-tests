@@ -9,6 +9,12 @@ RUN=($(jq -r '.arms|to_entries[]|select(.value.cached!=true)|.key' $REQ)); N=${#
 SB=$(jq -r '.seedbase // 7000' $REQ)
 [ $N -eq 0 ] && exit 0
 RES=forge/forge-gui/res; CP="runner-classes:lib/*"
+# "Lite" AI profile for cost studies (a request's "profile": "Lite"): Default with a smaller lookahead budget, 3 lines x 2 samples
+# and 150 ms per decision (700 ms per turn) instead of 5 x 4 and 450 ms (2 s). Written here, so the engine (forge.patch) is unchanged.
+[ -f $RES/ai/Default.ai ] && sed -e 's/^FLAT_MC_MAX_CANDIDATES=.*/FLAT_MC_MAX_CANDIDATES=3/' -e 's/^FLAT_MC_ROLLOUTS_PER_CANDIDATE=.*/FLAT_MC_ROLLOUTS_PER_CANDIDATE=2/' \
+  -e 's/^FLAT_MC_DECISION_BUDGET_MS=.*/FLAT_MC_DECISION_BUDGET_MS=150/' -e 's/^FLAT_MC_TURN_BUDGET_MS=.*/FLAT_MC_TURN_BUDGET_MS=700/' \
+  -e 's/^FLAT_MC_EXTRA_ROUNDS=.*/FLAT_MC_EXTRA_ROUNDS=1/' -e 's/^FLAT_MC_TARGET_VARIANTS=.*/FLAT_MC_TARGET_VARIANTS=1/' \
+  -e 's/^FLAT_MC_EXTRA_CANDIDATES=.*/FLAT_MC_EXTRA_CANDIDATES=1/' $RES/ai/Default.ai > $RES/ai/Lite.ai
 # a deck name resolves to decks/<name>.dck, or decks/ref/<name>.dck for reference decks (power ladder)
 dk() { for n in "$@"; do [ -f "decks/$n.dck" ] && echo "decks/$n.dck" || echo "decks/ref/$n.dck"; done | tr '\n' ' '; }
 OPP=$(dk $(jq -r '(.opponents // ["Atraxa","Prossh","UrDragon","Edgar","Meren"])[]' $REQ))
