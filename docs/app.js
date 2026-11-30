@@ -434,7 +434,9 @@ async function loadLab() {
 }
 const primary = () => S.lab.decks.map(d => d.name);
 const POOLS = () => S.lab.pools || { 3: { label: 'Bracket 3', decks: OPP_DEFAULT } };
-const poolDecks = () => Object.values(POOLS()).flatMap(p => p.decks);
+// retired pools (lab.json "retired": true) only label older results; nothing new can be queued against them
+const ACTIVE_POOLS = () => Object.fromEntries(Object.entries(POOLS()).filter(([, p]) => !p.retired));
+const poolDecks = () => Object.values(ACTIVE_POOLS()).flatMap(p => p.decks);
 const deckBracket = n => S.lab.decks.find(d => d.name === n)?.bracket || 3;
 function poolOf(opps) {
   const o = [...(opps || OPP_DEFAULT)].sort().join('|');
@@ -480,7 +482,7 @@ async function viewHome(v) {
       <div class="row"><button class="primary" id="newDeck">+ New deck</button></div></div>
     <div class="deckgrid" id="dgrid">${prim.map(n => `<a class="dcard" href="#deck/${encodeURIComponent(n)}" data-name="${esc(n)}"><div class="art"></div><div class="body"><div class="res-title">${esc(deckTitle(n))}</div>${/bracket/i.test(deckTitle(n)) ? '' : `<div class="small muted">Bracket ${deckBracket(n)}</div>`}<div class="dmeta small muted"><span class="spin"></span></div></div></a>`).join('')}</div>
     <details class="more"><summary>Test variants and older lists (${others.length})</summary><div class="row" style="margin-top:10px">${others.map(n => `<a class="pill" href="#deck/${encodeURIComponent(n)}/list">${esc(n)}</a>`).join('')}</div></details>
-    <details class="more"><summary>Opponent pools</summary>${Object.entries(POOLS()).map(([b, p]) => `<div style="margin-top:10px"><div class="small"><b>${esc(p.label)}</b></div><div class="row" style="margin-top:6px">${p.decks.map(n => `<a class="pill" href="#deck/${encodeURIComponent(n)}/list">${esc(n)}</a>`).join('')}</div></div>`).join('')}</details>`;
+    <details class="more"><summary>Opponent pools</summary>${Object.entries(ACTIVE_POOLS()).map(([b, p]) => `<div style="margin-top:10px"><div class="small"><b>${esc(p.label)}</b></div><div class="row" style="margin-top:6px">${p.decks.map(n => `<a class="pill" href="#deck/${encodeURIComponent(n)}/list">${esc(n)}</a>`).join('')}</div></div>`).join('')}</details>`;
   $('#newDeck').onclick = () => { location.hash = '#new'; };
   if (!S.results) await loadResults();
   await loadCardMeta();
@@ -579,9 +581,11 @@ async function drawDeckTests(body, name) {
           if (promoted || !sorted.length) return '';
           const best = Math.min(...sorted.map(g => g.ci)); const next = PRECISION.find(([v]) => v < best - 0.05);
           if (!next) return '';
+          const curPool = String(deckBracket(name)), same = pool === curPool;   // a slot tested on a retired pool starts fresh on the current one
           const banked = { [cur]: Math.max(0, ...sorted.filter(g => !engineDate || (g.date || '') >= engineDate).map(g => g.agames || 0)) };
           for (const g of sorted) banked[g.label] = !engineDate || (g.date || '') >= engineDate ? g.games || 0 : 0;
-          return `<a class="btn sm" href="#test/${encodeURIComponent(name)}?out=${encodeURIComponent(cur)}&ins=${encodeURIComponent(sorted.slice(0, 7).map(g => g.label).join('|'))}${sorted.length > 7 ? `&left=${encodeURIComponent(sorted.slice(7).map(g => g.label).join('|'))}` : ''}&prec=${next[0]}&pool=${pool}&banked=${encodeURIComponent(JSON.stringify(banked))}">Increase precision</a>`;
+          if (!same) for (const k in banked) banked[k] = 0;
+          return `<a class="btn sm" href="#test/${encodeURIComponent(name)}?out=${encodeURIComponent(cur)}&ins=${encodeURIComponent(sorted.slice(0, 7).map(g => g.label).join('|'))}${sorted.length > 7 ? `&left=${encodeURIComponent(sorted.slice(7).map(g => g.label).join('|'))}` : ''}&prec=${next[0]}&pool=${curPool}&banked=${encodeURIComponent(JSON.stringify(banked))}">Increase precision</a>`;
         })()}<a class="btn sm" href="#test/${encodeURIComponent(name)}?out=${encodeURIComponent(cur)}&pool=${deckBracket(name)}">Test more here</a>`}</div></div>
       ${h2h.length ? `<div class="seg panes" style="margin-top:12px"><button class="on" data-pane="cur">vs current card</button><button data-pane="cvc">Challengers <span class="muted">${h2h.length}</span></button></div>` : ''}
       <div class="pane" data-pane-body="cur">
@@ -926,8 +930,8 @@ async function drawAudit(body, name) {
   const byDiff = [...spells].sort((x, y) => x.diff - y.diff);
   const outliers = byDiff.filter(c => tier.get(c.card) === 'outlier'), weakest = byDiff.filter(c => tier.get(c.card) !== 'outlier').slice(0, Math.max(3, 8 - outliers.length));
   const toGap = c => ({ label: c.card, diff: c.diff, ci: c.ci, cls: tierCls(tier.get(c.card)) || (c.diff - c.ci > 0 ? 'good' : '') });
-  const weakRow = c => { const tr = tier.get(c.card), cls = tierCls(tr); return `<tr class="clickrow" onclick="location.hash='${esc(testLink({ label: c.card }))}'"><td data-card="${esc(c.card)}">${esc(c.card.split(',')[0])} ${S.forge?.get(c.card) === 'A' ? '<span class="pill warn">AI weak</span>' : ''}</td><td class="r num"><span class="pill ${cls}">${c.diff > 0 ? '+' : ''}${c.diff.toFixed(1)}</span></td><td class="r"><a class="btn sm" href="#test/${encodeURIComponent(name)}?out=${encodeURIComponent(c.card)}&pool=${a.auditPool}">Replace</a></td></tr>`; };
-  const testLink = g => `#test/${encodeURIComponent(name)}?out=${encodeURIComponent(g.label)}&pool=${a.auditPool}`;
+  const weakRow = c => { const tr = tier.get(c.card), cls = tierCls(tr); return `<tr class="clickrow" onclick="location.hash='${esc(testLink({ label: c.card }))}'"><td data-card="${esc(c.card)}">${esc(c.card.split(',')[0])} ${S.forge?.get(c.card) === 'A' ? '<span class="pill warn">AI weak</span>' : ''}</td><td class="r num"><span class="pill ${cls}">${c.diff > 0 ? '+' : ''}${c.diff.toFixed(1)}</span></td><td class="r"><a class="btn sm" href="#test/${encodeURIComponent(name)}?out=${encodeURIComponent(c.card)}&pool=${deckBracket(name)}">Replace</a></td></tr>`; };
+  const testLink = g => `#test/${encodeURIComponent(name)}?out=${encodeURIComponent(g.label)}&pool=${deckBracket(name)}`;
   const N = a.arms[0]?.games || 0;
   h += `<div class="card"><div class="res-head"><div><div class="res-title">Card rank</div>
       <div class="small muted"><span class="pill">vs ${esc(poolName(a.auditPool))}</span> ${N.toLocaleString()} games${a.date ? ' · ' + esc(ago(a.date)) : ''}${(() => { const ed = Object.values(S.hints || {}).map(h => h.since).sort().pop() || ''; return ed && (a.date || '') < ed && !a.peek ? ' · <span class="pill" title="Measured before the latest AI fixes; a fresh ranking will replace it">older engine</span>' : ''; })()}${a.peek ? ' · <span class="pill gold">still running · early read, refreshes every ~20 min</span>' : a.audit.partial ? ' · <span class="pill gold">more games coming</span>' : ''}</div></div></div>
@@ -1060,7 +1064,8 @@ async function viewTest(v) {
   const stk = (() => {
     const B = T.banked, sl = T.slots[0];
     if (!B || T.mode !== 'swap' || T.slots.length !== 1 || B[sl.out] == null) return null;
-    const vers = [sl.out, ...sl.ins]; const have = vers.map(c => B[c] || 0); const add = have.reduce((t, h) => t + Math.max(0, est.n - h), 0);
+    const vers = [sl.out, ...sl.ins]; const have = vers.map(c => B[c] || 0); if (!have.some(Boolean)) return null;
+    const add = have.reduce((t, h) => t + Math.max(0, est.n - h), 0);
     const m = Math.round(add / ((SHARDS + 58) * 4 * GPM) + 12);
     return { m, note: `<p class="small muted" style="margin:6px 0 0">Already played here: ${vers.map((c, i) => `${esc(c.split(',')[0])} ${have[i].toLocaleString()}`).join(' · ')}. Those games are kept, so this adds about ${Math.round(add / 1000)}k new games. Tap × on a card to drop it.${T.left?.length ? ` A test holds 8 versions, so the lowest-scoring ${T.left.length > 1 ? 'challengers were' : 'challenger was'} left out: ${T.left.map(c => esc(c.split(',')[0])).join(', ')}. Swap one in by dropping another.` : ''}</p>` };
   })();
@@ -1102,12 +1107,8 @@ async function viewTest(v) {
         <optgroup label="Other lists">${mine.filter(n => !primary().includes(n)).map(n => `<option ${n === dn ? 'selected' : ''}>${esc(n)}</option>`).join('')}</optgroup></select></label>`).join('')}</div>
       ${T.decks.length < 4 ? '<div><button class="sm" id="addDk">+ Add another deck</button></div>' : ''}
       <p class="small muted">Each deck plays its own games against the same opponent pool and seats, as built, with nothing forced into the opening hand. Works across different commanders too. Small differences between similar lists need more games to show up than a single-card swap.</p>`}
-      ${(() => {   // opponents from an older pool (Increase precision on a slot first tested against it): say so
-        const pk = poolOf(T.opps), cur = String(deckBracket(T.base));
-        return pk !== cur && POOLS()[pk] && POOLS()[cur] ? `<div class="note" style="margin:0 0 10px">These opponents are the ${esc(POOLS()[pk].label.split(' · ').slice(1).join(' · ') || POOLS()[pk].label)}, kept so earlier games can be reused. This deck's Rank uses the ${esc(POOLS()[cur].label.split(' · ')[0])} pool, so results won't line up with it. <a href="#" id="usePool">Use the current pool</a> (starts fresh).</div>` : '';
-      })()}
       <details class="more opp" ${S.oppOpen ? 'open' : ''}><summary>Opponents: <b>${poolOf(T.opps) === 'custom' ? 'custom mix' : 'bracket ' + poolOf(T.opps) + ' pool'}</b> <span class="muted small">· change</span></summary><div class="stack" style="margin-top:10px">
-      <div class="fld"><span>Target bracket</span><div class="seg">${Object.keys(POOLS()).map(b => `<button data-pool="${b}" class="${poolOf(T.opps) === b ? 'on' : ''}">Bracket ${b}</button>`).join('')}${poolOf(T.opps) === 'custom' ? '<button class="on">Custom</button>' : ''}</div>
+      <div class="fld"><span>Target bracket</span><div class="seg">${Object.keys(ACTIVE_POOLS()).map(b => `<button data-pool="${b}" class="${poolOf(T.opps) === b ? 'on' : ''}">Bracket ${b}</button>`).join('')}${poolOf(T.opps) === 'custom' ? '<button class="on">Custom</button>' : ''}</div>
         <div class="small muted" style="margin-top:6px">${esc(POOLS()[poolOf(T.opps)]?.label || 'Custom opponent mix. Results won’t line up with the standard pools.')}</div></div>
       <div class="fld"><span>Opponents (${T.opps.length} selected, each pod draws 3)</span><div class="row">${[...new Set([...(POOLS()[poolOf(T.opps)]?.decks || []), ...T.opps])].map(n => `<label class="chk ${T.opps.includes(n) ? 'on' : ''}"><input type="checkbox" data-opp="${esc(n)}" ${T.opps.includes(n) ? 'checked' : ''}>${esc(n)}</label>`).join('')}
         <select id="addOpp" style="width:auto"><option value="">+ Add a deck…</option>${[...poolDecks(), ...oppList].filter((n, i, A) => A.indexOf(n) === i && !T.opps.includes(n)).map(n => `<option>${esc(n)}</option>`).join('')}</select></div></div>
@@ -1148,7 +1149,6 @@ async function viewTest(v) {
   $$('[data-opp]').forEach(c => c.onchange = () => { const n = c.dataset.opp; T.opps = c.checked ? [...T.opps, n] : T.opps.filter(x => x !== n); T.oppsTouched = true; viewTest(v); });
   $$('[data-pool]').forEach(b => b.onclick = () => { T.opps = [...POOLS()[b.dataset.pool].decks]; T.oppsTouched = true; viewTest(v); });
   $('#addOpp').onchange = e => { if (e.target.value) { T.opps.push(e.target.value); viewTest(v); } };
-  const up = $('#usePool'); if (up) up.onclick = e => { e.preventDefault(); T.opps = [...POOLS()[String(deckBracket(T.base))].decks]; T.oppsTouched = true; T.banked = null; viewTest(v); };
   $('#tmin').onchange = e => { T.precision = +e.target.value; T.precTouched = true; viewTest(v); };
   $('#tname').oninput = e => T.name = e.target.value;
   $('#queueBtn').onclick = () => queueTest(autoName);
@@ -1303,7 +1303,7 @@ async function route() {
     else if (page === 'test') {
       if (r.arg && r.arg !== S.test.base) { S.test.base = r.arg; S.test.slots = [{ out: '', ins: [] }]; }
       if (r.q.get('mode') === 'decks') history.replaceState(null, '', '#test/' + encodeURIComponent(S.test.base));   // head to head was removed: package tests compare variants
-      if (r.q.get('pool') && POOLS()[r.q.get('pool')]) { S.test.opps = [...POOLS()[r.q.get('pool')].decks]; S.test.oppsTouched = true; }
+      if (r.q.get('pool') && ACTIVE_POOLS()[r.q.get('pool')]) { S.test.opps = [...POOLS()[r.q.get('pool')].decks]; S.test.oppsTouched = true; }
       if (r.q.get('out')) {
         S.test.mode = 'swap'; S.test.slots = [{ out: r.q.get('out'), ins: r.q.get('ins') ? r.q.get('ins').split('|').filter(Boolean) : [] }]; S.test.name = '';
         S.test.banked = null;

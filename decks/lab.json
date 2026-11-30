@@ -63,14 +63,15 @@
       ]
     },
     "3a": {
-      "label": "Bracket 3 · previous 5-deck pool (every test until Nov 25, 2026)",
+      "label": "Bracket 3 · previous 5-deck pool (tests until Nov 25, 2026; kept only to show older results)",
       "decks": [
         "Atraxa",
         "Prossh",
         "UrDragon",
         "Edgar",
         "Meren"
-      ]
+      ],
+      "retired": true
     },
     "4": {
       "label": "Bracket 4 · EDHREC average decks of popular high-power commanders (5–10 Game Changers each)",
