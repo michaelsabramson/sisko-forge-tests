@@ -5,6 +5,7 @@ import cache
 PEEK = bool(os.environ.get("PEEK"))
 req = json.load(open('tests/request.json')); arms = req['arms']
 new = [[0, 0] for _ in arms]   # wins, games played in this run
+armpace = [[] for _ in arms]   # natural lists (nothing dealt early): (won, round, stall) per game, for each list's win curve
 stl = [[0, 0] for _ in arms]   # this run: games cut off at the time limit (stalls), clean wins (won with nobody else alive)
 speed = [[0, 0] for _ in arms]   # games, total game milliseconds (per process, so games per process-minute)
 usage_rows = None
@@ -89,6 +90,7 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
             new[i][1] += 1; new[i][0] += won
             pg2 = pace.game(l, me)
             if pg2: stl[i][0] += pg2[2]; stl[i][1] += pg2[0]
+            if pg2 and arms[i]['card'] == '': armpace[i].append(pg2)
             if top is not None and arms[i]['card'] != '@audit':
                 sd = side[i]; sd[1] += 1; sd[2] += won
                 for c in top: e = sd[0].setdefault(c, [0, 0]); e[0] += 1; e[1] += won
@@ -315,9 +317,16 @@ if req.get('mode') == 'audit' and req.get('adaptive') and not req.get('tail_rank
                      + (f"{r['diff']:+.1f} ± {r['diff_ci']:.1f}" if 'diff' in r else "-") + f" | {tailmod.LABEL[r['verdict']]} |")
     if PEEK and plan:
         os.makedirs('plans', exist_ok=True); json.dump(plan, open(pf, 'w'), indent=1)
+# each natural list's win curve: this run's games plus the curve tallies cached with its earlier games
+armpace_t = [None] * len(arms); armpace_sum = [None] * len(arms)
+for i_, a_ in enumerate(arms):
+    if a_['card'] != '' or not (armpace[i_] or a_.get('key')): continue
+    pp = cache.load().get(a_.get('key'), {}).get('pace')
+    armpace_t[i_] = pace.tally(armpace[i_], {"games": pp["games"], "stalls": pp["stalls"], "won": list(pp["won"])} if pp else None)
+    armpace_sum[i_] = pace.summarize(armpace_t[i_])
 data = {"name": req['name'], "title": req.get('title'), "mode": req.get('mode', 'swap'), "run_id": os.environ.get('GITHUB_RUN_ID'),
         "finished": time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
-        "arms": [{"deck": a['deck'], "card": a['card'], "games": res[i][1], "wins": res[i][0],
+        "arms": [{**({"pace": armpace_sum[i]} if armpace_sum[i] else {}), "deck": a['deck'], "card": a['card'], "games": res[i][1], "wins": res[i][0],
                   **({"run_games": new[i][1], "run_stalls": stl[i][0], "run_clean_wins": stl[i][1]} if new[i][1] else {}),
                   "reused": a.get('prior_games', 0), **({"profile": a['profile']} if a.get('profile') else {}), **({"mc": a['mc']} if a.get('mc') else {}), **({"label": a['label']} if a.get('label') else {}),
                   **({"swap": a['swap']} if a.get('swap') else {})} for i, a in enumerate(arms)],
@@ -358,6 +367,7 @@ if not PEEK:
             if audit.get("excl"): e["excl"] = audit["excl"]
             if audit.get("land_tallies"): e["lands"] = audit["land_tallies"]
             if audit.get("pace_tallies"): e["pace"] = audit["pace_tallies"]
+        if a['card'] == '' and armpace_t[i] and armpace_t[i]["games"]: e["pace"] = armpace_t[i]
     # slot tests, head-to-heads and pilots also play each list naturally apart from one forced card: add their opening-card
     # tallies to that list's Rank (same list, opponents, engine and AI settings). The forced card itself is left out
     # (it was in every hand) and its games noted in "excl", so its own comparison only uses games where it was dealt.
