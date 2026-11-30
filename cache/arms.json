@@ -3116,11 +3116,12 @@
  "174d4181d7a3aec04f0b": {
   "card": "Chalice of the Void",
   "deck": "NorinB3__ChaliceOfTheVoid__for__Pandemonium",
-  "games": 1901,
+  "games": 4057,
   "runs": [
-   "smoke_and_meekstone_and_chalice_of_the_void_and_null_rod_and_war_s_toll_for_pand:46464379285"
+   "smoke_and_meekstone_and_chalice_of_the_void_and_null_rod_and_war_s_toll_for_pand:46464379285",
+   "chalice_of_the_void_and_shattering_spree_and_winter_orb_and_silent_arbiter_and_s:46473995338"
   ],
-  "wins": 234
+  "wins": 469.08333333333337
  },
  "179ad0a53818c435c095": {
   "card": "Static Orb",
@@ -3463,11 +3464,12 @@
  "1d421590c373542520ba": {
   "card": "Winter Orb",
   "deck": "NorinB3__WinterOrb__for__Pandemonium",
-  "games": 2132,
+  "games": 3479,
   "runs": [
-   "winter_orb_and_static_orb_and_tangle_wire_and_damping_sphere_and_trinisphere_and:46425309282"
+   "winter_orb_and_static_orb_and_tangle_wire_and_damping_sphere_and_trinisphere_and:46425309282",
+   "chalice_of_the_void_and_shattering_spree_and_winter_orb_and_silent_arbiter_and_s:46473995338"
   ],
-  "wins": 229.25
+  "wins": 379.0
  },
  "1e41d6b32c057908eea4": {
   "card": "",
@@ -3925,294 +3927,295 @@
   "card": "@audit",
   "cards": {
    "Abrade": [
-    91,
-    8
+    315,
+    25
    ],
    "Agate Instigator": [
-    82,
-    14
+    281,
+    45
    ],
    "Arcane Signet": [
-    117,
-    8
+    335,
+    29
    ],
    "Big Score": [
-    103,
-    13
+    329,
+    33
    ],
    "Blasphemous Act": [
-    107,
-    13
+    302,
+    30
    ],
    "Burning Earth": [
-    107,
-    16
+    330,
+    39.25
    ],
    "Chain Reaction": [
-    98,
-    10
+    302,
+    23
    ],
    "Chandra, Torch of Defiance": [
-    89,
-    4
+    285,
+    23
    ],
    "Chaos Warp": [
-    107,
-    11
+    310,
+    22
    ],
    "City on Fire": [
-    76,
-    10
+    287,
+    28
    ],
    "Command Tower": [
-    116,
-    16
+    357,
+    42.25
    ],
    "Court of Embereth": [
-    99,
-    11
+    288,
+    32
    ],
    "Cursed Mirror": [
-    95,
-    10
+    289,
+    28
    ],
    "Deflecting Swat": [
-    98,
-    13
+    327,
+    32.5
    ],
    "Endless Atlas": [
-    100,
-    9
+    309,
+    22
    ],
    "Etali, Primal Storm": [
-    118,
-    8
+    311,
+    28
    ],
    "Fated Firepower": [
-    88,
-    4
+    304,
+    25
    ],
    "Fellwar Stone": [
-    90,
-    10
+    304,
+    28
    ],
    "Fiery Emancipation": [
-    114,
-    9
+    305,
+    27.25
    ],
    "Fire Diamond": [
-    96,
-    7
+    317,
+    31
    ],
    "General Kreat, the Boltbringer": [
-    88,
-    6
+    286,
+    25
    ],
    "Genesis Chamber": [
-    105,
-    7
+    328,
+    27
    ],
    "Glacial Chasm": [
-    109,
-    13
+    327,
+    31
    ],
    "Grab the Prize": [
-    103,
-    10
+    319,
+    33
    ],
    "Impact Tremors": [
-    110,
-    14
+    313,
+    41
    ],
    "Insurrection": [
-    84,
-    9
+    272,
+    27
    ],
    "Jeska's Will": [
-    103,
-    11
+    304,
+    21
    ],
    "Kher Keep": [
-    138,
-    16
+    389,
+    40.25
    ],
    "Legion Warboss": [
-    122,
-    7
+    320,
+    22
    ],
    "Light Up the Stage": [
-    106,
-    8
+    319,
+    25
    ],
    "Lightning Bolt": [
-    100,
-    12
+    301,
+    30
    ],
    "Manabarbs": [
-    87,
-    17
+    327,
+    50.25
    ],
    "Mechanized Warfare": [
-    91,
-    10
+    302,
+    36
    ],
    "Mind Stone": [
-    120,
-    8
+    364,
+    32
    ],
    "Molten Echoes": [
-    103,
-    6
+    322,
+    27.25
    ],
    "Molten Gatekeeper": [
-    87,
-    8
+    290,
+    28.25
    ],
    "Mountain": [
-    1083,
-    113
+    3336,
+    340.5
    ],
    "Ojer Axonil, Deepest Might": [
-    101,
-    13
+    317,
+    41
    ],
    "Outpost Siege": [
-    92,
-    7
+    296,
+    24.25
    ],
    "Panharmonicon": [
-    94,
-    13
+    308,
+    28
    ],
    "Price of Progress": [
-    91,
-    7
+    300,
+    35
    ],
    "Purphoros, God of the Forge": [
-    83,
-    12
+    289,
+    39
    ],
    "Pyroblast": [
-    108,
-    9
+    329,
+    24
    ],
    "Pyrohemia": [
-    94,
-    11
+    303,
+    30.25
    ],
    "Reckless Impulse": [
-    99,
-    9
+    298,
+    24
    ],
    "Red Elemental Blast": [
-    108,
-    9
+    322,
+    30
    ],
    "Reforge the Soul": [
-    103,
-    13
+    319,
+    26
    ],
    "Reliquary Tower": [
-    145,
-    12
+    421,
+    43.25
    ],
    "Roiling Vortex": [
-    107,
-    7
+    318,
+    34
    ],
    "Rose Room Treasurer": [
-    110,
-    6
+    300,
+    23
    ],
    "Slash, Reptile Rampager": [
-    102,
-    11
+    302,
+    30.25
    ],
    "Sokenzan, Crucible of Defiance": [
-    109,
-    7
+    367,
+    29
    ],
    "Sol Ring": [
-    106,
-    16
+    322,
+    53
    ],
    "Solphim, Mayhem Dominus": [
-    108,
-    14
+    309,
+    37
    ],
    "Sulfuric Vortex": [
-    93,
-    11
+    279,
+    38
    ],
    "Terror of the Peaks": [
-    114,
-    10
+    316,
+    33
    ],
    "The One Ring": [
-    78,
-    10
+    281,
+    24
    ],
    "Thought Vessel": [
-    103,
-    13
+    331,
+    40
    ],
    "Tome of Legends": [
-    96,
-    12
+    301,
+    33
    ],
    "Torbran, Thane of Red Fell": [
-    105,
-    9
+    317,
+    30
    ],
    "Twinflame Tyrant": [
-    102,
-    14
+    300,
+    40
    ],
    "Unexpected Windfall": [
-    83,
-    5
+    280,
+    24
    ],
    "Untimely Malfunction": [
-    91,
-    8
+    295,
+    20
    ],
    "Vandalblast": [
-    97,
-    15
+    289,
+    34
    ],
    "War Room": [
-    132,
-    10
+    410,
+    31
    ],
    "Warstorm Surge": [
-    106,
-    7
+    308,
+    27
    ],
    "Weftstalker Ardent": [
-    104,
-    11
+    315,
+    33
    ],
    "Wheel of Fortune": [
-    100,
-    11
+    290,
+    30
    ],
    "Witty Roastmaster": [
-    105,
-    19
+    306,
+    41
    ]
   },
   "deck": "NorinB3__SilentArbiter__for__Pandemonium",
   "excl": {
    "Silent Arbiter": [
-    1085,
-    113
+    3345,
+    340.5
    ]
   },
-  "games": 1085,
+  "games": 3345,
   "runs": [
-   "silent_arbiter_for_pandemonium:46460677582:side"
+   "silent_arbiter_for_pandemonium:46460677582:side",
+   "chalice_of_the_void_and_shattering_spree_and_winter_orb_and_silent_arbiter_and_s:46473995338:side"
   ],
-  "wins": 113
+  "wins": 340.5
  },
  "21e281e5de1eb92e86e9": {
   "card": "",
@@ -4255,294 +4258,295 @@
   "card": "@audit",
   "cards": {
    "Abrade": [
-    204,
-    14
+    335,
+    22.333333333333336
    ],
    "Agate Instigator": [
-    203,
-    26
+    352,
+    43.25
    ],
    "Arcane Signet": [
-    161,
-    15
+    310,
+    29
    ],
    "Big Score": [
-    182,
-    16
+    336,
+    31.25
    ],
    "Blasphemous Act": [
-    151,
-    13
+    306,
+    23.583333333333336
    ],
    "Burning Earth": [
-    185,
-    26
+    329,
+    40
    ],
    "Chain Reaction": [
-    150,
-    14
+    291,
+    31
    ],
    "Chandra, Torch of Defiance": [
-    183,
-    14
-   ],
-   "Chaos Warp": [
-    171,
-    17
-   ],
-   "City on Fire": [
-    185,
-    19
-   ],
-   "Command Tower": [
-    211,
-    20
-   ],
-   "Court of Embereth": [
-    156,
-    19
-   ],
-   "Cursed Mirror": [
-    191,
-    14
-   ],
-   "Deflecting Swat": [
-    167,
-    13
-   ],
-   "Endless Atlas": [
-    175,
-    11
-   ],
-   "Etali, Primal Storm": [
-    176,
-    21
-   ],
-   "Fated Firepower": [
-    187,
-    14
-   ],
-   "Fellwar Stone": [
-    160,
-    14
-   ],
-   "Fiery Emancipation": [
-    151,
-    12
-   ],
-   "Fire Diamond": [
-    229,
-    28
-   ],
-   "General Kreat, the Boltbringer": [
-    174,
-    24
-   ],
-   "Genesis Chamber": [
-    170,
-    14.25
-   ],
-   "Glacial Chasm": [
-    153,
-    12
-   ],
-   "Grab the Prize": [
-    182,
-    16
-   ],
-   "Impact Tremors": [
-    181,
-    30
-   ],
-   "Insurrection": [
-    166,
-    18
-   ],
-   "Jeska's Will": [
-    185,
-    12
-   ],
-   "Kher Keep": [
-    232,
-    19
-   ],
-   "Legion Warboss": [
-    180,
-    19
-   ],
-   "Light Up the Stage": [
-    171,
-    17.25
-   ],
-   "Lightning Bolt": [
-    171,
-    15
-   ],
-   "Manabarbs": [
-    181,
-    14
-   ],
-   "Mechanized Warfare": [
-    184,
-    16
-   ],
-   "Mind Stone": [
-    197,
-    21
-   ],
-   "Molten Echoes": [
-    166,
-    11
-   ],
-   "Molten Gatekeeper": [
-    178,
-    15
-   ],
-   "Mountain": [
-    1918,
-    192.25
-   ],
-   "Ojer Axonil, Deepest Might": [
-    160,
-    25
-   ],
-   "Outpost Siege": [
-    184,
-    13.25
-   ],
-   "Panharmonicon": [
-    180,
-    17
-   ],
-   "Price of Progress": [
-    180,
-    14
-   ],
-   "Purphoros, God of the Forge": [
-    163,
-    24
-   ],
-   "Pyroblast": [
-    152,
-    19
-   ],
-   "Pyrohemia": [
-    169,
-    16
-   ],
-   "Reckless Impulse": [
-    169,
-    11
-   ],
-   "Red Elemental Blast": [
-    152,
-    15
-   ],
-   "Reforge the Soul": [
-    165,
-    16
-   ],
-   "Reliquary Tower": [
-    248,
-    30
-   ],
-   "Roiling Vortex": [
-    189,
-    14
-   ],
-   "Rose Room Treasurer": [
-    211,
-    22
-   ],
-   "Slash, Reptile Rampager": [
-    187,
-    25.25
-   ],
-   "Sokenzan, Crucible of Defiance": [
-    220,
-    25
-   ],
-   "Sol Ring": [
-    198,
-    14
-   ],
-   "Solphim, Mayhem Dominus": [
-    188,
-    18
-   ],
-   "Sulfuric Vortex": [
-    178,
-    26
-   ],
-   "Terror of the Peaks": [
-    177,
-    18
-   ],
-   "The One Ring": [
-    171,
-    17
-   ],
-   "Thought Vessel": [
-    198,
-    24
-   ],
-   "Tome of Legends": [
-    185,
-    13
-   ],
-   "Torbran, Thane of Red Fell": [
-    148,
-    19
-   ],
-   "Twinflame Tyrant": [
-    190,
-    22
-   ],
-   "Unexpected Windfall": [
-    167,
-    9
-   ],
-   "Untimely Malfunction": [
-    180,
-    11
-   ],
-   "Vandalblast": [
-    196,
-    19
-   ],
-   "War Room": [
-    202,
-    23.25
-   ],
-   "Warstorm Surge": [
-    185,
-    14
-   ],
-   "Weftstalker Ardent": [
-    181,
-    18
-   ],
-   "Wheel of Fortune": [
-    205,
+    320,
     27
    ],
+   "Chaos Warp": [
+    319,
+    24
+   ],
+   "City on Fire": [
+    332,
+    38.75
+   ],
+   "Command Tower": [
+    400,
+    43
+   ],
+   "Court of Embereth": [
+    308,
+    35.5
+   ],
+   "Cursed Mirror": [
+    319,
+    32.25
+   ],
+   "Deflecting Swat": [
+    323,
+    27
+   ],
+   "Endless Atlas": [
+    305,
+    19
+   ],
+   "Etali, Primal Storm": [
+    315,
+    39
+   ],
+   "Fated Firepower": [
+    326,
+    26.25
+   ],
+   "Fellwar Stone": [
+    292,
+    24
+   ],
+   "Fiery Emancipation": [
+    260,
+    25
+   ],
+   "Fire Diamond": [
+    402,
+    48.5
+   ],
+   "General Kreat, the Boltbringer": [
+    309,
+    43
+   ],
+   "Genesis Chamber": [
+    330,
+    32.583333333333336
+   ],
+   "Glacial Chasm": [
+    307,
+    30.666666666666664
+   ],
+   "Grab the Prize": [
+    326,
+    25.25
+   ],
+   "Impact Tremors": [
+    331,
+    45.33333333333333
+   ],
+   "Insurrection": [
+    282,
+    25
+   ],
+   "Jeska's Will": [
+    322,
+    20
+   ],
+   "Kher Keep": [
+    433,
+    40.583333333333336
+   ],
+   "Legion Warboss": [
+    317,
+    33
+   ],
+   "Light Up the Stage": [
+    303,
+    25.25
+   ],
+   "Lightning Bolt": [
+    311,
+    32.333333333333336
+   ],
+   "Manabarbs": [
+    324,
+    32
+   ],
+   "Mechanized Warfare": [
+    328,
+    34
+   ],
+   "Mind Stone": [
+    345,
+    34
+   ],
+   "Molten Echoes": [
+    326,
+    22
+   ],
+   "Molten Gatekeeper": [
+    334,
+    31.333333333333336
+   ],
+   "Mountain": [
+    3477,
+    351.9166666666667
+   ],
+   "Ojer Axonil, Deepest Might": [
+    290,
+    41
+   ],
+   "Outpost Siege": [
+    328,
+    23.25
+   ],
+   "Panharmonicon": [
+    330,
+    33
+   ],
+   "Price of Progress": [
+    314,
+    26.333333333333332
+   ],
+   "Purphoros, God of the Forge": [
+    290,
+    42.25
+   ],
+   "Pyroblast": [
+    284,
+    30
+   ],
+   "Pyrohemia": [
+    316,
+    34.83333333333333
+   ],
+   "Reckless Impulse": [
+    323,
+    24.25
+   ],
+   "Red Elemental Blast": [
+    313,
+    26.25
+   ],
+   "Reforge the Soul": [
+    306,
+    24.583333333333332
+   ],
+   "Reliquary Tower": [
+    440,
+    47.66666666666667
+   ],
+   "Roiling Vortex": [
+    317,
+    31.5
+   ],
+   "Rose Room Treasurer": [
+    366,
+    41
+   ],
+   "Slash, Reptile Rampager": [
+    313,
+    39.25
+   ],
+   "Sokenzan, Crucible of Defiance": [
+    405,
+    51
+   ],
+   "Sol Ring": [
+    352,
+    33.25
+   ],
+   "Solphim, Mayhem Dominus": [
+    350,
+    31
+   ],
+   "Sulfuric Vortex": [
+    322,
+    44.583333333333336
+   ],
+   "Terror of the Peaks": [
+    312,
+    32
+   ],
+   "The One Ring": [
+    300,
+    26
+   ],
+   "Thought Vessel": [
+    356,
+    42
+   ],
+   "Tome of Legends": [
+    358,
+    30
+   ],
+   "Torbran, Thane of Red Fell": [
+    291,
+    29
+   ],
+   "Twinflame Tyrant": [
+    321,
+    38
+   ],
+   "Unexpected Windfall": [
+    314,
+    17
+   ],
+   "Untimely Malfunction": [
+    315,
+    25
+   ],
+   "Vandalblast": [
+    359,
+    31
+   ],
+   "War Room": [
+    391,
+    41.5
+   ],
+   "Warstorm Surge": [
+    321,
+    23
+   ],
+   "Weftstalker Ardent": [
+    340,
+    36
+   ],
+   "Wheel of Fortune": [
+    341,
+    38
+   ],
    "Witty Roastmaster": [
-    171,
-    16
+    319,
+    40.33333333333333
    ]
   },
   "deck": "NorinB3__Smoke__for__Pandemonium",
   "excl": {
    "Smoke": [
-    1920,
-    192.25
+    3483,
+    351.9166666666667
    ]
   },
-  "games": 1920,
+  "games": 3483,
   "runs": [
-   "smoke_and_meekstone_and_chalice_of_the_void_and_null_rod_and_war_s_toll_for_pand:46464379285:side"
+   "smoke_and_meekstone_and_chalice_of_the_void_and_null_rod_and_war_s_toll_for_pand:46464379285:side",
+   "chalice_of_the_void_and_shattering_spree_and_winter_orb_and_silent_arbiter_and_s:46473995338:side"
   ],
-  "wins": 192.25
+  "wins": 351.9166666666667
  },
  "2527ccf8838f548741b7": {
   "card": "",
@@ -5333,6 +5337,15 @@
    "winter_orb_and_static_orb_and_tangle_wire_and_damping_sphere_and_trinisphere_and:46425309282:side"
   ],
   "wins": 219.75
+ },
+ "31a1a1b1a51fa13eef9e": {
+  "card": "Shattering Spree",
+  "deck": "NorinB3__ShatteringSpree__for__Pandemonium",
+  "games": 5390,
+  "runs": [
+   "chalice_of_the_void_and_shattering_spree_and_winter_orb_and_silent_arbiter_and_s:46473995338"
+  ],
+  "wins": 524.3333333333334
  },
  "31fc22c41e1052294722": {
   "card": "",
@@ -8303,303 +8316,305 @@
   "card": "@audit",
   "cards": {
    "Abrade": [
-    189,
-    29
+    300,
+    44
    ],
    "Agate Instigator": [
-    201,
-    29.5
+    321,
+    47.75
    ],
    "Arcane Signet": [
-    207,
-    24
+    351,
+    42
    ],
    "Big Score": [
-    182,
-    18.5
+    317,
+    37.5
    ],
    "Blasphemous Act": [
-    212,
-    18.25
+    335,
+    31.25
    ],
    "Burning Earth": [
-    191,
-    18
-   ],
-   "Chain Reaction": [
-    185,
-    17.5
-   ],
-   "Chandra, Torch of Defiance": [
-    197,
-    20.5
-   ],
-   "Chaos Warp": [
-    196,
-    19
-   ],
-   "City on Fire": [
-    183,
-    12
-   ],
-   "Command Tower": [
-    242,
-    23
-   ],
-   "Court of Embereth": [
-    185,
-    28
-   ],
-   "Cursed Mirror": [
-    207,
-    15
-   ],
-   "Deflecting Swat": [
-    225,
-    19
-   ],
-   "Endless Atlas": [
-    212,
-    14
-   ],
-   "Etali, Primal Storm": [
-    203,
-    25
-   ],
-   "Fated Firepower": [
-    197,
-    26
-   ],
-   "Fellwar Stone": [
-    201,
-    23
-   ],
-   "Fiery Emancipation": [
-    196,
-    22
-   ],
-   "Fire Diamond": [
-    190,
-    21
-   ],
-   "General Kreat, the Boltbringer": [
-    178,
-    17
-   ],
-   "Genesis Chamber": [
-    189,
-    16
-   ],
-   "Glacial Chasm": [
-    212,
-    14.5
-   ],
-   "Grab the Prize": [
-    192,
-    20.5
-   ],
-   "Impact Tremors": [
-    191,
-    14
-   ],
-   "Insurrection": [
-    222,
-    29
-   ],
-   "Jeska's Will": [
-    188,
-    18
-   ],
-   "Kher Keep": [
-    282,
-    33
-   ],
-   "Legion Warboss": [
-    200,
-    26.5
-   ],
-   "Light Up the Stage": [
-    184,
-    13
-   ],
-   "Lightning Bolt": [
-    198,
-    21
-   ],
-   "Manabarbs": [
-    182,
-    23
-   ],
-   "Mechanized Warfare": [
-    188,
-    23
-   ],
-   "Mind Stone": [
-    223,
-    29
-   ],
-   "Molten Echoes": [
-    176,
-    17.25
-   ],
-   "Molten Gatekeeper": [
-    170,
-    16
-   ],
-   "Mountain": [
-    2123,
-    229.25
-   ],
-   "Ojer Axonil, Deepest Might": [
-    196,
-    23
-   ],
-   "Outpost Siege": [
-    214,
-    17
-   ],
-   "Panharmonicon": [
-    203,
-    21
-   ],
-   "Price of Progress": [
-    201,
-    22.25
-   ],
-   "Purphoros, God of the Forge": [
-    206,
-    29
-   ],
-   "Pyroblast": [
-    197,
-    20
-   ],
-   "Pyrohemia": [
-    207,
-    20
-   ],
-   "Reckless Impulse": [
-    193,
-    24
-   ],
-   "Red Elemental Blast": [
-    179,
-    20
-   ],
-   "Reforge the Soul": [
-    215,
-    20.25
-   ],
-   "Reliquary Tower": [
-    257,
-    21
-   ],
-   "Roiling Vortex": [
-    201,
-    15
-   ],
-   "Rose Room Treasurer": [
-    203,
-    11
-   ],
-   "Slash, Reptile Rampager": [
-    194,
-    25
-   ],
-   "Sokenzan, Crucible of Defiance": [
-    260,
-    33
-   ],
-   "Sol Ring": [
-    209,
-    51
-   ],
-   "Solphim, Mayhem Dominus": [
-    193,
-    25
-   ],
-   "Sulfuric Vortex": [
-    220,
-    26.25
-   ],
-   "Terror of the Peaks": [
-    186,
-    24
-   ],
-   "The One Ring": [
-    182,
-    21
-   ],
-   "Thought Vessel": [
-    219,
-    22
-   ],
-   "Tome of Legends": [
-    204,
-    16.5
-   ],
-   "Torbran, Thane of Red Fell": [
-    196,
-    26.25
-   ],
-   "Twinflame Tyrant": [
-    186,
-    23
-   ],
-   "Unexpected Windfall": [
-    190,
-    19
-   ],
-   "Untimely Malfunction": [
-    188,
-    12.5
-   ],
-   "Vandalblast": [
-    173,
-    19
-   ],
-   "War Room": [
-    253,
-    25
-   ],
-   "Warstorm Surge": [
-    192,
-    15
-   ],
-   "Weftstalker Ardent": [
-    209,
+    326,
     32
    ],
+   "Chain Reaction": [
+    315,
+    30.75
+   ],
+   "Chandra, Torch of Defiance": [
+    318,
+    32.75
+   ],
+   "Chaos Warp": [
+    321,
+    30
+   ],
+   "City on Fire": [
+    306,
+    25.25
+   ],
+   "Command Tower": [
+    387,
+    39
+   ],
+   "Court of Embereth": [
+    323,
+    39
+   ],
+   "Cursed Mirror": [
+    313,
+    27
+   ],
+   "Deflecting Swat": [
+    358,
+    37
+   ],
+   "Endless Atlas": [
+    315,
+    27
+   ],
+   "Etali, Primal Storm": [
+    336,
+    37.25
+   ],
+   "Fated Firepower": [
+    336,
+    39
+   ],
+   "Fellwar Stone": [
+    332,
+    45
+   ],
+   "Fiery Emancipation": [
+    333,
+    33
+   ],
+   "Fire Diamond": [
+    323,
+    33
+   ],
+   "General Kreat, the Boltbringer": [
+    304,
+    33
+   ],
+   "Genesis Chamber": [
+    306,
+    26
+   ],
+   "Glacial Chasm": [
+    362,
+    22.75
+   ],
+   "Grab the Prize": [
+    317,
+    33.5
+   ],
+   "Impact Tremors": [
+    318,
+    26
+   ],
+   "Insurrection": [
+    342,
+    37.25
+   ],
+   "Jeska's Will": [
+    308,
+    35
+   ],
+   "Kher Keep": [
+    425,
+    49.25
+   ],
+   "Legion Warboss": [
+    333,
+    43.75
+   ],
+   "Light Up the Stage": [
+    318,
+    22
+   ],
+   "Lightning Bolt": [
+    339,
+    32
+   ],
+   "Manabarbs": [
+    302,
+    46
+   ],
+   "Mechanized Warfare": [
+    321,
+    34
+   ],
+   "Mind Stone": [
+    354,
+    45.25
+   ],
+   "Molten Echoes": [
+    300,
+    29.5
+   ],
+   "Molten Gatekeeper": [
+    288,
+    31
+   ],
+   "Mountain": [
+    3469,
+    378.0
+   ],
+   "Ojer Axonil, Deepest Might": [
+    327,
+    44
+   ],
+   "Outpost Siege": [
+    350,
+    28
+   ],
+   "Panharmonicon": [
+    329,
+    34
+   ],
+   "Price of Progress": [
+    314,
+    33.25
+   ],
+   "Purphoros, God of the Forge": [
+    329,
+    49
+   ],
+   "Pyroblast": [
+    318,
+    27
+   ],
+   "Pyrohemia": [
+    337,
+    36
+   ],
+   "Reckless Impulse": [
+    310,
+    38
+   ],
+   "Red Elemental Blast": [
+    302,
+    32
+   ],
+   "Reforge the Soul": [
+    333,
+    34.5
+   ],
+   "Reliquary Tower": [
+    408,
+    36
+   ],
+   "Roiling Vortex": [
+    323,
+    25
+   ],
+   "Rose Room Treasurer": [
+    321,
+    26.25
+   ],
+   "Slash, Reptile Rampager": [
+    331,
+    43
+   ],
+   "Sokenzan, Crucible of Defiance": [
+    407,
+    51.75
+   ],
+   "Sol Ring": [
+    342,
+    71
+   ],
+   "Solphim, Mayhem Dominus": [
+    316,
+    37
+   ],
+   "Sulfuric Vortex": [
+    355,
+    45.25
+   ],
+   "Terror of the Peaks": [
+    305,
+    37
+   ],
+   "The One Ring": [
+    299,
+    34
+   ],
+   "Thought Vessel": [
+    381,
+    41.25
+   ],
+   "Tome of Legends": [
+    303,
+    23.5
+   ],
+   "Torbran, Thane of Red Fell": [
+    290,
+    33.25
+   ],
+   "Twinflame Tyrant": [
+    308,
+    37
+   ],
+   "Unexpected Windfall": [
+    321,
+    33
+   ],
+   "Untimely Malfunction": [
+    292,
+    18.5
+   ],
+   "Vandalblast": [
+    292,
+    29
+   ],
+   "War Room": [
+    395,
+    38
+   ],
+   "Warstorm Surge": [
+    311,
+    23
+   ],
+   "Weftstalker Ardent": [
+    337,
+    43
+   ],
    "Wheel of Fortune": [
-    217,
-    13.25
+    348,
+    23.5
    ],
    "Witty Roastmaster": [
-    194,
-    30
+    325,
+    50
    ]
   },
   "deck": "NorinB3__WinterOrb__for__Pandemonium",
   "excl": {
    "Winter Orb": [
-    2132,
-    229.25
+    3479,
+    379.0
    ]
   },
-  "games": 2132,
+  "games": 3479,
   "runs": [
-   "winter_orb_and_static_orb_and_tangle_wire_and_damping_sphere_and_trinisphere_and:46425309282:side"
+   "winter_orb_and_static_orb_and_tangle_wire_and_damping_sphere_and_trinisphere_and:46425309282:side",
+   "chalice_of_the_void_and_shattering_spree_and_winter_orb_and_silent_arbiter_and_s:46473995338:side"
   ],
-  "wins": 229.25
+  "wins": 379.0
  },
  "49d6b6c92fa5d8481562": {
   "card": "God-Pharaoh's Statue",
   "deck": "NorinB3__GodPharaohsStatue__for__Pandemonium",
-  "games": 2148,
+  "games": 3090,
   "runs": [
-   "winter_orb_and_static_orb_and_tangle_wire_and_damping_sphere_and_trinisphere_and:46425309282"
+   "winter_orb_and_static_orb_and_tangle_wire_and_damping_sphere_and_trinisphere_and:46425309282",
+   "chalice_of_the_void_and_shattering_spree_and_winter_orb_and_silent_arbiter_and_s:46473995338"
   ],
-  "wins": 200.33333333333334
+  "wins": 288.33333333333337
  },
  "4a48360fa94c29e3ad7c": {
   "card": "",
@@ -9111,11 +9126,12 @@
  "4e14e5b8c69d05a988f0": {
   "card": "Silent Arbiter",
   "deck": "NorinB3__SilentArbiter__for__Pandemonium",
-  "games": 1085,
+  "games": 3345,
   "runs": [
-   "silent_arbiter_for_pandemonium:46460677582"
+   "silent_arbiter_for_pandemonium:46460677582",
+   "chalice_of_the_void_and_shattering_spree_and_winter_orb_and_silent_arbiter_and_s:46473995338"
   ],
-  "wins": 113
+  "wins": 340.5
  },
  "4e497ac4b88d3239e29a": {
   "card": "Assassin's Trophy",
@@ -20280,11 +20296,12 @@
  "a72d3c0e877c52951b62": {
   "card": "Damping Sphere",
   "deck": "NorinB3__DampingSphere__for__Pandemonium",
-  "games": 2362,
+  "games": 3066,
   "runs": [
-   "winter_orb_and_static_orb_and_tangle_wire_and_damping_sphere_and_trinisphere_and:46425309282"
+   "winter_orb_and_static_orb_and_tangle_wire_and_damping_sphere_and_trinisphere_and:46425309282",
+   "chalice_of_the_void_and_shattering_spree_and_winter_orb_and_silent_arbiter_and_s:46473995338"
   ],
-  "wins": 222.58333333333334
+  "wins": 279.83333333333337
  },
  "a8096aa137823ed14984": {
   "card": "@audit",
@@ -22105,294 +22122,295 @@
   "card": "@audit",
   "cards": {
    "Abrade": [
-    168,
-    16
+    373,
+    42.25
    ],
    "Agate Instigator": [
-    150,
-    16
+    340,
+    36.25
    ],
    "Arcane Signet": [
-    194,
-    23
+    391,
+    46
    ],
    "Big Score": [
-    187,
-    17
+    375,
+    29.25
    ],
    "Blasphemous Act": [
-    156,
-    13
+    368,
+    32.25
    ],
    "Burning Earth": [
-    159,
-    22
+    370,
+    39
    ],
    "Chain Reaction": [
-    180,
-    17
+    402,
+    34.25
    ],
    "Chandra, Torch of Defiance": [
-    179,
-    11
+    381,
+    37
    ],
    "Chaos Warp": [
-    183,
-    19
+    393,
+    44.0
    ],
    "City on Fire": [
-    175,
-    20
+    364,
+    41
    ],
    "Command Tower": [
-    227,
-    33
+    443,
+    50
    ],
    "Court of Embereth": [
-    188,
-    35
+    399,
+    53.5
    ],
    "Cursed Mirror": [
-    198,
-    29
+    409,
+    43.25
    ],
    "Deflecting Swat": [
-    180,
-    19
+    374,
+    34.25
    ],
    "Endless Atlas": [
-    187,
-    27
+    378,
+    42
    ],
    "Etali, Primal Storm": [
-    211,
-    28
+    399,
+    40.25
    ],
    "Fated Firepower": [
-    159,
-    20
+    356,
+    33.25
    ],
    "Fellwar Stone": [
-    168,
-    22
+    351,
+    36.25
    ],
    "Fiery Emancipation": [
-    167,
-    18
+    374,
+    42.75
    ],
    "Fire Diamond": [
-    188,
-    24
+    390,
+    42
    ],
    "General Kreat, the Boltbringer": [
-    187,
-    27
+    396,
+    51
    ],
    "Genesis Chamber": [
-    172,
-    16
-   ],
-   "Glacial Chasm": [
-    173,
-    22
-   ],
-   "Grab the Prize": [
-    184,
-    16
-   ],
-   "Impact Tremors": [
-    186,
-    31
-   ],
-   "Insurrection": [
-    161,
-    18
-   ],
-   "Jeska's Will": [
-    166,
-    20
-   ],
-   "Kher Keep": [
-    226,
+    345,
     33
    ],
+   "Glacial Chasm": [
+    379,
+    44.08333333333333
+   ],
+   "Grab the Prize": [
+    380,
+    41
+   ],
+   "Impact Tremors": [
+    385,
+    52
+   ],
+   "Insurrection": [
+    358,
+    25
+   ],
+   "Jeska's Will": [
+    339,
+    37.25
+   ],
+   "Kher Keep": [
+    469,
+    68.5
+   ],
    "Legion Warboss": [
-    196,
-    29
+    395,
+    51.25
    ],
    "Light Up the Stage": [
-    175,
-    20
+    373,
+    32.833333333333336
    ],
    "Lightning Bolt": [
-    160,
-    20
+    354,
+    40
    ],
    "Manabarbs": [
-    180,
-    31
+    382,
+    67
    ],
    "Mechanized Warfare": [
-    174,
-    26
+    360,
+    43
    ],
    "Mind Stone": [
-    212,
-    26
+    421,
+    45
    ],
    "Molten Echoes": [
-    182,
-    16
+    389,
+    32
    ],
    "Molten Gatekeeper": [
-    167,
-    28
+    377,
+    52
    ],
    "Mountain": [
-    1895,
-    234
+    4043,
+    469.08333333333337
    ],
    "Ojer Axonil, Deepest Might": [
-    183,
-    36
+    396,
+    69.5
    ],
    "Outpost Siege": [
-    138,
-    5
+    347,
+    29
    ],
    "Panharmonicon": [
-    168,
-    16
+    388,
+    32
    ],
    "Price of Progress": [
-    179,
-    19
+    366,
+    46.25
    ],
    "Purphoros, God of the Forge": [
-    161,
-    25
+    360,
+    58
    ],
    "Pyroblast": [
-    173,
-    20
+    384,
+    42.33333333333333
    ],
    "Pyrohemia": [
-    149,
-    25
+    321,
+    38
    ],
    "Reckless Impulse": [
-    177,
-    18
+    393,
+    52.25
    ],
    "Red Elemental Blast": [
-    191,
-    20
+    356,
+    36
    ],
    "Reforge the Soul": [
-    174,
-    11
+    363,
+    33
    ],
    "Reliquary Tower": [
-    244,
-    28
+    490,
+    48
    ],
    "Roiling Vortex": [
-    172,
-    14
+    379,
+    40.25
    ],
    "Rose Room Treasurer": [
-    183,
-    25
+    379,
+    50
    ],
    "Slash, Reptile Rampager": [
-    162,
-    23
+    346,
+    50
    ],
    "Sokenzan, Crucible of Defiance": [
-    234,
-    28
+    459,
+    53.5
    ],
    "Sol Ring": [
-    192,
-    26
+    392,
+    57
    ],
    "Solphim, Mayhem Dominus": [
-    168,
-    20
+    355,
+    36
    ],
    "Sulfuric Vortex": [
-    186,
-    26
+    396,
+    48
    ],
    "Terror of the Peaks": [
-    172,
-    20
+    377,
+    38
    ],
    "The One Ring": [
-    166,
-    14
+    349,
+    35.5
    ],
    "Thought Vessel": [
-    198,
-    23
+    458,
+    50.25
    ],
    "Tome of Legends": [
-    176,
-    25
+    397,
+    54
    ],
    "Torbran, Thane of Red Fell": [
-    155,
-    25
+    357,
+    52
    ],
    "Twinflame Tyrant": [
-    170,
-    26
+    382,
+    56.33333333333333
    ],
    "Unexpected Windfall": [
-    160,
-    13
+    379,
+    36.25
    ],
    "Untimely Malfunction": [
-    168,
-    16
+    343,
+    29
    ],
    "Vandalblast": [
-    193,
-    16
+    396,
+    42.33333333333333
    ],
    "War Room": [
-    212,
-    23
+    467,
+    52.25
    ],
    "Warstorm Surge": [
-    178,
-    16
+    390,
+    28
    ],
    "Weftstalker Ardent": [
-    194,
-    24
+    375,
+    48.33333333333333
    ],
    "Wheel of Fortune": [
-    164,
-    20
+    339,
+    28.333333333333336
    ],
    "Witty Roastmaster": [
-    167,
-    22
+    375,
+    56
    ]
   },
   "deck": "NorinB3__ChaliceOfTheVoid__for__Pandemonium",
   "excl": {
    "Chalice of the Void": [
-    1901,
-    234
+    4057,
+    469.08333333333337
    ]
   },
-  "games": 1901,
+  "games": 4057,
   "runs": [
-   "smoke_and_meekstone_and_chalice_of_the_void_and_null_rod_and_war_s_toll_for_pand:46464379285:side"
+   "smoke_and_meekstone_and_chalice_of_the_void_and_null_rod_and_war_s_toll_for_pand:46464379285:side",
+   "chalice_of_the_void_and_shattering_spree_and_winter_orb_and_silent_arbiter_and_s:46473995338:side"
   ],
-  "wins": 234
+  "wins": 469.08333333333337
  },
  "bf704e5f40f0da8e81e2": {
   "card": "@audit",
@@ -23587,11 +23605,12 @@
  "ca1f669f27c3e1a8cab1": {
   "card": "Smoke",
   "deck": "NorinB3__Smoke__for__Pandemonium",
-  "games": 1920,
+  "games": 3483,
   "runs": [
-   "smoke_and_meekstone_and_chalice_of_the_void_and_null_rod_and_war_s_toll_for_pand:46464379285"
+   "smoke_and_meekstone_and_chalice_of_the_void_and_null_rod_and_war_s_toll_for_pand:46464379285",
+   "chalice_of_the_void_and_shattering_spree_and_winter_orb_and_silent_arbiter_and_s:46473995338"
   ],
-  "wins": 192.25
+  "wins": 351.9166666666667
  },
  "cbaee386ea21bc6ebd01": {
   "card": "Fiery Islet",
@@ -23994,298 +24013,592 @@
   ],
   "wins": 2018
  },
+ "cefbe233bf817df51fa3": {
+  "card": "@audit",
+  "cards": {
+   "Abrade": [
+    444,
+    42
+   ],
+   "Agate Instigator": [
+    510,
+    69.33333333333333
+   ],
+   "Arcane Signet": [
+    551,
+    39
+   ],
+   "Big Score": [
+    489,
+    40
+   ],
+   "Blasphemous Act": [
+    481,
+    46
+   ],
+   "Burning Earth": [
+    500,
+    53
+   ],
+   "Chain Reaction": [
+    466,
+    42
+   ],
+   "Chandra, Torch of Defiance": [
+    487,
+    43
+   ],
+   "Chaos Warp": [
+    512,
+    39
+   ],
+   "City on Fire": [
+    516,
+    49
+   ],
+   "Command Tower": [
+    595,
+    59
+   ],
+   "Court of Embereth": [
+    485,
+    46
+   ],
+   "Cursed Mirror": [
+    520,
+    40
+   ],
+   "Deflecting Swat": [
+    462,
+    34
+   ],
+   "Endless Atlas": [
+    501,
+    45
+   ],
+   "Etali, Primal Storm": [
+    499,
+    59
+   ],
+   "Fated Firepower": [
+    489,
+    37.333333333333336
+   ],
+   "Fellwar Stone": [
+    483,
+    39
+   ],
+   "Fiery Emancipation": [
+    491,
+    58
+   ],
+   "Fire Diamond": [
+    557,
+    46
+   ],
+   "General Kreat, the Boltbringer": [
+    511,
+    56
+   ],
+   "Genesis Chamber": [
+    492,
+    43.333333333333336
+   ],
+   "Glacial Chasm": [
+    447,
+    46.333333333333336
+   ],
+   "Grab the Prize": [
+    511,
+    46
+   ],
+   "Impact Tremors": [
+    525,
+    61
+   ],
+   "Insurrection": [
+    501,
+    47
+   ],
+   "Jeska's Will": [
+    482,
+    41
+   ],
+   "Kher Keep": [
+    654,
+    73
+   ],
+   "Legion Warboss": [
+    537,
+    56
+   ],
+   "Light Up the Stage": [
+    497,
+    40
+   ],
+   "Lightning Bolt": [
+    500,
+    36
+   ],
+   "Manabarbs": [
+    501,
+    52
+   ],
+   "Mechanized Warfare": [
+    521,
+    56
+   ],
+   "Mind Stone": [
+    569,
+    48
+   ],
+   "Molten Echoes": [
+    483,
+    45
+   ],
+   "Molten Gatekeeper": [
+    550,
+    50
+   ],
+   "Mountain": [
+    5379,
+    524.3333333333334
+   ],
+   "Ojer Axonil, Deepest Might": [
+    503,
+    67
+   ],
+   "Outpost Siege": [
+    474,
+    42
+   ],
+   "Panharmonicon": [
+    526,
+    38
+   ],
+   "Price of Progress": [
+    453,
+    43.33333333333333
+   ],
+   "Purphoros, God of the Forge": [
+    481,
+    61
+   ],
+   "Pyroblast": [
+    535,
+    49
+   ],
+   "Pyrohemia": [
+    498,
+    45
+   ],
+   "Reckless Impulse": [
+    481,
+    51
+   ],
+   "Red Elemental Blast": [
+    504,
+    40
+   ],
+   "Reforge the Soul": [
+    483,
+    48
+   ],
+   "Reliquary Tower": [
+    618,
+    62
+   ],
+   "Roiling Vortex": [
+    474,
+    55
+   ],
+   "Rose Room Treasurer": [
+    504,
+    32
+   ],
+   "Slash, Reptile Rampager": [
+    476,
+    66
+   ],
+   "Sokenzan, Crucible of Defiance": [
+    618,
+    55
+   ],
+   "Sol Ring": [
+    540,
+    60
+   ],
+   "Solphim, Mayhem Dominus": [
+    458,
+    54
+   ],
+   "Sulfuric Vortex": [
+    472,
+    37
+   ],
+   "Terror of the Peaks": [
+    516,
+    47
+   ],
+   "The One Ring": [
+    514,
+    49
+   ],
+   "Thought Vessel": [
+    517,
+    49
+   ],
+   "Tome of Legends": [
+    507,
+    51
+   ],
+   "Torbran, Thane of Red Fell": [
+    481,
+    49
+   ],
+   "Twinflame Tyrant": [
+    485,
+    63.333333333333336
+   ],
+   "Unexpected Windfall": [
+    495,
+    35
+   ],
+   "Untimely Malfunction": [
+    485,
+    32
+   ],
+   "Vandalblast": [
+    504,
+    43
+   ],
+   "War Room": [
+    582,
+    57
+   ],
+   "Warstorm Surge": [
+    494,
+    39
+   ],
+   "Weftstalker Ardent": [
+    459,
+    40
+   ],
+   "Wheel of Fortune": [
+    501,
+    39
+   ],
+   "Witty Roastmaster": [
+    488,
+    60
+   ]
+  },
+  "deck": "NorinB3__ShatteringSpree__for__Pandemonium",
+  "excl": {
+   "Shattering Spree": [
+    5390,
+    524.3333333333334
+   ]
+  },
+  "games": 5390,
+  "runs": [
+   "chalice_of_the_void_and_shattering_spree_and_winter_orb_and_silent_arbiter_and_s:46473995338:side"
+  ],
+  "wins": 524.3333333333334
+ },
  "cf17cda32ea7d922eb96": {
   "card": "@audit",
   "cards": {
    "Abrade": [
-    222,
-    14
+    303,
+    23
    ],
    "Agate Instigator": [
-    157,
-    21
+    256,
+    32
    ],
    "Arcane Signet": [
-    235,
-    18
+    329,
+    24
    ],
    "Big Score": [
-    197,
-    9
+    268,
+    14
    ],
    "Blasphemous Act": [
-    203,
-    19.333333333333336
+    301,
+    30.333333333333336
    ],
    "Burning Earth": [
-    161,
-    22
+    239,
+    30
    ],
    "Chain Reaction": [
-    206,
-    17.333333333333332
+    292,
+    26.333333333333332
    ],
    "Chandra, Torch of Defiance": [
-    204,
-    20
+    296,
+    32
    ],
    "Chaos Warp": [
-    197,
-    15
+    281,
+    22
    ],
    "City on Fire": [
-    206,
-    15
+    299,
+    27
    ],
    "Command Tower": [
-    223,
-    15
+    344,
+    25
    ],
    "Court of Embereth": [
-    164,
-    23
+    243,
+    32
    ],
    "Cursed Mirror": [
-    180,
-    14
+    268,
+    19
    ],
    "Deflecting Swat": [
-    188,
-    15.333333333333334
+    276,
+    22.333333333333336
    ],
    "Endless Atlas": [
-    196,
-    19
+    280,
+    25
    ],
    "Etali, Primal Storm": [
-    207,
-    25
-   ],
-   "Fated Firepower": [
-    199,
-    20
-   ],
-   "Fellwar Stone": [
-    186,
-    18
-   ],
-   "Fiery Emancipation": [
-    185,
-    14
-   ],
-   "Fire Diamond": [
-    207,
-    16
-   ],
-   "General Kreat, the Boltbringer": [
-    180,
-    16
-   ],
-   "Genesis Chamber": [
-    189,
-    16
-   ],
-   "Glacial Chasm": [
-    184,
-    19.333333333333332
-   ],
-   "Grab the Prize": [
-    178,
-    16
-   ],
-   "Impact Tremors": [
-    215,
-    22
-   ],
-   "Insurrection": [
-    213,
-    13
-   ],
-   "Jeska's Will": [
-    203,
-    26
-   ],
-   "Kher Keep": [
-    247,
-    27
-   ],
-   "Legion Warboss": [
-    177,
-    20
-   ],
-   "Light Up the Stage": [
-    209,
-    13
-   ],
-   "Lightning Bolt": [
-    171,
-    17
-   ],
-   "Manabarbs": [
-    199,
-    25
-   ],
-   "Mechanized Warfare": [
-    205,
-    19
-   ],
-   "Mind Stone": [
-    203,
-    14
-   ],
-   "Molten Echoes": [
-    211,
-    16
-   ],
-   "Molten Gatekeeper": [
-    197,
-    25
-   ],
-   "Mountain": [
-    2143,
-    200.33333333333334
-   ],
-   "Ojer Axonil, Deepest Might": [
-    210,
-    27
-   ],
-   "Outpost Siege": [
-    200,
-    21
-   ],
-   "Panharmonicon": [
-    183,
-    14.333333333333334
-   ],
-   "Price of Progress": [
-    200,
-    15
-   ],
-   "Purphoros, God of the Forge": [
-    214,
+    307,
     31
    ],
-   "Pyroblast": [
-    193,
-    17
-   ],
-   "Pyrohemia": [
-    202,
-    21
-   ],
-   "Reckless Impulse": [
-    182,
-    10
-   ],
-   "Red Elemental Blast": [
-    187,
-    13
-   ],
-   "Reforge the Soul": [
-    203,
-    22
-   ],
-   "Reliquary Tower": [
-    240,
-    16
-   ],
-   "Roiling Vortex": [
-    196,
-    19
-   ],
-   "Rose Room Treasurer": [
-    192,
-    20
-   ],
-   "Slash, Reptile Rampager": [
-    179,
-    22
-   ],
-   "Sokenzan, Crucible of Defiance": [
-    260,
-    22
-   ],
-   "Sol Ring": [
-    205,
-    23
-   ],
-   "Solphim, Mayhem Dominus": [
-    196,
-    17.333333333333336
-   ],
-   "Sulfuric Vortex": [
-    203,
-    14
-   ],
-   "Terror of the Peaks": [
-    207,
-    18
-   ],
-   "The One Ring": [
-    199,
-    21
-   ],
-   "Thought Vessel": [
-    206,
-    11
-   ],
-   "Tome of Legends": [
-    212,
-    18
-   ],
-   "Torbran, Thane of Red Fell": [
-    198,
-    18
-   ],
-   "Twinflame Tyrant": [
-    195,
-    19
-   ],
-   "Unexpected Windfall": [
-    203,
-    14
-   ],
-   "Untimely Malfunction": [
-    206,
-    15
-   ],
-   "Vandalblast": [
-    195,
-    13
-   ],
-   "War Room": [
-    242,
+   "Fated Firepower": [
+    287,
     27
    ],
-   "Warstorm Surge": [
-    201,
-    13
+   "Fellwar Stone": [
+    279,
+    23
    ],
-   "Weftstalker Ardent": [
-    202,
+   "Fiery Emancipation": [
+    274,
+    25
+   ],
+   "Fire Diamond": [
+    292,
+    24
+   ],
+   "General Kreat, the Boltbringer": [
+    276,
+    24
+   ],
+   "Genesis Chamber": [
+    271,
+    26
+   ],
+   "Glacial Chasm": [
+    249,
+    28.333333333333332
+   ],
+   "Grab the Prize": [
+    273,
+    23
+   ],
+   "Impact Tremors": [
+    313,
+    29
+   ],
+   "Insurrection": [
+    302,
+    20
+   ],
+   "Jeska's Will": [
+    285,
+    30
+   ],
+   "Kher Keep": [
+    349,
+    36
+   ],
+   "Legion Warboss": [
+    263,
+    32
+   ],
+   "Light Up the Stage": [
+    298,
+    19
+   ],
+   "Lightning Bolt": [
+    253,
+    24
+   ],
+   "Manabarbs": [
+    273,
+    29
+   ],
+   "Mechanized Warfare": [
+    304,
+    30
+   ],
+   "Mind Stone": [
+    293,
+    23
+   ],
+   "Molten Echoes": [
+    295,
+    25
+   ],
+   "Molten Gatekeeper": [
+    288,
+    30
+   ],
+   "Mountain": [
+    3078,
+    288.33333333333337
+   ],
+   "Ojer Axonil, Deepest Might": [
+    298,
+    39
+   ],
+   "Outpost Siege": [
+    292,
+    29
+   ],
+   "Panharmonicon": [
+    279,
+    21.333333333333336
+   ],
+   "Price of Progress": [
+    287,
+    19
+   ],
+   "Purphoros, God of the Forge": [
+    303,
+    44
+   ],
+   "Pyroblast": [
+    289,
+    30
+   ],
+   "Pyrohemia": [
+    285,
+    24
+   ],
+   "Reckless Impulse": [
+    270,
+    16
+   ],
+   "Red Elemental Blast": [
+    262,
+    24
+   ],
+   "Reforge the Soul": [
+    280,
+    29
+   ],
+   "Reliquary Tower": [
+    351,
+    28
+   ],
+   "Roiling Vortex": [
+    276,
+    26
+   ],
+   "Rose Room Treasurer": [
+    262,
+    28
+   ],
+   "Slash, Reptile Rampager": [
+    256,
+    32
+   ],
+   "Sokenzan, Crucible of Defiance": [
+    355,
+    36
+   ],
+   "Sol Ring": [
+    317,
+    41
+   ],
+   "Solphim, Mayhem Dominus": [
+    285,
+    25.333333333333336
+   ],
+   "Sulfuric Vortex": [
+    284,
+    21
+   ],
+   "Terror of the Peaks": [
+    283,
+    27
+   ],
+   "The One Ring": [
+    287,
+    28
+   ],
+   "Thought Vessel": [
+    304,
+    19
+   ],
+   "Tome of Legends": [
+    307,
+    28
+   ],
+   "Torbran, Thane of Red Fell": [
+    273,
+    27
+   ],
+   "Twinflame Tyrant": [
+    283,
+    31
+   ],
+   "Unexpected Windfall": [
+    286,
     18
    ],
+   "Untimely Malfunction": [
+    300,
+    21
+   ],
+   "Vandalblast": [
+    279,
+    20
+   ],
+   "War Room": [
+    360,
+    33
+   ],
+   "Warstorm Surge": [
+    296,
+    22
+   ],
+   "Weftstalker Ardent": [
+    302,
+    29
+   ],
    "Wheel of Fortune": [
-    186,
-    19
+    277,
+    25
    ],
    "Witty Roastmaster": [
-    206,
-    19
+    283,
+    23
    ]
   },
   "deck": "NorinB3__GodPharaohsStatue__for__Pandemonium",
   "excl": {
    "God-Pharaoh's Statue": [
-    2148,
-    200.33333333333334
+    3090,
+    288.33333333333337
    ]
   },
-  "games": 2148,
+  "games": 3090,
   "runs": [
-   "winter_orb_and_static_orb_and_tangle_wire_and_damping_sphere_and_trinisphere_and:46425309282:side"
+   "winter_orb_and_static_orb_and_tangle_wire_and_damping_sphere_and_trinisphere_and:46425309282:side",
+   "chalice_of_the_void_and_shattering_spree_and_winter_orb_and_silent_arbiter_and_s:46473995338:side"
   ],
-  "wins": 200.33333333333334
+  "wins": 288.33333333333337
  },
  "d06e6acf1138ac4729c9": {
   "card": "",
@@ -25194,294 +25507,295 @@
   "card": "@audit",
   "cards": {
    "Abrade": [
-    200,
-    15.333333333333334
+    270,
+    16.333333333333336
    ],
    "Agate Instigator": [
-    224,
-    29
+    296,
+    39
    ],
    "Arcane Signet": [
-    244,
-    16.666666666666664
+    319,
+    23.916666666666664
    ],
    "Big Score": [
-    216,
-    21.583333333333336
-   ],
-   "Blasphemous Act": [
-    209,
-    19
-   ],
-   "Burning Earth": [
-    222,
-    19
-   ],
-   "Chain Reaction": [
-    223,
-    21
-   ],
-   "Chandra, Torch of Defiance": [
-    188,
-    9.333333333333334
-   ],
-   "Chaos Warp": [
-    236,
-    20.333333333333332
-   ],
-   "City on Fire": [
-    221,
-    23.333333333333336
-   ],
-   "Command Tower": [
     272,
-    22.666666666666668
-   ],
-   "Court of Embereth": [
-    217,
-    27
-   ],
-   "Cursed Mirror": [
-    213,
-    25.25
-   ],
-   "Deflecting Swat": [
-    203,
-    13
-   ],
-   "Endless Atlas": [
-    196,
-    10
-   ],
-   "Etali, Primal Storm": [
-    231,
-    19.333333333333332
-   ],
-   "Fated Firepower": [
-    210,
-    15
-   ],
-   "Fellwar Stone": [
-    197,
-    24.333333333333332
-   ],
-   "Fiery Emancipation": [
-    206,
-    12
-   ],
-   "Fire Diamond": [
-    237,
-    15.25
-   ],
-   "General Kreat, the Boltbringer": [
-    216,
-    27
-   ],
-   "Genesis Chamber": [
-    212,
-    16
-   ],
-   "Glacial Chasm": [
-    234,
-    16
-   ],
-   "Grab the Prize": [
-    205,
-    21
-   ],
-   "Impact Tremors": [
-    203,
-    18.333333333333332
-   ],
-   "Insurrection": [
-    208,
-    13.333333333333334
-   ],
-   "Jeska's Will": [
-    204,
-    14.333333333333334
-   ],
-   "Kher Keep": [
-    266,
-    27.333333333333332
-   ],
-   "Legion Warboss": [
-    222,
-    32
-   ],
-   "Light Up the Stage": [
-    232,
-    20.333333333333332
-   ],
-   "Lightning Bolt": [
-    223,
-    26.583333333333336
-   ],
-   "Manabarbs": [
-    214,
-    28
-   ],
-   "Mechanized Warfare": [
-    223,
-    24
-   ],
-   "Mind Stone": [
-    263,
-    22.666666666666668
-   ],
-   "Molten Echoes": [
-    203,
-    16
-   ],
-   "Molten Gatekeeper": [
-    202,
-    15
-   ],
-   "Mountain": [
-    2353,
-    222.58333333333334
-   ],
-   "Ojer Axonil, Deepest Might": [
-    216,
-    25
-   ],
-   "Outpost Siege": [
-    222,
-    17
-   ],
-   "Panharmonicon": [
-    224,
-    18
-   ],
-   "Price of Progress": [
-    195,
-    13
-   ],
-   "Purphoros, God of the Forge": [
-    197,
-    31
-   ],
-   "Pyroblast": [
-    232,
-    27.333333333333336
-   ],
-   "Pyrohemia": [
-    230,
-    26
-   ],
-   "Reckless Impulse": [
-    220,
-    20.333333333333332
-   ],
-   "Red Elemental Blast": [
-    238,
-    18
-   ],
-   "Reforge the Soul": [
-    223,
-    24
-   ],
-   "Reliquary Tower": [
-    243,
-    21.333333333333336
-   ],
-   "Roiling Vortex": [
-    241,
-    28
-   ],
-   "Rose Room Treasurer": [
-    222,
-    19
-   ],
-   "Slash, Reptile Rampager": [
-    226,
-    29
-   ],
-   "Sokenzan, Crucible of Defiance": [
-    286,
-    25
-   ],
-   "Sol Ring": [
-    236,
-    20.25
-   ],
-   "Solphim, Mayhem Dominus": [
-    222,
-    21
-   ],
-   "Sulfuric Vortex": [
-    207,
-    22.333333333333332
-   ],
-   "Terror of the Peaks": [
-    226,
-    21
-   ],
-   "The One Ring": [
-    218,
-    16
-   ],
-   "Thought Vessel": [
-    223,
-    22
-   ],
-   "Tome of Legends": [
-    209,
-    18.333333333333336
-   ],
-   "Torbran, Thane of Red Fell": [
-    211,
-    23
-   ],
-   "Twinflame Tyrant": [
-    225,
     24.583333333333336
    ],
-   "Unexpected Windfall": [
-    231,
+   "Blasphemous Act": [
+    277,
+    25
+   ],
+   "Burning Earth": [
+    285,
+    25
+   ],
+   "Chain Reaction": [
+    287,
+    25
+   ],
+   "Chandra, Torch of Defiance": [
+    249,
+    14.333333333333334
+   ],
+   "Chaos Warp": [
+    306,
+    24.333333333333332
+   ],
+   "City on Fire": [
+    286,
+    30.333333333333336
+   ],
+   "Command Tower": [
+    345,
+    27.666666666666668
+   ],
+   "Court of Embereth": [
+    267,
+    31
+   ],
+   "Cursed Mirror": [
+    271,
+    25.5
+   ],
+   "Deflecting Swat": [
+    275,
+    22
+   ],
+   "Endless Atlas": [
+    256,
+    15.25
+   ],
+   "Etali, Primal Storm": [
+    289,
+    23.333333333333332
+   ],
+   "Fated Firepower": [
+    264,
+    20
+   ],
+   "Fellwar Stone": [
+    259,
+    28.333333333333332
+   ],
+   "Fiery Emancipation": [
+    271,
     17
    ],
-   "Untimely Malfunction": [
-    215,
-    19
+   "Fire Diamond": [
+    312,
+    21.25
    ],
-   "Vandalblast": [
-    230,
-    18
+   "General Kreat, the Boltbringer": [
+    294,
+    36
    ],
-   "War Room": [
+   "Genesis Chamber": [
     270,
     19
    ],
-   "Warstorm Surge": [
-    214,
-    10
+   "Glacial Chasm": [
+    288,
+    22
    ],
-   "Weftstalker Ardent": [
-    221,
+   "Grab the Prize": [
+    261,
+    25
+   ],
+   "Impact Tremors": [
+    270,
+    28.583333333333332
+   ],
+   "Insurrection": [
+    284,
+    22.333333333333336
+   ],
+   "Jeska's Will": [
+    270,
+    20.333333333333336
+   ],
+   "Kher Keep": [
+    350,
+    35.33333333333333
+   ],
+   "Legion Warboss": [
+    293,
+    39
+   ],
+   "Light Up the Stage": [
+    295,
+    22.333333333333332
+   ],
+   "Lightning Bolt": [
+    287,
+    30.583333333333336
+   ],
+   "Manabarbs": [
+    272,
+    33
+   ],
+   "Mechanized Warfare": [
+    281,
+    31
+   ],
+   "Mind Stone": [
+    342,
+    25.666666666666668
+   ],
+   "Molten Echoes": [
+    262,
+    20
+   ],
+   "Molten Gatekeeper": [
+    268,
     21
    ],
+   "Mountain": [
+    3056,
+    279.83333333333337
+   ],
+   "Ojer Axonil, Deepest Might": [
+    290,
+    33
+   ],
+   "Outpost Siege": [
+    284,
+    25
+   ],
+   "Panharmonicon": [
+    281,
+    21
+   ],
+   "Price of Progress": [
+    255,
+    17
+   ],
+   "Purphoros, God of the Forge": [
+    252,
+    38
+   ],
+   "Pyroblast": [
+    288,
+    31.333333333333336
+   ],
+   "Pyrohemia": [
+    293,
+    28
+   ],
+   "Reckless Impulse": [
+    288,
+    25.333333333333332
+   ],
+   "Red Elemental Blast": [
+    302,
+    20
+   ],
+   "Reforge the Soul": [
+    292,
+    29
+   ],
+   "Reliquary Tower": [
+    321,
+    26.333333333333336
+   ],
+   "Roiling Vortex": [
+    299,
+    31
+   ],
+   "Rose Room Treasurer": [
+    289,
+    21
+   ],
+   "Slash, Reptile Rampager": [
+    287,
+    36
+   ],
+   "Sokenzan, Crucible of Defiance": [
+    362,
+    27
+   ],
+   "Sol Ring": [
+    311,
+    27.5
+   ],
+   "Solphim, Mayhem Dominus": [
+    284,
+    25
+   ],
+   "Sulfuric Vortex": [
+    258,
+    28.333333333333332
+   ],
+   "Terror of the Peaks": [
+    295,
+    27
+   ],
+   "The One Ring": [
+    277,
+    21
+   ],
+   "Thought Vessel": [
+    283,
+    26
+   ],
+   "Tome of Legends": [
+    267,
+    24.333333333333336
+   ],
+   "Torbran, Thane of Red Fell": [
+    289,
+    30
+   ],
+   "Twinflame Tyrant": [
+    287,
+    30.583333333333336
+   ],
+   "Unexpected Windfall": [
+    304,
+    23
+   ],
+   "Untimely Malfunction": [
+    280,
+    21
+   ],
+   "Vandalblast": [
+    285,
+    22
+   ],
+   "War Room": [
+    359,
+    32
+   ],
+   "Warstorm Surge": [
+    274,
+    12
+   ],
+   "Weftstalker Ardent": [
+    279,
+    26
+   ],
    "Wheel of Fortune": [
-    214,
-    15.583333333333334
+    270,
+    21.583333333333336
    ],
    "Witty Roastmaster": [
-    235,
-    31
+    299,
+    40
    ]
   },
   "deck": "NorinB3__DampingSphere__for__Pandemonium",
   "excl": {
    "Damping Sphere": [
-    2362,
-    222.58333333333334
+    3066,
+    279.83333333333337
    ]
   },
-  "games": 2362,
+  "games": 3066,
   "runs": [
-   "winter_orb_and_static_orb_and_tangle_wire_and_damping_sphere_and_trinisphere_and:46425309282:side"
+   "winter_orb_and_static_orb_and_tangle_wire_and_damping_sphere_and_trinisphere_and:46425309282:side",
+   "chalice_of_the_void_and_shattering_spree_and_winter_orb_and_silent_arbiter_and_s:46473995338:side"
   ],
-  "wins": 222.58333333333334
+  "wins": 279.83333333333337
  },
  "df644ada8d3de60dda7a": {
   "card": "@audit",

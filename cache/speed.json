@@ -363,28 +363,28 @@
  ],
  "*|Default+mc": [
   [
-   1085,
-   59847727
+   5390,
+   148921364
   ],
   [
-   1920,
-   56262641
+   1347,
+   35674913
   ],
   [
-   1932,
-   56506540
+   2260,
+   65835100
   ],
   [
-   1901,
-   54958941
+   1563,
+   41359047
   ],
   [
-   1907,
-   54687110
+   704,
+   17673208
   ],
   [
-   1888,
-   54213228
+   942,
+   22854298
   ]
  ],
  "SiskoFinal|Atraxa,Prossh,UrDragon,Edgar,Meren|Hard+mc": [
@@ -795,6 +795,10 @@
   [
    2132,
    58156586
+  ],
+  [
+   1347,
+   35674913
   ]
  ],
  "NorinB3__StaticOrb__for__Pandemonium|Atraxa,Prossh,UrDragon,Edgar,Meren|Default+mc": [
@@ -813,6 +817,10 @@
   [
    2362,
    63157442
+  ],
+  [
+   704,
+   17673208
   ]
  ],
  "NorinB3__Trinisphere__for__Pandemonium|Atraxa,Prossh,UrDragon,Edgar,Meren|Default+mc": [
@@ -825,6 +833,10 @@
   [
    2148,
    55474998
+  ],
+  [
+   942,
+   22854298
   ]
  ],
  "NorinB3__CursedTotem__for__Pandemonium|Atraxa,Prossh,UrDragon,Edgar,Meren|Default+mc": [
@@ -837,12 +849,20 @@
   [
    1085,
    59847727
+  ],
+  [
+   2260,
+   65835100
   ]
  ],
  "NorinB3__Smoke__for__Pandemonium|Atraxa,Prossh,UrDragon,Edgar,Meren|Default+mc": [
   [
    1920,
    56262641
+  ],
+  [
+   1563,
+   41359047
   ]
  ],
  "NorinB3__Meekstone__for__Pandemonium|Atraxa,Prossh,UrDragon,Edgar,Meren|Default+mc": [
@@ -855,6 +875,10 @@
   [
    1901,
    54958941
+  ],
+  [
+   2156,
+   57174841
   ]
  ],
  "NorinB3__NullRod__for__Pandemonium|Atraxa,Prossh,UrDragon,Edgar,Meren|Default+mc": [
@@ -867,6 +891,12 @@
   [
    1888,
    54213228
+  ]
+ ],
+ "NorinB3__ShatteringSpree__for__Pandemonium|Atraxa,Prossh,UrDragon,Edgar,Meren|Default+mc": [
+  [
+   5390,
+   148921364
   ]
  ]
 }
