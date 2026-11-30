@@ -581,7 +581,7 @@ async function drawDeckTests(body, name) {
           if (!next) return '';
           const banked = { [cur]: Math.max(0, ...sorted.filter(g => !engineDate || (g.date || '') >= engineDate).map(g => g.agames || 0)) };
           for (const g of sorted) banked[g.label] = !engineDate || (g.date || '') >= engineDate ? g.games || 0 : 0;
-          return `<a class="btn sm" href="#test/${encodeURIComponent(name)}?out=${encodeURIComponent(cur)}&ins=${encodeURIComponent(sorted.map(g => g.label).join('|'))}&prec=${next[0]}&pool=${pool}&banked=${encodeURIComponent(JSON.stringify(banked))}">Increase precision</a>`;
+          return `<a class="btn sm" href="#test/${encodeURIComponent(name)}?out=${encodeURIComponent(cur)}&ins=${encodeURIComponent(sorted.slice(0, 7).map(g => g.label).join('|'))}${sorted.length > 7 ? `&left=${encodeURIComponent(sorted.slice(7).map(g => g.label).join('|'))}` : ''}&prec=${next[0]}&pool=${pool}&banked=${encodeURIComponent(JSON.stringify(banked))}">Increase precision</a>`;
         })()}<a class="btn sm" href="#test/${encodeURIComponent(name)}?out=${encodeURIComponent(cur)}&pool=${pool}">Test more here</a>`}</div></div>
       ${h2h.length ? `<div class="seg panes" style="margin-top:12px"><button class="on" data-pane="cur">vs current card</button><button data-pane="cvc">Challengers <span class="muted">${h2h.length}</span></button></div>` : ''}
       <div class="pane" data-pane-body="cur">
@@ -1062,7 +1062,7 @@ async function viewTest(v) {
     if (!B || T.mode !== 'swap' || T.slots.length !== 1 || B[sl.out] == null) return null;
     const vers = [sl.out, ...sl.ins]; const have = vers.map(c => B[c] || 0); const add = have.reduce((t, h) => t + Math.max(0, est.n - h), 0);
     const m = Math.round(add / ((SHARDS + 58) * 4 * GPM) + 12);
-    return { m, note: `<p class="small muted" style="margin:6px 0 0">Already played here: ${vers.map((c, i) => `${esc(c.split(',')[0])} ${have[i].toLocaleString()}`).join(' · ')}. Those games are kept, so this adds about ${Math.round(add / 1000)}k new games. Tap × on a card to drop it.</p>` };
+    return { m, note: `<p class="small muted" style="margin:6px 0 0">Already played here: ${vers.map((c, i) => `${esc(c.split(',')[0])} ${have[i].toLocaleString()}`).join(' · ')}. Those games are kept, so this adds about ${Math.round(add / 1000)}k new games. Tap × on a card to drop it.${T.left?.length ? ` A test holds 8 versions, so the lowest-scoring ${T.left.length > 1 ? 'challengers were' : 'challenger was'} left out: ${T.left.map(c => esc(c.split(',')[0])).join(', ')}. Swap one in by dropping another.` : ''}</p>` };
   })();
   const inDeck = new Set([...base.main.map(r => r.name), ...base.commander]);
   const flagged = (T.mode === 'swap' ? T.slots.flatMap(s => s.ins) : T.mode === 'package' ? T.packages.flatMap(p => p.in) : []).filter(n => S.forge?.get(n) === 'A');
@@ -1302,6 +1302,7 @@ async function route() {
       if (r.q.get('out')) {
         S.test.mode = 'swap'; S.test.slots = [{ out: r.q.get('out'), ins: r.q.get('ins') ? r.q.get('ins').split('|').filter(Boolean) : [] }]; S.test.name = '';
         S.test.banked = null;
+        S.test.left = r.q.get('left') ? r.q.get('left').split('|') : [];
         if (r.q.get('prec')) { S.test.precision = +r.q.get('prec'); S.test.precTouched = true; try { S.test.banked = JSON.parse(r.q.get('banked') || 'null'); } catch {} }
         history.replaceState(null, '', '#test/' + encodeURIComponent(S.test.base));
       }
