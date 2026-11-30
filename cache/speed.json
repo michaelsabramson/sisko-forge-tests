@@ -363,10 +363,6 @@
  ],
  "*|Default+mc": [
   [
-   16448,
-   808027026
-  ],
-  [
    16464,
    510933760
   ],
@@ -385,6 +381,10 @@
   [
    5823,
    296110949
+  ],
+  [
+   6044,
+   336359610
   ]
  ],
  "SiskoFinal|Atraxa,Prossh,UrDragon,Edgar,Meren|Hard+mc": [
@@ -505,10 +505,6 @@
  ],
  "SiskoFinal|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3|Default+mc": [
   [
-   15390,
-   1033405606
-  ],
-  [
    45639,
    3094883563
   ],
@@ -527,6 +523,10 @@
   [
    5823,
    296110949
+  ],
+  [
+   6044,
+   336359610
   ]
  ],
  "Chatterfang|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3|Default+mc": [
