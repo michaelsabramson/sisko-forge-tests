@@ -1,13 +1,13 @@
 {
-  "name": "tail_rank_of_siskofinal_study_curve_method_run_5",
-  "title": "Tail Rank of SiskoFinal (study, curve method, run 5)",
+  "name": "tail_rank_of_siskofinal_study_ci_method_run_1",
+  "title": "Tail Rank of SiskoFinal (study, CI method, run 1)",
   "arms": [
     {
       "deck": "SiskoFinal",
       "card": "@audit",
       "label": "Audit of SiskoFinal",
       "mc": "on",
-      "key": "f2ca8142d8b15749c85b",
+      "key": "863ecc553deddcb0a4a0",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 6033,
@@ -19,8 +19,8 @@
   "minutes": 22,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261129-163141-audit-siskofinal-tailcurve5.json",
-  "started": "2026-11-30T07:40:37Z",
+  "queued_from": "20261129-163142-audit-siskofinal-tailci1.json",
+  "started": "2026-11-30T08:05:27Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -37,6 +37,7 @@
   "round_cap": 0,
   "tail_rank": true,
   "adaptive": true,
+  "tail_method": "ci",
   "hidden": true,
   "main_shards": 38,
   "helper": "magic-the-science/sisko-forge-helper",
@@ -428,7 +429,7 @@
     0
   ],
   "gpm": [
-    1.156
+    1.118
   ],
   "quota": [
     16
@@ -447,5 +448,5 @@
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 186758000
+  "seedbase": 186763000
 }
