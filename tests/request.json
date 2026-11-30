@@ -1,13 +1,13 @@
 {
-  "name": "tail_rank_of_siskofinal_study_fresh_games",
-  "title": "Tail Rank of SiskoFinal (study, fresh games)",
+  "name": "tail_rank_of_siskofinal_study_run_1",
+  "title": "Tail Rank of SiskoFinal (study, run 1)",
   "arms": [
     {
       "deck": "SiskoFinal",
       "card": "@audit",
       "label": "Audit of SiskoFinal",
       "mc": "on",
-      "key": "991f6a7f42da52fc8100",
+      "key": "785b5b2d3472edfbb38e",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 6033,
@@ -16,11 +16,11 @@
   ],
   "compare": [],
   "band": 0,
-  "minutes": 26,
+  "minutes": 25,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261129-163139-audit-siskofinal-tailrank.json",
-  "started": "2026-11-30T05:49:59Z",
+  "queued_from": "20261129-163138-audit-siskofinal-tailrank1.json",
+  "started": "2026-11-30T06:01:53Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -428,12 +428,13 @@
     0
   ],
   "gpm": [
-    0.953
+    0.961
   ],
   "quota": [
     16
   ],
   "earlystop": false,
+  "checkpoint": 4,
   "first": [
     4
   ],
@@ -445,5 +446,5 @@
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 186735800
+  "seedbase": 186738200
 }
