@@ -1,0 +1,19 @@
+name: claimtest
+on: { push: { branches: [claimtest] } }
+permissions: { contents: write }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir -p out
+          jq -n '{batches:[3], shards:2}' > tests/request.json
+          export MAIN_REPO=$GITHUB_REPOSITORY MAIN_RUN=ct$GITHUB_RUN_ID MAIN_SHA=$GITHUB_SHA
+          echo "runner0 claim:"; scripts/claimbatch.sh 0 0; echo "runner1 claim:"; scripts/claimbatch.sh 0 1
+          echo "runner0 again:"; scripts/claimbatch.sh 0 0; echo "runner1 again:"; scripts/claimbatch.sh 0 1
+          echo "refs:"; git ls-remote origin "refs/batches/ct$GITHUB_RUN_ID/*"
+          echo "log:"; cat out/claims.log; echo "err:"; cat out/.claimerr_0 || true
+          grep -c "x-access-token" out/* || echo "no token in logs"
+          for r in $(git ls-remote origin "refs/batches/ct$GITHUB_RUN_ID/*" | awk '{print $2}'); do git push -q origin --delete "$r"; done
