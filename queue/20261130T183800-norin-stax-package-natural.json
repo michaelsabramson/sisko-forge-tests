@@ -1,0 +1,51 @@
+{
+  "mode": "package",
+  "natural": true,
+  "base": "NorinB3",
+  "packages": [
+    {
+      "out": [
+        "Pandemonium",
+        "Chaos Warp",
+        "Jeska's Will"
+      ],
+      "in": [
+        "Chalice of the Void",
+        "Silent Arbiter",
+        "Smoke"
+      ]
+    },
+    {
+      "out": [
+        "Pandemonium",
+        "Chaos Warp",
+        "Jeska's Will",
+        "Light Up the Stage",
+        "Wheel of Fortune"
+      ],
+      "in": [
+        "Chalice of the Void",
+        "Silent Arbiter",
+        "Smoke",
+        "Winter Orb",
+        "Damping Sphere"
+      ]
+    }
+  ],
+  "name": "Norin stax package, natural draws: light vs heavy",
+  "precision": 2.5,
+  "shards": 38,
+  "opponents": [
+    "Edgar",
+    "UrDragon",
+    "Prossh",
+    "Meren",
+    "Talrand_B3",
+    "Krenko_B3",
+    "RafiqoftheMany_B3",
+    "TuvasatheSunlit_B3",
+    "Tatyova_B3",
+    "Kykar_B3"
+  ],
+  "submitted": "2026-11-30T18:37:54.000Z"
+}

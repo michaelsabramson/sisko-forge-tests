@@ -236,6 +236,18 @@ def main():
         # short unforced run that logs how the AI handles every card it holds (cast rate, turns held while affordable)
         read_deck(r["base"])
         arms.append({"deck": r["base"], "card": "@usage", "label": f"Card usage in {r['base']}"})
+    elif r.get("mode") == "package" and r.get("natural"):
+        # natural draws: the current list and each package's list play with nothing dealt early, so the package cards
+        # turn up together however the shuffle deals them (tests a plan, not one card). Every list is compared with the
+        # current list and the packages with each other.
+        base = r["base"]
+        arms.append({"deck": base, "card": "", "label": "Current list"})
+        for pk in r["packages"]:
+            if len(pk["out"]) != len(pk["in"]) or not pk["out"]:
+                sys.exit("a package must take out as many cards as it puts in")
+            arms.append({"deck": package_deck(base, pk["out"], pk["in"]), "card": "",
+                         "label": f"{short(pk['in'])} for {short(pk['out'])}", "swap": {"out": pk["out"], "in": pk["in"]}})
+        compare = [[0, i] for i in range(1, len(arms))] + [[i, j] for i in range(1, len(arms)) for j in range(i + 1, len(arms))]
     elif r.get("mode") == "package":
         # each game forces one package card into the opening hand, rotating through the package;
         # the baseline forces the matching card being cut, so both sides answer "when this slot shows up early"
