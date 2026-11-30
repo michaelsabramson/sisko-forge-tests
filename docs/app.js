@@ -879,7 +879,29 @@ async function drawAudit(body, name) {
   // an early read is dropped once its run's final result exists
   const audits = S.results.filter(r => r.audit?.deck === name && !(r.peek && finals.has(r.name.replace(/_peek$/, '')))).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   const a = audits[0]; const act = activeFor(name).filter(x => /ranking|audit/i.test(x.label));
-  const runBtn = `<div class="row"><select id="aprec" style="width:auto">${[[2.0, 'Quick ±2.0 · ~1½ h'], [1.2, 'Standard ±1.2 · ~4 h'], [1.0, 'Thorough ±1.0 · ~5½ h']].map(([v, l]) => `<option value="${v}"${v === 1.2 ? ' selected' : ''}>${l}</option>`).join('')}</select><button class="primary" id="arun">Run a new ranking</button></div>`;
+  // Ranking levels. Games stack: a new ranking of the same list, opponents and engine reuses every game already played
+  // (scripts/dispatch.py reuses cached games and only plays up to the target), so a tighter level only adds the difference.
+  const LEVELS = [[2.0, 'Quick'], [1.2, 'Standard'], [1.0, 'Thorough'], [0.8, 'Fine']];
+  const p = a && a.arms?.[0]?.games >= 1000 ? a.arms[0].wins / a.arms[0].games : BASE_P;
+  const gamesFor = prec => Math.ceil(p * (1 - p) * (1 + 0.1 / 0.9) / (0.1 * (prec / 196) ** 2));   // as dispatch.py audit_games
+  const precOf = n => 196 * Math.sqrt(p * (1 - p) * (1 + 0.1 / 0.9) / (0.1 * n));
+  const hrs = n => { const m = n / ((SHARDS + 58) * 4 * GPM) + 12; return m < 55 ? `~${Math.max(5, Math.round(m / 5) * 5)} min` : `~${(Math.round(m / 30) / 2).toString().replace('.5', '½')} h`; };
+  const have = a?.arms?.[0]?.games || 0;
+  // can this list's earlier games be reused? same cards, same opponent pool, no AI change since
+  const listNow = new Set((S.deck?.name === name ? S.deck.d : await loadDeck(name)).main.map(r => r.name));
+  const listThen = new Set((a?.audit?.cards || []).map(c => c.card));
+  const engineDate = Object.values(S.hints || {}).map(x => x.since).sort().pop() || '';
+  const stacks = a && !a.peek && listThen.size && [...listNow].every(c => listThen.has(c)) && [...listThen].every(c => listNow.has(c))
+    && String(a.auditPool) === String(deckBracket(name)) && !(engineDate && (a.date || '') < engineDate);
+  const curPrec = stacks ? precOf(have) : null;
+  const opts = stacks ? LEVELS.filter(([v]) => v < curPrec - 0.05) : LEVELS;
+  const runBtn = stacks && !opts.length
+    ? `<p class="small muted" style="margin:0">This ranking is already at ±${curPrec.toFixed(1)} (${have.toLocaleString()} games), the finest level offered.</p>`
+    : stacks
+    ? `<p class="small muted" style="margin:0 0 8px">Now ±${curPrec.toFixed(1)} from ${have.toLocaleString()} games. More games are added to these, so only the difference is played.</p>
+       <div class="row"><select id="aprec" style="width:auto">${opts.map(([v, l], i) => `<option value="${v}"${i === 0 ? ' selected' : ''}>${l} ±${v.toFixed(1)} · adds ${Math.round((gamesFor(v) - have) / 1000)}k games · ${hrs(gamesFor(v) - have)}</option>`).join('')}</select><button class="primary" id="arun" data-label="Increase precision">Increase precision</button></div>`
+    : `${a ? `<p class="small muted" style="margin:0 0 8px">${a.peek ? 'The current ranking is still running.' : 'The list, opponents or AI changed since the last ranking, so its games can\'t be reused: this starts fresh.'}</p>` : ''}
+       <div class="row"><select id="aprec" style="width:auto">${opts.map(([v, l]) => `<option value="${v}"${v === 2.0 ? ' selected' : ''}>${l} ±${v.toFixed(1)} · ${hrs(gamesFor(v))}</option>`).join('')}</select><button class="primary" id="arun" data-label="Run a new ranking">Run a new ranking</button></div>`;
   let h = act.length ? `<div class="note" style="margin-bottom:12px">Ranking ${act.some(x => x.state === 'Testing now') ? 'running' : 'queued'} · <a href="#runs">Runs</a></div>` : '';
   if (!a) {
     body.innerHTML = h + `<div class="card stack"><h2>Find this deck's weakest slots</h2>
@@ -909,7 +931,7 @@ async function drawAudit(body, name) {
     <table class="weak"><tbody>${weakest.map(weakRow).join('')}</tbody></table>
     <div class="sect">All spells <span style="text-transform:none;font-weight:500;letter-spacing:0">· tap one to test replacements</span></div>${forestSVG(spells.map(toGap), testLink)}
     <details><summary>Lands (${lands.length})</summary>${forestSVG(lands.map(toGap), testLink)}</details>
-    <details class="info" style="margin-top:14px"><summary>Run a new ranking</summary><div style="margin-top:8px">${runBtn}</div></details>
+    <details class="info" style="margin-top:14px"><summary>${stacks ? 'Increase precision' : 'Run a new ranking'}</summary><div style="margin-top:8px">${runBtn}</div></details>
     ${audits.length > 1 ? `<p class="small muted">${audits.length - 1} earlier ranking${audits.length > 2 ? 's' : ''} of this deck kept in the history.</p>` : ''}</div>`;
   body.innerHTML = h; bindAuditRun(name);
 }
@@ -922,7 +944,7 @@ function bindAuditRun(name) {
     const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15);
     b.disabled = true; b.innerHTML = '<span class="spin"></span> Queuing';
     try { await putFile(`queue/${stamp}-audit-${name.toLowerCase()}.json`, JSON.stringify(req, null, 2) + '\n', `Deck Lab: queue ranking of ${name}`); toast('Ranking queued.'); S.runs = null; location.hash = '#runs'; }
-    catch (e) { toast('Could not queue: ' + e.message, true); b.disabled = false; b.textContent = 'Run a new ranking'; }
+    catch (e) { toast('Could not queue: ' + e.message, true); b.disabled = false; b.textContent = b.dataset.label || 'Run a new ranking'; }
   };
 }
 
