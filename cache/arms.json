@@ -13196,6 +13196,467 @@
   ],
   "wins": 1385.1666666666663
  },
+ "96ab5b7b38dadd9abd5b": {
+  "card": "@audit",
+  "cards": {
+   "Abrade": [
+    213,
+    57
+   ],
+   "Abzan Charm": [
+    230,
+    65
+   ],
+   "Academy Instructor": [
+    207,
+    75
+   ],
+   "Agate Instigator": [
+    220,
+    86.25
+   ],
+   "An Offer You Can't Refuse": [
+    235,
+    67.25
+   ],
+   "Arid Mesa": [
+    308,
+    106
+   ],
+   "Assassin's Trophy": [
+    235,
+    58
+   ],
+   "Badlands": [
+    298,
+    94
+   ],
+   "Bayou": [
+    297,
+    109.25
+   ],
+   "Birds of Paradise": [
+    242,
+    87.25
+   ],
+   "Black Market Connections": [
+    224,
+    79
+   ],
+   "Blood Crypt": [
+    295,
+    99
+   ],
+   "Bloodstained Mire": [
+    297,
+    90
+   ],
+   "Bloom Tender": [
+    231,
+    81
+   ],
+   "Boros Charm": [
+    207,
+    60
+   ],
+   "Captain James T. Kirk": [
+    217,
+    70
+   ],
+   "City of Brass": [
+    304,
+    79
+   ],
+   "Collective Defiance": [
+    232,
+    73.33333333333334
+   ],
+   "Collective Effort": [
+    221,
+    64.33333333333333
+   ],
+   "Command Decision": [
+    205,
+    73.33333333333333
+   ],
+   "Command Tower": [
+    291,
+    119
+   ],
+   "Consider the Prime Directive": [
+    228,
+    77
+   ],
+   "Corpse Knight": [
+    187,
+    62
+   ],
+   "Counterspell": [
+    267,
+    82.33333333333333
+   ],
+   "Cultivate": [
+    211,
+    67
+   ],
+   "Deadly Rollick": [
+    208,
+    64.83333333333334
+   ],
+   "Diabolic Intent": [
+    202,
+    60.333333333333336
+   ],
+   "Elesh Norn, Mother of Machines": [
+    196,
+    70
+   ],
+   "Elim Garak, Simple Tailor": [
+    228,
+    88.83333333333333
+   ],
+   "Ertai Resurrected": [
+    195,
+    55.75
+   ],
+   "Esper Charm": [
+    203,
+    62
+   ],
+   "Esper Sentinel": [
+    213,
+    85.5
+   ],
+   "Farseek": [
+    222,
+    75.33333333333334
+   ],
+   "Fatal Push": [
+    259,
+    90
+   ],
+   "Federation Outpost": [
+    282,
+    106.33333333333333
+   ],
+   "Fierce Guardianship": [
+    249,
+    83
+   ],
+   "Flooded Strand": [
+    284,
+    92.33333333333334
+   ],
+   "Forest": [
+    310,
+    104
+   ],
+   "Gala Greeters": [
+    210,
+    102
+   ],
+   "Godless Shrine": [
+    291,
+    95.5
+   ],
+   "Heartless Act": [
+    237,
+    75
+   ],
+   "Impact Tremors": [
+    229,
+    77
+   ],
+   "Impossible Choice": [
+    218,
+    68
+   ],
+   "Island": [
+    307,
+    94
+   ],
+   "Jeska's Will": [
+    252,
+    82
+   ],
+   "Llanowar Elves": [
+    216,
+    61
+   ],
+   "Make It So": [
+    191,
+    60.333333333333336
+   ],
+   "Mana Confluence": [
+    320,
+    109.25
+   ],
+   "Manamorphose": [
+    210,
+    66
+   ],
+   "Marsh Flats": [
+    298,
+    108
+   ],
+   "Misty Rainforest": [
+    320,
+    101
+   ],
+   "Molten Gatekeeper": [
+    203,
+    62
+   ],
+   "Ni'Var Science Academy": [
+    320,
+    105.33333333333333
+   ],
+   "Noble Hierarch": [
+    209,
+    80.33333333333333
+   ],
+   "Norin the Wary": [
+    206,
+    82
+   ],
+   "Ojer Axonil, Deepest Might": [
+    214,
+    64.33333333333334
+   ],
+   "Outlaws' Merriment": [
+    223,
+    67
+   ],
+   "Overgrown Tomb": [
+    320,
+    114
+   ],
+   "Panharmonicon": [
+    215,
+    67
+   ],
+   "Parallel Lives": [
+    230,
+    74
+   ],
+   "Path to Exile": [
+    223,
+    51
+   ],
+   "Plains": [
+    291,
+    99.5
+   ],
+   "Plateau": [
+    313,
+    125.33333333333333
+   ],
+   "Polluted Delta": [
+    311,
+    115
+   ],
+   "Prismari Command": [
+    220,
+    62.25
+   ],
+   "Purphoros, God of the Forge": [
+    218,
+    75
+   ],
+   "Pyroblast": [
+    216,
+    65.5
+   ],
+   "Q Continuum": [
+    324,
+    112
+   ],
+   "Quark's Bar": [
+    292,
+    103
+   ],
+   "Rapid Hybridization": [
+    230,
+    74
+   ],
+   "Resistance Is Futile": [
+    212,
+    59
+   ],
+   "Retreat to Hagra": [
+    218,
+    63
+   ],
+   "Rhystic Study": [
+    225,
+    93
+   ],
+   "Riku of Many Paths": [
+    211,
+    66
+   ],
+   "Roaming Throne": [
+    236,
+    85
+   ],
+   "Sacred Foundry": [
+    339,
+    123.5
+   ],
+   "Savannah": [
+    291,
+    103.33333333333333
+   ],
+   "Scalding Tarn": [
+    333,
+    116.25
+   ],
+   "Scrubland": [
+    314,
+    119
+   ],
+   "Smuggler's Surprise": [
+    226,
+    71.25
+   ],
+   "Sol Ring": [
+    233,
+    98
+   ],
+   "Steam Vents": [
+    322,
+    113
+   ],
+   "Swords to Plowshares": [
+    201,
+    60
+   ],
+   "Sylvan Library": [
+    239,
+    67.83333333333334
+   ],
+   "Taiga": [
+    314,
+    113.33333333333333
+   ],
+   "Test of Conviction": [
+    241,
+    79
+   ],
+   "Test of Loyalty": [
+    203,
+    61
+   ],
+   "Test of Priorities": [
+    208,
+    63
+   ],
+   "The Unicomplex": [
+    312,
+    114
+   ],
+   "Tropical Island": [
+    312,
+    112
+   ],
+   "Tundra": [
+    298,
+    106.33333333333334
+   ],
+   "Underground Sea": [
+    316,
+    113
+   ],
+   "Utopia Sprawl": [
+    224,
+    77
+   ],
+   "Verdant Catacombs": [
+    328,
+    121
+   ],
+   "Volcanic Island": [
+    323,
+    114.5
+   ],
+   "Warleader's Call": [
+    229,
+    77
+   ],
+   "Windswept Heath": [
+    299,
+    102
+   ],
+   "Witty Roastmaster": [
+    231,
+    89.25
+   ],
+   "Wooded Foothills": [
+    303,
+    103
+   ]
+  },
+  "deck": "SiskoFinal",
+  "games": 2579,
+  "lands": {
+   "0": [
+    1,
+    0
+   ],
+   "1": [
+    10,
+    0
+   ],
+   "2": [
+    69,
+    12
+   ],
+   "3": [
+    527,
+    129.58333333333334
+   ],
+   "4": [
+    907,
+    312.83333333333337
+   ],
+   "5": [
+    736,
+    280
+   ],
+   "6": [
+    270,
+    108
+   ],
+   "7": [
+    52,
+    17
+   ],
+   "8": [
+    7,
+    3
+   ]
+  },
+  "pace": {
+   "games": 2579,
+   "stalls": 4,
+   "won": [
+    27,
+    121,
+    405,
+    627,
+    765,
+    824,
+    843,
+    855,
+    859,
+    861
+   ]
+  },
+  "runs": [
+   "tail_rank_of_siskofinal_study_curve_method_run_4:46372283346"
+  ],
+  "wins": 862.4166666666666
+ },
  "991f6a7f42da52fc8100": {
   "card": "@audit",
   "cards": {
