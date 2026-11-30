@@ -102,7 +102,9 @@ jobs:
           # with -Dsisko.combatLog on: combat diagnostics per process
           if grep -qs "^COMBAT" out/*/b0_*.log; then for b in b0 b1 b2 b3; do python3 bench/combat.py out $b | tee -a $GITHUB_STEP_SUMMARY; done; fi
       - if: ${{ inputs.mode == 'combat' }}
-        run: python3 bench/combat.py out | tee -a $GITHUB_STEP_SUMMARY
+        run: |
+          python3 bench/combat.py out | tee -a $GITHUB_STEP_SUMMARY
+          if grep -qs "^CMDR" out/*/b0_*.log; then python3 bench/cmdr.py out | tee -a $GITHUB_STEP_SUMMARY; fi
       - if: ${{ inputs.mode == 'profile' }}
         run: |
           python3 bench/slowstacks.py | tee -a $GITHUB_STEP_SUMMARY

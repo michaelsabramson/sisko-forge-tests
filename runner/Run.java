@@ -165,6 +165,22 @@ public class Run {
         @com.google.common.eventbus.Subscribe public void ph(forge.game.event.GameEventTurnPhase e){ runaway.run(); }
         @com.google.common.eventbus.Subscribe public void res(forge.game.event.GameEventSpellResolved e){ runaway.run(); }
         @com.google.common.eventbus.Subscribe public void tok(forge.game.event.GameEventTokenCreated e){ if(++tokens[0]%10==0) runaway.run(); } });
+      /* -Dsisko.cmdrLog=true: diagnostics only (no effect on play). CMDR lines: t=<turn> p=<player> ev=<what>, for
+         commanders entering or leaving the battlefield (and where to), commanders attacking (and whom), noncreature
+         artifacts sacrificed, and artifacts put onto the battlefield from the library. bench/cmdr.py summarises them. */
+      if(Boolean.getBoolean("sisko.cmdrLog")) game.subscribeToEvents(new Object(){
+        String nm(String s){ return s.replace(' ','_'); }
+        void log(forge.game.player.PlayerView p, String ev){ System.out.println("CMDR t="+game.getPhaseHandler().getTurn()+" p="+(p==null?"?":nm(p.getName()))+" ev="+ev); }
+        @com.google.common.eventbus.Subscribe public void cz(forge.game.event.GameEventCardChangeZone e){
+          var c=e.card(); if(c==null || e.from()==null || e.to()==null) return;
+          var f=e.from().zoneType(); var t=e.to().zoneType(); var st=c.getCurrentState(); var bf=forge.game.zone.ZoneType.Battlefield;
+          if(c.isCommander() && t==bf && f!=bf) log(e.to().player(),"enter:"+nm(c.getName()));
+          else if(c.isCommander() && f==bf && t!=bf) log(e.from().player(),"leave:"+nm(c.getName())+">"+t);
+          else if(st!=null && st.isArtifact() && !st.isCreature() && !c.isToken() && f==bf && t==forge.game.zone.ZoneType.Graveyard) log(e.from().player(),"artdies:"+nm(c.getName())+":"+st.getManaCost().getCMC());
+          else if(st!=null && st.isArtifact() && f==forge.game.zone.ZoneType.Library && t==bf) log(e.to().player(),"fetch:"+nm(c.getName())+":"+st.getManaCost().getCMC()); }
+        @com.google.common.eventbus.Subscribe public void ad(forge.game.event.GameEventAttackersDeclared e){
+          for(var en:e.attackersMap().entries()) if(en.getValue().isCommander()) log(e.player(),"attack:"+nm(en.getValue().getName())+">"+nm(String.valueOf(en.getKey())));
+        } });
       /* -Dsisko.combatLog=true: diagnostics only (no effect on play). One COMBAT line per player turn: who could attack,
          who was attacked, every opponent's state at the start of combat (life, Forge's threat score, untapped blockers
          and their power, total board power), and what combat did. bench/combat.py summarises the lines. */
