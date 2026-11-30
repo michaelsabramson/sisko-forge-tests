@@ -566,7 +566,10 @@ async function drawDeckTests(body, name) {
       : { ...g, vs: promoted, swap: { out: [promoted], in: [g.label] } });
     else vsCur = gs;
     const latest = latestBy(vsCur, g => g.label);
-    const sorted = [...latest.values()].sort((a, b) => b.diff - a.diff);
+    let sorted = [...latest.values()].sort((a, b) => b.diff - a.diff);
+    // packages: the chart shows natural-draws results (the list's real overall effect); dealt-early ones stay in Details.
+    // Older decks with only dealt results still show those.
+    if (isPkg && sorted.some(g => g.natural)) sorted = sorted.filter(g => g.natural);
     // head to head between candidates (pairs not involving the current card), oriented so the leader is named first
     const pairs = direct.filter(g => !promoted || (g.label !== promoted && g.aswap.in[0] !== promoted)).map(g => {
       const a = g.label, b = g.aswap.in[0];
@@ -594,8 +597,8 @@ async function drawDeckTests(body, name) {
       ${h2h.length ? `<div class="seg panes" style="margin-top:12px"><button class="on" data-pane="cur">vs current card</button><button data-pane="cvc">Challengers <span class="muted">${h2h.length}</span></button></div>` : ''}
       <div class="pane" data-pane-body="cur">
       ${sorted.length ? forestSVG(sorted.map(g => ({ ...g, label: g.label + (g.peek ? ' (early)' : '') }))) : `<p class="small muted">No challengers tested against ${esc(cur)} yet.</p>`}
-      ${isPkg && pkNames.size ? `<table class="dt pkswaps" style="margin-top:10px"><tbody>${[...pkNames.values()].map(p => `<tr><td colspan="2"><b>${esc(p.name)}</b> <span class="small muted">· ${p.sw.in.length} swap${p.sw.in.length > 1 ? 's' : ''}</span></td></tr>${p.sw.out.map((o, i) => `<tr><td class="small">${esc(o)}</td><td class="small">→ ${esc(p.sw.in[i] || '')}</td></tr>`).join('')}`).join('')}</tbody></table>
-        <p class="small muted" style="margin:6px 0 0">Bars without a tag: natural draws, the list's overall win rate against the current list. <i>Dealt</i>: each game dealt one package card into the opening hand (the effect when you open with it).</p>` : ''}
+      ${isPkg && pkNames.size ? `<table class="dt pkswaps" style="margin-top:10px"><tbody>${[...pkNames.values()].filter(p => sorted.some(g => g.label.startsWith(p.name))).map(p => `<tr><td colspan="2"><b>${esc(p.name)}</b> <span class="small muted">· ${p.sw.in.length} swap${p.sw.in.length > 1 ? 's' : ''}</span></td></tr>${p.sw.out.map((o, i) => `<tr><td class="small">${esc(o)}</td><td class="small">→ ${esc(p.sw.in[i] || '')}</td></tr>`).join('')}`).join('')}</tbody></table>
+        <p class="small muted" style="margin:6px 0 0">${sorted.some(g => g.natural) ? 'Natural draws: each list\'s overall win rate against the current list. Results that dealt a package card into the opening hand every game are in Details.' : 'Each game dealt one package card into the opening hand (the effect when you open with it).'}</p>` : ''}
       ${(() => {
         // one row per card (its latest result); repeats from earlier tests tucked away
         const cur0 = detailRows.filter(g => latest.get(g.label) === g), older = detailRows.filter(g => latest.get(g.label) !== g);
