@@ -22782,6 +22782,467 @@
   ],
   "wins": 358.25
  },
+ "f493d08d415d1dcbe453": {
+  "card": "@audit",
+  "cards": {
+   "Abrade": [
+    429,
+    123.66666666666667
+   ],
+   "Abzan Charm": [
+    466,
+    138
+   ],
+   "Academy Instructor": [
+    473,
+    156.33333333333331
+   ],
+   "Agate Instigator": [
+    451,
+    156.33333333333331
+   ],
+   "An Offer You Can't Refuse": [
+    460,
+    143
+   ],
+   "Arid Mesa": [
+    607,
+    209
+   ],
+   "Assassin's Trophy": [
+    495,
+    142.33333333333331
+   ],
+   "Badlands": [
+    607,
+    190
+   ],
+   "Bayou": [
+    633,
+    224.33333333333334
+   ],
+   "Birds of Paradise": [
+    441,
+    153
+   ],
+   "Black Market Connections": [
+    432,
+    170.33333333333331
+   ],
+   "Blood Crypt": [
+    649,
+    201
+   ],
+   "Bloodstained Mire": [
+    631,
+    229.83333333333331
+   ],
+   "Bloom Tender": [
+    466,
+    173
+   ],
+   "Boros Charm": [
+    443,
+    137.25
+   ],
+   "Captain James T. Kirk": [
+    428,
+    154
+   ],
+   "City of Brass": [
+    642,
+    205.25
+   ],
+   "Collective Defiance": [
+    430,
+    115
+   ],
+   "Collective Effort": [
+    445,
+    129
+   ],
+   "Command Decision": [
+    432,
+    135.66666666666666
+   ],
+   "Command Tower": [
+    573,
+    227.5
+   ],
+   "Consider the Prime Directive": [
+    473,
+    148.5
+   ],
+   "Corpse Knight": [
+    424,
+    136
+   ],
+   "Counterspell": [
+    486,
+    136
+   ],
+   "Cultivate": [
+    408,
+    157.33333333333334
+   ],
+   "Deadly Rollick": [
+    425,
+    135.33333333333331
+   ],
+   "Diabolic Intent": [
+    424,
+    115.33333333333334
+   ],
+   "Elesh Norn, Mother of Machines": [
+    439,
+    151.66666666666666
+   ],
+   "Elim Garak, Simple Tailor": [
+    422,
+    148
+   ],
+   "Ertai Resurrected": [
+    424,
+    120
+   ],
+   "Esper Charm": [
+    420,
+    121.33333333333334
+   ],
+   "Esper Sentinel": [
+    452,
+    173
+   ],
+   "Farseek": [
+    469,
+    145.33333333333331
+   ],
+   "Fatal Push": [
+    480,
+    127
+   ],
+   "Federation Outpost": [
+    658,
+    224
+   ],
+   "Fierce Guardianship": [
+    504,
+    148.0
+   ],
+   "Flooded Strand": [
+    593,
+    222.58333333333331
+   ],
+   "Forest": [
+    606,
+    224
+   ],
+   "Gala Greeters": [
+    465,
+    215
+   ],
+   "Godless Shrine": [
+    641,
+    216
+   ],
+   "Heartless Act": [
+    402,
+    133
+   ],
+   "Impact Tremors": [
+    444,
+    145
+   ],
+   "Impossible Choice": [
+    436,
+    117.25
+   ],
+   "Island": [
+    632,
+    205.33333333333331
+   ],
+   "Jeska's Will": [
+    451,
+    130.33333333333334
+   ],
+   "Llanowar Elves": [
+    444,
+    142.5
+   ],
+   "Make It So": [
+    431,
+    145.33333333333334
+   ],
+   "Mana Confluence": [
+    661,
+    215
+   ],
+   "Manamorphose": [
+    454,
+    155.33333333333334
+   ],
+   "Marsh Flats": [
+    574,
+    193
+   ],
+   "Misty Rainforest": [
+    617,
+    214
+   ],
+   "Molten Gatekeeper": [
+    444,
+    163
+   ],
+   "Ni'Var Science Academy": [
+    644,
+    219.58333333333334
+   ],
+   "Noble Hierarch": [
+    436,
+    164
+   ],
+   "Norin the Wary": [
+    411,
+    178
+   ],
+   "Ojer Axonil, Deepest Might": [
+    395,
+    122
+   ],
+   "Outlaws' Merriment": [
+    412,
+    127.25
+   ],
+   "Overgrown Tomb": [
+    637,
+    213.5
+   ],
+   "Panharmonicon": [
+    435,
+    118.33333333333333
+   ],
+   "Parallel Lives": [
+    450,
+    129.83333333333331
+   ],
+   "Path to Exile": [
+    441,
+    127
+   ],
+   "Plains": [
+    604,
+    215
+   ],
+   "Plateau": [
+    657,
+    234.66666666666666
+   ],
+   "Polluted Delta": [
+    626,
+    183.5
+   ],
+   "Prismari Command": [
+    436,
+    130.33333333333331
+   ],
+   "Purphoros, God of the Forge": [
+    423,
+    140.33333333333331
+   ],
+   "Pyroblast": [
+    447,
+    150
+   ],
+   "Q Continuum": [
+    591,
+    207.33333333333331
+   ],
+   "Quark's Bar": [
+    610,
+    237
+   ],
+   "Rapid Hybridization": [
+    491,
+    149.33333333333331
+   ],
+   "Resistance Is Futile": [
+    441,
+    144
+   ],
+   "Retreat to Hagra": [
+    444,
+    174.75
+   ],
+   "Rhystic Study": [
+    405,
+    160.5
+   ],
+   "Riku of Many Paths": [
+    433,
+    137
+   ],
+   "Roaming Throne": [
+    425,
+    154.0
+   ],
+   "Sacred Foundry": [
+    585,
+    212
+   ],
+   "Savannah": [
+    615,
+    215
+   ],
+   "Scalding Tarn": [
+    635,
+    206.33333333333331
+   ],
+   "Scrubland": [
+    608,
+    203
+   ],
+   "Smuggler's Surprise": [
+    433,
+    133.33333333333331
+   ],
+   "Sol Ring": [
+    432,
+    174
+   ],
+   "Steam Vents": [
+    593,
+    199.33333333333334
+   ],
+   "Swords to Plowshares": [
+    423,
+    130.33333333333331
+   ],
+   "Sylvan Library": [
+    424,
+    102.58333333333334
+   ],
+   "Taiga": [
+    615,
+    238.33333333333331
+   ],
+   "Test of Conviction": [
+    422,
+    135
+   ],
+   "Test of Loyalty": [
+    430,
+    147.33333333333334
+   ],
+   "Test of Priorities": [
+    441,
+    145.66666666666669
+   ],
+   "The Unicomplex": [
+    609,
+    229.58333333333331
+   ],
+   "Tropical Island": [
+    626,
+    217
+   ],
+   "Tundra": [
+    598,
+    199.33333333333334
+   ],
+   "Underground Sea": [
+    636,
+    218.33333333333331
+   ],
+   "Utopia Sprawl": [
+    435,
+    135
+   ],
+   "Verdant Catacombs": [
+    595,
+    194
+   ],
+   "Volcanic Island": [
+    572,
+    195.5
+   ],
+   "Warleader's Call": [
+    468,
+    154
+   ],
+   "Windswept Heath": [
+    638,
+    216
+   ],
+   "Witty Roastmaster": [
+    473,
+    169
+   ],
+   "Wooded Foothills": [
+    621,
+    209.33333333333331
+   ]
+  },
+  "deck": "SiskoFinal",
+  "games": 5158,
+  "lands": {
+   "0": [
+    1,
+    0
+   ],
+   "1": [
+    21,
+    1
+   ],
+   "2": [
+    165,
+    37.33333333333333
+   ],
+   "3": [
+    1037,
+    271.0
+   ],
+   "4": [
+    1817,
+    587.5833333333334
+   ],
+   "5": [
+    1361,
+    520.5
+   ],
+   "6": [
+    607,
+    246
+   ],
+   "7": [
+    130,
+    45
+   ],
+   "8": [
+    19,
+    4
+   ]
+  },
+  "pace": {
+   "games": 5158,
+   "stalls": 10,
+   "won": [
+    42,
+    315,
+    808,
+    1246,
+    1514,
+    1630,
+    1676,
+    1696,
+    1704,
+    1709
+   ]
+  },
+  "runs": [
+   "tail_rank_of_siskofinal_study_run_3:46368837407"
+  ],
+  "wins": 1712.4166666666667
+ },
  "f4a0a8c7a07f00454c52": {
   "card": "@audit",
   "cards": {
