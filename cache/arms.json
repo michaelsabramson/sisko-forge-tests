@@ -5810,6 +5810,31 @@
   ],
   "wins": 1283
  },
+ "3849c92b38c530900eab": {
+  "card": "",
+  "deck": "NorinB3__pkg_973f511d",
+  "games": 8866,
+  "pace": {
+   "games": 8866,
+   "stalls": 28,
+   "won": [
+    26,
+    132,
+    320,
+    566,
+    767,
+    902,
+    978,
+    1025,
+    1057,
+    1068
+   ]
+  },
+  "runs": [
+   "norin_stax_list_gamble_and_imperial_recruiter_natural_draws_careful:46521614040"
+  ],
+  "wins": 1090.75
+ },
  "389029084871270e4eaf": {
   "card": "@audit",
   "cards": {
