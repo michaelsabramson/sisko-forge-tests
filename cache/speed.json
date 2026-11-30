@@ -363,28 +363,28 @@
  ],
  "*|Default+mc": [
   [
-   2208,
-   57161738
-  ],
-  [
-   2362,
-   63157442
-  ],
-  [
-   2145,
-   59598605
-  ],
-  [
-   2148,
-   55474998
-  ],
-  [
-   2071,
-   54143879
-  ],
-  [
    1085,
    59847727
+  ],
+  [
+   1920,
+   56262641
+  ],
+  [
+   1932,
+   56506540
+  ],
+  [
+   1901,
+   54958941
+  ],
+  [
+   1907,
+   54687110
+  ],
+  [
+   1888,
+   54213228
   ]
  ],
  "SiskoFinal|Atraxa,Prossh,UrDragon,Edgar,Meren|Hard+mc": [
@@ -837,6 +837,36 @@
   [
    1085,
    59847727
+  ]
+ ],
+ "NorinB3__Smoke__for__Pandemonium|Atraxa,Prossh,UrDragon,Edgar,Meren|Default+mc": [
+  [
+   1920,
+   56262641
+  ]
+ ],
+ "NorinB3__Meekstone__for__Pandemonium|Atraxa,Prossh,UrDragon,Edgar,Meren|Default+mc": [
+  [
+   1932,
+   56506540
+  ]
+ ],
+ "NorinB3__ChaliceOfTheVoid__for__Pandemonium|Atraxa,Prossh,UrDragon,Edgar,Meren|Default+mc": [
+  [
+   1901,
+   54958941
+  ]
+ ],
+ "NorinB3__NullRod__for__Pandemonium|Atraxa,Prossh,UrDragon,Edgar,Meren|Default+mc": [
+  [
+   1907,
+   54687110
+  ]
+ ],
+ "NorinB3__WarsToll__for__Pandemonium|Atraxa,Prossh,UrDragon,Edgar,Meren|Default+mc": [
+  [
+   1888,
+   54213228
   ]
  ]
 }
