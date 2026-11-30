@@ -79,19 +79,19 @@ def main(folder, reps=12):
     cards = [c for c in names if not BASIC.match(c) and sum(c in t for t, _ in games) >= 60]
     print(f"## Rank study\n\n{len(games):,} normal games, {len(cards)} cards scored, {len(lands)} land names.\n")
     rnd = random.Random(7)
-    print("| Games used (share of the Rank) | Score | Rank correlation with the rest | Top 10 shared | Bottom 10 shared |")
+    print("| Games per sample | Score | Rank correlation between two samples | Top 10 shared | Bottom 10 shared |")
     print("|---|---|---|---|---|")
-    for frac in (0.5, 0.45, 0.25):
+    for frac in (0.5, 0.35, 0.22, 0.1):   # two disjoint, equal-size samples of this share each
         for kind, fn in (("plain", lambda g: plain(g, cards)), ("luck-adjusted", lambda g: adjusted(g, cards, lands))):
             rs, ts, bs = [], [], []
             for _ in range(reps):
                 g = games[:]; rnd.shuffle(g); cut = int(frac * len(g))
-                a, b = fn(g[:cut]), fn(g[cut:])
+                a, b = fn(g[:cut]), fn(g[cut:2 * cut])
                 rs.append(spearman(a, b)); t_, b_ = overlap(a, b); ts.append(t_); bs.append(b_)
             m = lambda v: sum(v) / len(v)
-            print(f"| {int(frac * 100)}% ({int(frac * len(games)):,}) | {kind} | {m(rs):.2f} | {100 * m(ts):.0f}% | {100 * m(bs):.0f}% |")
-    print("\nThe comparison is against the other games of the same Rank (independent), so even perfect scores would not agree "
-          "fully: read the rows against each other. A luck-adjusted row matching the plain row of a bigger share means the "
+            print(f"| {int(frac * len(games)):,} | {kind} | {m(rs):.2f} | {100 * m(ts):.0f}% | {100 * m(bs):.0f}% |")
+    print("\nEach row scores the deck twice from two separate samples of that many games and compares the two: how much a "
+          "Rank of that size would change if run again. A luck-adjusted row matching a bigger plain row means the "
           "adjustment saves that many games.")
 
 
