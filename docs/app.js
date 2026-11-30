@@ -236,7 +236,7 @@ function parseResult(path, md) {
     for (const [b, i] of d.compare) {
       const A = arms[b], B = arms[i]; const p0 = A.wins / Math.max(1, A.games), p1 = B.wins / Math.max(1, B.games);
       const se = Math.sqrt(p0 * (1 - p0) / Math.max(1, A.games) + p1 * (1 - p1) / Math.max(1, B.games));
-      gaps.push({ label: lab(B) + (d.profile && d.profile !== 'Default' && d.opp_profile !== d.profile ? ` (${d.profile} AI)` : ''), vs: lab(A), diff: 100 * (p1 - p0), ci: 196 * se, base: A.deck, mode: d.mode || 'swap', games: B.games, swap: B.swap, other: B.deck, pool, aswap: A.swap, agames: A.games, natural: (d.mode || '') === 'package' && !B.card, pace: d.arms[i].pace, apace: d.arms[b].pace });
+      gaps.push({ label: lab(B) + (d.profile && d.profile !== 'Default' && d.opp_profile !== d.profile ? ` (${d.profile} AI)` : ''), vs: lab(A), diff: 100 * (p1 - p0), ci: 196 * se, base: A.deck, mode: d.mode || 'swap', games: B.games, swap: B.swap, other: B.deck, pool, aswap: A.swap, agames: A.games, natural: (d.mode || '') === 'package' && !B.card, pace: d.arms[i].pace, apace: d.arms[b].pace, win: 100 * p1 });
     }
   } else {
     for (const m of md.matchAll(/^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*([\d.]+)%\s*\|$/gm)) arms.push({ deck: m[1], card: m[2], games: +m[3], wins: +m[4] });
@@ -901,19 +901,26 @@ async function drawOverview(body, name) {
   const rows = a ? a.audit.cards.filter(c => inList.has(c.card)) : [];
   const spells = rows.filter(c => !(S.sf[c.card]?.type || '').includes('Land'));
   const tier = a ? rankTiers(a.audit.cards) : new Map(), cuts = spells.filter(c => tier.get(c.card) === 'outlier').sort((x, y) => x.diff - y.diff);
-  const sp = a ? speedCurve(a.audit.pace, a.auditPool, true) : null, mb = a ? manaBalance(rows, a.arms?.[0]?.games, a.audit.lands, true) : null;
+  // a promoted package: once its swaps are in the list but the latest ranking predates them, power and the win curve
+  // come from that package's natural-draws test (the list as it is now) instead of the older ranking
+  const rankCards = new Set((a?.audit?.cards || []).map(c => c.card));
+  const pk = tests.filter(g => g.mode === 'package' && g.natural && g.pace && !g.aswap && !g.peek && g.swap
+      && g.swap.in.every(c => inList.has(c)) && !g.swap.out.some(c => inList.has(c)) && !(a && g.swap.in.every(c => rankCards.has(c))))
+    .sort((x, y) => (y.date || '').localeCompare(x.date || ''))[0];
+  const paceNow = pk ? pk.pace : a?.audit.pace, poolNow = pk ? pk.pool : a?.auditPool;
+  const sp = a || pk ? speedCurve(paceNow, poolNow, true) : null, mb = a ? manaBalance(rows, a.arms?.[0]?.games, a.audit.lands, true) : null;
   // power: win rate against the pool's par, plus head-to-heads
   const h2h = tests.filter(g => g.mode === 'decks' && !g.peek);
   const h2hLatest = [...new Map(h2h.map(g => [g.other, g])).values()];
-  if (sp || h2hLatest.length) h += tile('Power', `#deck/${enc}/tests`, `${sp ? `<div class="row" style="align-items:baseline;gap:8px">${(() => { const w = a.arms?.[0]?.games ? 100 * a.arms[0].wins / a.arms[0].games : sp.win, d = w - 25;   // scored with shared draws, the average pool deck wins exactly an even 25% share
+  if (sp || h2hLatest.length) h += tile('Power', `#deck/${enc}/tests`, `${sp ? `<div class="row" style="align-items:baseline;gap:8px">${(() => { const w = pk ? pk.win : a.arms?.[0]?.games ? 100 * a.arms[0].wins / a.arms[0].games : sp.win, d = w - 25;   // scored with shared draws, the average pool deck wins exactly an even 25% share
     return `<span class="pill ${sp.par == null ? '' : d >= -1 ? 'good' : d <= -3 ? 'warn' : ''}">Wins ${w.toFixed(1)}%</span><span class="small muted">${sp.par == null ? 'of all games' : `${d > 0 ? '+' : ''}${d.toFixed(1)} vs par (25%, the average pool deck)`}</span>`; })()}</div>` : ''}
     ${h2hLatest.length ? `<div class="small" style="margin-top:6px">${h2hLatest.map(g => `${esc(g.label)}: <span class="pill ${verdict(g)[0]}">${f(g.diff)}</span>`).join(' · ')}</div>` : ''}`);
   // mana and speed in full, with their charts (the same sections as on the Cards tab)
-  if (a) { const m = manaBalance(rows, a.arms?.[0]?.games, a.audit.lands), s = speedCurve(a.audit.pace, a.auditPool);
+  if (a || pk) { const m = a ? manaBalance(rows, a.arms?.[0]?.games, a.audit.lands) : '', s = speedCurve(paceNow, poolNow);
     if (m) h += `<div class="card">${m}</div>`; if (s) h += `<div class="card">${s}</div>`; }
   if (!a) h += `<div class="card"><div class="sect" style="margin:0 0 6px">No ranking yet</div><p class="small muted" style="margin:0">Run a ranking on the Rank tab to get power, mana and speed for this deck.</p><a class="btn sm" style="margin-top:8px;display:inline-block" href="#deck/${enc}/audit">Go to Rank</a></div>`;
   if (!h) h = `<div class="card empty">No tests for this deck yet.<br><a class="btn primary" style="display:inline-block;margin-top:12px" href="#test/${enc}">Start one</a></div>`;
-  h += `<p class="small muted" style="margin:14px 0 0">${a ? `From the latest ranking (${a.audit.pace?.games?.toLocaleString() || ''} games, ${esc(ago(a.date))}) and tests. ` : ''}<a href="#deck/${enc}/notes">Notes</a> · <a href="#deck/${enc}/history">History</a></p>`;
+  h += `<p class="small muted" style="margin:14px 0 0">${pk ? `Power and speed from the promoted package's test (${pk.games?.toLocaleString() || ''} games, ${esc(ago(pk.date))}), the list as it is now. ${a ? 'Mana, card draw and card scores are from the last ranking, before the package: re-rank to update them. ' : ''}` : a ? `From the latest ranking (${a.audit.pace?.games?.toLocaleString() || ''} games, ${esc(ago(a.date))}) and tests. ` : ''}<a href="#deck/${enc}/notes">Notes</a> · <a href="#deck/${enc}/history">History</a></p>`;
   body.innerHTML = `<div class="stack">${h}</div>`;
   $$('[data-promote]', body).forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); promote(name, S.rendered[+b.dataset.promote]); });
 }
