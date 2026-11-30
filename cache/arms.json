@@ -15222,11 +15222,12 @@
  "858c3d690491bea8645b": {
   "card": "",
   "deck": "NorinB3",
-  "games": 1888,
+  "games": 1945,
   "runs": [
-   "norin_stax_package_natural_draws_light_vs_heavy:46497743226"
+   "norin_stax_package_natural_draws_light_vs_heavy:46497743226",
+   "norin_stax_package_natural_draws_careful_light_vs_heavy_static_orb:46506897541"
   ],
-  "wins": 188.33333333333334
+  "wins": 194.33333333333334
  },
  "863ecc553deddcb0a4a0": {
   "card": "@audit",
@@ -23632,11 +23633,12 @@
  "c307548f9a7b93410555": {
   "card": "",
   "deck": "NorinB3__pkg_87f03ab6",
-  "games": 1881,
+  "games": 1946,
   "runs": [
-   "norin_stax_package_natural_draws_light_vs_heavy:46497743226"
+   "norin_stax_package_natural_draws_light_vs_heavy:46497743226",
+   "norin_stax_package_natural_draws_careful_light_vs_heavy_static_orb:46506897541"
   ],
-  "wins": 212.58333333333334
+  "wins": 215.58333333333334
  },
  "c4eeea76d038558b91a8": {
   "card": "",
@@ -32756,5 +32758,14 @@
    "delighted_halfling_for_counterspell:45070976368"
   ],
   "wins": 1053
+ },
+ "fead876396eace10a633": {
+  "card": "",
+  "deck": "NorinB3__pkg_ceb9466e",
+  "games": 222,
+  "runs": [
+   "norin_stax_package_natural_draws_careful_light_vs_heavy_static_orb:46506897541"
+  ],
+  "wins": 21
  }
 }
