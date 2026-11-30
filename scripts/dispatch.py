@@ -310,6 +310,8 @@ def main():
         a["key"] = cache.full_key(a, opps, req["band"], eng, a.get("profile") or req.get("profile"), req.get("opp_profile"),
                                   a.get("mc") or req.get("mc"), req.get("opp_mc"), limits)
         if a.get("jvm"): a["key"] = cache._h((a["key"] + "|jvm=" + a["jvm"]).encode())[:20]   # speed experiments stay apart
+        if r.get("tail_rank") or r.get("fresh"):   # a study that must play its own games: no reuse of (or from) the cache
+            a["key"] = cache._h((a["key"] + "|fresh=" + str(int(time.time()))).encode())[:20]
         e = c.get(a["key"], {})
         a["prior_games"], a["prior_wins"] = e.get("games", 0), e.get("wins", 0)
     procs_total = req["shards"] * 4
