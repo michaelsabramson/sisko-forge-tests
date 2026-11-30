@@ -71,7 +71,7 @@ def overlap(a, b, n=10):
     return len(top(a) & top(b)) / n, len(bot(a) & bot(b)) / n
 
 
-def main(folder, reps=12):
+def main(folder, reps=12, sizes=None):
     games = load(folder)
     if not games: print('no games found'); return
     names = sorted({c for t, _ in games for c in t})
@@ -81,7 +81,8 @@ def main(folder, reps=12):
     rnd = random.Random(7)
     print("| Games per sample | Score | Rank correlation between two samples | Top 10 shared | Bottom 10 shared |")
     print("|---|---|---|---|---|")
-    for frac in (0.5, 0.35, 0.22, 0.1):   # two disjoint, equal-size samples of this share each
+    fracs = [n / len(games) for n in sizes if 2 * n <= len(games)] if sizes else [0.5, 0.35, 0.22, 0.1]
+    for frac in fracs:   # two disjoint, equal-size samples of this share each
         for kind, fn in (("plain", lambda g: plain(g, cards)), ("luck-adjusted", lambda g: adjusted(g, cards, lands))):
             rs, ts, bs = [], [], []
             for _ in range(reps):
@@ -95,4 +96,4 @@ def main(folder, reps=12):
           "adjustment saves that many games.")
 
 
-main(sys.argv[1] if len(sys.argv) > 1 else 'out')
+main(sys.argv[1] if len(sys.argv) > 1 else 'out', sizes=[int(x) for x in sys.argv[2].split(',')] if len(sys.argv) > 2 else None)
