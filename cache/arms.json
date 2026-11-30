@@ -7896,6 +7896,15 @@
   ],
   "wins": 758
  },
+ "489e7fd01dede0f29a26": {
+  "card": "Pandemonium|Chaos Warp|Jeska's Will",
+  "deck": "NorinB3",
+  "games": 731,
+  "runs": [
+   "norin_stax_package_light_vs_heavy:46484234083"
+  ],
+  "wins": 56.333333333333336
+ },
  "48b186353ac206fef566": {
   "card": "",
   "deck": "Meren",
@@ -10861,6 +10870,15 @@
    "shattering_spree_for_pandemonium:44962650180"
   ],
   "wins": 850
+ },
+ "5e9ef11e71cf8c2b26f3": {
+  "card": "Chalice of the Void|Silent Arbiter|Smoke|Winter Orb|Damping Sphere",
+  "deck": "NorinB3__pkg_c72f1c71",
+  "games": 699,
+  "runs": [
+   "norin_stax_package_light_vs_heavy:46484234083"
+  ],
+  "wins": 82.91666666666667
  },
  "5fbfdd00dda3ab1fec04": {
   "card": "@audit",
@@ -20283,6 +20301,15 @@
    "smoke_and_meekstone_and_chalice_of_the_void_and_null_rod_and_war_s_toll_for_pand:46464379285"
   ],
   "wins": 170.25
+ },
+ "a1aaaaac2a01a82be295": {
+  "card": "Chalice of the Void|Silent Arbiter|Smoke",
+  "deck": "NorinB3__pkg_87f03ab6",
+  "games": 782,
+  "runs": [
+   "norin_stax_package_light_vs_heavy:46484234083"
+  ],
+  "wins": 94.16666666666667
  },
  "a2badd9d875f6e6cd6d4": {
   "card": "",
@@ -30920,6 +30947,15 @@
    "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end_2:46286701472"
   ],
   "wins": 358.25
+ },
+ "f4381ca06f231c69ca1e": {
+  "card": "Pandemonium|Chaos Warp|Jeska's Will|Light Up the Stage|Wheel of Fortune",
+  "deck": "NorinB3",
+  "games": 727,
+  "runs": [
+   "norin_stax_package_light_vs_heavy:46484234083"
+  ],
+  "wins": 67.25
  },
  "f493d08d415d1dcbe453": {
   "card": "@audit",
