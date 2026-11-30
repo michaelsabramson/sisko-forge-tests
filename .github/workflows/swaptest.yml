@@ -255,6 +255,12 @@ jobs:
       - name: Stop games (run cancelled)
         if: ${{ cancelled() }}
         run: pkill -f "Run forge" || true; sleep 3
+      - name: Mark the run over for the helper runners (run cancelled)
+        # helpers watch for refs/done/<run> over plain git (scripts/shard.sh), which costs no API requests
+        if: ${{ cancelled() && matrix.s == 0 }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/git/refs -f ref="refs/done/${{ github.run_id }}" -f sha="${{ github.sha }}" --silent || true
       - uses: actions/upload-artifact@v4
         id: final_upload
         if: always()
@@ -305,6 +311,11 @@ jobs:
         run: |
           git ls-remote origin "refs/stop/${{ github.run_id }}" | grep -q . && export STOPPED=1
           scripts/commitresults.sh ${{ github.ref_name }}
+      - name: Mark the run over for the helper runners
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/git/refs -f ref="refs/done/${{ github.run_id }}" -f sha="${{ github.sha }}" --silent 2>/dev/null || true
       - name: Remove this run's batch markers (in the background, so the next test isn't held up)
         if: always()
         env:

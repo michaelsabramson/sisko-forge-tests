@@ -29,11 +29,20 @@ if [ "$(jq -r '.earlystop // false' $REQ)" = "true" ] && [ -n "${GITHUB_RUN_ID:-
     done ) &
 fi
 if [ -n "${MAIN_RUN:-}" ]; then
-  # helper runners (another account): a cancelled or finished main run doesn't reach them, so check it every 2 minutes
-  # and quit when it's over (the main run's results no longer need these games)
-  ( sleep 120; while [ ! -f out/shard.done ]; do
-      st=$(curl -fsS -H "Authorization: Bearer ${GH_TOKEN:-}" "https://api.github.com/repos/${MAIN_REPO}/actions/runs/${MAIN_RUN}" 2>/dev/null | jq -r '.status // empty')
-      [ "$st" = "completed" ] && { touch out/STOP; pkill -f "Run forge"; echo "$(date -u +%T) main run over: stopped" >> out/claims.log; break; }
+  # helper runners (another account): a cancelled or finished main run doesn't reach them, so check every 2 minutes and
+  # quit when it's over (the main run's results no longer need these games). The main run leaves the ref
+  # refs/done/<run> when it's cancelled or finished; that is read over plain git (public repo), which costs no API
+  # requests. (2026-11-30: polling the run's status through the API from 58 helpers took ~1,700 requests an hour out of
+  # the owner's personal limit, which the Deck Lab app shares.) The API is still asked every 16 minutes as a fallback.
+  ( sleep 120; n=0; while [ ! -f out/shard.done ]; do
+      over=""
+      git ls-remote "https://github.com/${MAIN_REPO}" "refs/done/${MAIN_RUN}" 2>/dev/null | grep -q . && over=1
+      n=$((n + 1))
+      if [ -z "$over" ] && [ $((n % 8)) -eq 0 ]; then
+        st=$(curl -fsS -H "Authorization: Bearer ${GH_TOKEN:-}" "https://api.github.com/repos/${MAIN_REPO}/actions/runs/${MAIN_RUN}" 2>/dev/null | jq -r '.status // empty')
+        [ "$st" = "completed" ] && over=1
+      fi
+      [ -n "$over" ] && { touch out/STOP; pkill -f "Run forge"; echo "$(date -u +%T) main run over: stopped" >> out/claims.log; break; }
       sleep 120
     done ) &
 fi
