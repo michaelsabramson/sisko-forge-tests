@@ -1,13 +1,13 @@
 {
-  "name": "tail_rank_of_siskofinal_study_curve_method_run_4",
-  "title": "Tail Rank of SiskoFinal (study, curve method, run 4)",
+  "name": "tail_rank_of_siskofinal_study_curve_method_run_5",
+  "title": "Tail Rank of SiskoFinal (study, curve method, run 5)",
   "arms": [
     {
       "deck": "SiskoFinal",
       "card": "@audit",
       "label": "Audit of SiskoFinal",
       "mc": "on",
-      "key": "96ab5b7b38dadd9abd5b",
+      "key": "f2ca8142d8b15749c85b",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 6033,
@@ -19,8 +19,8 @@
   "minutes": 22,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261129-163140-audit-siskofinal-tailcurve4.json",
-  "started": "2026-11-30T07:15:05Z",
+  "queued_from": "20261129-163141-audit-siskofinal-tailcurve5.json",
+  "started": "2026-11-30T07:40:37Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -428,7 +428,7 @@
     0
   ],
   "gpm": [
-    1.15
+    1.156
   ],
   "quota": [
     16
@@ -447,5 +447,5 @@
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 186753000
+  "seedbase": 186758000
 }
