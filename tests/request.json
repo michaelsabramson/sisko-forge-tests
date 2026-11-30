@@ -1,15 +1,15 @@
 {
-  "name": "tail_rank_of_siskofinal_study",
-  "title": "Tail Rank of SiskoFinal (study)",
+  "name": "ranking_of_ironman_5",
+  "title": "Ranking of Ironman",
   "arms": [
     {
-      "deck": "SiskoFinal",
+      "deck": "Ironman",
       "card": "@audit",
-      "label": "Audit of SiskoFinal",
+      "label": "Audit of Ironman",
       "mc": "on",
-      "key": "c23a95cf5c43e3a1d163",
-      "prior_games": 16448,
-      "prior_wins": 5525.583333333334,
+      "key": "711e17df0df047e890d5",
+      "prior_games": 10625,
+      "prior_wins": 759.1666666666667,
       "target_new": 0,
       "cached": true
     }
@@ -19,8 +19,8 @@
   "minutes": 0,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261129-163140-audit-siskofinal-tailrank.json",
-  "started": "2026-11-30T05:39:26Z",
+  "queued_from": "20261129-163141-audit-ironman.json",
+  "started": "2026-11-30T05:39:40Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -35,12 +35,9 @@
   ],
   "game_timeout": 900,
   "round_cap": 0,
-  "tail_rank": true,
-  "adaptive": true,
-  "hidden": true,
   "main_shards": 38,
   "helper": "magic-the-science/sisko-forge-helper",
-  "precision": 3.3,
+  "precision": 2.0,
   "allcached": true,
   "seedbase": 186733800
 }
