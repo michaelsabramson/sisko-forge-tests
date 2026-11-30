@@ -278,6 +278,10 @@ def main():
     req["round_cap"] = int(r.get("round_cap", DEFAULT_ROUND_CAP))       # 0 = no round cap (the time limit decides)
     limits = str(req["game_timeout"]) + (f"r{req['round_cap']}" if req["round_cap"] else "")
     if r.get("profile_jfr"): req["profile_jfr"] = True   # CPU profile of a few game processes (scripts/shard.sh)
+    if r.get("tail_rank") and r.get("mode") == "audit":
+        # tail Rank (aggregate.py): normal games first, then the early reads narrow down the cards that may be dragging the
+        # deck down and deal them into the first 10 cards more often, until each is cleared or confirmed
+        req["tail_rank"] = True; req["adaptive"] = True
     if r.get("adaptive") and r.get("mode") == "audit":   # off by default (2026-11-25): more games beat targeted ones
         req["adaptive"] = True   # one-job Rank: targeted games for its uncertain cards in the second half (aggregate.py)
     if r.get("hidden"):

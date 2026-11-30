@@ -44,6 +44,8 @@ if [ "$(jq -r '.adaptive // false' $REQ)" = "true" ] && [ -n "${GITHUB_RUN_ID:-}
   # adaptive Rank: the run's early reads publish plans/<run>.json (which cards to force, how often); keep a local copy
   # the game processes read before each game. No plan yet = normal shuffled games.
   PLAN="-Dplan=$PWD/out/plan.txt"; R=${MAIN_RUN:-$GITHUB_RUN_ID}
+  # tail Rank: the plan's cards are dealt into the first 10 cards (a normal game where the card shows up early), not forced into the hand
+  [ "$(jq -r '.tail_rank // false' $REQ)" = "true" ] && PLAN="$PLAN -Dearly=true"
   ( while true; do
       if git fetch -q --depth=1 "https://github.com/${MAIN_REPO:-$GITHUB_REPOSITORY}" main 2>/dev/null &&
          git show "FETCH_HEAD:plans/$R.json" 2>/dev/null | jq -r '.weights|to_entries[]|"\(.value)\t\(.key)"' > out/plan.tmp 2>/dev/null &&

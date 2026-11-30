@@ -258,7 +258,18 @@ public class Run {
         pos[0]=rng[band[0]][0]+gr.nextInt(rng[band[0]][1]-rng[band[0]][0]+1);
         final Map<String,String> want=new HashMap<>(); for(String kv:strat.split(";")){ String[] kvp=kv.split("=",2); String[] op=kvp[1].split("\\|"); want.put(kvp[0],op[Math.floorMod(g,op.length)]); } // "A|B|C": packages rotate which card is forced
         { String pf=System.getProperty("plan"); String pc=pf==null?null:planPick(pf,seed,g);
-          if(pc!=null){ for(String wk:new ArrayList<>(want.keySet())) want.put(wk,pc); System.out.println("FORCE "+pc); } }
+          if(pc!=null && Boolean.getBoolean("early")){
+            // tail Rank: no forcing into the hand. Before the opening hands are drawn, move the card to a random spot among the
+            // top 10 of the shuffled library: the game is then a normal game in which the card shows up early (CR shuffle kept)
+            final String ec=pc; final Set<String> who=new HashSet<>(want.keySet()); final Random er=new Random(seed*7919L+g);
+            System.out.println("EARLY "+ec);
+            game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void gs(forge.game.event.GameEventGameStarted e){
+              for(Player p:game.getRegisteredPlayers()){ if(!who.contains(p.getName())) continue;
+                forge.game.card.Card card=null; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Library)) if(c.getName().equals(ec)) { card=c; break; }
+                if(card==null) continue;
+                int n=p.getCardsIn(forge.game.zone.ZoneType.Library).size();
+                game.getAction().moveToLibrary(card, er.nextInt(Math.max(1, Math.min(10, n))), null); } } });
+          } else if(pc!=null){ for(String wk:new ArrayList<>(want.keySet())) want.put(wk,pc); System.out.println("FORCE "+pc); } }
         final boolean[] done={false};
         game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void tb(forge.game.event.GameEventTurnBegan e){
           if(done[0]) return; done[0]=true;

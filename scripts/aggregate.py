@@ -12,17 +12,19 @@ usage = {}                     # usage runs: card -> how the AI handled it
 seen = {}                      # audit: card -> [games where it was in the kept hand + next 3 draws, wins in those games]
 side = [[{}, 0, 0] for _ in arms]   # other modes, per arm: same card tallies, games and wins with a logged opening (feeds the Rank)
 tops = []                      # audit: (first 10 cards, won) per game, for the land curve
+early_g = {}                   # tail Rank: card -> [games dealt it early, wins, games where it was among the first 10, wins]
 forced_g = {}                  # adaptive Rank: card -> [games where the plan forced it into the opening hand, wins]
 partally = {"games": 0, "seats": 0, "won": [0] * 10}   # opponents' wins by round (for the pool's par line)
 cutoffs = {"opp": {}, "alive": {}, "me_alive": 0, "n": 0, "life": [], "why": {}, "opp_why": {}, "ms": []}   # round-cap draws: who/what was left
 paced = []                     # audit: (won, round, stall) per game, for the speed curve (scripts/pace.py)
 import pace
 for f in glob.glob('out/**/arm*_*.log', recursive=True):
-    i = int(re.match(r'arm(\d+)_', os.path.basename(f)).group(1)); me = arms[i]['deck']; top = None; fc = None
+    i = int(re.match(r'arm(\d+)_', os.path.basename(f)).group(1)); me = arms[i]['deck']; top = None; fc = None; ec = None
     pod = []
     for l in open(f, errors='ignore'):
         if l.startswith('POD '): pod = [x.strip() for x in l[4:].strip().strip('[]').split(',')]
         if l.startswith('FORCE '): fc = l[6:].rstrip('\n'); continue
+        if l.startswith('EARLY '): ec = l[6:].rstrip('\n'); continue
         if l.startswith('TOP '): topl = l[4:].rstrip('\n').split('|'); top = set(topl); continue
         if l.startswith('USE\t'):
             for ent in l.rstrip('\n').split('\t')[1:]:
@@ -67,7 +69,13 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
                 for p_ in l.split('ms', 1)[-1].split():
                     if '=' in p_ and not p_.endswith('x') and p_.split('=')[1].lstrip('-').isdigit():
                         cutoffs["life"].append(int(p_.split('=')[1]))
-            if arms[i]['card'] == '@audit' and top is None: top = None; fc = None; continue   # no draw log: skip the game for audits
+            if arms[i]['card'] == '@audit' and top is None: top = None; fc = None; ec = None; continue   # no draw log: skip the game for audits
+            if arms[i]['card'] == '@audit' and ec:
+                # tail Rank, targeted game: the card was dealt among the first 10 cards. It only counts for that card's own
+                # "seen early" side, so every other card's comparison (and the headline win rate) stays on normal games
+                e = early_g.setdefault(ec, [0, 0, 0, 0]); e[0] += 1; e[1] += won
+                if ec in top: e[2] += 1; e[3] += won
+                top = None; fc = None; ec = None; continue
             if arms[i]['card'] == '@audit' and fc:
                 # adaptive Rank, targeted game: the forced card's result goes to its verdict and the game is left out of
                 # that card's own comparison; every other card in the opening counts normally
@@ -87,7 +95,7 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
             if top is not None:
                 for c in top: e = seen.setdefault(c, [0, 0]); e[0] += 1; e[1] += won
                 if arms[i]['card'] == '@audit': tops.append((topl, won))
-            top = None; fc = None
+            top = None; fc = None; ec = None
 # totals include games reused from the cache (recorded in the request when the run was dispatched)
 res = [[new[i][0] + a.get('prior_wins', 0), new[i][1] + a.get('prior_games', 0)] for i, a in enumerate(arms)]
 if PEEK and sum(g for _, g in new) == 0:
@@ -188,7 +196,45 @@ if logs:
     lines = [l for f in logs for l in open(f, errors='ignore')]
     batching = {"runners": len(logs), "claimed": sum('claimed' in l for l in lines),
                 "retries": sum('attempt' in l for l in lines), "unclaimed": sum('without a claim' in l for l in lines)}
-if req.get('mode') == 'audit' and req.get('adaptive') and audit:
+if req.get('mode') == 'audit' and req.get('tail_rank') and audit:
+    # tail Rank: find the cards that drag the deck down. Normal games until TAIL_N0 are in; then each early read takes the
+    # cards scoring below a typical card that aren't settled yet (lowest TAIL_MAX first) and deals them into the first 10
+    # cards of targeted games, so their "seen early" side fills up fast; the "not seen" side stays on normal games.
+    # Verdicts (99%): drag = surely below a typical card; fine = surely no more than TAIL_MARGIN below it; else open.
+    TAIL_N0, TAIL_MAX, TAIL_MARGIN, TAIL_NATURAL = 1500, 12, 1.5, 0.25
+    run_id = os.environ.get('RANK_RUN') or os.environ.get('GITHUB_RUN_ID', 'local'); pf = f"plans/{run_id}.json"
+    W, N = res[0]; byc = {c['card']: c for c in audit["cards"]}
+    diffs = sorted(c['diff'] for c in audit["cards"]); med = diffs[len(diffs) // 2] if diffs else 0.0
+    trows = []
+    import landcurve as _lc
+    for c in audit["cards"]:
+        k = c['card']; eg = early_g.get(k, [0, 0, 0, 0])
+        if _lc.BASIC.match(k): continue   # basic lands: many copies, not a cut candidate
+        n1, w1 = c['seen'] + eg[2], c['wins'] + eg[3]; n0, w0 = N - c['seen'], W - c['wins']
+        if n1 < 30 or n0 < 30: continue
+        p1, p0 = w1 / n1, w0 / n0; se = math.sqrt(p1 * (1 - p1) / n1 + p0 * (1 - p0) / n0)
+        d, ci = 100 * (p1 - p0), 196 * se; z = 2.576 * 100 * se   # verdicts at 99%: ~60 cards are checked, several times
+        v = "drag" if d + z < med else "fine" if d - z > med - TAIL_MARGIN else "open"
+        if v == "drag" and eg[2] < 150: v = "open"   # a drag is only called once targeted games have confirmed it
+        trows.append({"card": k, "natural": c['seen'], "targeted": eg[2], "rank_diff": c['diff'], "diff": round(d, 2), "ci": round(ci, 2), "verdict": v})
+        if eg[2]: c.update(rank_diff=c['diff'], rank_ci=c['ci'], diff=round(d, 2), ci=round(ci, 2))
+    trows.sort(key=lambda r: r['diff'])
+    open_ = [r['card'] for r in trows if r['verdict'] == 'open' and r['diff'] < med][:TAIL_MAX]
+    plan = {"weights": {"@natural": 1.0}}
+    if N >= TAIL_N0 and open_:
+        plan["weights"] = {"@natural": TAIL_NATURAL, **{k: round((1 - TAIL_NATURAL) / len(open_), 4) for k in open_}}
+    plan["open"] = open_
+    audit['tail'] = {"median": round(med, 2), "margin": TAIL_MARGIN, "normal_games": N, "rows": trows}
+    t.append(f"\nTail check: the cards that drag the deck down. A typical card scores {med:+.1f}; a card is a drag when it is surely (99%) "
+             f"below that, fine when it is surely no more than {TAIL_MARGIN:.1f} below it. Targeted games deal an open card among the first "
+             f"10 cards; {N:,} normal games{', ' + str(sum(e[0] for e in early_g.values())) + ' targeted' if early_g else ''}.\n")
+    t.append("| Card | Normal games seen | Targeted games seen | Normal score | Pooled score | Verdict |"); t.append("|---|---|---|---|---|---|")
+    for r in trows:
+        if r['verdict'] != 'fine' or r['targeted']:
+            t.append(f"| {r['card']} | {r['natural']:,} | {r['targeted']:,} | {r['rank_diff']:+.1f} | {r['diff']:+.1f} ± {r['ci']:.1f} | {r['verdict']} |")
+    if PEEK:
+        os.makedirs('plans', exist_ok=True); json.dump(plan, open(pf, 'w'), indent=1)
+if req.get('mode') == 'audit' and req.get('adaptive') and not req.get('tail_rank') and audit:
     # adaptive Rank (one job, two phases): normal shuffled games until SPLIT of the run's games are in, then the early
     # reads publish a plan that also forces the Rank's uncertain cards into the opening hand (each against a typical
     # card, as in a tail check: scripts/tail.py). Settled cards drop out and their games go to the close calls.
