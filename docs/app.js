@@ -296,6 +296,10 @@ function isRamp(name) {
 function isDraw(name) {
   const s = S.sf[name]; if (!s || s.type.includes('Land') || isRamp(name)) return false;
   const t = (s.text || '').replace(/\([^)]*\)/g, '');
+  // looting and rummaging (draw, then discard; or discard as a cost to draw) is filtering, not more cards; a wheel
+  // (discard a hand, draw a new one) still refills an empty hand, so it stays
+  if (/discard|draw/i.test(t) && t.split(/\.\s/).some(x => /\bdraws?\b/i.test(x) && /\bdiscards?\b/i.test(x) && !/discards? (your|their|his or her) hand|discards all the cards in/i.test(x))
+      || /additional cost[^.]*discard/i.test(t)) return false;
   return /draws? (two|three|four|five|six|seven|X|that many|cards equal|an additional card|additional cards)/i.test(t)
     || /(whenever|at the beginning of)[^.]*\bdraws? a card/i.test(t) || /:[^.:]*\bdraw a card/i.test(t);
 }
