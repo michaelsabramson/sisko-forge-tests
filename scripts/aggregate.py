@@ -197,9 +197,8 @@ if logs:
     batching = {"runners": len(logs), "claimed": sum('claimed' in l for l in lines),
                 "retries": sum('attempt' in l for l in lines), "unclaimed": sum('without a claim' in l for l in lines)}
 if req.get('mode') == 'audit' and req.get('tail_rank') and audit:
-    # tail Rank: find the cards that drag the deck down. Normal games until TAIL_N0 are in; then each early read takes the
-    # cards scoring below a typical card that aren't settled yet (lowest TAIL_MAX first) and deals them into the first 10
-    # cards of targeted games, so their "seen early" side fills up fast; the "not seen" side stays on normal games.
+    # tail Rank: find the cards that drag the deck down, narrowing on a halving curve (below). Targeted games deal a
+    # suspect into the first 10 cards, so its "seen early" side fills up fast; the "not seen" side stays on normal games.
     # Verdicts (99%): drag = surely below a typical card; fine = surely no more than TAIL_MARGIN below it; else open.
     TAIL_N0, TAIL_MAX, TAIL_MARGIN, TAIL_NATURAL = 1500, 12, 1.5, 0.25
     run_id = os.environ.get('RANK_RUN') or os.environ.get('GITHUB_RUN_ID', 'local'); pf = f"plans/{run_id}.json"
@@ -219,15 +218,28 @@ if req.get('mode') == 'audit' and req.get('tail_rank') and audit:
         trows.append({"card": k, "natural": c['seen'], "targeted": eg[2], "rank_diff": c['diff'], "diff": round(d, 2), "ci": round(ci, 2), "verdict": v})
         if eg[2]: c.update(rank_diff=c['diff'], rank_ci=c['ci'], diff=round(d, 2), ci=round(ci, 2))
     trows.sort(key=lambda r: r['diff'])
-    open_ = [r['card'] for r in trows if r['verdict'] == 'open' and r['diff'] < med][:TAIL_MAX]
-    plan = {"weights": {"@natural": 1.0}}
-    if N >= TAIL_N0 and open_:
+    # halving curve: the run's budget in TAIL_STAGES equal parts. Part 1 is normal games (every card); then the targeted
+    # games go to the bottom half of the cards by their current (pooled) score, then the bottom quarter, eighth, ...
+    # A part keeps TAIL_NATURAL normal games so every card's "not seen" side keeps growing.
+    TAIL_STAGES = 5
+    total = arms[0].get('target_new') or 0
+    played = N + sum(e[0] for e in early_g.values())
+    stage = min(TAIL_STAGES - 1, int(played * TAIL_STAGES / total)) if total else 0
+    open_ = []
+    if stage >= 1:
+        open_ = [r['card'] for r in trows][:max(2, math.ceil(len(trows) / 2 ** stage))]
+    plan = {"weights": {"@natural": 1.0}, "stage": stage}
+    if open_:
         plan["weights"] = {"@natural": TAIL_NATURAL, **{k: round((1 - TAIL_NATURAL) / len(open_), 4) for k in open_}}
     plan["open"] = open_
-    audit['tail'] = {"median": round(med, 2), "margin": TAIL_MARGIN, "normal_games": N, "rows": trows}
+    audit['tail'] = {"median": round(med, 2), "margin": TAIL_MARGIN, "normal_games": N, "stage": stage, "suspects": open_,
+                     "placed_early": {k: [e[2], e[0]] for k, e in early_g.items()}, "rows": trows}
     t.append(f"\nTail check: the cards that drag the deck down. A typical card scores {med:+.1f}; a card is a drag when it is surely (99%) "
-             f"below that, fine when it is surely no more than {TAIL_MARGIN:.1f} below it. Targeted games deal an open card among the first "
-             f"10 cards; {N:,} normal games{', ' + str(sum(e[0] for e in early_g.values())) + ' targeted' if early_g else ''}.\n")
+             f"below that, fine when it is surely no more than {TAIL_MARGIN:.1f} below it. Targeted games deal a suspect among the first "
+             f"10 cards, the bottom half of the deck, then the bottom quarter, ... (stage {stage}/{TAIL_STAGES - 1}); {N:,} normal games{', ' + str(sum(e[0] for e in early_g.values())) + ' targeted' if early_g else ''}.\n")
+    if early_g:
+        tg, te = sum(e[0] for e in early_g.values()), sum(e[2] for e in early_g.values())
+        t.append(f"Targeted games where the card really was among the first 10 cards: {100 * te / max(1, tg):.0f}% of {tg:,}.\n")
     t.append("| Card | Normal games seen | Targeted games seen | Normal score | Pooled score | Verdict |"); t.append("|---|---|---|---|---|---|")
     for r in trows:
         if r['verdict'] != 'fine' or r['targeted']:
