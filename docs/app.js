@@ -1150,6 +1150,13 @@ async function loadRuns() {
     let req = null; try { req = JSON.parse(await raw('tests/request.json', w.head_sha)); } catch {}
     return { id: w.id, status: w.status, conclusion: w.conclusion, started: w.run_started_at || w.created_at, updated: w.updated_at, url: w.html_url, req };
   }));
+  // progress from the run's latest early read (games played so far), for a time estimate that follows the run's real pace
+  await Promise.all(runs.filter(x => x.status === 'in_progress' && x.req?.name && S.tree.includes(`results/${x.req.name}_peek.md`)).map(async x => {
+    try {
+      const d = JSON.parse(/<!-- data (.*) -->/.exec(await raw(`results/${x.req.name}_peek.md`))[1]);
+      if (new Date(d.finished) > new Date(x.started)) x.peek = { at: d.finished, games: d.arms.reduce((t, a) => t + (a.run_games ?? (a.games - (a.reused || 0))), 0) };
+    } catch {}
+  }));
   const qfiles = S.tree.filter(p => /^queue\/[^/]+\.json$/.test(p)).sort();
   const queue = await Promise.all(qfiles.map(async p => { try { return { path: p, req: JSON.parse(await raw(p)) }; } catch { return { path: p, req: null }; } }));
   S.runs = { runs, queue, at: Date.now() };
@@ -1177,6 +1184,21 @@ async function viewRuns(v) {
   clearInterval(S.runTimer);
   S.runTimer = setInterval(async () => { if (S.tab !== 'runs') return clearInterval(S.runTimer); try { await loadTree(); await loadRuns(); drawRuns(); } catch {} }, S.token ? 45000 : 150000);
 }
+/* Expected minutes from a run's start to its results. q.minutes is only the run's safety cap (1.4x the expected time), so
+   the estimate starts from the expected playing time the dispatcher worked out (each process's game quota at the measured
+   game speed) and, once an early read exists, switches to the run's own pace: games played so far over the minutes spent
+   playing them, applied to the games left. Both add ~12 minutes for the slowest runners and the final tally (checked
+   against the Necrobloom, Chatterfang and Najeela Ranks of 2026-11-30: within ~5 minutes after the first early read). */
+function runMinutes(r) {
+  const q = r.req || {}; const t0 = new Date(r.started).getTime();
+  const target = (q.arms || []).reduce((t, a) => t + (a.target_new || 0), 0);
+  if (r.peek && target && r.peek.games > 0) {
+    const at = (new Date(r.peek.at).getTime() - t0) / 60000, playing = Math.max(1, at - 4);
+    return at + Math.max(0, target - r.peek.games) / (r.peek.games / playing) + 12;
+  }
+  const play = (q.quota || []).reduce((m, n, i) => q.gpm?.[i] ? Math.max(m, n / q.gpm[i]) : m, 0);
+  return (play || (q.minutes || 160) / 1.4) + 12;
+}
 function drawRuns() {
   const el = $('#runsBody'); if (!el) return; let { runs, queue } = S.runs;
   const isSetup = q => q && (q.mode === 'cardcheck' || q.mode === 'usage');   // deck setup (how the AI plays new cards): background work, not a test
@@ -1186,16 +1208,17 @@ function drawRuns() {
   const badge = $('#runBadge'); const n = active.length + queue.length; badge.hidden = !n; badge.textContent = n;
   const setupNote = (setupRuns.length || setupQ.length) ? `<p class="small muted" style="margin:4px 0 14px">${[...setupRuns.map(r => r.req), ...setupQ.map(q => q.req)].map(q => `${esc(deckTitle(q.base || ''))}: ${esc(reqSummary(q).toLowerCase())}`).join(' · ')} (in the background).</p>` : '';
   const card = r => {
-    const q = r.req || {}; const mins = (q.minutes || 160) + 15; const el = (Date.now() - new Date(r.started)) / 60000;
+    const q = r.req || {}; const el = (Date.now() - new Date(r.started)) / 60000;
     const running = r.status === 'in_progress', waiting = r.status !== 'completed' && !running;
+    const mins = runMinutes(r);
     const pct = r.status === 'completed' ? 100 : running ? Math.min(98, el / mins * 100) : 0;
-    const eta = new Date(new Date(r.started).getTime() + mins * 60000);
+    const eta = new Date(Math.max(new Date(r.started).getTime() + mins * 60000, Date.now() + 3 * 60000));
     const resName = q.name; const backend = q.hidden || q.mode === 'ladder' || q.mode === 'pilot';   // par and pilot runs feed the engine, not the Results page
     const hasRes = !backend && S.tree.includes(`results/${resName}.md`), hasPeek = !backend && S.tree.includes(`results/${resName}_peek.md`);
     const st = running ? `<span class="pill gold">Running · ${Math.round(el)} min</span>` : waiting ? '<span class="pill">Waiting for runners</span>'
       : (r.conclusion === 'success' || hasRes) ? '<span class="pill good">Done</span>' : r.conclusion === 'cancelled' ? '<span class="pill">Cancelled</span>' : `<span class="pill bad">${esc(r.conclusion || 'failed')}</span>`;
     return `<div class="card"><div class="res-head"><div><div class="res-title">${esc(prettyName(resName || 'unknown test', q.title))}</div><div class="small muted">${esc(reqSummary(q))}</div></div>${st}</div>
-      ${r.status !== 'completed' ? `<div class="prog"><div style="width:${pct}%"></div></div><div class="small muted">${running ? `Results around ${fmtTime(eta)}` : 'Starts when the current run finishes'}${hasPeek ? ' · early read available' : ''}</div>` : `<div class="small muted" style="margin-top:6px">Finished ${esc(ago(r.updated))}</div>`}
+      ${r.status !== 'completed' ? `<div class="prog"><div style="width:${pct}%"></div></div><div class="small muted">${running ? `Results around ${fmtTime(eta)}${q.earlystop ? ', sooner if it settles early' : ''}` : 'Starts when the current run finishes'}${hasPeek ? ' · early read available' : ''}</div>` : `<div class="small muted" style="margin-top:6px">Finished ${esc(ago(r.updated))}</div>`}
       <div class="row" style="margin-top:10px">
         ${(hasRes || hasPeek) ? `<button class="sm" data-goto="${esc(resName)}" data-base="${esc(q.arms?.[0]?.deck || '')}" data-mode="${esc(q.mode || '')}">View ${hasRes ? 'results' : 'early read'}</button>` : ''}
         ${running && el > 25 && !backend ? `<button class="sm" data-peek="${r.id}">Get early read</button>` : ''}
