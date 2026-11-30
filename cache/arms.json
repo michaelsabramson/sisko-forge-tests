@@ -8025,6 +8025,459 @@
   ],
   "wins": 2232.249999999997
  },
+ "503899ec4b634c0d44c7": {
+  "card": "@audit",
+  "cards": {
+   "All-Out Assault": [
+    1442,
+    360.75
+   ],
+   "An Offer You Can't Refuse": [
+    1470,
+    312.5833333333333
+   ],
+   "Anguished Unmaking": [
+    1494,
+    261.75
+   ],
+   "Arcane Signet": [
+    1592,
+    449.74999999999994
+   ],
+   "Ash Barrens": [
+    1840,
+    415.75
+   ],
+   "Aurelia, the Warleader": [
+    1514,
+    373.33333333333337
+   ],
+   "Aven Interrupter": [
+    1580,
+    307.25
+   ],
+   "Azorius Signet": [
+    1580,
+    325.6666666666667
+   ],
+   "Banner of Kinship": [
+    1541,
+    336.08333333333337
+   ],
+   "Bloodstained Mire": [
+    1929,
+    469.8333333333333
+   ],
+   "Blooming Marsh": [
+    1863,
+    465.5833333333333
+   ],
+   "Boros Charm": [
+    1464,
+    322.25
+   ],
+   "Boros Signet": [
+    1612,
+    392.0833333333333
+   ],
+   "Breeding Pool": [
+    1821,
+    442.33333333333337
+   ],
+   "Canopy Vista": [
+    1873,
+    452.66666666666663
+   ],
+   "Chronicle of Victory": [
+    1519,
+    315.5
+   ],
+   "City of Brass": [
+    1817,
+    439.16666666666663
+   ],
+   "Command Tower": [
+    1876,
+    553.8333333333333
+   ],
+   "Concealed Courtyard": [
+    1889,
+    478.8333333333333
+   ],
+   "Counterspell": [
+    1498,
+    327.5
+   ],
+   "Curse of Opulence": [
+    1539,
+    353.16666666666663
+   ],
+   "Deathcap Glade": [
+    1986,
+    500.99999999999994
+   ],
+   "Defense of the Heart": [
+    1530,
+    431.99999999999994
+   ],
+   "Despark": [
+    1464,
+    333.0833333333333
+   ],
+   "Dragonlord Dromoka": [
+    1472,
+    362.58333333333337
+   ],
+   "Dreamroot Cascade": [
+    1872,
+    489.9166666666667
+   ],
+   "Esper Sentinel": [
+    1447,
+    433.0
+   ],
+   "Exotic Orchard": [
+    1885,
+    527.4166666666666
+   ],
+   "Faeburrow Elder": [
+    1478,
+    382.75
+   ],
+   "Farseek": [
+    1565,
+    402.41666666666663
+   ],
+   "Fellwar Stone": [
+    1552,
+    397.75
+   ],
+   "Flare of Fortitude": [
+    1515,
+    353.4166666666667
+   ],
+   "Force of Vigor": [
+    1582,
+    296.1666666666667
+   ],
+   "Forest": [
+    3565,
+    865.3333333333333
+   ],
+   "Giver of Runes": [
+    1583,
+    370.08333333333337
+   ],
+   "Godless Shrine": [
+    1934,
+    479.58333333333337
+   ],
+   "Great Train Heist": [
+    1448,
+    283.3333333333333
+   ],
+   "Grim Hireling": [
+    1530,
+    626.5
+   ],
+   "Grove of the Burnwillows": [
+    1887,
+    499.4166666666667
+   ],
+   "Heroic Intervention": [
+    1540,
+    319.08333333333337
+   ],
+   "High Market": [
+    1927,
+    397.8333333333333
+   ],
+   "Imperial Recruiter": [
+    1520,
+    318.0833333333333
+   ],
+   "Island": [
+    1872,
+    451.1666666666667
+   ],
+   "Laelia, the Blade Reforged": [
+    1440,
+    387.24999999999994
+   ],
+   "Land Tax": [
+    1516,
+    379.1666666666667
+   ],
+   "Mana Confluence": [
+    1857,
+    472.5
+   ],
+   "Mardu Siegebreaker": [
+    1530,
+    316.8333333333333
+   ],
+   "Mirari's Wake": [
+    1431,
+    328.4166666666667
+   ],
+   "Misty Rainforest": [
+    1896,
+    439.4166666666667
+   ],
+   "Monastery Mentor": [
+    1513,
+    336.75
+   ],
+   "Mountain": [
+    1829,
+    505.83333333333326
+   ],
+   "Mystic Monastery": [
+    1808,
+    453.0833333333333
+   ],
+   "Nature's Claim": [
+    1521,
+    327.0
+   ],
+   "Nature's Will": [
+    1581,
+    657.5
+   ],
+   "Nightblade Brigade": [
+    1525,
+    329.75000000000006
+   ],
+   "Noble Hierarch": [
+    1580,
+    400.24999999999994
+   ],
+   "Opulent Palace": [
+    1884,
+    474.5
+   ],
+   "Orim's Chant": [
+    1531,
+    329.08333333333337
+   ],
+   "Orzhov Signet": [
+    1542,
+    328.08333333333337
+   ],
+   "Path of Ancestry": [
+    1778,
+    507.5833333333333
+   ],
+   "Plains": [
+    3588,
+    957.75
+   ],
+   "Polluted Delta": [
+    1924,
+    438.8333333333333
+   ],
+   "Pongify": [
+    1592,
+    347.66666666666663
+   ],
+   "Prairie Stream": [
+    1891,
+    452.5833333333333
+   ],
+   "Professional Face-Breaker": [
+    1526,
+    369.58333333333337
+   ],
+   "Recruiter of the Guard": [
+    1518,
+    439.9166666666667
+   ],
+   "Reprieve": [
+    1511,
+    336.5
+   ],
+   "Sandsteppe Citadel": [
+    1947,
+    476.33333333333337
+   ],
+   "Scalding Tarn": [
+    1873,
+    427.6666666666667
+   ],
+   "Selesnya Signet": [
+    1605,
+    373.75
+   ],
+   "Shalai, Voice of Plenty": [
+    1521,
+    326.99999999999994
+   ],
+   "Shock Brigade": [
+    1500,
+    339.99999999999994
+   ],
+   "Sidar Kondo of Jamuraa": [
+    1547,
+    370.25
+   ],
+   "Skullclamp": [
+    1511,
+    330.9166666666667
+   ],
+   "Sol Ring": [
+    1615,
+    535
+   ],
+   "Steam Vents": [
+    1850,
+    481.66666666666663
+   ],
+   "Stroke of Midnight": [
+    1504,
+    289.33333333333337
+   ],
+   "Sundown Pass": [
+    1871,
+    493.8333333333333
+   ],
+   "Swamp": [
+    1842,
+    440.66666666666663
+   ],
+   "Swiftfoot Boots": [
+    1495,
+    290.75
+   ],
+   "Swords to Plowshares": [
+    1478,
+    341.75
+   ],
+   "Sylvan Library": [
+    1564,
+    315.66666666666663
+   ],
+   "Sylvan Safekeeper": [
+    1573,
+    358.41666666666663
+   ],
+   "Talisman of Creativity": [
+    1609,
+    405.5
+   ],
+   "Talisman of Curiosity": [
+    1595,
+    363.9166666666667
+   ],
+   "Talisman of Progress": [
+    1563,
+    352.5833333333333
+   ],
+   "Third Path Iconoclast": [
+    1566,
+    347.3333333333333
+   ],
+   "Tymna the Weaver": [
+    1494,
+    315.24999999999994
+   ],
+   "Veil of Summer": [
+    1547,
+    340.83333333333337
+   ],
+   "Voice of Victory": [
+    1548,
+    371.5
+   ],
+   "White Orchid Phantom": [
+    1512,
+    330.83333333333337
+   ],
+   "Windswept Heath": [
+    1789,
+    401.25000000000006
+   ],
+   "Winternight Stories": [
+    1519,
+    300.3333333333333
+   ],
+   "Wooded Foothills": [
+    1894,
+    438.16666666666663
+   ],
+   "Yavimaya, Cradle of Growth": [
+    1460,
+    341.58333333333337
+   ],
+   "Zack Fair": [
+    1481,
+    363.58333333333337
+   ],
+   "Zurgo's Vanguard": [
+    1527,
+    323.75
+   ]
+  },
+  "deck": "KW-Najeela-1123",
+  "games": 16452,
+  "lands": {
+   "1": [
+    29,
+    4
+   ],
+   "2": [
+    1644,
+    263.33333333333337
+   ],
+   "3": [
+    4465,
+    998.3333333333335
+   ],
+   "4": [
+    5216,
+    1305.8333333333333
+   ],
+   "5": [
+    3397,
+    976.5833333333333
+   ],
+   "6": [
+    1323,
+    313.6666666666667
+   ],
+   "7": [
+    339,
+    91.33333333333334
+   ],
+   "8": [
+    38,
+    7
+   ],
+   "9": [
+    1,
+    1
+   ]
+  },
+  "pace": {
+   "games": 16452,
+   "stalls": 71,
+   "won": [
+    1299,
+    2258,
+    2966,
+    3413,
+    3685,
+    3811,
+    3877,
+    3905,
+    3921,
+    3925
+   ]
+  },
+  "runs": [
+   "ranking_of_kw_najeela_1123_4:46410428914"
+  ],
+  "wins": 3961.083333333335
+ },
  "519ca4a5d39be9ecf60a": {
   "card": "Seven of Nine, Unassimilated",
   "deck": "SiskoFinal__SevenOfNineUnassimilated__for__SylvanLibrary",
