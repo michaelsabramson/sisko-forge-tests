@@ -3619,6 +3619,299 @@
   ],
   "wins": 1007.416666666667
  },
+ "20bf25093b8fbae037a5": {
+  "card": "@audit",
+  "cards": {
+   "Abrade": [
+    91,
+    8
+   ],
+   "Agate Instigator": [
+    82,
+    14
+   ],
+   "Arcane Signet": [
+    117,
+    8
+   ],
+   "Big Score": [
+    103,
+    13
+   ],
+   "Blasphemous Act": [
+    107,
+    13
+   ],
+   "Burning Earth": [
+    107,
+    16
+   ],
+   "Chain Reaction": [
+    98,
+    10
+   ],
+   "Chandra, Torch of Defiance": [
+    89,
+    4
+   ],
+   "Chaos Warp": [
+    107,
+    11
+   ],
+   "City on Fire": [
+    76,
+    10
+   ],
+   "Command Tower": [
+    116,
+    16
+   ],
+   "Court of Embereth": [
+    99,
+    11
+   ],
+   "Cursed Mirror": [
+    95,
+    10
+   ],
+   "Deflecting Swat": [
+    98,
+    13
+   ],
+   "Endless Atlas": [
+    100,
+    9
+   ],
+   "Etali, Primal Storm": [
+    118,
+    8
+   ],
+   "Fated Firepower": [
+    88,
+    4
+   ],
+   "Fellwar Stone": [
+    90,
+    10
+   ],
+   "Fiery Emancipation": [
+    114,
+    9
+   ],
+   "Fire Diamond": [
+    96,
+    7
+   ],
+   "General Kreat, the Boltbringer": [
+    88,
+    6
+   ],
+   "Genesis Chamber": [
+    105,
+    7
+   ],
+   "Glacial Chasm": [
+    109,
+    13
+   ],
+   "Grab the Prize": [
+    103,
+    10
+   ],
+   "Impact Tremors": [
+    110,
+    14
+   ],
+   "Insurrection": [
+    84,
+    9
+   ],
+   "Jeska's Will": [
+    103,
+    11
+   ],
+   "Kher Keep": [
+    138,
+    16
+   ],
+   "Legion Warboss": [
+    122,
+    7
+   ],
+   "Light Up the Stage": [
+    106,
+    8
+   ],
+   "Lightning Bolt": [
+    100,
+    12
+   ],
+   "Manabarbs": [
+    87,
+    17
+   ],
+   "Mechanized Warfare": [
+    91,
+    10
+   ],
+   "Mind Stone": [
+    120,
+    8
+   ],
+   "Molten Echoes": [
+    103,
+    6
+   ],
+   "Molten Gatekeeper": [
+    87,
+    8
+   ],
+   "Mountain": [
+    1083,
+    113
+   ],
+   "Ojer Axonil, Deepest Might": [
+    101,
+    13
+   ],
+   "Outpost Siege": [
+    92,
+    7
+   ],
+   "Panharmonicon": [
+    94,
+    13
+   ],
+   "Price of Progress": [
+    91,
+    7
+   ],
+   "Purphoros, God of the Forge": [
+    83,
+    12
+   ],
+   "Pyroblast": [
+    108,
+    9
+   ],
+   "Pyrohemia": [
+    94,
+    11
+   ],
+   "Reckless Impulse": [
+    99,
+    9
+   ],
+   "Red Elemental Blast": [
+    108,
+    9
+   ],
+   "Reforge the Soul": [
+    103,
+    13
+   ],
+   "Reliquary Tower": [
+    145,
+    12
+   ],
+   "Roiling Vortex": [
+    107,
+    7
+   ],
+   "Rose Room Treasurer": [
+    110,
+    6
+   ],
+   "Slash, Reptile Rampager": [
+    102,
+    11
+   ],
+   "Sokenzan, Crucible of Defiance": [
+    109,
+    7
+   ],
+   "Sol Ring": [
+    106,
+    16
+   ],
+   "Solphim, Mayhem Dominus": [
+    108,
+    14
+   ],
+   "Sulfuric Vortex": [
+    93,
+    11
+   ],
+   "Terror of the Peaks": [
+    114,
+    10
+   ],
+   "The One Ring": [
+    78,
+    10
+   ],
+   "Thought Vessel": [
+    103,
+    13
+   ],
+   "Tome of Legends": [
+    96,
+    12
+   ],
+   "Torbran, Thane of Red Fell": [
+    105,
+    9
+   ],
+   "Twinflame Tyrant": [
+    102,
+    14
+   ],
+   "Unexpected Windfall": [
+    83,
+    5
+   ],
+   "Untimely Malfunction": [
+    91,
+    8
+   ],
+   "Vandalblast": [
+    97,
+    15
+   ],
+   "War Room": [
+    132,
+    10
+   ],
+   "Warstorm Surge": [
+    106,
+    7
+   ],
+   "Weftstalker Ardent": [
+    104,
+    11
+   ],
+   "Wheel of Fortune": [
+    100,
+    11
+   ],
+   "Witty Roastmaster": [
+    105,
+    19
+   ]
+  },
+  "deck": "NorinB3__SilentArbiter__for__Pandemonium",
+  "excl": {
+   "Silent Arbiter": [
+    1085,
+    113
+   ]
+  },
+  "games": 1085,
+  "runs": [
+   "silent_arbiter_for_pandemonium:46460677582:side"
+  ],
+  "wins": 113
+ },
  "21e281e5de1eb92e86e9": {
   "card": "",
   "deck": "Krenko_B3",
@@ -8210,6 +8503,15 @@
    "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end_2:46286701472"
   ],
   "wins": 421.08333333333326
+ },
+ "4e14e5b8c69d05a988f0": {
+  "card": "Silent Arbiter",
+  "deck": "NorinB3__SilentArbiter__for__Pandemonium",
+  "games": 1085,
+  "runs": [
+   "silent_arbiter_for_pandemonium:46460677582"
+  ],
+  "wins": 113
  },
  "4e497ac4b88d3239e29a": {
   "card": "Assassin's Trophy",
