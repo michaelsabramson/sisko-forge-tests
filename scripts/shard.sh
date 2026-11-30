@@ -45,7 +45,12 @@ if [ "$(jq -r '.adaptive // false' $REQ)" = "true" ] && [ -n "${GITHUB_RUN_ID:-}
   # the game processes read before each game. No plan yet = normal shuffled games.
   PLAN="-Dplan=$PWD/out/plan.txt"; R=${MAIN_RUN:-$GITHUB_RUN_ID}
   # tail Rank: the plan's cards are dealt into the first 10 cards (a normal game where the card shows up early), not forced into the hand
-  [ "$(jq -r '.tail_rank // false' $REQ)" = "true" ] && PLAN="$PLAN -Dearly=true"
+  # Each process plays its share of the first block of normal games (tail_n0), then waits for the run's first early read
+  # to publish the targeting plan (Run.waitForPlan), polled every 20 s instead of 90.
+  PLANPOLL=90
+  if [ "$(jq -r '.tail_rank // false' $REQ)" = "true" ]; then
+    PLAN="$PLAN -Dearly=true -DtailN0=$(jq -r '.tail_n0 // 0' $REQ)"; PLANPOLL=20
+  fi
   ( while true; do
       if git fetch -q --depth=1 "https://github.com/${MAIN_REPO:-$GITHUB_REPOSITORY}" main 2>/dev/null &&
          git show "FETCH_HEAD:plans/$R.json" 2>/dev/null | jq -r '.weights|to_entries[]|"\(.value)\t\(.key)"' > out/plan.tmp 2>/dev/null &&
@@ -53,7 +58,7 @@ if [ "$(jq -r '.adaptive // false' $REQ)" = "true" ] && [ -n "${GITHUB_RUN_ID:-}
         cmp -s out/plan.tmp out/plan.txt || { mv out/plan.tmp out/plan.txt; echo "$(date -u +%T) plan $(tr '\n' ' ' < out/plan.txt)" >> out/claims.log; }
       fi
       pgrep -f "Run forge" >/dev/null || [ ! -f out/started ] || break
-      sleep 90
+      sleep $PLANPOLL
     done ) &
 fi
 start_proc() {   # slot, arm, generation (0 = the run's first assignment; 1+ = a refill after the slot's own arm ran out)
