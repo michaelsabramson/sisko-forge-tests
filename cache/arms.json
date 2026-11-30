@@ -15219,6 +15219,15 @@
   ],
   "wins": 387
  },
+ "858c3d690491bea8645b": {
+  "card": "",
+  "deck": "NorinB3",
+  "games": 1888,
+  "runs": [
+   "norin_stax_package_natural_draws_light_vs_heavy:46497743226"
+  ],
+  "wins": 188.33333333333334
+ },
  "863ecc553deddcb0a4a0": {
   "card": "@audit",
   "cards": {
@@ -23309,6 +23318,15 @@
   ],
   "wins": 5525.583333333334
  },
+ "c25aa5282090ebc83480": {
+  "card": "",
+  "deck": "NorinB3__pkg_c72f1c71",
+  "games": 1882,
+  "runs": [
+   "norin_stax_package_natural_draws_light_vs_heavy:46497743226"
+  ],
+  "wins": 223.08333333333334
+ },
  "c2e33276ce3834645432": {
   "card": "@audit",
   "cards": {
@@ -23610,6 +23628,15 @@
    "par_games_the_bracket_3_pool_against_itself_played_to_the_end:46077260987"
   ],
   "wins": 1145.4999999999998
+ },
+ "c307548f9a7b93410555": {
+  "card": "",
+  "deck": "NorinB3__pkg_87f03ab6",
+  "games": 1881,
+  "runs": [
+   "norin_stax_package_natural_draws_light_vs_heavy:46497743226"
+  ],
+  "wins": 212.58333333333334
  },
  "c4eeea76d038558b91a8": {
   "card": "",
