@@ -1345,6 +1345,31 @@
   ],
   "wins": 1306.8333333333333
  },
+ "081109334be650452437": {
+  "card": "",
+  "deck": "NorinB3__pkg_d9c7f6e7",
+  "games": 11102,
+  "pace": {
+   "games": 11102,
+   "stalls": 40,
+   "won": [
+    29,
+    160,
+    430,
+    767,
+    1064,
+    1248,
+    1343,
+    1395,
+    1414,
+    1431
+   ]
+  },
+  "runs": [
+   "norin_blood_moon_zo_zu_swiftfoot_boots_tangle_wire_package_natural_draws_careful:46535939551"
+  ],
+  "wins": 1474.4166666666665
+ },
  "08bc346ec58253ffdf25": {
   "card": "",
   "deck": "Tatyova_B2",
