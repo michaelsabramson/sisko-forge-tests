@@ -225,6 +225,10 @@ if req.get('mode') == 'audit' and req.get('tail_rank') and audit:
     total = arms[0].get('target_new') or 0
     played = N + sum(e[0] for e in early_g.values())
     stage = min(TAIL_STAGES - 1, int(played * TAIL_STAGES / total)) if total else 0
+    if req.get('tail_n0'):
+        # first block of normal games (tail_n0 per process): every process waits for the plan after it, so the first early
+        # read always starts targeting
+        stage = max(1, stage)
     open_ = []
     if stage >= 1 and req.get('tail_method') == 'ci':
         # evidence-based narrowing: after the first part (normal games), every card stays a suspect until its own 99%
