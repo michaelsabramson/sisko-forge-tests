@@ -291,12 +291,21 @@ function isRamp(name) {
   const s = S.sf[name]; if (!s || s.type.includes('Land')) return false;
   return (s.produces && /Creature|Artifact|Enchantment/.test(s.type)) || /search your library for[^.]{0,60}land[^.]{0,80}onto the battlefield/i.test(s.text || '');
 }
+// Card draw = cards whose job is card advantage: drawing two or more at once, or drawing again and again (a trigger or
+// an ability). Cantrips (removal or a spell that draws one card) stay with the typical spells.
+function isDraw(name) {
+  const s = S.sf[name]; if (!s || s.type.includes('Land') || isRamp(name)) return false;
+  const t = (s.text || '').replace(/\([^)]*\)/g, '');
+  return /draws? (two|three|four|five|six|seven|X|that many|cards equal|an additional card|additional cards)/i.test(t)
+    || /(whenever|at the beginning of)[^.]*\bdraws? a card/i.test(t) || /:[^.:]*\bdraw a card/i.test(t);
+}
 function manaBalance(rows, games, curve, only) {
   const avg = g => { if (!g.length) return null; const w = g.map(c => 1 / Math.max(0.01, (c.ci / 1.96) ** 2));
     const W = w.reduce((s, x) => s + x, 0); return { n: g.length, diff: g.reduce((s, c, i) => s + c.diff * w[i], 0) / W, ci: 1.96 / Math.sqrt(W) }; };
   const allLand = rows.filter(c => (S.sf[c.card]?.type || '').includes('Land'));
-  const ramp = rows.filter(c => isRamp(c.card)), other = rows.filter(c => !allLand.includes(c) && !ramp.includes(c));
-  const R = avg(ramp), O = avg(other); if (!O) return '';
+  const ramp = rows.filter(c => isRamp(c.card)), draw = rows.filter(c => isDraw(c.card));
+  const other = rows.filter(c => !allLand.includes(c) && !ramp.includes(c) && !draw.includes(c));
+  const R = avg(ramp), Dr = avg(draw), O = avg(other); if (!O) return '';
   // Land side: with the land curve (lands in the first 10 cards, basics counted by copies) the value of one more land;
   // older Ranks without it fall back to the average score of the land cards that can be scored.
   let L, landLabel, note = '';
@@ -317,14 +326,20 @@ function manaBalance(rows, games, curve, only) {
     : rc ? ['warn', 'Needs ramp', `The land count looks fine, but ramp (${f(R.diff)}) beats a typical spell (${f(O.diff)}): the deck wants to be faster. Try 1–2 more ramp pieces, cutting from the weakest spells.`]
     : gap + gci < 0 ? ['warn', 'Heavy on lands', `A typical spell (${f(O.diff)}) beats one more land (${f(L.diff)}). Try 1–2 fewer lands for spells.`]
     : ['good', 'Balanced', 'Lands, ramp and spells score about the same: the mana looks right.'];
-  if (only) return { cls, head, say: `One more land ${f(L.diff)}${R ? `, ramp ${f(R.diff)}` : ''}, a typical spell ${f(O.diff)}.` };
-  const gaps = [{ label: landLabel, diff: L.diff, ci: L.ci, cls: '' }, ...(R ? [{ label: `Ramp (${R.n})`, diff: R.diff, ci: R.ci, cls: '' }] : []), { label: `Typical spell (${O.n})`, diff: O.diff, ci: O.ci, cls: '' }];
+  // card draw, read on its own: does the deck run out of things to do once the mana is there?
+  const dc = Dr && clear({ diff: Dr.diff - O.diff, ci: Math.hypot(Dr.ci, O.ci) }), dlo = Dr && Dr.diff - O.diff + Math.hypot(Dr.ci, O.ci) < 0;
+  const dsay = !Dr ? '' : dc ? `Card draw (${f(Dr.diff)}) beats a typical spell too: the deck runs out of gas. Try 1–2 more draw pieces${lc || rc ? ' once the mana is fixed' : ', cutting from the weakest spells'}.`
+    : dlo ? `Card draw (${f(Dr.diff)}) scores below a typical spell: the deck has enough, or its draw is too slow to pay off.`
+    : `Card draw (${f(Dr.diff)}) scores about like a typical spell: enough of it.`;
+  const dnote = Dr && Dr.n < 4 ? ` Only ${Dr.n} draw card${Dr.n > 1 ? 's' : ''} to go on, so treat the draw bar as rough.` : '';
+  if (only) return { cls, head, say: `One more land ${f(L.diff)}${R ? `, ramp ${f(R.diff)}` : ''}${Dr ? `, draw ${f(Dr.diff)}` : ''}, a typical spell ${f(O.diff)}.` };
+  const gaps = [{ label: landLabel, diff: L.diff, ci: L.ci, cls: '' }, ...(R ? [{ label: `Ramp (${R.n})`, diff: R.diff, ci: R.ci, cls: '' }] : []), ...(Dr ? [{ label: `Card draw (${Dr.n})`, diff: Dr.diff, ci: Dr.ci, cls: '' }] : []), { label: `Typical spell (${O.n})`, diff: O.diff, ci: O.ci, cls: '' }];
   const bars = '';
-  return `<div class="sect" id="mana">Mana balance</div>
+  return `<div class="sect" id="mana">Mana and card draw</div>
     <div class="row" style="align-items:baseline;gap:8px;margin:4px 0 2px"><span class="pill ${cls}">${head}</span></div>
-    <p class="small" style="margin:4px 0 6px">${say}</p>
+    <p class="small" style="margin:4px 0 6px">${say}${dsay ? ' ' + dsay : ''}${dnote}</p>
     ${forestSVG(gaps)}${note}${bars}
-    <p class="small muted" style="margin:6px 0 0">${curve ? 'One more land: win-rate gain per extra land in the first 10 cards. ' : ''}Ramp and typical spell: average card score.</p>`;
+    <p class="small muted" style="margin:6px 0 0">${curve ? 'One more land: win-rate gain per extra land in the first 10 cards. ' : ''}Ramp, card draw and typical spell: average card score.${Dr ? ` Card draw: ${draw.map(c => esc(c.card)).join(', ')}.` : ''}</p>`;
 }
 // Speed curve: share of games the deck has won by the end of each round, against the pool's par (the average
 // opponent's share, cache/par.json). Stalls count as no win on both sides.
