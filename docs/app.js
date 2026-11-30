@@ -573,7 +573,16 @@ async function drawDeckTests(body, name) {
     const anyOld = engineDate && [...gs, ...direct].some(g => !g.date || g.date < engineDate);
     const part = `<article class="card"><div class="res-head"><div><div class="res-title">${isDecks ? 'Head to head' : isPkg ? 'Packages' : esc(cur) + ' slot'}${promoted ? ` <span class="small muted" style="font-weight:500">(was ${esc(slot)})</span>` : ''}</div>
         <div class="small muted">${pool === String(deckBracket(name)) ? '' : `<span class="pill accent">vs ${esc(poolName(pool))}</span> `}${all.length} result${all.length > 1 ? 's' : ''} · latest ${all[0]?.date ? esc(ago(all[0].date)) : 'date unknown'}</div></div>
-        <div class="row">${now}${isDecks || isPkg || !inList.has(cur) ? '' : `<a class="btn sm" href="#test/${encodeURIComponent(name)}?out=${encodeURIComponent(cur)}&pool=${pool}">Test more here</a>`}</div></div>
+        <div class="row">${now}${isDecks || isPkg || !inList.has(cur) ? '' : `${(() => {
+          // Increase precision: the same challengers in the same slot again at a tighter level; their games stack, so only
+          // the extra games are played (results measured before the latest AI fixes can't be reused and start fresh)
+          if (promoted || !sorted.length) return '';
+          const best = Math.min(...sorted.map(g => g.ci)); const next = PRECISION.find(([v]) => v < best - 0.05);
+          if (!next) return '';
+          const banked = { [cur]: Math.max(0, ...sorted.filter(g => !engineDate || (g.date || '') >= engineDate).map(g => g.agames || 0)) };
+          for (const g of sorted) banked[g.label] = !engineDate || (g.date || '') >= engineDate ? g.games || 0 : 0;
+          return `<a class="btn sm" href="#test/${encodeURIComponent(name)}?out=${encodeURIComponent(cur)}&ins=${encodeURIComponent(sorted.map(g => g.label).join('|'))}&prec=${next[0]}&pool=${pool}&banked=${encodeURIComponent(JSON.stringify(banked))}">Increase precision</a>`;
+        })()}<a class="btn sm" href="#test/${encodeURIComponent(name)}?out=${encodeURIComponent(cur)}&pool=${pool}">Test more here</a>`}</div></div>
       ${h2h.length ? `<div class="seg panes" style="margin-top:12px"><button class="on" data-pane="cur">vs current card</button><button data-pane="cvc">Challengers <span class="muted">${h2h.length}</span></button></div>` : ''}
       <div class="pane" data-pane-body="cur">
       ${sorted.length ? forestSVG(sorted.map(g => ({ ...g, label: g.label + (g.peek ? ' (early)' : '') }))) : `<p class="small muted">No challengers tested against ${esc(cur)} yet.</p>`}
@@ -1028,7 +1037,7 @@ async function drawHistory(body, name) {
 }
 
 /* ---------- new test ---------- */
-const PRECISION = [[2.5, 'Quick'], [2.0, 'Fast'], [1.5, 'Standard'], [1.0, 'Careful']];
+const PRECISION = [[2.5, 'Quick'], [2.0, 'Fast'], [1.5, 'Standard'], [1.0, 'Careful'], [0.7, 'Fine']];
 // default precision by kind of test: a card swap is usually a small difference; packages and deck-vs-deck usually
 // differ by more, so a wider range answers them in about a third less time (the person can still pick another)
 const PREC_DEFAULT = { swap: 1.5, package: 2.5, decks: 2.5 };
@@ -1047,6 +1056,14 @@ async function viewTest(v) {
   const pkKey = p => [...p.out].sort().join('|');
   const arms = T.mode === 'swap' ? T.slots.reduce((s, sl) => s + 1 + sl.ins.length, 0) : T.mode === 'package' ? T.packages.length + new Set(T.packages.map(pkKey)).size : T.decks.filter(Boolean).length;
   const est = estimate(Math.max(2, arms), T.precision);
+  // games already banked for this slot (Increase precision): only the difference is played
+  const stk = (() => {
+    const B = T.banked, sl = T.slots[0];
+    if (!B || T.mode !== 'swap' || T.slots.length !== 1 || B[sl.out] == null) return null;
+    const vers = [sl.out, ...sl.ins]; const have = vers.map(c => B[c] || 0); const add = have.reduce((t, h) => t + Math.max(0, est.n - h), 0);
+    const m = Math.round(add / ((SHARDS + 58) * 4 * GPM) + 12);
+    return { m, note: `<p class="small muted" style="margin:6px 0 0">Already played here: ${vers.map((c, i) => `${esc(c.split(',')[0])} ${have[i].toLocaleString()}`).join(' · ')}. Those games are kept, so this adds about ${Math.round(add / 1000)}k new games. Tap × on a card to drop it.</p>` };
+  })();
   const inDeck = new Set([...base.main.map(r => r.name), ...base.commander]);
   const flagged = (T.mode === 'swap' ? T.slots.flatMap(s => s.ins) : T.mode === 'package' ? T.packages.flatMap(p => p.in) : []).filter(n => S.forge?.get(n) === 'A');
   const autoName = T.mode === 'swap'
@@ -1096,7 +1113,8 @@ async function viewTest(v) {
         <label class="fld"><span>Name</span><input id="tname" placeholder="${esc(autoName || 'Test name')}" value="${esc(T.name)}"></label>
       </div>
       <div class="est"><div class="stat"><b class="num">~${est.n.toLocaleString()}</b><span>games per version</span></div>
-        <div class="stat"><b class="num">≤ ${est.total < 60 ? est.total + ' min' : (Math.round(est.total / 6) / 10) + ' h'}</b><span>once it starts</span></div></div>
+        <div class="stat"><b class="num">${stk ? '~' + (stk.m < 60 ? stk.m + ' min' : (Math.round(stk.m / 6) / 10) + ' h') : '≤ ' + (est.total < 60 ? est.total + ' min' : (Math.round(est.total / 6) / 10) + ' h')}</b><span>${stk ? 'new games only' : 'once it starts'}</span></div></div>
+      ${stk ? stk.note : ''}
       <details class="info"><summary>ⓘ About precision and time</summary><p class="small muted">Each version plays thousands of 4-player pods against the same opponents and seats, so only the change differs. ${T.precision >= 2 ? 'Quick catches big swings (3+ points) but misses about half of 2-point improvements. Good for screening ideas.' : T.precision >= 1.5 ? 'Standard catches about 3 in 4 real 2-point improvements.' : 'Careful catches nearly every real 2-point improvement. Use it to confirm a change before you make it official.'} Time shown assumes nothing is reused; versions already played with this exact deck, card and opponents reuse those games, so most tests finish well under it.</p></details>
       ${flagged.length ? `<div class="note">Forge's AI plays ${flagged.map(esc).join(', ')} poorly, so a loss here may mean the AI misplays it rather than the card being weak.</div>` : ''}
       <div class="row end"><span id="terr" class="small" style="color:var(--bad)"></span><button class="primary" id="queueBtn">Queue test</button></div>
@@ -1281,7 +1299,12 @@ async function route() {
       if (r.arg && r.arg !== S.test.base) { S.test.base = r.arg; S.test.slots = [{ out: '', ins: [] }]; }
       if (r.q.get('mode') === 'decks') history.replaceState(null, '', '#test/' + encodeURIComponent(S.test.base));   // head to head was removed: package tests compare variants
       if (r.q.get('pool') && POOLS()[r.q.get('pool')]) { S.test.opps = [...POOLS()[r.q.get('pool')].decks]; S.test.oppsTouched = true; }
-      if (r.q.get('out')) { S.test.mode = 'swap'; S.test.slots = [{ out: r.q.get('out'), ins: [] }]; history.replaceState(null, '', '#test/' + encodeURIComponent(S.test.base)); }
+      if (r.q.get('out')) {
+        S.test.mode = 'swap'; S.test.slots = [{ out: r.q.get('out'), ins: r.q.get('ins') ? r.q.get('ins').split('|').filter(Boolean) : [] }]; S.test.name = '';
+        S.test.banked = null;
+        if (r.q.get('prec')) { S.test.precision = +r.q.get('prec'); S.test.precTouched = true; try { S.test.banked = JSON.parse(r.q.get('banked') || 'null'); } catch {} }
+        history.replaceState(null, '', '#test/' + encodeURIComponent(S.test.base));
+      }
       await viewTest(v);
     } else await viewHome(v);
   } catch (e) { v.innerHTML = `<div class="note bad">Something went wrong: ${esc(e.message)}</div>`; console.error(e); }
