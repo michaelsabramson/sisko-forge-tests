@@ -593,6 +593,10 @@ async function drawDeckTests(body, name) {
     // packages: the chart shows natural-draws results (the list's real overall effect); dealt-early ones stay in Details.
     // Older decks with only dealt results still show those.
     if (isPkg && sorted.some(g => g.natural)) sorted = sorted.filter(g => g.natural);
+    // packages tested before the last promoted change were measured against an older list: keep them out of the chart
+    // (they stay in Details), so the chart only compares packages against the list as it is now
+    const pkOld = isPkg && lastChange ? sorted.filter(g => (g.date || '') < lastChange).length : 0;
+    if (pkOld) sorted = sorted.filter(g => (g.date || '') >= lastChange);
     // head to head between candidates (pairs not involving the current card), oriented so the leader is named first
     const pairs = direct.filter(g => !promoted || (g.label !== promoted && g.aswap.in[0] !== promoted)).map(g => {
       const a = g.label, b = g.aswap.in[0];
@@ -619,7 +623,8 @@ async function drawDeckTests(body, name) {
         })()}<a class="btn sm" href="#test/${encodeURIComponent(name)}?out=${encodeURIComponent(cur)}&pool=${deckBracket(name)}">Test more here</a>`}</div></div>
       ${h2h.length ? `<div class="seg panes" style="margin-top:12px"><button class="on" data-pane="cur">vs current card</button><button data-pane="cvc">Challengers <span class="muted">${h2h.length}</span></button></div>` : ''}
       <div class="pane" data-pane-body="cur">
-      ${sorted.length ? forestSVG(sorted.map(g => ({ ...g, label: g.label + (g.peek ? ' (early)' : '') }))) : `<p class="small muted">No challengers tested against ${esc(cur)} yet.</p>`}
+      ${sorted.length ? forestSVG(sorted.map(g => ({ ...g, label: g.label + (g.peek ? ' (early)' : '') }))) : `<p class="small muted">${isPkg ? 'No package tests on the current list yet.' : `No challengers tested against ${esc(cur)} yet.`}</p>`}
+      ${isPkg && pkOld ? `<p class="small muted" style="margin:6px 0 0">${pkOld} earlier package result${pkOld > 1 ? 's' : ''} from before the last promoted change ${pkOld > 1 ? 'are' : 'is'} in Details.</p>` : ''}
       ${isPkg && pkNames.size ? `<table class="dt pkswaps" style="margin-top:10px"><tbody>${[...pkNames.values()].filter(p => sorted.some(g => g.label.startsWith(p.name))).map(p => `<tr><td colspan="2"><b>${esc(p.name)}</b> <span class="small muted">· ${p.sw.in.length} swap${p.sw.in.length > 1 ? 's' : ''}</span></td></tr>${p.sw.out.map((o, i) => `<tr><td class="small">${esc(o)}</td><td class="small">→ ${esc(p.sw.in[i] || '')}</td></tr>`).join('')}`).join('')}</tbody></table>
         ${pkCurve(sorted)}
         <p class="small muted" style="margin:6px 0 0">${sorted.some(g => g.natural) ? 'Natural draws: each list\'s overall win rate against the current list. Results that dealt a package card into the opening hand every game are in Details.' : 'Each game dealt one package card into the opening hand (the effect when you open with it).'}</p>` : ''}
