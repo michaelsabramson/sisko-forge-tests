@@ -1,13 +1,13 @@
 {
-  "name": "ranking_of_kw_najeela_1123_4",
-  "title": "Ranking of KW-Najeela-1123",
+  "name": "ranking_of_siskofinal_with_lite_lookahead_study",
+  "title": "Ranking of SiskoFinal with lite lookahead (study)",
   "arms": [
     {
-      "deck": "KW-Najeela-1123",
+      "deck": "SiskoFinal",
       "card": "@audit",
-      "label": "Audit of KW-Najeela-1123",
+      "label": "Audit of SiskoFinal",
       "mc": "on",
-      "key": "503899ec4b634c0d44c7",
+      "key": "a8096aa137823ed14984",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 16423,
@@ -16,11 +16,11 @@
   ],
   "compare": [],
   "band": 0,
-  "minutes": 54,
+  "minutes": 110,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261129-194040-audit-kw-najeela-1123.json",
-  "started": "2026-11-30T11:33:29Z",
+  "queued_from": "20261130-044249-audit-siskofinal-lite.json",
+  "started": "2026-11-30T12:19:16Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -35,6 +35,9 @@
   ],
   "game_timeout": 900,
   "round_cap": 0,
+  "hidden": true,
+  "profile": "Lite",
+  "opp_profile": "Lite",
   "main_shards": 38,
   "helper": "magic-the-science/sisko-forge-helper",
   "precision": 2.0,
@@ -425,7 +428,7 @@
     0
   ],
   "gpm": [
-    1.158
+    0.56
   ],
   "quota": [
     43
@@ -435,12 +438,12 @@
     12
   ],
   "batch": [
-    47
+    23
   ],
   "batches": [
-    252
+    514
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 186804600
+  "seedbase": 186813800
 }
