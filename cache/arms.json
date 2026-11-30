@@ -12274,6 +12274,467 @@
   ],
   "wins": 1385.1666666666663
  },
+ "991f6a7f42da52fc8100": {
+  "card": "@audit",
+  "cards": {
+   "Abrade": [
+    227,
+    70.5
+   ],
+   "Abzan Charm": [
+    199,
+    54
+   ],
+   "Academy Instructor": [
+    235,
+    82
+   ],
+   "Agate Instigator": [
+    224,
+    81
+   ],
+   "An Offer You Can't Refuse": [
+    249,
+    72
+   ],
+   "Arid Mesa": [
+    304,
+    97.25
+   ],
+   "Assassin's Trophy": [
+    237,
+    55
+   ],
+   "Badlands": [
+    301,
+    111
+   ],
+   "Bayou": [
+    306,
+    106
+   ],
+   "Birds of Paradise": [
+    199,
+    69
+   ],
+   "Black Market Connections": [
+    196,
+    85
+   ],
+   "Blood Crypt": [
+    314,
+    111.75
+   ],
+   "Bloodstained Mire": [
+    307,
+    104.25
+   ],
+   "Bloom Tender": [
+    194,
+    72
+   ],
+   "Boros Charm": [
+    201,
+    71
+   ],
+   "Captain James T. Kirk": [
+    211,
+    68
+   ],
+   "City of Brass": [
+    298,
+    100.5
+   ],
+   "Collective Defiance": [
+    222,
+    65.25
+   ],
+   "Collective Effort": [
+    236,
+    71
+   ],
+   "Command Decision": [
+    199,
+    59
+   ],
+   "Command Tower": [
+    327,
+    133
+   ],
+   "Consider the Prime Directive": [
+    230,
+    78
+   ],
+   "Corpse Knight": [
+    228,
+    81
+   ],
+   "Counterspell": [
+    234,
+    66
+   ],
+   "Cultivate": [
+    203,
+    66.5
+   ],
+   "Deadly Rollick": [
+    232,
+    80
+   ],
+   "Diabolic Intent": [
+    223,
+    63
+   ],
+   "Elesh Norn, Mother of Machines": [
+    208,
+    61
+   ],
+   "Elim Garak, Simple Tailor": [
+    210,
+    74
+   ],
+   "Ertai Resurrected": [
+    200,
+    67
+   ],
+   "Esper Charm": [
+    193,
+    58.25
+   ],
+   "Esper Sentinel": [
+    220,
+    91.5
+   ],
+   "Farseek": [
+    212,
+    78
+   ],
+   "Fatal Push": [
+    226,
+    72.25
+   ],
+   "Federation Outpost": [
+    261,
+    85
+   ],
+   "Fierce Guardianship": [
+    255,
+    88
+   ],
+   "Flooded Strand": [
+    297,
+    108
+   ],
+   "Forest": [
+    289,
+    101.5
+   ],
+   "Gala Greeters": [
+    213,
+    87
+   ],
+   "Godless Shrine": [
+    310,
+    104
+   ],
+   "Heartless Act": [
+    198,
+    66
+   ],
+   "Impact Tremors": [
+    215,
+    83
+   ],
+   "Impossible Choice": [
+    207,
+    56
+   ],
+   "Island": [
+    283,
+    92
+   ],
+   "Jeska's Will": [
+    199,
+    61.25
+   ],
+   "Llanowar Elves": [
+    219,
+    65
+   ],
+   "Make It So": [
+    215,
+    67.75
+   ],
+   "Mana Confluence": [
+    329,
+    108
+   ],
+   "Manamorphose": [
+    215,
+    65
+   ],
+   "Marsh Flats": [
+    307,
+    109
+   ],
+   "Misty Rainforest": [
+    301,
+    111.25
+   ],
+   "Molten Gatekeeper": [
+    202,
+    78
+   ],
+   "Ni'Var Science Academy": [
+    280,
+    90
+   ],
+   "Noble Hierarch": [
+    214,
+    74.25
+   ],
+   "Norin the Wary": [
+    218,
+    89
+   ],
+   "Ojer Axonil, Deepest Might": [
+    215,
+    80
+   ],
+   "Outlaws' Merriment": [
+    208,
+    69
+   ],
+   "Overgrown Tomb": [
+    309,
+    108.5
+   ],
+   "Panharmonicon": [
+    220,
+    62
+   ],
+   "Parallel Lives": [
+    218,
+    52
+   ],
+   "Path to Exile": [
+    227,
+    74
+   ],
+   "Plains": [
+    261,
+    86
+   ],
+   "Plateau": [
+    292,
+    110
+   ],
+   "Polluted Delta": [
+    273,
+    82
+   ],
+   "Prismari Command": [
+    198,
+    57
+   ],
+   "Purphoros, God of the Forge": [
+    209,
+    79.5
+   ],
+   "Pyroblast": [
+    216,
+    61
+   ],
+   "Q Continuum": [
+    302,
+    114
+   ],
+   "Quark's Bar": [
+    316,
+    113.5
+   ],
+   "Rapid Hybridization": [
+    206,
+    58
+   ],
+   "Resistance Is Futile": [
+    220,
+    63
+   ],
+   "Retreat to Hagra": [
+    208,
+    66
+   ],
+   "Rhystic Study": [
+    188,
+    63
+   ],
+   "Riku of Many Paths": [
+    208,
+    71
+   ],
+   "Roaming Throne": [
+    199,
+    75
+   ],
+   "Sacred Foundry": [
+    280,
+    103.25
+   ],
+   "Savannah": [
+    312,
+    119
+   ],
+   "Scalding Tarn": [
+    297,
+    118.25
+   ],
+   "Scrubland": [
+    281,
+    82
+   ],
+   "Smuggler's Surprise": [
+    215,
+    60
+   ],
+   "Sol Ring": [
+    225,
+    94
+   ],
+   "Steam Vents": [
+    327,
+    105
+   ],
+   "Swords to Plowshares": [
+    213,
+    66
+   ],
+   "Sylvan Library": [
+    196,
+    59
+   ],
+   "Taiga": [
+    308,
+    120
+   ],
+   "Test of Conviction": [
+    208,
+    65.5
+   ],
+   "Test of Loyalty": [
+    214,
+    79
+   ],
+   "Test of Priorities": [
+    218,
+    66
+   ],
+   "The Unicomplex": [
+    299,
+    100
+   ],
+   "Tropical Island": [
+    279,
+    97
+   ],
+   "Tundra": [
+    329,
+    112.25
+   ],
+   "Underground Sea": [
+    277,
+    98
+   ],
+   "Utopia Sprawl": [
+    217,
+    75
+   ],
+   "Verdant Catacombs": [
+    258,
+    89.25
+   ],
+   "Volcanic Island": [
+    299,
+    107
+   ],
+   "Warleader's Call": [
+    216,
+    82
+   ],
+   "Windswept Heath": [
+    337,
+    109.25
+   ],
+   "Witty Roastmaster": [
+    196,
+    70
+   ],
+   "Wooded Foothills": [
+    296,
+    89.5
+   ]
+  },
+  "deck": "SiskoFinal",
+  "games": 2499,
+  "lands": {
+   "0": [
+    1,
+    0
+   ],
+   "1": [
+    9,
+    1
+   ],
+   "2": [
+    72,
+    12
+   ],
+   "3": [
+    483,
+    128
+   ],
+   "4": [
+    914,
+    309.5
+   ],
+   "5": [
+    705,
+    264
+   ],
+   "6": [
+    249,
+    98.25
+   ],
+   "7": [
+    59,
+    22.25
+   ],
+   "8": [
+    7,
+    3
+   ]
+  },
+  "pace": {
+   "games": 2499,
+   "stalls": 3,
+   "won": [
+    25,
+    164,
+    405,
+    617,
+    737,
+    791,
+    820,
+    831,
+    833,
+    833
+   ]
+  },
+  "runs": [
+   "tail_rank_of_siskofinal_study_fresh_games:46362214747"
+  ],
+  "wins": 838.0
+ },
  "9a4a4ca0650cf4d137f5": {
   "card": "Shattering Spree",
   "deck": "NorinB3__ShatteringSpree__for__Pandemonium",
