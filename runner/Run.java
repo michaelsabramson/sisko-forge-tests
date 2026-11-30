@@ -186,7 +186,7 @@ public class Run {
          (name, controller, type, power, mana value, commander or not), and every opponent's life, creature power,
          permanents and cards in hand at that moment. bench/removal.py summarises them. */
       if(Boolean.getBoolean("sisko.removalLog")) game.subscribeToEvents(new Object(){
-        String nm(String s){ return s.replace(' ','_').replace(',',''); }
+        String nm(String s){ return s.replace(' ','_').replace(",",""); }
         @com.google.common.eventbus.Subscribe public void cast(forge.game.event.GameEventSpellAbilityCast e){
           try{
             var sa=game.getStack().peekAbility(); if(sa==null || sa.getHostCard()==null) return;
