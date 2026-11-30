@@ -1,26 +1,26 @@
 {
-  "name": "tail_rank_of_siskofinal_study_ci_method_run_2",
-  "title": "Tail Rank of SiskoFinal (study, CI method, run 2)",
+  "name": "ranking_of_kess_10",
+  "title": "Ranking of Kess",
   "arms": [
     {
-      "deck": "SiskoFinal",
+      "deck": "Kess",
       "card": "@audit",
-      "label": "Audit of SiskoFinal",
+      "label": "Audit of Kess",
       "mc": "on",
-      "key": "0675fe54664b53c4f902",
-      "prior_games": 0,
-      "prior_wins": 0,
-      "target_new": 6033,
+      "key": "0d4f87380a243991eef7",
+      "prior_games": 3166,
+      "prior_wins": 278.83333333333337,
+      "target_new": 5405,
       "cached": false
     }
   ],
   "compare": [],
   "band": 0,
-  "minutes": 22,
+  "minutes": 26,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261129-163143-audit-siskofinal-tailci2.json",
-  "started": "2026-11-30T08:30:07Z",
+  "queued_from": "20261129-163147-audit-kess.json",
+  "started": "2026-11-30T08:55:01Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -35,13 +35,9 @@
   ],
   "game_timeout": 900,
   "round_cap": 0,
-  "tail_rank": true,
-  "adaptive": true,
-  "tail_method": "ci",
-  "hidden": true,
   "main_shards": 38,
   "helper": "magic-the-science/sisko-forge-helper",
-  "precision": 3.3,
+  "precision": 2.0,
   "procs": [
     0,
     0,
@@ -429,24 +425,22 @@
     0
   ],
   "gpm": [
-    1.129
+    0.844
   ],
   "quota": [
-    16
+    15
   ],
   "earlystop": false,
-  "checkpoint": 4,
-  "tail_n0": 4,
   "first": [
     4
   ],
   "batch": [
-    24
+    21
   ],
   "batches": [
-    188
+    185
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 186768000
+  "seedbase": 186773000
 }
