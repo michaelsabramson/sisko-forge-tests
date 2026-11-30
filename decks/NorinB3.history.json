@@ -1,0 +1,26 @@
+[
+  {
+    "date": "2026-11-30T21:54:10.000Z",
+    "out": [
+      "Pandemonium",
+      "Chaos Warp",
+      "Jeska's Will",
+      "Light Up the Stage",
+      "Wheel of Fortune"
+    ],
+    "in": [
+      "Chalice of the Void",
+      "Winter Orb",
+      "Silent Arbiter",
+      "Smoke",
+      "Static Orb"
+    ],
+    "result": {
+      "diff": 1.6,
+      "ci": 0.9,
+      "games": 11825,
+      "test": "norin_stax_package_natural_draws_careful_light_chalice_winter_orb_arbiter_vs_hea",
+      "verdict": "better"
+    }
+  }
+]
