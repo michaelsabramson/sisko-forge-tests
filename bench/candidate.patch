@@ -1,5 +1,5 @@
 diff --git a/forge-ai/src/main/java/forge/ai/SmartCombat.java b/forge-ai/src/main/java/forge/ai/SmartCombat.java
-index 9bc59d29..1db4089c 100644
+index 9bc59d29..f5fa69c0 100644
 --- a/forge-ai/src/main/java/forge/ai/SmartCombat.java
 +++ b/forge-ai/src/main/java/forge/ai/SmartCombat.java
 @@ -26,29 +26,125 @@ import forge.game.player.Player;
@@ -184,7 +184,7 @@ index 9bc59d29..1db4089c 100644
              killable.add(o);
              List<Player> rest = new ArrayList<>(opps); rest.remove(o);
              List<Card> home = new ArrayList<>();
-@@ -201,6 +305,58 @@ public final class SmartCombat {
+@@ -201,6 +305,59 @@ public final class SmartCombat {
              if (d > worst) { worst = d; threat = q; }
          }
          if ("lethal".equals(MODE)) return false;   // no kill on: Forge's own attack logic decides
@@ -203,7 +203,7 @@ index 9bc59d29..1db4089c 100644
 +        } else if (VOLTRON_DETECT) {
 +            int best = -1;
 +            for (Card c : able) {
-+                int att = c.getAttachedCards().size();
++                int att = 0; for (Card a : c.getAttachedCards()) if (a.getController() == me) att++;   // only our own gear (not an opponent's curse)
 +                if (att >= 2 || (att >= 1 && c.isCommander())) { int v = pow(c) * 10 + att; if (v > best) { best = v; volt = c; } }
 +            }
 +        }
@@ -223,6 +223,7 @@ index 9bc59d29..1db4089c 100644
 +                    boolean lethal = o.canLoseLife() && (judging(me, o, () -> unblocked(one, ob)) >= o.getLife()
 +                            || (canBlock == 0 && v.isCommander() && o.getCommanderDamage(v) + hit >= 21));
 +                    int r = lethal ? 1000000 : canBlock == 0 ? 500000 + hit * 100 - o.getLife() : 100000 - canBlock * 1000 - o.getLife();
++                    if (!lethal && attackBonus(v, me, o) != NONE) r += 50000;   // its attack trigger pays off against this player
 +                    if (r > rank) { rank = r; tgt = o; }
 +                } finally { ALONE.remove(); }
 +            }
@@ -243,7 +244,7 @@ index 9bc59d29..1db4089c 100644
  
          if (DOOMED && threat != null && me.canLoseLife() && worst >= me.getLife() && (predict ? predictedTarget(threat) == me : easiestTarget(threat, me))) {
              if (threat != null && killable.contains(threat)) {
-@@ -243,6 +399,33 @@ public final class SmartCombat {
+@@ -243,6 +400,33 @@ public final class SmartCombat {
              for (Card c : able) if (!home.contains(c) || c.hasKeyword(Keyword.VIGILANCE)) spare.add(c);
          }
          if (spare.isEmpty()) { note(me, "hold"); return validOrUndo(me, combat); }
@@ -277,7 +278,7 @@ index 9bc59d29..1db4089c 100644
          if (turtle) {   // TP: police the top threat only when it is about to win; evasive chip damage at it otherwise
              List<Card> tb = blockers(top);
              boolean winning = leaderWinning(top);
-@@ -308,7 +491,8 @@ public final class SmartCombat {
+@@ -308,7 +492,8 @@ public final class SmartCombat {
              boolean allFree = true;
              for (Card c : spare) if (canAttack(c, o)) { a.add(c); if (!free(c, o, obl)) allFree = false; }
              if (!allFree || a.isEmpty()) continue;
@@ -287,3 +288,14 @@ index 9bc59d29..1db4089c 100644
              if (d > openDmg) { open = o; openDmg = d; }
          }
          if (open != null) {
+@@ -321,7 +506,9 @@ public final class SmartCombat {
+         List<Player> order = new ArrayList<>(opps);   // already lowest life first
+         note(me, "free");
+         for (Card c : spare) {
+-            for (Player o : order) {
++            List<Player> mine = new ArrayList<>(order);   // targets its own attack trigger rewards go first
++            mine.sort(Comparator.comparingInt((Player o) -> attackBonus(c, me, o) != NONE ? 0 : 1));
++            for (Player o : mine) {
+                 if (free(c, o, blockers(o))) { combat.addAttacker(c, o); break; }
+             }
+         }
