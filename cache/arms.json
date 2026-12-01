@@ -4634,6 +4634,15 @@
   ],
   "wins": 948.4166666666666
  },
+ "277c050025591c1c87cf": {
+  "card": "@usage",
+  "deck": "Chatterfang",
+  "games": 9901,
+  "runs": [
+   "card_usage_in_chatterfang_2:46763035940"
+  ],
+  "wins": 1543.0833333333328
+ },
  "280f3ac1fc92e1c08915": {
   "card": "Pact of Negation",
   "deck": "SiskoFinal",
