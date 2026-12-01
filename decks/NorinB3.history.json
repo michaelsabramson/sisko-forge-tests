@@ -68,5 +68,35 @@
       "test": "norin_big_bracket_3_package_kazuul_mayhem_devil_harsh_mentor_on_the_no_orbs_list",
       "verdict": "better"
     }
+  },
+  {
+    "date": "2026-12-01T19:04:07.000Z",
+    "out": [
+      "Untimely Malfunction",
+      "Warstorm Surge",
+      "City on Fire",
+      "Damping Sphere",
+      "Chandra, Torch of Defiance",
+      "Tome of Legends",
+      "Swiftfoot Boots",
+      "Mind Stone"
+    ],
+    "in": [
+      "Helm of the Host",
+      "Ensnaring Bridge",
+      "Quakebringer",
+      "Siege-Gang Commander",
+      "Ankh of Mishra",
+      "Goblin Rabblemaster",
+      "Krenko, Tin Street Kingpin",
+      "Beetleback Chief"
+    ],
+    "result": {
+      "diff": 2.7,
+      "ci": 0.9,
+      "games": 11809,
+      "test": "norin_packages_o_and_r_combined_8_swaps_with_o_and_r_alone_for_reference_natural",
+      "verdict": "better"
+    }
   }
 ]
