@@ -10517,6 +10517,15 @@
   ],
   "wins": 728
  },
+ "51d0292f4054db13e5d1": {
+  "card": "@usage",
+  "deck": "Necrobloom",
+  "games": 7618,
+  "runs": [
+   "card_usage_in_necrobloom_2:46758072614"
+  ],
+  "wins": 779.0000000000002
+ },
  "5203466f1fe405873a5a": {
   "card": "@audit",
   "cards": {
