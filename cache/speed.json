@@ -363,28 +363,28 @@
  ],
  "*|Default+mc": [
   [
-   4971,
-   159071113
-  ],
-  [
-   11843,
-   377651449
-  ],
-  [
-   11603,
-   364587764
-  ],
-  [
-   8866,
-   311517434
-  ],
-  [
    16437,
    561027677
   ],
   [
    11102,
    376009789
+  ],
+  [
+   5267,
+   163757861
+  ],
+  [
+   5267,
+   131862089
+  ],
+  [
+   5267,
+   167805302
+  ],
+  [
+   5267,
+   172051234
   ]
  ],
  "SiskoFinal|Atraxa,Prossh,UrDragon,Edgar,Meren|Hard+mc": [
@@ -761,10 +761,6 @@
  ],
  "NorinB3|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3|Default+mc": [
   [
-   731,
-   25084464
-  ],
-  [
    727,
    26042469
   ],
@@ -783,6 +779,10 @@
   [
    16437,
    561027677
+  ],
+  [
+   5267,
+   163757861
   ]
  ],
  "SiskoFinal|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3|Lite+mc": [
@@ -961,6 +961,24 @@
   [
    11102,
    376009789
+  ]
+ ],
+ "NorinB3__AncientTomb__for__TheOneRing|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3|Default+mc": [
+  [
+   5267,
+   131862089
+  ]
+ ],
+ "NorinB3__ManaVault__for__TheOneRing|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3|Default+mc": [
+  [
+   5267,
+   167805302
+  ]
+ ],
+ "NorinB3__GrimMonolith__for__TheOneRing|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3|Default+mc": [
+  [
+   5267,
+   172051234
   ]
  ]
 }

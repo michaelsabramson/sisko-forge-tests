@@ -5403,288 +5403,294 @@
   "card": "@audit",
   "cards": {
    "Abrade": [
-    1577,
-    143.41666666666669
+    2088,
+    193.83333333333334
    ],
    "Agate Instigator": [
-    1522,
-    268.1666666666667
+    2013,
+    332.6666666666667
    ],
    "Arcane Signet": [
-    1666,
-    201.25
+    2177,
+    247.75
    ],
    "Big Score": [
-    1558,
-    166.91666666666666
+    2052,
+    204.33333333333331
    ],
    "Blasphemous Act": [
-    1487,
-    167.58333333333334
+    1961,
+    217.83333333333334
    ],
    "Burning Earth": [
-    1459,
-    168.0
+    1941,
+    215.58333333333334
    ],
    "Chain Reaction": [
-    1496,
-    138.41666666666666
+    2001,
+    190.41666666666666
    ],
    "Chalice of the Void": [
-    1503,
-    198.25
+    1970,
+    242.41666666666669
    ],
    "Chandra, Torch of Defiance": [
-    1503,
-    152.91666666666666
+    1999,
+    201.08333333333331
    ],
    "City on Fire": [
-    1426,
-    173.5
+    1946,
+    227.08333333333334
    ],
    "Command Tower": [
-    1851,
-    241.08333333333334
+    2462,
+    304.33333333333337
    ],
    "Court of Embereth": [
-    1507,
-    203.83333333333334
+    1988,
+    253.83333333333334
    ],
    "Cursed Mirror": [
-    1538,
-    144.0
+    2052,
+    189.91666666666666
    ],
    "Deflecting Swat": [
-    1532,
-    167.91666666666666
+    2031,
+    212.83333333333331
    ],
    "Endless Atlas": [
-    1549,
-    160.83333333333331
+    2023,
+    198.66666666666663
    ],
    "Etali, Primal Storm": [
-    1504,
-    179.58333333333334
+    1975,
+    230.83333333333334
    ],
    "Fated Firepower": [
-    1486,
-    166.75
+    1982,
+    221.75
    ],
    "Fellwar Stone": [
-    1533,
-    162.66666666666666
+    1989,
+    204.91666666666666
    ],
    "Fiery Emancipation": [
-    1532,
-    185.83333333333334
+    2015,
+    224.08333333333334
    ],
    "Fire Diamond": [
-    1677,
-    202.5
+    2213,
+    254.08333333333331
    ],
    "Gamble": [
-    1496,
-    177.75000000000003
+    1964,
+    238.33333333333337
    ],
    "General Kreat, the Boltbringer": [
-    1467,
-    223.41666666666666
+    1981,
+    290.5833333333333
    ],
    "Genesis Chamber": [
-    1516,
-    209.5
+    2005,
+    258.0833333333333
    ],
    "Glacial Chasm": [
-    1498,
-    175.83333333333334
+    1956,
+    227.33333333333334
    ],
    "Grab the Prize": [
-    1423,
-    155.16666666666666
+    1944,
+    209.0
    ],
    "Impact Tremors": [
-    1509,
-    247.41666666666669
+    2001,
+    304.6666666666667
    ],
    "Imperial Recruiter": [
-    1460,
-    169.91666666666663
+    1922,
+    210.66666666666663
    ],
    "Kher Keep": [
-    1855,
-    271.5
+    2433,
+    321.8333333333333
    ],
    "Legion Warboss": [
-    1553,
-    233.5
+    2050,
+    287.1666666666667
    ],
    "Lightning Bolt": [
-    1551,
-    157.16666666666669
+    2043,
+    206.16666666666669
    ],
    "Manabarbs": [
-    1473,
-    200.5
+    1955,
+    247.5
    ],
    "Mechanized Warfare": [
-    1547,
-    168.5
+    2014,
+    213.5
    ],
    "Mind Stone": [
-    1629,
-    183.83333333333334
+    2152,
+    243.5
    ],
    "Molten Echoes": [
-    1520,
-    153.33333333333334
+    1987,
+    186.33333333333334
    ],
    "Molten Gatekeeper": [
-    1469,
-    216.75
+    1971,
+    264.3333333333333
    ],
    "Mountain": [
-    16403,
-    2035.249999999999
+    21659,
+    2576.833333333332
    ],
    "Ojer Axonil, Deepest Might": [
-    1540,
-    270.66666666666663
+    2003,
+    327.3333333333333
    ],
    "Outpost Siege": [
-    1490,
-    139.83333333333331
+    1990,
+    178.16666666666666
    ],
    "Panharmonicon": [
-    1532,
-    168.41666666666666
+    2032,
+    220.25
    ],
    "Price of Progress": [
-    1576,
-    185.41666666666666
+    2057,
+    238.0
    ],
    "Purphoros, God of the Forge": [
-    1585,
-    302.33333333333337
+    2079,
+    378.66666666666674
    ],
    "Pyroblast": [
-    1452,
-    164.91666666666666
+    1921,
+    204.16666666666666
    ],
    "Pyrohemia": [
-    1450,
-    195.75000000000003
+    1909,
+    249.33333333333337
    ],
    "Reckless Impulse": [
-    1512,
-    142.58333333333331
+    1943,
+    180.83333333333331
    ],
    "Red Elemental Blast": [
-    1525,
-    171.83333333333334
+    1974,
+    217.33333333333334
    ],
    "Reliquary Tower": [
-    1874,
-    224.75000000000003
+    2503,
+    286.9166666666667
    ],
    "Roiling Vortex": [
-    1459,
-    198.75000000000003
+    1959,
+    255.66666666666669
    ],
    "Rose Room Treasurer": [
-    1553,
-    176.91666666666669
+    2024,
+    226.75
    ],
    "Silent Arbiter": [
-    1531,
-    160.83333333333334
+    2026,
+    213.16666666666669
    ],
    "Slash, Reptile Rampager": [
-    1537,
-    227.16666666666669
+    2007,
+    286.75
    ],
    "Smoke": [
-    1464,
-    159.16666666666666
+    1930,
+    198.5
    ],
    "Sokenzan, Crucible of Defiance": [
-    1886,
-    229.41666666666666
+    2434,
+    277.75
    ],
    "Sol Ring": [
-    1637,
-    262.41666666666674
+    2181,
+    331.08333333333337
    ],
    "Solphim, Mayhem Dominus": [
-    1522,
-    178.75
+    1996,
+    229.75
    ],
    "Static Orb": [
-    1506,
-    145.83333333333334
+    2009,
+    185.41666666666669
    ],
    "Sulfuric Vortex": [
-    1543,
-    200.83333333333334
+    2020,
+    240.83333333333334
    ],
    "Terror of the Peaks": [
-    1513,
-    186.66666666666666
+    2021,
+    238.0
    ],
    "The One Ring": [
     1489,
     157.00000000000003
    ],
    "Thought Vessel": [
-    1637,
-    193.91666666666669
+    2165,
+    255.50000000000003
    ],
    "Tome of Legends": [
-    1451,
-    144.33333333333331
+    1934,
+    190.33333333333331
    ],
    "Torbran, Thane of Red Fell": [
-    1479,
-    239.00000000000003
+    1988,
+    291.1666666666667
    ],
    "Twinflame Tyrant": [
-    1486,
-    235.41666666666669
+    1958,
+    289.0
    ],
    "Unexpected Windfall": [
-    1451,
-    145.41666666666666
+    1922,
+    181.0
    ],
    "Untimely Malfunction": [
-    1548,
-    168.33333333333331
+    2048,
+    204.83333333333331
    ],
    "Vandalblast": [
-    1496,
-    144.08333333333334
+    1966,
+    192.41666666666669
    ],
    "War Room": [
-    1936,
-    232.33333333333337
+    2543,
+    293.83333333333337
    ],
    "Warstorm Surge": [
-    1499,
-    152.16666666666669
+    2009,
+    188.58333333333337
    ],
    "Weftstalker Ardent": [
-    1536,
-    221.0
+    2046,
+    275.25
    ],
    "Winter Orb": [
-    1467,
-    176.83333333333334
+    1976,
+    230.66666666666669
    ],
    "Witty Roastmaster": [
-    1513,
-    265.4166666666667
+    2009,
+    333.25
    ]
   },
   "deck": "NorinB3",
-  "games": 16437,
+  "excl": {
+   "The One Ring": [
+    5267,
+    541.5833333333333
+   ]
+  },
+  "games": 21704,
   "lands": {
    "0": [
     4,
@@ -5740,9 +5746,10 @@
    ]
   },
   "runs": [
-   "ranking_of_norinb3_5:46526279318"
+   "ranking_of_norinb3_5:46526279318",
+   "ancient_tomb_mana_vault_grim_monolith_for_the_one_ring:46540030485:side"
   ],
-  "wins": 2037.249999999999
+  "wins": 2578.833333333332
  },
  "33d0c90bf421298a56a1": {
   "card": "",
@@ -11266,6 +11273,15 @@
   ],
   "wins": 850
  },
+ "5e07f60fb5be7b7760f5": {
+  "card": "Ancient Tomb",
+  "deck": "NorinB3__AncientTomb__for__TheOneRing",
+  "games": 5267,
+  "runs": [
+   "ancient_tomb_mana_vault_grim_monolith_for_the_one_ring:46540030485"
+  ],
+  "wins": 344.0833333333333
+ },
  "5e9ef11e71cf8c2b26f3": {
   "card": "Chalice of the Void|Silent Arbiter|Smoke|Winter Orb|Damping Sphere",
   "deck": "NorinB3__pkg_c72f1c71",
@@ -14588,6 +14604,299 @@
    "tail_rank_of_siskofinal_study_run_1:46363517719"
   ],
   "wins": 1811.0
+ },
+ "7953bf6e9c0c79336f4c": {
+  "card": "@audit",
+  "cards": {
+   "Abrade": [
+    485,
+    37.33333333333333
+   ],
+   "Agate Instigator": [
+    501,
+    51.83333333333333
+   ],
+   "Arcane Signet": [
+    502,
+    30.916666666666664
+   ],
+   "Big Score": [
+    489,
+    29.25
+   ],
+   "Blasphemous Act": [
+    476,
+    32.916666666666664
+   ],
+   "Burning Earth": [
+    491,
+    38.5
+   ],
+   "Chain Reaction": [
+    465,
+    17.5
+   ],
+   "Chalice of the Void": [
+    448,
+    28.666666666666668
+   ],
+   "Chandra, Torch of Defiance": [
+    476,
+    37.33333333333333
+   ],
+   "City on Fire": [
+    494,
+    25.916666666666668
+   ],
+   "Command Tower": [
+    578,
+    36.0
+   ],
+   "Court of Embereth": [
+    475,
+    44
+   ],
+   "Cursed Mirror": [
+    472,
+    33.58333333333333
+   ],
+   "Deflecting Swat": [
+    504,
+    29.5
+   ],
+   "Endless Atlas": [
+    468,
+    23.333333333333332
+   ],
+   "Etali, Primal Storm": [
+    491,
+    38.16666666666667
+   ],
+   "Fated Firepower": [
+    480,
+    27.583333333333332
+   ],
+   "Fellwar Stone": [
+    475,
+    26.166666666666668
+   ],
+   "Fiery Emancipation": [
+    466,
+    33.58333333333333
+   ],
+   "Fire Diamond": [
+    524,
+    28.666666666666664
+   ],
+   "Gamble": [
+    480,
+    40
+   ],
+   "General Kreat, the Boltbringer": [
+    507,
+    59.333333333333336
+   ],
+   "Genesis Chamber": [
+    466,
+    33.16666666666667
+   ],
+   "Glacial Chasm": [
+    496,
+    36.66666666666667
+   ],
+   "Grab the Prize": [
+    498,
+    33.83333333333333
+   ],
+   "Impact Tremors": [
+    508,
+    45.5
+   ],
+   "Imperial Recruiter": [
+    456,
+    30.0
+   ],
+   "Kher Keep": [
+    635,
+    39.666666666666664
+   ],
+   "Legion Warboss": [
+    465,
+    42.75
+   ],
+   "Lightning Bolt": [
+    462,
+    26.083333333333336
+   ],
+   "Manabarbs": [
+    511,
+    50.25
+   ],
+   "Mechanized Warfare": [
+    457,
+    31.583333333333332
+   ],
+   "Mind Stone": [
+    467,
+    32.5
+   ],
+   "Molten Echoes": [
+    506,
+    28.166666666666668
+   ],
+   "Molten Gatekeeper": [
+    515,
+    40.33333333333333
+   ],
+   "Mountain": [
+    5253,
+    377.5
+   ],
+   "Ojer Axonil, Deepest Might": [
+    487,
+    42.333333333333336
+   ],
+   "Outpost Siege": [
+    480,
+    19.666666666666664
+   ],
+   "Panharmonicon": [
+    459,
+    28.583333333333332
+   ],
+   "Price of Progress": [
+    442,
+    23.583333333333332
+   ],
+   "Purphoros, God of the Forge": [
+    489,
+    56.833333333333336
+   ],
+   "Pyroblast": [
+    486,
+    28.25
+   ],
+   "Pyrohemia": [
+    489,
+    39.33333333333333
+   ],
+   "Reckless Impulse": [
+    449,
+    27.333333333333336
+   ],
+   "Red Elemental Blast": [
+    498,
+    28.25
+   ],
+   "Reliquary Tower": [
+    603,
+    28.25
+   ],
+   "Roiling Vortex": [
+    494,
+    45.75
+   ],
+   "Rose Room Treasurer": [
+    482,
+    27.833333333333336
+   ],
+   "Silent Arbiter": [
+    499,
+    38.5
+   ],
+   "Slash, Reptile Rampager": [
+    541,
+    48.75
+   ],
+   "Smoke": [
+    496,
+    31.0
+   ],
+   "Sokenzan, Crucible of Defiance": [
+    595,
+    40.25
+   ],
+   "Sol Ring": [
+    534,
+    57.25
+   ],
+   "Solphim, Mayhem Dominus": [
+    487,
+    41.75
+   ],
+   "Static Orb": [
+    507,
+    25.25
+   ],
+   "Sulfuric Vortex": [
+    495,
+    36.583333333333336
+   ],
+   "Terror of the Peaks": [
+    484,
+    46.333333333333336
+   ],
+   "Thought Vessel": [
+    506,
+    34.166666666666664
+   ],
+   "Tome of Legends": [
+    499,
+    28.833333333333336
+   ],
+   "Torbran, Thane of Red Fell": [
+    455,
+    29.25
+   ],
+   "Twinflame Tyrant": [
+    470,
+    44.83333333333333
+   ],
+   "Unexpected Windfall": [
+    469,
+    26
+   ],
+   "Untimely Malfunction": [
+    481,
+    27.5
+   ],
+   "Vandalblast": [
+    490,
+    37.916666666666664
+   ],
+   "War Room": [
+    563,
+    27.25
+   ],
+   "Warstorm Surge": [
+    514,
+    25.75
+   ],
+   "Weftstalker Ardent": [
+    499,
+    37.75
+   ],
+   "Winter Orb": [
+    471,
+    18
+   ],
+   "Witty Roastmaster": [
+    484,
+    38.333333333333336
+   ]
+  },
+  "deck": "NorinB3__ManaVault__for__TheOneRing",
+  "excl": {
+   "Mana Vault": [
+    5267,
+    378.8333333333333
+   ]
+  },
+  "games": 5267,
+  "runs": [
+   "ancient_tomb_mana_vault_grim_monolith_for_the_one_ring:46540030485:side"
+  ],
+  "wins": 378.8333333333333
  },
  "7ad5f95706a09802c121": {
   "card": "Caesar, Legion's Emperor",
@@ -21215,6 +21524,15 @@
   ],
   "wins": 268.0
  },
+ "a8f2966193a551f20039": {
+  "card": "Mana Vault",
+  "deck": "NorinB3__ManaVault__for__TheOneRing",
+  "games": 5267,
+  "runs": [
+   "ancient_tomb_mana_vault_grim_monolith_for_the_one_ring:46540030485"
+  ],
+  "wins": 378.8333333333333
+ },
  "a9ea762e42ea79e4e97b": {
   "card": "Caesar, Legion's Emperor",
   "deck": "SiskoCaesarM",
@@ -21241,6 +21559,15 @@
    "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end:46282447006"
   ],
   "wins": 561.4166666666667
+ },
+ "ada231f6d0dc0dabc3a6": {
+  "card": "Grim Monolith",
+  "deck": "NorinB3__GrimMonolith__for__TheOneRing",
+  "games": 5267,
+  "runs": [
+   "ancient_tomb_mana_vault_grim_monolith_for_the_one_ring:46540030485"
+  ],
+  "wins": 575.8333333333333
  },
  "b056bf769fa9125be7c8": {
   "card": "@audit",
@@ -22853,6 +23180,299 @@
    "chalice_of_the_void_and_shattering_spree_and_winter_orb_and_silent_arbiter_and_s:46473995338:side"
   ],
   "wins": 469.08333333333337
+ },
+ "ba712d021fb7a6caade4": {
+  "card": "@audit",
+  "cards": {
+   "Abrade": [
+    502,
+    23.5
+   ],
+   "Agate Instigator": [
+    511,
+    88.58333333333334
+   ],
+   "Arcane Signet": [
+    550,
+    39
+   ],
+   "Big Score": [
+    490,
+    28.5
+   ],
+   "Blasphemous Act": [
+    488,
+    27.333333333333336
+   ],
+   "Burning Earth": [
+    467,
+    21
+   ],
+   "Chain Reaction": [
+    456,
+    17.166666666666664
+   ],
+   "Chalice of the Void": [
+    481,
+    34
+   ],
+   "Chandra, Torch of Defiance": [
+    498,
+    23
+   ],
+   "City on Fire": [
+    515,
+    28.25
+   ],
+   "Command Tower": [
+    592,
+    42.33333333333333
+   ],
+   "Court of Embereth": [
+    478,
+    37
+   ],
+   "Cursed Mirror": [
+    471,
+    24
+   ],
+   "Deflecting Swat": [
+    521,
+    29.083333333333332
+   ],
+   "Endless Atlas": [
+    475,
+    27
+   ],
+   "Etali, Primal Storm": [
+    481,
+    31.25
+   ],
+   "Fated Firepower": [
+    497,
+    36
+   ],
+   "Fellwar Stone": [
+    455,
+    28
+   ],
+   "Fiery Emancipation": [
+    478,
+    26.5
+   ],
+   "Fire Diamond": [
+    534,
+    48.333333333333336
+   ],
+   "Gamble": [
+    475,
+    40.25
+   ],
+   "General Kreat, the Boltbringer": [
+    460,
+    43.5
+   ],
+   "Genesis Chamber": [
+    464,
+    37
+   ],
+   "Glacial Chasm": [
+    509,
+    45.33333333333333
+   ],
+   "Grab the Prize": [
+    493,
+    34.83333333333333
+   ],
+   "Impact Tremors": [
+    495,
+    43
+   ],
+   "Imperial Recruiter": [
+    474,
+    26
+   ],
+   "Kher Keep": [
+    570,
+    31.583333333333332
+   ],
+   "Legion Warboss": [
+    480,
+    36.58333333333333
+   ],
+   "Lightning Bolt": [
+    489,
+    27
+   ],
+   "Manabarbs": [
+    482,
+    26.583333333333336
+   ],
+   "Mechanized Warfare": [
+    503,
+    30.333333333333336
+   ],
+   "Mind Stone": [
+    540,
+    32
+   ],
+   "Molten Echoes": [
+    448,
+    22.333333333333336
+   ],
+   "Molten Gatekeeper": [
+    523,
+    49.166666666666664
+   ],
+   "Mountain": [
+    5249,
+    341.0833333333333
+   ],
+   "Ojer Axonil, Deepest Might": [
+    498,
+    56.5
+   ],
+   "Outpost Siege": [
+    481,
+    26
+   ],
+   "Panharmonicon": [
+    483,
+    30.333333333333336
+   ],
+   "Price of Progress": [
+    510,
+    29
+   ],
+   "Purphoros, God of the Forge": [
+    482,
+    48.33333333333333
+   ],
+   "Pyroblast": [
+    474,
+    33.666666666666664
+   ],
+   "Pyrohemia": [
+    450,
+    41.333333333333336
+   ],
+   "Reckless Impulse": [
+    481,
+    22
+   ],
+   "Red Elemental Blast": [
+    498,
+    27.5
+   ],
+   "Reliquary Tower": [
+    597,
+    40
+   ],
+   "Roiling Vortex": [
+    481,
+    28.5
+   ],
+   "Rose Room Treasurer": [
+    475,
+    17.25
+   ],
+   "Silent Arbiter": [
+    471,
+    25.25
+   ],
+   "Slash, Reptile Rampager": [
+    499,
+    51.583333333333336
+   ],
+   "Smoke": [
+    491,
+    30.333333333333332
+   ],
+   "Sokenzan, Crucible of Defiance": [
+    599,
+    32
+   ],
+   "Sol Ring": [
+    540,
+    51.5
+   ],
+   "Solphim, Mayhem Dominus": [
+    502,
+    46
+   ],
+   "Static Orb": [
+    451,
+    19.333333333333332
+   ],
+   "Sulfuric Vortex": [
+    484,
+    31.25
+   ],
+   "Terror of the Peaks": [
+    499,
+    37
+   ],
+   "Thought Vessel": [
+    518,
+    34.333333333333336
+   ],
+   "Tome of Legends": [
+    505,
+    29.25
+   ],
+   "Torbran, Thane of Red Fell": [
+    465,
+    37.083333333333336
+   ],
+   "Twinflame Tyrant": [
+    471,
+    48
+   ],
+   "Unexpected Windfall": [
+    484,
+    30.5
+   ],
+   "Untimely Malfunction": [
+    463,
+    19
+   ],
+   "Vandalblast": [
+    479,
+    21
+   ],
+   "War Room": [
+    610,
+    36.666666666666664
+   ],
+   "Warstorm Surge": [
+    491,
+    29
+   ],
+   "Weftstalker Ardent": [
+    492,
+    29.25
+   ],
+   "Winter Orb": [
+    491,
+    27
+   ],
+   "Witty Roastmaster": [
+    505,
+    51.916666666666664
+   ]
+  },
+  "deck": "NorinB3__AncientTomb__for__TheOneRing",
+  "excl": {
+   "Ancient Tomb": [
+    5267,
+    344.0833333333333
+   ]
+  },
+  "games": 5267,
+  "runs": [
+   "ancient_tomb_mana_vault_grim_monolith_for_the_one_ring:46540030485:side"
+  ],
+  "wins": 344.0833333333333
  },
  "bf704e5f40f0da8e81e2": {
   "card": "@audit",
@@ -28022,6 +28642,15 @@
   ],
   "wins": 445
  },
+ "e4eb48a7054bf6782610": {
+  "card": "The One Ring",
+  "deck": "NorinB3",
+  "games": 5267,
+  "runs": [
+   "ancient_tomb_mana_vault_grim_monolith_for_the_one_ring:46540030485"
+  ],
+  "wins": 541.5833333333333
+ },
  "e6914d831521911e325f": {
   "card": "@audit",
   "cards": {
@@ -32267,6 +32896,299 @@
    "par_games_the_bracket_3_pool_against_itself_played_to_the_end:46077260987"
   ],
   "wins": 652.6666666666667
+ },
+ "f65585e45c63c2a86582": {
+  "card": "@audit",
+  "cards": {
+   "Abrade": [
+    468,
+    42.833333333333336
+   ],
+   "Agate Instigator": [
+    465,
+    87.75
+   ],
+   "Arcane Signet": [
+    547,
+    68.0
+   ],
+   "Big Score": [
+    487,
+    41.16666666666667
+   ],
+   "Blasphemous Act": [
+    471,
+    47.66666666666667
+   ],
+   "Burning Earth": [
+    491,
+    53.91666666666667
+   ],
+   "Chain Reaction": [
+    457,
+    37.5
+   ],
+   "Chalice of the Void": [
+    507,
+    55.583333333333336
+   ],
+   "Chandra, Torch of Defiance": [
+    496,
+    56.5
+   ],
+   "City on Fire": [
+    475,
+    48.833333333333336
+   ],
+   "Command Tower": [
+    639,
+    64.08333333333333
+   ],
+   "Court of Embereth": [
+    486,
+    53.583333333333336
+   ],
+   "Cursed Mirror": [
+    510,
+    48.583333333333336
+   ],
+   "Deflecting Swat": [
+    509,
+    46.833333333333336
+   ],
+   "Endless Atlas": [
+    485,
+    31.0
+   ],
+   "Etali, Primal Storm": [
+    491,
+    52.25
+   ],
+   "Fated Firepower": [
+    498,
+    57.66666666666667
+   ],
+   "Fellwar Stone": [
+    488,
+    46.25
+   ],
+   "Fiery Emancipation": [
+    464,
+    55.0
+   ],
+   "Fire Diamond": [
+    546,
+    57.083333333333336
+   ],
+   "Gamble": [
+    475,
+    58.5
+   ],
+   "General Kreat, the Boltbringer": [
+    445,
+    58.583333333333336
+   ],
+   "Genesis Chamber": [
+    472,
+    59.25
+   ],
+   "Glacial Chasm": [
+    487,
+    59.833333333333336
+   ],
+   "Grab the Prize": [
+    502,
+    54.16666666666667
+   ],
+   "Impact Tremors": [
+    498,
+    70.33333333333333
+   ],
+   "Imperial Recruiter": [
+    457,
+    43.0
+   ],
+   "Kher Keep": [
+    615,
+    71.5
+   ],
+   "Legion Warboss": [
+    506,
+    60
+   ],
+   "Lightning Bolt": [
+    487,
+    54.91666666666667
+   ],
+   "Manabarbs": [
+    466,
+    53.5
+   ],
+   "Mechanized Warfare": [
+    451,
+    29.916666666666664
+   ],
+   "Mind Stone": [
+    511,
+    54.166666666666664
+   ],
+   "Molten Echoes": [
+    459,
+    43.66666666666667
+   ],
+   "Molten Gatekeeper": [
+    474,
+    58.50000000000001
+   ],
+   "Mountain": [
+    5259,
+    575.8333333333333
+   ],
+   "Ojer Axonil, Deepest Might": [
+    476,
+    57.91666666666667
+   ],
+   "Outpost Siege": [
+    477,
+    34.33333333333333
+   ],
+   "Panharmonicon": [
+    469,
+    37.083333333333336
+   ],
+   "Price of Progress": [
+    491,
+    48.33333333333334
+   ],
+   "Purphoros, God of the Forge": [
+    496,
+    70.58333333333334
+   ],
+   "Pyroblast": [
+    471,
+    43.583333333333336
+   ],
+   "Pyrohemia": [
+    511,
+    67.99999999999999
+   ],
+   "Reckless Impulse": [
+    476,
+    38.75
+   ],
+   "Red Elemental Blast": [
+    471,
+    37.0
+   ],
+   "Reliquary Tower": [
+    602,
+    64.16666666666669
+   ],
+   "Roiling Vortex": [
+    470,
+    59.5
+   ],
+   "Rose Room Treasurer": [
+    473,
+    49.916666666666664
+   ],
+   "Silent Arbiter": [
+    494,
+    57.16666666666667
+   ],
+   "Slash, Reptile Rampager": [
+    520,
+    76.08333333333334
+   ],
+   "Smoke": [
+    494,
+    45.25000000000001
+   ],
+   "Sokenzan, Crucible of Defiance": [
+    622,
+    66.5
+   ],
+   "Sol Ring": [
+    540,
+    71.0
+   ],
+   "Solphim, Mayhem Dominus": [
+    485,
+    57.66666666666667
+   ],
+   "Static Orb": [
+    475,
+    50.83333333333333
+   ],
+   "Sulfuric Vortex": [
+    496,
+    61.75
+   ],
+   "Terror of the Peaks": [
+    437,
+    49.5
+   ],
+   "Thought Vessel": [
+    532,
+    57.08333333333333
+   ],
+   "Tome of Legends": [
+    463,
+    53
+   ],
+   "Torbran, Thane of Red Fell": [
+    508,
+    73.83333333333334
+   ],
+   "Twinflame Tyrant": [
+    485,
+    64.66666666666667
+   ],
+   "Unexpected Windfall": [
+    462,
+    33.083333333333336
+   ],
+   "Untimely Malfunction": [
+    503,
+    52.333333333333336
+   ],
+   "Vandalblast": [
+    525,
+    46.333333333333336
+   ],
+   "War Room": [
+    664,
+    65.83333333333334
+   ],
+   "Warstorm Surge": [
+    477,
+    45.833333333333336
+   ],
+   "Weftstalker Ardent": [
+    477,
+    62.333333333333336
+   ],
+   "Winter Orb": [
+    470,
+    42.25
+   ],
+   "Witty Roastmaster": [
+    465,
+    61.833333333333336
+   ]
+  },
+  "deck": "NorinB3__GrimMonolith__for__TheOneRing",
+  "excl": {
+   "Grim Monolith": [
+    5267,
+    575.8333333333333
+   ]
+  },
+  "games": 5267,
+  "runs": [
+   "ancient_tomb_mana_vault_grim_monolith_for_the_one_ring:46540030485:side"
+  ],
+  "wins": 575.8333333333333
  },
  "f6b936f037bd37854897": {
   "card": "@usage",
