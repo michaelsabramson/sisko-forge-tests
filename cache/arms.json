@@ -32988,6 +32988,31 @@
   ],
   "wins": 3609
  },
+ "f5c55fa3f0527c7fcc21": {
+  "card": "",
+  "deck": "NorinB3__pkg_077b7fd6",
+  "games": 11096,
+  "pace": {
+   "games": 11096,
+   "stalls": 61,
+   "won": [
+    28,
+    148,
+    447,
+    847,
+    1176,
+    1374,
+    1494,
+    1539,
+    1553,
+    1561
+   ]
+  },
+  "runs": [
+   "norin_9_card_bracket_3_package_z_and_z_cuts_combined_plus_lightning_greaves_and_:46573622666"
+  ],
+  "wins": 1589.666666666666
+ },
  "f646320115018a848c1b": {
   "card": "",
   "deck": "TuvasatheSunlit_B3",
