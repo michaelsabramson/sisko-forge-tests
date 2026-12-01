@@ -522,13 +522,17 @@ async function viewHome(v) {
     const engineDate = Object.values(S.hints || {}).map(h => h.since).sort().pop() || '';
     const seen = new Set(), current = [];
     for (const g of [...rows].sort((a, b) => (b.date || '').localeCompare(a.date || ''))) { const k = g.label + '|' + g.vs + '|' + !!g.direct; if (seen.has(k)) continue; seen.add(k); current.push(g); }
-    const best = current.filter(g => !g.direct && !g.peek && g.mode === 'swap' && (!engineDate || (g.date || '') >= engineDate) && verdict(g)[0] === 'good').sort((a, b) => b.diff - a.diff)[0];
+    // ...and only while it's still an upgrade: the card it beat is still in the list and the challenger isn't yet
+    const listNames = new Set((d?.main || []).map(r => r.name));
+    const best = current.filter(g => !g.direct && !g.peek && g.mode === 'swap' && (!engineDate || (g.date || '') >= engineDate) && verdict(g)[0] === 'good'
+      && (!d || (listNames.has(g.vs) && !listNames.has(g.label)))).sort((a, b) => b.diff - a.diff)[0];
     const act = activeFor(n);
     // ranked: the latest finished Ranking of this deck (its win rate against an even 25% share); card tests come second
     const rk = S.results.filter(r => r.audit?.deck === n && !r.peek && r.arms?.[0]?.games).sort((x, y) => (y.date || '').localeCompare(x.date || ''))[0];
-    const w = rk ? 100 * rk.arms[0].wins / rk.arms[0].games : null, nt = new Set(rows.map(r => r.label)).size;
-    $('.dmeta', el).innerHTML = `${d ? esc(d.commander.join(' + ')) + '<br>' : ''}${rk ? `Ranked ${rk.date ? esc(ago(rk.date)) : ''}` : 'Not ranked yet'}${nt ? ` · ${nt} card${nt > 1 ? 's' : ''} tested` : ''}
-      ${rk ? `<div style="margin-top:6px"><span class="pill ${w - 25 >= -1 ? 'good' : w - 25 <= -3 ? 'warn' : ''}">Wins ${w.toFixed(1)}%</span> <span class="small muted">${w >= 25 ? '+' : ''}${(w - 25).toFixed(1)} vs par</span></div>` : ''}
+    const pkp = d ? promotedPackage(n, d.main.map(r => r.name), rk) : null;   // a promoted package since the ranking
+    const w = pkp ? pkp.win : rk ? 100 * rk.arms[0].wins / rk.arms[0].games : null, nt = new Set(rows.map(r => r.label)).size;
+    $('.dmeta', el).innerHTML = `${d ? esc(d.commander.join(' + ')) + '<br>' : ''}${pkp ? `Tested ${pkp.date ? esc(ago(pkp.date)) : ''} (since the last ranking)` : rk ? `Ranked ${rk.date ? esc(ago(rk.date)) : ''}` : 'Not ranked yet'}${nt ? ` · ${nt} card${nt > 1 ? 's' : ''} tested` : ''}
+      ${w != null ? `<div style="margin-top:6px"><span class="pill ${w - 25 >= -1 ? 'good' : w - 25 <= -3 ? 'warn' : ''}">Wins ${w.toFixed(1)}%</span> <span class="small muted">${w >= 25 ? '+' : ''}${(w - 25).toFixed(1)} vs par</span></div>` : ''}
       ${best ? `<div style="margin-top:6px"><span class="pill good">${esc(best.label.split(',')[0])} for ${esc(best.vs.split(',')[0])}: +${best.diff.toFixed(1)}</span></div>` : ''}
       ${act.length ? `<div style="margin-top:6px"><span class="pill gold">${esc(act[0].state)}${act.length > 1 ? ` +${act.length - 1}` : ''}</span></div>` : ''}`;
   });
@@ -886,6 +890,16 @@ async function queueCardCheck(deck, cards, why) {
 /* ---------- deck audit (shown as "Rank") ---------- */
 const renameAudit = t => t && t.replace(/^Audit of /, 'Ranking of ').replace(/^audit_of_/, 'ranking_of_');
 // Overview: the deck's front page, one short screen of verdicts that each lead to the detail
+/* A promoted package: its swaps are in the list but the latest ranking (a) predates them. Power and the win curve then
+   come from that package's natural-draws test, the list as it is now. Shared by the Overview and the deck menu. */
+function promotedPackage(name, mainNames, a) {
+  const inList = new Set(mainNames), rankCards = new Set((a?.audit?.cards || []).map(c => c.card));
+  return testsFor(name).filter(g => g.mode === 'package' && g.natural && g.pace && !g.aswap && !g.peek && g.swap
+      && g.swap.in.every(c => inList.has(c)) && !g.swap.out.some(c => inList.has(c)) && !(a && g.swap.in.every(c => rankCards.has(c))))
+    // the package that matches the list best: the most swaps applied (a smaller package whose swaps are a subset also
+    // matches, e.g. G inside I), then the newest result
+    .sort((x, y) => y.swap.in.length - x.swap.in.length || (y.date || '').localeCompare(x.date || ''))[0];
+}
 async function drawOverview(body, name) {
   if (!S.results) await loadResults();
   if (!S.runs) { try { await loadRuns(); } catch {} }
@@ -911,12 +925,7 @@ async function drawOverview(body, name) {
   const tier = a ? rankTiers(a.audit.cards) : new Map(), cuts = spells.filter(c => tier.get(c.card) === 'outlier').sort((x, y) => x.diff - y.diff);
   // a promoted package: once its swaps are in the list but the latest ranking predates them, power and the win curve
   // come from that package's natural-draws test (the list as it is now) instead of the older ranking
-  const rankCards = new Set((a?.audit?.cards || []).map(c => c.card));
-  const pk = tests.filter(g => g.mode === 'package' && g.natural && g.pace && !g.aswap && !g.peek && g.swap
-      && g.swap.in.every(c => inList.has(c)) && !g.swap.out.some(c => inList.has(c)) && !(a && g.swap.in.every(c => rankCards.has(c))))
-    // the package that matches the list best: the most swaps applied (a smaller package whose swaps are a subset also
-    // matches, e.g. G inside I), then the newest result
-    .sort((x, y) => y.swap.in.length - x.swap.in.length || (y.date || '').localeCompare(x.date || ''))[0];
+  const pk = promotedPackage(name, d.main.map(r => r.name), a);
   const paceNow = pk ? pk.pace : a?.audit.pace, poolNow = pk ? pk.pool : a?.auditPool;
   const sp = a || pk ? speedCurve(paceNow, poolNow, true) : null, mb = a ? manaBalance(rows, a.arms?.[0]?.games, a.audit.lands, true) : null;
   // power: win rate against the pool's par, plus head-to-heads
