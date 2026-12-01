@@ -13807,6 +13807,31 @@
   ],
   "wins": 789.6666666666667
  },
+ "75b310383687bbd24767": {
+  "card": "",
+  "deck": "NorinB3__pkg_c754b305",
+  "games": 11459,
+  "pace": {
+   "games": 11459,
+   "stalls": 52,
+   "won": [
+    38,
+    192,
+    569,
+    965,
+    1316,
+    1535,
+    1646,
+    1693,
+    1716,
+    1725
+   ]
+  },
+  "runs": [
+   "norin_card_flow_keep_chandra_cut_grab_the_prize_vs_cut_chandra_natural_draws_car:46582968882"
+  ],
+  "wins": 1743.3333333333328
+ },
  "760db97dcf41da40fa3c": {
   "card": "@audit",
   "cards": {
