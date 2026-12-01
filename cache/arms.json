@@ -4652,6 +4652,31 @@
   ],
   "wins": 326
  },
+ "2d7eea9ce67c9c93fd9a": {
+  "card": "",
+  "deck": "NorinB3",
+  "games": 11826,
+  "pace": {
+   "games": 11826,
+   "stalls": 64,
+   "won": [
+    30,
+    196,
+    557,
+    1021,
+    1342,
+    1558,
+    1646,
+    1685,
+    1707,
+    1712
+   ]
+  },
+  "runs": [
+   "norin_after_the_careful_rank_new_cards_a_also_cutting_outpost_siege_and_molten_e:46682316118"
+  ],
+  "wins": 1740.3333333333328
+ },
  "2e879ee6ba9d31e5fb5b": {
   "card": "",
   "deck": "Prossh",
@@ -18938,6 +18963,31 @@
   ],
   "wins": 1095
  },
+ "93334eccead4f20ee4aa": {
+  "card": "",
+  "deck": "NorinB3__pkg_7d696af7",
+  "games": 11826,
+  "pace": {
+   "games": 11826,
+   "stalls": 74,
+   "won": [
+    30,
+    219,
+    629,
+    1078,
+    1418,
+    1657,
+    1768,
+    1816,
+    1845,
+    1858
+   ]
+  },
+  "runs": [
+   "norin_after_the_careful_rank_new_cards_a_also_cutting_outpost_siege_and_molten_e:46682316118"
+  ],
+  "wins": 1896.166666666666
+ },
  "951099b891189e67d41d": {
   "card": "",
   "deck": "SiskoFinal",
@@ -20785,6 +20835,31 @@
    "norin_stax_package_natural_draws_careful_light_chalice_winter_orb_arbiter_vs_hea:46508154430"
   ],
   "wins": 1323.416666666667
+ },
+ "9e7501e3c62cec7dbbf5": {
+  "card": "",
+  "deck": "NorinB3__pkg_714331f0",
+  "games": 11826,
+  "pace": {
+   "games": 11826,
+   "stalls": 66,
+   "won": [
+    35,
+    197,
+    589,
+    1024,
+    1380,
+    1602,
+    1723,
+    1769,
+    1792,
+    1803
+   ]
+  },
+  "runs": [
+   "norin_after_the_careful_rank_new_cards_a_also_cutting_outpost_siege_and_molten_e:46682316118"
+  ],
+  "wins": 1833.166666666666
  },
  "9ecf12605f39a35a816b": {
   "card": "@audit",
@@ -34980,6 +35055,31 @@
    "delighted_halfling_for_counterspell:45070976368"
   ],
   "wins": 1053
+ },
+ "fdaaa0a35bff681daf7d": {
+  "card": "",
+  "deck": "NorinB3__pkg_bce9e928",
+  "games": 11826,
+  "pace": {
+   "games": 11826,
+   "stalls": 73,
+   "won": [
+    29,
+    194,
+    597,
+    1048,
+    1400,
+    1624,
+    1720,
+    1781,
+    1812,
+    1820
+   ]
+  },
+  "runs": [
+   "norin_after_the_careful_rank_new_cards_a_also_cutting_outpost_siege_and_molten_e:46682316118"
+  ],
+  "wins": 1851.166666666666
  },
  "fead876396eace10a633": {
   "card": "",
