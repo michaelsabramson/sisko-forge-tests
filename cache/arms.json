@@ -19508,6 +19508,31 @@
   ],
   "wins": 862.4166666666666
  },
+ "9730a58604779024b870": {
+  "card": "",
+  "deck": "NorinB3__pkg_b21b214f",
+  "games": 11809,
+  "pace": {
+   "games": 11809,
+   "stalls": 42,
+   "won": [
+    34,
+    269,
+    689,
+    1204,
+    1603,
+    1840,
+    1939,
+    1996,
+    2026,
+    2037
+   ]
+  },
+  "runs": [
+   "norin_packages_o_and_r_combined_8_swaps_with_o_and_r_alone_for_reference_natural:46712254791"
+  ],
+  "wins": 2059.499999999999
+ },
  "991f6a7f42da52fc8100": {
   "card": "@audit",
   "cards": {
