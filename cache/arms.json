@@ -26052,6 +26052,15 @@
   ],
   "wins": 206.5
  },
+ "c592163c9320271f6089": {
+  "card": "@usage",
+  "deck": "Kess",
+  "games": 12751,
+  "runs": [
+   "card_usage_in_kess_2:46747743429"
+  ],
+  "wins": 1220.7499999999998
+ },
  "c61810f84e6f0f9ed656": {
   "card": "",
   "deck": "Kykar_B3",
