@@ -413,10 +413,31 @@ function speedCurve(pace, pool, only) {
     ${(() => { const up = me[me.length - 1] >= pr[pr.length - 1];   // the higher line's label above it, the lower one's below, so they never overlap
       return `<text x="${x(R.length - 1) - 2}" y="${y(pr[pr.length - 1]) + (up ? 13 : -5)}" text-anchor="end" font-size="10" fill="var(--muted)">Par</text>
     <text x="${x(R.length - 1) - 2}" y="${y(me[me.length - 1]) + (up ? -6 : 13)}" text-anchor="end" font-size="10" fill="var(--accent)" font-weight="600">This deck</text>`; })()}</svg>`;
+  // round by round: of the wins this deck or one average pool deck (par) takes in each round, this deck's share; 50% = even pace
+  const h2h = (() => {
+    const RR = pace.rounds.filter(r => par.rounds.includes(r)); if (RR.length < 3) return '';
+    const cum = (arr, rs, r) => arr[rs.indexOf(r)];
+    const cols = RR.map((r, i) => [cum(pace.won, pace.rounds, r) - (i ? cum(pace.won, pace.rounds, RR[i - 1]) : 0), cum(par.par, par.rounds, r) - (i ? cum(par.par, par.rounds, RR[i - 1]) : 0), r]);
+    const last = RR[RR.length - 1];
+    cols.push(pace.final != null && par.final != null ? [pace.final, par.final, 'All'] : [cum(pace.won, pace.rounds, last), cum(par.par, par.rounds, last), 'All']);
+    const W2 = 340, H2 = 170, l2 = 30, t2 = 4, b2 = 34, gw = (W2 - l2) / cols.length, bw = gw - 3, yy = v => t2 + (1 - v / 100) * (H2 - t2 - b2);
+    return `<svg viewBox="0 0 ${W2} ${H2}" style="width:100%;max-width:520px;display:block;margin-top:14px" role="img" aria-label="This deck's share of each round's wins against one average deck">
+    ${[0, 50, 100].map(v => `<text x="${l2 - 4}" y="${yy(v) + 3.5}" text-anchor="end" font-size="10" fill="var(--muted)">${v}%</text>`).join('')}
+    ${cols.map(([n, q, r], i) => { const tot = n + q; if (tot <= 0) return ''; const sh = 100 * n / tot, x = l2 + i * gw + 1.5 + (r === 'All' ? 2 : 0), op = tot < 1 && r !== 'All' ? 0.45 : 1;
+      return `<g opacity="${op}"><title>Round ${r}: this deck ${sh.toFixed(0)}%, average deck ${(100 - sh).toFixed(0)}% (${n.toFixed(2)}% vs ${q.toFixed(2)}% of games won)</title>
+      <rect x="${x}" y="${yy(100)}" width="${bw}" height="${Math.max(0, yy(sh) - yy(100) - 1)}" fill="#f47230"/>
+      <rect x="${x}" y="${yy(sh) + 1}" width="${bw}" height="${Math.max(0, yy(0) - yy(sh) - 1)}" fill="var(--accent)"/>
+      ${sh >= 10 ? `<text x="${x + bw / 2}" y="${yy(0) - 5}" text-anchor="middle" font-size="9.5" fill="var(--bg)" font-weight="600">${Math.round(sh)}</text>` : ''}</g>
+      <text x="${x + bw / 2}" y="${H2 - b2 + 13}" text-anchor="middle" font-size="10" fill="var(--muted)" font-weight="${r === 'All' ? 600 : 400}">${i ? '' : 'R'}${r}</text>
+      <text x="${x + bw / 2}" y="${H2 - b2 + 26}" text-anchor="middle" font-size="8.5" fill="var(--muted)" opacity=".75">${tot.toFixed(1)}</text>`; }).join('')}
+    <line x1="${l2}" x2="${W2}" y1="${yy(50)}" y2="${yy(50)}" stroke="var(--ink)" stroke-dasharray="4 3" stroke-width="1"/></svg>
+    <p class="small muted" style="margin:4px 0 0"><span style="color:var(--accent);font-weight:600">This deck</span> vs <span style="color:#f47230;font-weight:600">one average deck</span>: each bar splits the wins the two take in that round; above the dashed line is ahead of pace. Small numbers: % of games won that round (pale under 1%, so noisy).</p>`;
+  })();
   return `<div class="sect" id="speed">Speed</div>
     <div class="row" style="align-items:baseline;gap:8px;margin:4px 0 6px"><span class="pill ${cls}">${head}${tail}</span><span class="small muted">${early > 0 ? '+' : ''}${early.toFixed(1)} vs par by round 8, ${end > 0 ? '+' : ''}${end.toFixed(1)} by the end</span></div>
     ${svg}
-    <p class="small muted" style="margin:4px 0 0">Share of games won by each round${fin ? ', and once every game has ended (End)' : ''}.</p>`;
+    <p class="small muted" style="margin:4px 0 0">Share of games won by each round${fin ? ', and once every game has ended (End)' : ''}.</p>
+    ${h2h}`;
 }
 function forestSVG(gaps, link) {
   const nar = innerWidth < 640; const W = nar ? 360 : 900, rowH = nar ? 30 : 36, padL = nar ? 132 : 250, padR = nar ? 44 : 80, H = gaps.length * rowH + 26;
