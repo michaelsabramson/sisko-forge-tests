@@ -1,0 +1,101 @@
+{
+  "mode": "package",
+  "natural": true,
+  "base": "NorinB3",
+  "packages": [
+    {
+      "out": [
+        "Winter Orb",
+        "Static Orb",
+        "Chain Reaction",
+        "Reckless Impulse"
+      ],
+      "in": [
+        "God-Pharaoh's Statue",
+        "Damping Sphere",
+        "Swiftfoot Boots",
+        "Zo-Zu the Punisher"
+      ]
+    },
+    {
+      "out": [
+        "Winter Orb",
+        "Static Orb",
+        "Chain Reaction",
+        "Reckless Impulse",
+        "Unexpected Windfall",
+        "Big Score",
+        "Cursed Mirror"
+      ],
+      "in": [
+        "God-Pharaoh's Statue",
+        "Damping Sphere",
+        "Swiftfoot Boots",
+        "Zo-Zu the Punisher",
+        "Kazuul, Tyrant of the Cliffs",
+        "Mayhem Devil",
+        "Harsh Mentor"
+      ]
+    },
+    {
+      "out": [
+        "Winter Orb",
+        "Static Orb",
+        "Chain Reaction",
+        "Reckless Impulse",
+        "Warstorm Surge",
+        "Endless Atlas",
+        "Cursed Mirror"
+      ],
+      "in": [
+        "God-Pharaoh's Statue",
+        "Damping Sphere",
+        "Swiftfoot Boots",
+        "Zo-Zu the Punisher",
+        "Kazuul, Tyrant of the Cliffs",
+        "Mayhem Devil",
+        "Harsh Mentor"
+      ]
+    },
+    {
+      "out": [
+        "Winter Orb",
+        "Static Orb",
+        "Chain Reaction",
+        "Reckless Impulse",
+        "Cursed Mirror",
+        "Unexpected Windfall",
+        "Big Score",
+        "Warstorm Surge",
+        "Endless Atlas"
+      ],
+      "in": [
+        "God-Pharaoh's Statue",
+        "Damping Sphere",
+        "Swiftfoot Boots",
+        "Zo-Zu the Punisher",
+        "Kazuul, Tyrant of the Cliffs",
+        "Mayhem Devil",
+        "Harsh Mentor",
+        "Lightning Greaves",
+        "Crawlspace"
+      ]
+    }
+  ],
+  "name": "Norin 9-card bracket 3 package (Z and Z' cuts combined, plus Lightning Greaves and Crawlspace), natural draws, Careful",
+  "precision": 1.0,
+  "shards": 38,
+  "opponents": [
+    "Edgar",
+    "UrDragon",
+    "Prossh",
+    "Meren",
+    "Talrand_B3",
+    "Krenko_B3",
+    "RafiqoftheMany_B3",
+    "TuvasatheSunlit_B3",
+    "Tatyova_B3",
+    "Kykar_B3"
+  ],
+  "submitted": "2026-12-01T03:30:42.000Z"
+}
