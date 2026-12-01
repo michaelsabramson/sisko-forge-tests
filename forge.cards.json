@@ -1,4 +1,6 @@
 {
- "cards": [],
- "_note": "cards whose play forge.cards.patch changes (see scripts/cache.py card_patch_sig)"
+ "cards": [
+  "Outpost Siege"
+ ],
+ "_note": "cards whose play forge.cards.patch changes (see scripts/cache.py card_patch_sig). Outpost Siege: the AI picks Dragons in a deck with a self-exiling creature (Norin the Wary); checked on a bench 2026-11-30, Dragons chosen 54 of 54 times."
 }

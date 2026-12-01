@@ -1,0 +1,27 @@
+diff --git a/forge-ai/src/main/java/forge/ai/ability/ChooseGenericAi.java b/forge-ai/src/main/java/forge/ai/ability/ChooseGenericAi.java
+index b2bdc38f..cbc9b77f 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/ChooseGenericAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/ChooseGenericAi.java
+@@ -106,8 +106,21 @@ public class ChooseGenericAi extends SpellAbilityAi {
+             }
+             return spells.get(0);
+         } else if ("Khans".equals(logic) || "Dragons".equals(logic)) { // Fate Reforged sieges
++            // Testing: Outpost Siege's Dragons mode ("whenever a creature you control leaves the battlefield, 1 damage to
++            // any target") beats Khans card draw in a deck built around a creature that keeps exiling itself and coming
++            // back (Norin the Wary leaves whenever any player casts a spell or a creature attacks)
++            String siegeMode = logic;
++            if ("Outpost Siege".equals(host.getName()) && "Khans".equals(logic)) {
++                for (final Card c : player.getAllCards()) {
++                    final String o = c.getOracleText() == null ? "" : c.getOracleText();
++                    if (c.isCreature() && o.contains("exile " + c.getName()) && o.contains("Return it to the battlefield")) {
++                        siegeMode = "Dragons";
++                        break;
++                    }
++                }
++            }
+             for (final SpellAbility sp : spells) {
+-                if (sp.getDescription().equals(logic)) {
++                if (sp.getDescription().equals(siegeMode)) {
+                     return sp;
+                 }
+             }
