@@ -25,7 +25,7 @@ for b in 0 1 2 3; do
   # -Dbench.seed=N: a different set of games for this process (a second sample instead of a replay)
   case "$X" in *-Dbench.seed=*) SD=$((SEED + $(echo "$X" | sed -n 's/.*-Dbench.seed=\([0-9]*\).*/\1/p')));; esac
   # combat diagnostics: four different-seed copies of the live engine and settings, full games, COMBAT lines on
-  [ "${BENCH_MODE:-}" = combat ] && { CP="runner-classes:lib-base/*"; SD=$((SEED + b*100003)); X="-Dsisko.combatLog=true -Dfull=true -Dsisko.loopLimit=200 -Dsisko.comboShortcut=true -Dsisko.combos=decks/combos.txt.gz -Dsisko.payoffs=decks/payoffs.txt -Dsisko.runawayWipe=true -Dsisko.concedePower=2 -Dsisko.concedeRatio=3 ${FLAG0:-}"; }   # combat mode: FLAG0 applies to all four
+  [ "${BENCH_MODE:-}" = combat ] && { CP="runner-classes:lib-base/*"; SD=$((SEED + b*100003)); X="-Dsisko.combatLog=true -Dfull=true -Dsisko.loopLimit=200 -Dsisko.comboShortcut=true -Dsisko.combos=decks/combos.txt.gz -Dsisko.payoffs=decks/payoffs.txt -Dsisko.runawayWipe=true -Dsisko.concedePower=2 -Dsisko.concedeRatio=3 ${FLAG0:-}"; case "${FLAG0:-}" in *-Dbench.cand*) CP="runner-classes:lib-cand/*";; esac; }   # combat mode: FLAG0 applies to all four (with -Dbench.cand: all on the candidate engine)
   timeout ${MIN}m $JAVA -Xmx3g -Xms3g -XX:+UseParallelGC -XX:-DontCompileHugeMethods -Dsisko.breakLoops=true $JX -Dsisko.mc=off -Dsisko.oppMc=off $X -Daudit=$D \
     -Dstart=0 -cp "$CP" Run $RES 1000 $SD 900 nolog $(dk $D) $OPP > out/b${b}_$S.log 2> out/b${b}_$S.err &
 done
