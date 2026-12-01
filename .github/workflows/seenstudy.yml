@@ -1,0 +1,36 @@
+name: seen-study
+# Any-time Rank study: first-10 vs seen-at-any-point card scores, from a finished Rank run with -Dseenlog (scripts/seenstudy.py).
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { description: 'swap-test run id of a finished Rank', required: true }
+permissions:
+  contents: read
+  actions: read
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: out-*
+          path: out
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Find the helper runners' run
+        id: helper
+        env:
+          GH_TOKEN: ${{ secrets.HELPER_TOKEN }}
+        run: scripts/helperrun.sh ${{ inputs.run_id }} >> $GITHUB_OUTPUT
+      - uses: actions/download-artifact@v4
+        if: ${{ steps.helper.outputs.id != '' }}
+        continue-on-error: true
+        with:
+          pattern: out-*
+          path: out
+          repository: ${{ steps.helper.outputs.repo }}
+          run-id: ${{ steps.helper.outputs.id }}
+          github-token: ${{ env.HELPER_CLEAN }}
+      - run: true
+      - run: python3 scripts/seenstudy.py out | tee -a $GITHUB_STEP_SUMMARY

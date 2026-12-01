@@ -289,6 +289,7 @@ def main():
     req["game_timeout"] = int(r.get("game_timeout", DEFAULT_TIMEOUT))   # seconds before a game is cut off
     req["round_cap"] = int(r.get("round_cap", DEFAULT_ROUND_CAP))       # 0 = no round cap (the time limit decides)
     limits = str(req["game_timeout"]) + (f"r{req['round_cap']}" if req["round_cap"] else "")
+    if r.get("seenlog"): req["seenlog"] = True   # any-time Rank study: log every card the audited deck sees (scripts/seenstudy.py)
     if r.get("profile_jfr"): req["profile_jfr"] = True   # CPU profile of a few game processes (scripts/shard.sh)
     if r.get("tail_rank") and r.get("mode") == "audit":
         # tail Rank (aggregate.py): normal games first, then the early reads narrow down the cards that may be dragging the

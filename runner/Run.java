@@ -234,6 +234,17 @@ public class Run {
           if(e.from()!=null && e.to()!=null && e.from().zoneType()==forge.game.zone.ZoneType.Hand && e.to().zoneType()==forge.game.zone.ZoneType.Stack
              && e.card().getController()!=null && e.card().getController().getName().equals(auditDeck)){
             int[] r=use.computeIfAbsent(e.card().getName(),k->new int[]{ut[0],0,0,0,0}); if(r[2]==0){ r[2]=1; r[3]=ut[0]; } } } });
+      // any-time Rank study (-Dseenlog=true with -Daudit): every card of the audited deck that has left its library, with the
+      // audited player's own turn it was first seen (hand, battlefield, graveyard or exile; tokens and the commander left out).
+      // Printed as a "SEEN" line before the G line.
+      final Map<String,Integer> seenA=new LinkedHashMap<>(); final int[] seenT={0};
+      if(auditDeck!=null && Boolean.getBoolean("seenlog")) game.subscribeToEvents(new Object(){
+        void scan(Player p){ for(var z:new forge.game.zone.ZoneType[]{forge.game.zone.ZoneType.Hand,forge.game.zone.ZoneType.Battlefield,forge.game.zone.ZoneType.Graveyard,forge.game.zone.ZoneType.Exile})
+          for(var c:p.getCardsIn(z)) if(!c.isToken() && !c.isCommander() && c.getOwner()==p) seenA.putIfAbsent(c.getName(),seenT[0]); }
+        @com.google.common.eventbus.Subscribe public void sTurn(forge.game.event.GameEventTurnBegan e){
+          for(Player p:game.getRegisteredPlayers()) if(p.getName().equals(auditDeck)){ if(e.turnOwner().toString().contains(p.getName())) seenT[0]++; scan(p); } }
+        @com.google.common.eventbus.Subscribe public void sEnd(forge.game.event.GameEventGameOutcome e){
+          for(Player p:game.getRegisteredPlayers()) if(p.getName().equals(auditDeck)) scan(p); } });
       final Map<String,Integer> seen=new LinkedHashMap<>(); final StringBuilder offs=new StringBuilder(); final int[] myTurn={0};
       game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void on(forge.game.event.GameEventTurnBegan e){
         for(Player p:game.getPlayers()) if(p.getName().startsWith("Sisko") && e.turnOwner().toString().contains(p.getName())){ myTurn[0]++;
@@ -367,6 +378,7 @@ public class Run {
       wins.merge(res2,1,Integer::sum);
       StringBuilder life=new StringBuilder(); for(Player p:game.getRegisteredPlayers()) life.append(p.getName().replaceAll(" .*","")).append("=").append(p.getLife()).append(p.hasLost()?"x ":" ");
       if(!use.isEmpty()){ StringBuilder ub=new StringBuilder("USE"); for(var en:use.entrySet()){ int[] r=en.getValue(); ub.append("\t").append(en.getKey()).append("~").append(r[0]).append("~").append(r[1]).append("~").append(r[2]).append("~").append(r[3]).append("~").append(r[4]); } System.out.println(ub); }
+      if(!seenA.isEmpty()){ StringBuilder sb=new StringBuilder("SEEN"); for(var en:seenA.entrySet()) sb.append("\t").append(en.getKey()).append("~").append(en.getValue()); System.out.println(sb); }
       System.out.println("POD "+pod.stream().map(Deck::getName).toList()); System.out.printf("G%d winner=%s turn=%d (round %.1f) %dms  %s%n", g+1, res2, turn, turn/(double)k, System.currentTimeMillis()-s, life);
       { int T=tick[0]+1; for(Player p:game.getRegisteredPlayers()) if(p.hasLost()) outAt.putIfAbsent(p.getName(),T);
         StringBuilder sb=new StringBuilder("PLACE "); for(Player p:game.getRegisteredPlayers()){ Integer o=outAt.get(p.getName()); sb.append(p.getName()).append(":").append(o==null?"alive":o).append(":").append(p.getLife()).append(" "); } System.out.println(sb); }

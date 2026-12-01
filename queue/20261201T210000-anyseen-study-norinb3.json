@@ -1,9 +1,11 @@
 {
-  "mode": "usage",
-  "base": "Ironman",
-  "name": "Card usage in Ironman",
-  "minutes": 25,
+  "mode": "audit",
+  "base": "NorinB3",
+  "name": "Any-time rank study of NorinB3",
+  "precision": 1.0,
   "shards": 38,
+  "seenlog": true,
+  "fresh": true,
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -16,6 +18,5 @@
     "Tatyova_B3",
     "Kykar_B3"
   ],
-  "reason": "recheck which spells the AI never casts, on the current engine",
-  "submitted": "2026-12-01T19:37:02.000Z"
+  "submitted": "2026-12-01T20:45:53.000Z"
 }
