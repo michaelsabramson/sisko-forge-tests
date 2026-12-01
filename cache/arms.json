@@ -11776,6 +11776,31 @@
   ],
   "wins": 68
  },
+ "65e3e5f90dbcfe9b0369": {
+  "card": "",
+  "deck": "NorinB3__pkg_0916093e",
+  "games": 11825,
+  "pace": {
+   "games": 11825,
+   "stalls": 59,
+   "won": [
+    35,
+    226,
+    594,
+    1075,
+    1428,
+    1629,
+    1743,
+    1788,
+    1804,
+    1809
+   ]
+  },
+  "runs": [
+   "norin_cut_chandra_tome_swiftfoot_boots_mind_stone_for_cheap_engines_s_or_engines:46701019347"
+  ],
+  "wins": 1831.0833333333326
+ },
  "66e1e5b9625a17ddbbba": {
   "card": "",
   "deck": "Talrand_B2",
@@ -16890,6 +16915,31 @@
    "tail_rank_of_siskofinal_study_ci_method_run_1:46378741281"
   ],
   "wins": 895.1666666666667
+ },
+ "867f0299b9d5490dd9c1": {
+  "card": "",
+  "deck": "NorinB3__pkg_130096d8",
+  "games": 11826,
+  "pace": {
+   "games": 11826,
+   "stalls": 57,
+   "won": [
+    30,
+    213,
+    621,
+    1114,
+    1466,
+    1660,
+    1779,
+    1826,
+    1842,
+    1849
+   ]
+  },
+  "runs": [
+   "norin_cut_chandra_tome_swiftfoot_boots_mind_stone_for_cheap_engines_s_or_engines:46701019347"
+  ],
+  "wins": 1870.3333333333323
  },
  "87e6ee7d6a561bf769d0": {
   "card": "@usage",
