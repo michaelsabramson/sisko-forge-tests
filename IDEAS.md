@@ -67,5 +67,10 @@ everything that passes as one engine update with one par rebuild and one round o
 4. Combo coverage: fix only the uncovered Commander Spellbook combos that appear in our decks and the pool.
 (Springheart Nantuko's land-copy loop: low priority, the loop breaker handles it.)
 (Retaliation, remembering who attacked us, was dropped on 2026-11-30: not worth a place.)
+5. Outpost Siege mode (noted 2026-11-30): the card script hard-codes AILogic$ Khans (card draw). In a deck with a
+   self-exiling creature (Norin the Wary leaves the battlefield whenever any player casts a spell or a creature attacks)
+   or many tokens, Dragons ("whenever a creature you control leaves the battlefield, 1 damage to any target") is the
+   stronger mode: a ping nearly every turn, raised to 4 by Ojer Axonil. Fix: choose Dragons when the deck has a creature
+   that exiles itself and returns, or several token makers; otherwise Khans. Until then tests undersell Outpost Siege in Norin.
 (Creature-type choice for Molten Echoes: checked 2026-11-30, not needed. Forge already counts the commander double; in
    920 bench games Norin's AI named Warrior, Norin's own type, all 43 times it cast Molten Echoes.)
