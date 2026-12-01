@@ -231,7 +231,7 @@ function parseResult(path, md) {
   const dm = md.match(/<!-- data (\{.*\}) -->/);
   let arms = [], gaps = [];
   if (dm) {
-    const d = JSON.parse(dm[1]); var pool = poolOf(d.opponents); arms = d.arms.map(a => ({ deck: a.deck, card: a.card, label: a.label, swap: a.swap, games: a.games, wins: a.wins, reused: a.reused || 0 }));
+    const d = JSON.parse(dm[1]); var pool = poolOf(d.opponents), finished = d.finished; arms = d.arms.map(a => ({ deck: a.deck, card: a.card, label: a.label, swap: a.swap, games: a.games, wins: a.wins, reused: a.reused || 0 }));
     const lab = a => a.label || a.card || a.deck;
     for (const [b, i] of d.compare) {
       // an early read repeats comparisons whose lists played no new games this run (reused reference lists): skip them,
@@ -266,7 +266,7 @@ function parseResult(path, md) {
     usage = { deck: arms[0]?.deck, cards, forced: [] };
   } const auditPool = dm ? poolOf(JSON.parse(dm[1]).opponents) : '3';
   const dtitle = dm ? renameAudit(JSON.parse(dm[1]).title) : null;
-  return { path, name, peek, title, dtitle, intro, arms, gaps, audit, auditPool, usage, games: arms.reduce((s, a) => s + a.games, 0) };
+  return { path, name, peek, title, dtitle, intro, arms, gaps, audit, auditPool, usage, finished, games: arms.reduce((s, a) => s + a.games, 0) };
 }
 function verdict(g) {
   const lo = g.diff - g.ci, hi = g.diff + g.ci;
@@ -449,7 +449,7 @@ async function loadResults() {
     for (const c of cs) { const m = c.commit.message.match(/^(?:Results|Early read): (\S+)/); const k = m ? m[1] + (c.commit.message.startsWith('Early') ? '_peek' : '') : null; if (k && !dates[k]) dates[k] = c.commit.author.date; }
     for (const c of cs) for (const f of files) { const n = f.slice(8, -3); if (!dates[n] && c.commit.message.toLowerCase().includes(n.replace(/_/g, ' ').slice(0, 12))) dates[n] = c.commit.author.date; }
   } catch {}
-  const out = await Promise.all(files.map(async f => { try { const r = parseResult(f, await raw(f)); if (!r) return null; r.date = dates[r.name]; return r; } catch { return null; } }));
+  const out = await Promise.all(files.map(async f => { try { const r = parseResult(f, await raw(f)); if (!r) return null; r.date = dates[r.name] || r.finished; return r; } catch { return null; } }));   // results older than the last 100 commits: the finish time stored in the file
   S.results = out.filter(r => r && (r.arms.length || r.audit || r.usage)).sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.name.localeCompare(b.name));
 }
 /* ---------- deck manifest ---------- */
