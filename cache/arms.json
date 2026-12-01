@@ -22719,6 +22719,31 @@
   ],
   "wins": 1025
  },
+ "b59fd9268b4447947e5a": {
+  "card": "",
+  "deck": "NorinB3__pkg_4babd834",
+  "games": 10058,
+  "pace": {
+   "games": 10058,
+   "stalls": 35,
+   "won": [
+    17,
+    138,
+    478,
+    855,
+    1141,
+    1309,
+    1406,
+    1435,
+    1450,
+    1458
+   ]
+  },
+  "runs": [
+   "norin_crawlspace_for_silent_arbiter_lightning_greaves_for_city_on_fire_natural_d:46586532878"
+  ],
+  "wins": 1475.833333333333
+ },
  "b7326632bfab148e044f": {
   "card": "",
   "deck": "Krenko_B3",
