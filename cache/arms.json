@@ -15894,6 +15894,31 @@
   ],
   "wins": 408.9999999999999
  },
+ "7e9b43aaee730501b7f9": {
+  "card": "",
+  "deck": "NorinB3__pkg_846a48e7",
+  "games": 11090,
+  "pace": {
+   "games": 11090,
+   "stalls": 49,
+   "won": [
+    21,
+    147,
+    440,
+    745,
+    1037,
+    1226,
+    1329,
+    1380,
+    1406,
+    1413
+   ]
+  },
+  "runs": [
+   "norin_attack_lock_war_s_toll_and_meekstone_on_the_bracket_3_stax_list_natural_dr:46562492272"
+  ],
+  "wins": 1438.6666666666665
+ },
  "7ebfc0eef22b6d56ccd9": {
   "card": "Sylvan Library",
   "deck": "SiskoFinal",
