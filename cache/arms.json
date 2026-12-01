@@ -395,6 +395,31 @@
   ],
   "wins": 2120.6666666666556
  },
+ "05e6683cb143278a105c": {
+  "card": "",
+  "deck": "NorinB3__pkg_c375b7d5",
+  "games": 11099,
+  "pace": {
+   "games": 11099,
+   "stalls": 61,
+   "won": [
+    26,
+    162,
+    465,
+    805,
+    1094,
+    1266,
+    1363,
+    1409,
+    1427,
+    1435
+   ]
+  },
+  "runs": [
+   "norin_bracket_3_stax_no_land_denial_statue_damping_sphere_swiftfoot_zo_zu_natura:46559109934"
+  ],
+  "wins": 1459.5
+ },
  "0606cae69e14137886e4": {
   "card": "",
   "deck": "SiskoFinal",
