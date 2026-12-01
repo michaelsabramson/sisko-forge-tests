@@ -28,11 +28,13 @@ def games(folder, proc):
 def pct(a, b): return f"{100 * a / b:.0f}%" if b else 'n/a'
 
 def main(folder, proc=''):
-    c = Counter(); first = Counter(); leave = Counter(); pairs = Counter(); fetched = Counter(); byatt = {}
+    c = Counter(); first = Counter(); leave = Counter(); pairs = Counter(); fetched = Counter(); byatt = {}; chosen = Counter()
     for me, ev, win in games(folder, proc):
         if not me: continue
         c['games'] += 1; won = win == me; c['won'] += won
         mine = [(t, e) for t, p, e in ev if p == me]
+        for t, e in mine:
+            if e.startswith('chosen:'): chosen[e[7:]] += 1
         enters = [t for t, e in mine if e.startswith('enter:')]
         if enters: first[min(6, rnd(enters[0]))] += 1; c['recasts'] += len(enters) - 1
         else: first['never'] += 1
@@ -60,6 +62,7 @@ def main(folder, proc=''):
     print(f"- attacked on {c['attacks']} turns ({c['attacks'] / n:.1f} per game; {c['attacks'] / max(1, c['cmdrRounds']):.0%} of the rounds it was out, roughly)")
     print(f"- attack turns with an artifact put onto the battlefield from the library (the upgrade): {pct(c['upgraded'], c['attacks'])}")
     print("- most common upgrades: " + "; ".join(f"{k} x{v}" for k, v in pairs.most_common(12)))
+    if chosen: print("- creature types named as cards entered: " + "; ".join(f"{k} x{v}" for k, v in chosen.most_common(12)))
     print("- win rate by commander attacks by the end of round 8: " + ", ".join(f"{k}: {pct(w, g)} of {g}" for k, (g, w) in sorted(byatt.items())))
 
 main(sys.argv[1] if len(sys.argv) > 1 else 'out', sys.argv[2] if len(sys.argv) > 2 else '')

@@ -174,6 +174,8 @@ public class Run {
         @com.google.common.eventbus.Subscribe public void cz(forge.game.event.GameEventCardChangeZone e){
           var c=e.card(); if(c==null || e.from()==null || e.to()==null) return;
           var f=e.from().zoneType(); var t=e.to().zoneType(); var st=c.getCurrentState(); var bf=forge.game.zone.ZoneType.Battlefield;
+          if(t==bf && f!=bf){ var real=game.findById(c.getId());   // cards that name a creature type as they enter (Molten Echoes...)
+            if(real!=null && real.getChosenType()!=null && !real.getChosenType().isEmpty()) log(e.to().player(),"chosen:"+nm(c.getName())+":"+real.getChosenType()); }
           if(c.isCommander() && t==bf && f!=bf) log(e.to().player(),"enter:"+nm(c.getName()));
           else if(c.isCommander() && f==bf && t!=bf) log(e.from().player(),"leave:"+nm(c.getName())+">"+t);
           else if(st!=null && st.isArtifact() && !st.isCreature() && !c.isToken() && f==bf && t==forge.game.zone.ZoneType.Graveyard) log(e.from().player(),"artdies:"+nm(c.getName())+":"+st.getManaCost().getCMC());
