@@ -1,13 +1,13 @@
 {
-  "name": "card_usage_in_kess_2",
-  "title": "Card usage in Kess",
+  "name": "card_usage_in_ironman_2",
+  "title": "Card usage in Ironman",
   "arms": [
     {
-      "deck": "Kess",
+      "deck": "Ironman",
       "card": "@usage",
-      "label": "Card usage in Kess",
+      "label": "Card usage in Ironman",
       "mc": "on",
-      "key": "c592163c9320271f6089",
+      "key": "7457eba8842a9ce2c131",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -18,8 +18,8 @@
   "minutes": 25,
   "shards": 96,
   "mode": "usage",
-  "queued_from": "20261201T193701-usage-kess.json",
-  "started": "2026-12-01T21:20:24Z",
+  "queued_from": "20261201T193702-usage-ironman.json",
+  "started": "2026-12-01T21:48:44Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -37,5 +37,5 @@
   "main_shards": 38,
   "helper": "magic-the-science/sisko-forge-helper",
   "allcached": false,
-  "seedbase": 187210000
+  "seedbase": 187215600
 }
