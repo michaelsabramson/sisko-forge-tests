@@ -234,6 +234,9 @@ function parseResult(path, md) {
     const d = JSON.parse(dm[1]); var pool = poolOf(d.opponents); arms = d.arms.map(a => ({ deck: a.deck, card: a.card, label: a.label, swap: a.swap, games: a.games, wins: a.wins, reused: a.reused || 0 }));
     const lab = a => a.label || a.card || a.deck;
     for (const [b, i] of d.compare) {
+      // an early read repeats comparisons whose lists played no new games this run (reused reference lists): skip them,
+      // so the finished result they came from stays the one shown instead of a duplicate tagged "early"
+      if (peek && !d.arms[i].run_games && !d.arms[b].run_games) continue;
       const A = arms[b], B = arms[i]; const p0 = A.wins / Math.max(1, A.games), p1 = B.wins / Math.max(1, B.games);
       const se = Math.sqrt(p0 * (1 - p0) / Math.max(1, A.games) + p1 * (1 - p1) / Math.max(1, B.games));
       gaps.push({ label: lab(B) + (d.profile && d.profile !== 'Default' && d.opp_profile !== d.profile ? ` (${d.profile} AI)` : ''), vs: lab(A), diff: 100 * (p1 - p0), ci: 196 * se, base: A.deck, mode: d.mode || 'swap', games: B.games, swap: B.swap, other: B.deck, pool, aswap: A.swap, agames: A.games, natural: (d.mode || '') === 'package' && !B.card, pace: d.arms[i].pace, apace: d.arms[b].pace, win: 100 * p1 });
