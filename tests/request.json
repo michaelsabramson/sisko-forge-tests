@@ -1,13 +1,13 @@
 {
-  "name": "card_usage_in_ironman_2",
-  "title": "Card usage in Ironman",
+  "name": "card_usage_in_necrobloom_2",
+  "title": "Card usage in Necrobloom",
   "arms": [
     {
-      "deck": "Ironman",
+      "deck": "Necrobloom",
       "card": "@usage",
-      "label": "Card usage in Ironman",
+      "label": "Card usage in Necrobloom",
       "mc": "on",
-      "key": "7457eba8842a9ce2c131",
+      "key": "51d0292f4054db13e5d1",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -18,8 +18,8 @@
   "minutes": 25,
   "shards": 96,
   "mode": "usage",
-  "queued_from": "20261201T193702-usage-ironman.json",
-  "started": "2026-12-01T21:48:44Z",
+  "queued_from": "20261201T193703-usage-necrobloom.json",
+  "started": "2026-12-01T22:17:06Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -37,5 +37,5 @@
   "main_shards": 38,
   "helper": "magic-the-science/sisko-forge-helper",
   "allcached": false,
-  "seedbase": 187215600
+  "seedbase": 187221400
 }
