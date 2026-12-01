@@ -14534,6 +14534,15 @@
   ],
   "wins": 43
  },
+ "73c810223b023973ed42": {
+  "card": "@usage",
+  "deck": "NorinB3",
+  "games": 16953,
+  "runs": [
+   "card_usage_in_norinb3:46742478309"
+  ],
+  "wins": 2950.083333333334
+ },
  "73d7cf3588634bb67fd4": {
   "card": "War's Toll",
   "deck": "NorinB3__WarsToll__for__Pandemonium",
