@@ -393,14 +393,23 @@ function speedCurve(pace, pool, only) {
     <p class="small muted" style="margin:4px 0 0">Share of games won by each round. The par line (the average opponent) for this opponent pool is still being built.</p>`;
   }
   const at = r => { const i = R.indexOf(r); return me[i] - pr[i]; }, early = at(8), end = me[me.length - 1] - pr[pr.length - 1], late = end - early;
-  const head = early >= 1.5 ? 'Fast start' : early <= -2.5 ? 'Behind from the start' : 'Keeps pace early';
-  const tail = late <= -2 ? ', fades late' : late >= 2 ? ', strong late' : '';
+  // pace by stage, from the round-by-round split: this deck's share of the wins it and one average deck take
+  // in the early rounds (up to 7), the middle (8-9) and late (10 on, through the end); 50% = even pace
+  const cw = (arr, rs, r) => { let v = 0; rs.forEach((x, k) => { if (x <= r) v = arr[k]; }); return v; };
+  const lastMe = pace.final != null && par.final != null ? pace.final : pace.won[pace.won.length - 1], lastPr = pace.final != null && par.final != null ? par.final : par.par[par.par.length - 1];
+  const share = (a, b) => a + b > 0 ? 100 * a / (a + b) : 50;
+  const sE = share(cw(pace.won, pace.rounds, 7), cw(par.par, par.rounds, 7));
+  const sM = share(cw(pace.won, pace.rounds, 9) - cw(pace.won, pace.rounds, 7), cw(par.par, par.rounds, 9) - cw(par.par, par.rounds, 7));
+  const sL = share(lastMe - cw(pace.won, pace.rounds, 9), lastPr - cw(par.par, par.rounds, 9));
+  const lvl = v => v >= 55 ? 'ahead' : v >= 45 ? 'even' : 'behind';
+  // the headline follows the early share, then how the late share moved from it (8+ points is a real shift)
+  const same = { ahead: 'Ahead throughout', even: 'Keeps pace throughout', behind: 'Behind throughout' }, shift = sL - sE;
+  const head = Math.abs(shift) < 8 ? same[lvl((sE + sM + sL) / 3)] : { ahead: 'Fast start', even: 'Keeps pace early', behind: 'Behind early' }[lvl(sE)];
+  const tail = Math.abs(shift) < 8 ? '' : shift > 0 ? (sL >= 55 ? ', strong late' : ', catches up late') : (sL < 45 ? ', fades late' : ', slows late');
   const cls = end >= -1 ? 'good' : end <= -3 ? 'warn' : '';
-  const say = early <= -2.5 ? 'Opponents close out games before this deck gets going: it needs to be faster.'
-    : late <= -2 ? 'Level with the table early, but wins far fewer long games: it needs more late-game closing power.'
-    : late >= 2 ? 'Wins more of the long games than the table: its strength is the late game.'
-    : end >= -1 ? 'Wins at the same rate as the table at every stage.' : 'A little behind the table throughout.';
-  if (only) return { cls, head: head + tail, say: `${early > 0 ? '+' : ''}${early.toFixed(1)} vs par by round 8, ${end > 0 ? '+' : ''}${end.toFixed(1)} by the end.`, win: me[me.length - 1], par: pr[pr.length - 1] };
+  const pct = v => Math.round(v) + '%';
+  const say = `Share of wins vs an average deck: ${pct(sE)} early (rounds ≤7), ${pct(sM)} mid (8–9), ${pct(sL)} late (10+). 50% is even.`;
+  if (only) return { cls, head: head + tail, say, win: me[me.length - 1], par: pr[pr.length - 1] };
   const W = 340, H = 140, pl = 30, pr2 = 8, pt = 8, pb = 22, ymax = Math.max(10, Math.ceil(Math.max(...me, ...pr) / 10) * 10);
   const x = i => pl + i * (W - pl - pr2) / (R.length - 1), y = v => pt + (1 - v / ymax) * (H - pt - pb);
   const line = vs => vs.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
@@ -434,7 +443,7 @@ function speedCurve(pace, pool, only) {
     <p class="small muted" style="margin:4px 0 0"><span style="color:var(--accent);font-weight:600">This deck</span> vs <span style="color:#f47230;font-weight:600">one average deck</span>: each bar splits the wins the two take in that round; above the dashed line is ahead of pace. Small numbers: % of games won that round (pale under 1%, so noisy).</p>`;
   })();
   return `<div class="sect" id="speed">Speed</div>
-    <div class="row" style="align-items:baseline;gap:8px;margin:4px 0 6px"><span class="pill ${cls}">${head}${tail}</span><span class="small muted">${early > 0 ? '+' : ''}${early.toFixed(1)} vs par by round 8, ${end > 0 ? '+' : ''}${end.toFixed(1)} by the end</span></div>
+    <div class="row" style="align-items:baseline;gap:8px;margin:4px 0 6px"><span class="pill ${cls}">${head}${tail}</span><span class="small muted">${say}</span></div>
     ${svg}
     <p class="small muted" style="margin:4px 0 0">Share of games won by each round${fin ? ', and once every game has ended (End)' : ''}.</p>
     ${h2h}`;
