@@ -14552,6 +14552,15 @@
   ],
   "wins": 165
  },
+ "7457eba8842a9ce2c131": {
+  "card": "@usage",
+  "deck": "Ironman",
+  "games": 13820,
+  "runs": [
+   "card_usage_in_ironman_2:46753000257"
+  ],
+  "wins": 1000.166666666667
+ },
  "752df063216ce2bc436f": {
   "card": "",
   "deck": "Edgar",
