@@ -1,0 +1,73 @@
+{
+  "mode": "package",
+  "natural": true,
+  "base": "NorinB3",
+  "packages": [
+    {
+      "out": [
+        "Untimely Malfunction",
+        "Warstorm Surge",
+        "City on Fire",
+        "Damping Sphere"
+      ],
+      "in": [
+        "Helm of the Host",
+        "Ensnaring Bridge",
+        "Quakebringer",
+        "Siege-Gang Commander"
+      ]
+    },
+    {
+      "out": [
+        "Untimely Malfunction",
+        "Warstorm Surge",
+        "City on Fire",
+        "Damping Sphere",
+        "Outpost Siege",
+        "Molten Echoes"
+      ],
+      "in": [
+        "Helm of the Host",
+        "Ensnaring Bridge",
+        "Quakebringer",
+        "Siege-Gang Commander",
+        "Citadel of Pain",
+        "Hordeling Outburst"
+      ]
+    },
+    {
+      "out": [
+        "Untimely Malfunction",
+        "Damping Sphere",
+        "Swiftfoot Boots",
+        "Deflecting Swat",
+        "Endless Atlas",
+        "Rose Room Treasurer"
+      ],
+      "in": [
+        "Helm of the Host",
+        "Ensnaring Bridge",
+        "Quakebringer",
+        "Siege-Gang Commander",
+        "Citadel of Pain",
+        "Hordeling Outburst"
+      ]
+    }
+  ],
+  "name": "Norin after the Careful rank: new cards (A), also cutting Outpost Siege and Molten Echoes (B), or cutting only support cards (C); natural draws, Careful",
+  "precision": 1.0,
+  "shards": 38,
+  "opponents": [
+    "Edgar",
+    "UrDragon",
+    "Prossh",
+    "Meren",
+    "Talrand_B3",
+    "Krenko_B3",
+    "RafiqoftheMany_B3",
+    "TuvasatheSunlit_B3",
+    "Tatyova_B3",
+    "Kykar_B3"
+  ],
+  "submitted": "2026-12-01T15:42:13.000Z"
+}
