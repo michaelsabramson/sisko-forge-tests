@@ -1,5 +1,5 @@
 {
-  "name": "ranking_of_norinb3_6",
+  "name": "ranking_of_norinb3_7",
   "title": "Ranking of NorinB3",
   "arms": [
     {
@@ -8,19 +8,19 @@
       "label": "Audit of NorinB3",
       "mc": "on",
       "key": "6cd3be7ffbbf292457a2",
-      "prior_games": 0,
-      "prior_wins": 0,
-      "target_new": 45620,
+      "prior_games": 45624,
+      "prior_wins": 6668.166666666662,
+      "target_new": 7644,
       "cached": false
     }
   ],
   "compare": [],
   "band": 0,
-  "minutes": 95,
+  "minutes": 17,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261201T062700-audit-norinb3.json",
-  "started": "2026-12-01T06:26:49Z",
+  "queued_from": "20261201T064000-audit-norinb3-careful.json",
+  "started": "2026-12-01T07:46:42Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -37,7 +37,7 @@
   "round_cap": 0,
   "main_shards": 38,
   "helper": "magic-the-science/sisko-forge-helper",
-  "precision": 1.2,
+  "precision": 1.0,
   "procs": [
     0,
     0,
@@ -425,22 +425,22 @@
     0
   ],
   "gpm": [
-    1.796
+    1.898
   ],
   "quota": [
-    119
+    20
   ],
   "earlystop": false,
   "first": [
-    35
+    5
   ],
   "batch": [
-    72
+    30
   ],
   "batches": [
-    447
+    191
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 187031200
+  "seedbase": 187047200
 }
