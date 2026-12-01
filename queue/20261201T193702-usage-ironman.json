@@ -1,0 +1,21 @@
+{
+  "mode": "usage",
+  "base": "Ironman",
+  "name": "Card usage in Ironman",
+  "minutes": 25,
+  "shards": 38,
+  "opponents": [
+    "Edgar",
+    "UrDragon",
+    "Prossh",
+    "Meren",
+    "Talrand_B3",
+    "Krenko_B3",
+    "RafiqoftheMany_B3",
+    "TuvasatheSunlit_B3",
+    "Tatyova_B3",
+    "Kykar_B3"
+  ],
+  "reason": "recheck which spells the AI never casts, on the current engine",
+  "submitted": "2026-12-01T19:37:02.000Z"
+}
