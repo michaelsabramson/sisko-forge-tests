@@ -11674,6 +11674,31 @@
   ],
   "wins": 516.3333333333333
  },
+ "625236bf81857348872b": {
+  "card": "",
+  "deck": "NorinB3__pkg_8a323316",
+  "games": 11826,
+  "pace": {
+   "games": 11826,
+   "stalls": 55,
+   "won": [
+    33,
+    193,
+    544,
+    976,
+    1325,
+    1549,
+    1657,
+    1705,
+    1727,
+    1735
+   ]
+  },
+  "runs": [
+   "norin_big_bracket_3_package_kazuul_mayhem_devil_harsh_mentor_on_the_no_orbs_list:46567462892"
+  ],
+  "wins": 1758.6666666666658
+ },
  "62f57dcb6d7e9f09d331": {
   "card": "Tangle Wire",
   "deck": "NorinB3__TangleWire__for__Pandemonium",
@@ -21093,6 +21118,31 @@
    "power_ladder_calibration:45290614068"
   ],
   "wins": 34
+ },
+ "a35c5aea304672cb95cb": {
+  "card": "",
+  "deck": "NorinB3__pkg_821c93c8",
+  "games": 11825,
+  "pace": {
+   "games": 11825,
+   "stalls": 65,
+   "won": [
+    34,
+    172,
+    527,
+    966,
+    1333,
+    1539,
+    1654,
+    1707,
+    1732,
+    1740
+   ]
+  },
+  "runs": [
+   "norin_big_bracket_3_package_kazuul_mayhem_devil_harsh_mentor_on_the_no_orbs_list:46567462892"
+  ],
+  "wins": 1764.8333333333326
  },
  "a72d3c0e877c52951b62": {
   "card": "Damping Sphere",
