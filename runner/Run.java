@@ -234,17 +234,21 @@ public class Run {
           if(e.from()!=null && e.to()!=null && e.from().zoneType()==forge.game.zone.ZoneType.Hand && e.to().zoneType()==forge.game.zone.ZoneType.Stack
              && e.card().getController()!=null && e.card().getController().getName().equals(auditDeck)){
             int[] r=use.computeIfAbsent(e.card().getName(),k->new int[]{ut[0],0,0,0,0}); if(r[2]==0){ r[2]=1; r[3]=ut[0]; } } } });
-      // any-time Rank study (-Dseenlog=true with -Daudit): every card of the audited deck that has left its library, with the
-      // audited player's own turn it was first seen (hand, battlefield, graveyard or exile; tokens and the commander left out).
-      // Printed as a "SEEN" line before the G line.
-      final Map<String,Integer> seenA=new LinkedHashMap<>(); final int[] seenT={0};
+      // any-time Rank study (-Dseenlog=true with -Daudit): every card of the audited deck it encountered, with the audited player's
+      // own turn when it first did. Encountered = in the kept opening hand, put into hand later (drawn, tutored, returned),
+      // put onto the battlefield from anywhere, or cast from anywhere (e.g. from exile). Milled or exiled-and-never-played
+      // cards don't count, nor do tokens, the commander, or cards seen only in mulligan hands. "SEEN" line before the G line.
+      final Map<String,Integer> seenA=new LinkedHashMap<>(); final int[] seenT={0}; final boolean[] seenGo={false};
       if(auditDeck!=null && Boolean.getBoolean("seenlog")) game.subscribeToEvents(new Object(){
-        void scan(Player p){ for(var z:new forge.game.zone.ZoneType[]{forge.game.zone.ZoneType.Hand,forge.game.zone.ZoneType.Battlefield,forge.game.zone.ZoneType.Graveyard,forge.game.zone.ZoneType.Exile})
-          for(var c:p.getCardsIn(z)) if(!c.isToken() && !c.isCommander() && c.getOwner()==p) seenA.putIfAbsent(c.getName(),seenT[0]); }
+        boolean mine(forge.game.card.Card c){ return c!=null && !c.isToken() && !c.isCommander() && c.getOwner()!=null && c.getOwner().getName().equals(auditDeck); }
         @com.google.common.eventbus.Subscribe public void sTurn(forge.game.event.GameEventTurnBegan e){
-          for(Player p:game.getRegisteredPlayers()) if(p.getName().equals(auditDeck)){ if(e.turnOwner().toString().contains(p.getName())) seenT[0]++; scan(p); } }
-        @com.google.common.eventbus.Subscribe public void sEnd(forge.game.event.GameEventGameOutcome e){
-          for(Player p:game.getRegisteredPlayers()) if(p.getName().equals(auditDeck)) scan(p); } });
+          for(Player p:game.getRegisteredPlayers()) if(p.getName().equals(auditDeck)){
+            if(e.turnOwner().toString().contains(p.getName())) seenT[0]++;
+            if(!seenGo[0]){ seenGo[0]=true; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Hand)) if(mine(c)) seenA.putIfAbsent(c.getName(),seenT[0]); } } }
+        @com.google.common.eventbus.Subscribe public void sZone(forge.game.event.GameEventCardChangeZone e){
+          if(!seenGo[0] || e.to()==null || !mine(e.card())) return;
+          var z=e.to().zoneType();
+          if(z==forge.game.zone.ZoneType.Hand || z==forge.game.zone.ZoneType.Battlefield || z==forge.game.zone.ZoneType.Stack) seenA.putIfAbsent(e.card().getName(),seenT[0]); } });
       final Map<String,Integer> seen=new LinkedHashMap<>(); final StringBuilder offs=new StringBuilder(); final int[] myTurn={0};
       game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void on(forge.game.event.GameEventTurnBegan e){
         for(Player p:game.getPlayers()) if(p.getName().startsWith("Sisko") && e.turnOwner().toString().contains(p.getName())){ myTurn[0]++;
