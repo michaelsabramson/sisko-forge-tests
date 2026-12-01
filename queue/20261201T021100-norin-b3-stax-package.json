@@ -1,0 +1,37 @@
+{
+  "mode": "package",
+  "natural": true,
+  "base": "NorinB3",
+  "packages": [
+    {
+      "out": [
+        "Winter Orb",
+        "Static Orb",
+        "Chain Reaction",
+        "Reckless Impulse"
+      ],
+      "in": [
+        "God-Pharaoh's Statue",
+        "Damping Sphere",
+        "Swiftfoot Boots",
+        "Zo-Zu the Punisher"
+      ]
+    }
+  ],
+  "name": "Norin bracket 3 stax (no land denial): Statue, Damping Sphere, Swiftfoot, Zo-Zu, natural draws, Careful",
+  "precision": 1.0,
+  "shards": 38,
+  "opponents": [
+    "Edgar",
+    "UrDragon",
+    "Prossh",
+    "Meren",
+    "Talrand_B3",
+    "Krenko_B3",
+    "RafiqoftheMany_B3",
+    "TuvasatheSunlit_B3",
+    "Tatyova_B3",
+    "Kykar_B3"
+  ],
+  "submitted": "2026-12-01T02:10:45.000Z"
+}
