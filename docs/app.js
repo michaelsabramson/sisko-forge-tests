@@ -914,7 +914,9 @@ async function drawOverview(body, name) {
   const rankCards = new Set((a?.audit?.cards || []).map(c => c.card));
   const pk = tests.filter(g => g.mode === 'package' && g.natural && g.pace && !g.aswap && !g.peek && g.swap
       && g.swap.in.every(c => inList.has(c)) && !g.swap.out.some(c => inList.has(c)) && !(a && g.swap.in.every(c => rankCards.has(c))))
-    .sort((x, y) => (y.date || '').localeCompare(x.date || ''))[0];
+    // the package that matches the list best: the most swaps applied (a smaller package whose swaps are a subset also
+    // matches, e.g. G inside I), then the newest result
+    .sort((x, y) => y.swap.in.length - x.swap.in.length || (y.date || '').localeCompare(x.date || ''))[0];
   const paceNow = pk ? pk.pace : a?.audit.pace, poolNow = pk ? pk.pool : a?.auditPool;
   const sp = a || pk ? speedCurve(paceNow, poolNow, true) : null, mb = a ? manaBalance(rows, a.arms?.[0]?.games, a.audit.lands, true) : null;
   // power: win rate against the pool's par, plus head-to-heads
