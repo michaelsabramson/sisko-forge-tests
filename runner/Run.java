@@ -234,6 +234,52 @@ public class Run {
           if(e.from()!=null && e.to()!=null && e.from().zoneType()==forge.game.zone.ZoneType.Hand && e.to().zoneType()==forge.game.zone.ZoneType.Stack
              && e.card().getController()!=null && e.card().getController().getName().equals(auditDeck)){
             int[] r=use.computeIfAbsent(e.card().getName(),k->new int[]{ut[0],0,0,0,0}); if(r[2]==0){ r[2]=1; r[3]=ut[0]; } } } });
+      /* -Dsisko.sacLog=true: diagnostics only (no effect on play). When an opponent's spell or ability that destroys, exiles,
+         bounces or damages goes on the stack (targeted removal or a wipe), note each creature it threatens whose controller
+         has a sac outlet able to sacrifice it right now (a non-mana-ability with "sacrifice <type>" that fits the creature,
+         its source untapped if it taps, its mana payable). When the spell resolves, one SAC line per such creature: was it
+         sacrificed in response, or did it die/leave anyway. bench/sac.py summarises them. */
+      final Map<Integer,List<Object[]>> sacPend=new HashMap<>(); final Set<Integer> sacked=new HashSet<>();
+      if(Boolean.getBoolean("sisko.sacLog")) game.subscribeToEvents(new Object(){
+        String nm(String s){ return s.replace(' ','_').replace(",",""); }
+        List<String> outlets(Player p, forge.game.card.Card victim){
+          List<String> out=new ArrayList<>();
+          for(forge.game.card.Card c:p.getCardsIn(forge.game.zone.ZoneType.Battlefield)) for(var ab:c.getSpellAbilities()){
+            try{
+              if(!ab.isActivatedAbility() || ab.getPayCosts()==null) continue;
+              for(var part:ab.getPayCosts().getCostParts()) if(part instanceof forge.game.cost.CostSacrifice cs && !cs.payCostFromSource()){
+                if(!victim.isValid(cs.getType().split(";"), p, c, ab)) continue;
+                if(ab.getPayCosts().hasTapCost() && (c.isTapped() || (c.isCreature() && c.isSick()))) continue;
+                ab.setActivatingPlayer(p);
+                if(!ab.getRestrictions().canPlay(c, ab)) continue;
+                if(!forge.ai.ComputerUtilMana.canPayManaCost(ab, p, 0, false)) continue;
+                out.add(nm(c.getName())+"/"+(ab.isManaAbility()?"mana":ab.getApi()==null?"?":ab.getApi().name()));
+              } }catch(Throwable t){ } }
+          return out; }
+        void watch(forge.game.spellability.SpellAbility sa, forge.game.card.Card c, String kind){
+          Player p=c.getController(); if(p==null || p==sa.getActivatingPlayer() || !c.isCreature()) return;
+          List<String> o=outlets(p,c); if(o.isEmpty()) return;
+          sacPend.computeIfAbsent(sa.getId(),k->new ArrayList<>()).add(new Object[]{c, c.getGameTimestamp(), kind, String.join(",",o), p.getName(), game.getPhaseHandler().getTurn(), sa.getHostCard()==null?"?":sa.getHostCard().getName()}); }
+        @com.google.common.eventbus.Subscribe public void cast(forge.game.event.GameEventSpellAbilityCast e){
+          try{
+            var sa=game.getStack().peekAbility(); if(sa==null || sa.getActivatingPlayer()==null) return;
+            for(var s0=sa; s0!=null; s0=s0.getSubAbility()){
+              if(s0.getApi()==null) continue; String api=s0.getApi().name();
+              boolean kill=api.equals("Destroy")||api.equals("DealDamage")||api.equals("ChangeZone")||api.equals("Sacrifice");
+              boolean wipe=api.equals("DestroyAll")||api.equals("DamageAll")||api.equals("ChangeZoneAll")||api.equals("SacrificeAll");
+              if(kill && s0.getTargetRestrictions()!=null) for(var tc:s0.getAllTargetChoices()){ if(tc==null) continue; for(forge.game.card.Card c:tc.getTargetCards()) watch(sa,c,api); }
+              if(wipe) for(Player o:game.getPlayers()) if(o!=sa.getActivatingPlayer()) for(forge.game.card.Card c:o.getCreaturesInPlay()) watch(sa,c,api); }
+          }catch(Throwable t){ } }
+        @com.google.common.eventbus.Subscribe public void sac(forge.game.event.GameEventCardSacrificed e){ try{ sacked.add(e.card().getId()); }catch(Throwable t){ } }
+        @com.google.common.eventbus.Subscribe public void res(forge.game.event.GameEventSpellResolved e){
+          try{
+            var l=e.spell()==null?null:sacPend.remove(e.spell().getId()); if(l==null) return;
+            for(Object[] r:l){ forge.game.card.Card c=(forge.game.card.Card)r[0];
+              forge.game.card.Card now=game.getCardState(c); boolean still=now!=null && now.isInPlay() && now.getGameTimestamp()==(long)r[1];
+              String what=sacked.contains(c.getId())?"sacked":still?"onboard":"leftother";
+              System.out.println("SAC t="+r[5]+" p="+nm((String)r[4])+" card="+nm(c.getName())+" kind="+r[2]+" by="+nm((String)r[6])
+                +" result="+what+" outlets="+r[3]); }
+          }catch(Throwable t){ } } });
       final Map<String,Integer> seen=new LinkedHashMap<>(); final StringBuilder offs=new StringBuilder(); final int[] myTurn={0};
       game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void on(forge.game.event.GameEventTurnBegan e){
         for(Player p:game.getPlayers()) if(p.getName().startsWith("Sisko") && e.turnOwner().toString().contains(p.getName())){ myTurn[0]++;
