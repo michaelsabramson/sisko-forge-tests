@@ -1,9 +1,9 @@
 name: bench-summary
 # Re-summarise a finished bench run's saved logs with the current bench scripts (sac.py, why.py, combat.py).
+# Triggered by pushing a run id to bench/summary-run.txt on a diagnostic branch (workflow_dispatch only works from main).
 on:
-  workflow_dispatch:
-    inputs:
-      run_id: { description: 'enginebench run id', required: true }
+  push:
+    paths: [bench/summary-run.txt]
 permissions:
   contents: read
   actions: read
@@ -12,8 +12,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - id: rid
+        run: echo "id=$(cat bench/summary-run.txt)" >> $GITHUB_OUTPUT
       - uses: actions/download-artifact@v4
-        with: { path: out, run-id: '${{ inputs.run_id }}', github-token: '${{ secrets.GITHUB_TOKEN }}' }
+        with: { path: out, run-id: '${{ steps.rid.outputs.id }}', github-token: '${{ secrets.GITHUB_TOKEN }}' }
       - run: |
           python3 bench/sac.py out | tee -a $GITHUB_STEP_SUMMARY
           python3 bench/why.py out | tee -a $GITHUB_STEP_SUMMARY
