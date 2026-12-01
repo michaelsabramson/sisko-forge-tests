@@ -29,6 +29,7 @@ jobs:
           GIT_LFS_SKIP_SMUDGE=1 git fetch --depth 1 origin $(cat ../FORGE_COMMIT)
           git -c advice.detachedHead=false checkout FETCH_HEAD
           git apply ../forge.patch
+          if [ -s ../forge.cards.patch ]; then git apply ../forge.cards.patch; fi   # card-scoped changes (scripts/cache.py)
       - name: Build engine (core, game, ai)
         run: |
           cd forge

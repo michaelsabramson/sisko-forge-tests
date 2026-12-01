@@ -38,6 +38,7 @@ jobs:
           GIT_LFS_SKIP_SMUDGE=1 git fetch --depth 1 origin $(cat ../FORGE_COMMIT)
           git -c advice.detachedHead=false checkout FETCH_HEAD
           git apply ../forge.patch
+          if [ -s ../forge.cards.patch ]; then git apply ../forge.cards.patch; fi   # card-scoped changes (scripts/cache.py)
       - name: Reuse downloaded build dependencies
         # Forge's build pulls a few hundred packages from Maven Central; keeping them between runs makes the build
         # faster and lets a run go ahead when Maven Central is briefly unreachable

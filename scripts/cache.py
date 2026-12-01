@@ -54,9 +54,37 @@ def arm_key(arm, opponents, band, engine=None, profile=None, opp_profile=None):
     return _h(blob.encode())[:20]
 
 
+# Card-scoped engine changes: forge.cards.patch is applied on top of forge.patch at every build, but it only changes how
+# the cards listed in forge.cards.json are played, so it only enters the cache key of games where one of those cards is
+# in a deck at the table. Every other deck's games stay valid (and par too, while no pool deck plays such a card).
+CARDS_PATCH, CARDS_LIST = "forge.cards.patch", "forge.cards.json"
+
+
+def card_patch_sig(decks):
+    """'' unless one of these decks plays a card the card-scoped patch changes; then a hash of that patch"""
+    try:
+        cards = set(json.load(open(CARDS_LIST)).get("cards", [])); patch = open(CARDS_PATCH, "rb").read()
+    except (FileNotFoundError, ValueError):
+        return ""
+    if not cards or not patch.strip():
+        return ""
+    for d in decks:
+        try:
+            for line in open(f"decks/{d}.dck", encoding="utf-8"):
+                m = re.match(r"\d+\s+(.+)", line.strip())
+                if m and m.group(1).split("|")[0].strip() in cards:
+                    return _h(patch)[:12]
+        except FileNotFoundError:
+            pass
+    return ""
+
+
 def full_key(arm, opponents, band, engine=None, profile=None, opp_profile=None, mc=None, opp_mc=None, game_timeout=None):
     """arm_key plus Forge's lookahead switches and the game time limit (kept out of arm_key so older keys stay valid)."""
     k = arm_key(arm, opponents, band, engine, profile, opp_profile)
+    cp = card_patch_sig([arm["deck"], *opponents])
+    if cp:
+        k = _h((k + "|cards=" + cp).encode())[:20]
     if (mc and mc != "off") or (opp_mc and opp_mc != "off"):
         k = _h((k + "|mc=" + (mc or "off") + "|opp_mc=" + (opp_mc or "off")).encode())[:20]
     if game_timeout and str(game_timeout) != "120":   # "360", or "900r15" with a round cap
