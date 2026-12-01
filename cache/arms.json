@@ -6237,6 +6237,31 @@
   ],
   "wins": 1090.75
  },
+ "384de1ef0080056a3cd3": {
+  "card": "",
+  "deck": "NorinB3__pkg_e8331227",
+  "games": 10057,
+  "pace": {
+   "games": 10057,
+   "stalls": 41,
+   "won": [
+    26,
+    189,
+    506,
+    867,
+    1146,
+    1314,
+    1396,
+    1442,
+    1470,
+    1478
+   ]
+  },
+  "runs": [
+   "norin_card_flow_that_fuels_the_engines_fable_seasoned_pyromancer_professional_fa:46579822295"
+  ],
+  "wins": 1495.9166666666667
+ },
  "389029084871270e4eaf": {
   "card": "@audit",
   "cards": {
