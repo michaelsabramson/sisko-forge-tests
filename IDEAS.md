@@ -67,8 +67,5 @@ everything that passes as one engine update with one par rebuild and one round o
 4. Combo coverage: fix only the uncovered Commander Spellbook combos that appear in our decks and the pool.
 (Springheart Nantuko's land-copy loop: low priority, the loop breaker handles it.)
 (Retaliation, remembering who attacked us, was dropped on 2026-11-30: not worth a place.)
-5. Creature-type choice (noted 2026-11-30): cards like Molten Echoes name a type with AILogic MostProminentInComputerDeck,
-   a plain count of the deck's creature types. Ties are common (Norin's stax list: Human, Warrior, Goblin, Soldier, God and
-   Dragon at 2 each), so the AI often names a type that misses its own commander. Norin returns every end step, so Molten
-   Echoes naming Human/Warrior copies it each cycle (two creature ETBs for Agate Instigator, Impact Tremors, Purphoros).
-   Fix: weight the commander's types (it recurs from the command zone) when counting. Likely why Molten Echoes ranks -2.5.
+(Creature-type choice for Molten Echoes: checked 2026-11-30, not needed. Forge already counts the commander double; in
+   920 bench games Norin's AI named Warrior, Norin's own type, all 43 times it cast Molten Echoes.)
