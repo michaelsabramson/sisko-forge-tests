@@ -26,8 +26,13 @@ for b in 0 1 2 3; do
   case "$X" in *-Dbench.seed=*) SD=$((SEED + $(echo "$X" | sed -n 's/.*-Dbench.seed=\([0-9]*\).*/\1/p')));; esac
   # combat diagnostics: four different-seed copies of the live engine and settings, full games, COMBAT lines on
   [ "${BENCH_MODE:-}" = combat ] && { CP="runner-classes:lib-base/*"; SD=$((SEED + b*100003)); X="-Dsisko.combatLog=true -Dfull=true -Dsisko.loopLimit=200 -Dsisko.comboShortcut=true -Dsisko.combos=decks/combos.txt.gz -Dsisko.payoffs=decks/payoffs.txt -Dsisko.runawayWipe=true -Dsisko.concedePower=2 -Dsisko.concedeRatio=3 ${FLAG0:-}"; }   # combat mode: FLAG0 applies to all four (e.g. -Dsisko.sacLog=true)
-  timeout ${MIN}m $JAVA -Xmx3g -Xms3g -XX:+UseParallelGC -XX:-DontCompileHugeMethods -Dsisko.breakLoops=true $JX -Dsisko.mc=off -Dsisko.oppMc=off $X -Daudit=$D \
-    -Dstart=0 -cp "$CP" Run $RES 1000 $SD 900 nolog $(dk $D) $OPP > out/b${b}_$S.log 2> out/b${b}_$S.err &
+  # -Daidbg=@ in the options: log the AI's cast decision for every card of the tested deck each time it considers one
+  # (Forge's AIDBG lines), folded into counts per card, decision and phase (AIDBGSUM lines) so the log stays small
+  X=${X//-Daidbg=@/-Daidbg=$D}
+  ( timeout ${MIN}m $JAVA -Xmx3g -Xms3g -XX:+UseParallelGC -XX:-DontCompileHugeMethods -Dsisko.breakLoops=true $JX -Dsisko.mc=off -Dsisko.oppMc=off $X -Daudit=$D \
+    -Dstart=0 -cp "$CP" Run $RES 1000 $SD 900 nolog $(dk $D) $OPP 2> out/b${b}_$S.err \
+    | awk '/^ *AIDBG /{ sub(/^ *AIDBG /,""); split($0,a," :: "); split(a[2],d," phase="); n[a[1]"|"d[1]"|"d[2]]++; next } { print; fflush() }
+           END { for (k in n) print "AIDBGSUM " k "|" n[k] }' > out/b${b}_$S.log ) &
 done
 wait
 echo "$(grep -c '^G' out/b0_$S.log) $(grep -c '^G' out/b1_$S.log) $(grep -c '^G' out/b2_$S.log) $(grep -c '^G' out/b3_$S.log) games (b0 b1 b2 b3), deck $D"
