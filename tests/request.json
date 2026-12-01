@@ -1,5 +1,5 @@
 {
-  "name": "ranking_of_norinb3_7",
+  "name": "ranking_of_norinb3_8",
   "title": "Ranking of NorinB3",
   "arms": [
     {
@@ -7,20 +7,20 @@
       "card": "@audit",
       "label": "Audit of NorinB3",
       "mc": "on",
-      "key": "6cd3be7ffbbf292457a2",
-      "prior_games": 45624,
-      "prior_wins": 6668.166666666662,
-      "target_new": 7644,
+      "key": "c05333954eb60e29bab1",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "target_new": 65692,
       "cached": false
     }
   ],
   "compare": [],
   "band": 0,
-  "minutes": 17,
+  "minutes": 129,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261201T064000-audit-norinb3-careful.json",
-  "started": "2026-12-01T07:46:42Z",
+  "queued_from": "20261201T080200-audit-norinb3-outpost-dragons.json",
+  "started": "2026-12-01T08:03:56Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -425,22 +425,22 @@
     0
   ],
   "gpm": [
-    1.898
+    1.888
   ],
   "quota": [
-    20
+    172
   ],
   "earlystop": false,
   "first": [
-    5
+    51
   ],
   "batch": [
-    30
+    76
   ],
   "batches": [
-    191
+    607
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 187047200
+  "seedbase": 187050600
 }
