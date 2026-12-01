@@ -40,5 +40,33 @@
       "test": "norin_stax_list_gamble_and_imperial_recruiter_natural_draws_careful",
       "verdict": "no clear difference"
     }
+  },
+  {
+    "date": "2026-12-01T05:00:16.000Z",
+    "out": [
+      "Winter Orb",
+      "Static Orb",
+      "Chain Reaction",
+      "Reckless Impulse",
+      "Unexpected Windfall",
+      "Big Score",
+      "Cursed Mirror"
+    ],
+    "in": [
+      "God-Pharaoh's Statue",
+      "Damping Sphere",
+      "Swiftfoot Boots",
+      "Zo-Zu the Punisher",
+      "Kazuul, Tyrant of the Cliffs",
+      "Mayhem Devil",
+      "Harsh Mentor"
+    ],
+    "result": {
+      "diff": 2.6,
+      "ci": 0.9,
+      "games": 11825,
+      "test": "norin_big_bracket_3_package_kazuul_mayhem_devil_harsh_mentor_on_the_no_orbs_list",
+      "verdict": "better"
+    }
   }
 ]
