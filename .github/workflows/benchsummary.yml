@@ -17,5 +17,6 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: out, run-id: '${{ steps.rid.outputs.id }}', github-token: '${{ secrets.GITHUB_TOKEN }}' }
       - run: |
-          python3 bench/sac.py out | tee -a $GITHUB_STEP_SUMMARY
-          python3 bench/why.py out | tee -a $GITHUB_STEP_SUMMARY
+          python3 bench/sac.py out | tee -a $GITHUB_STEP_SUMMARY || true
+          for b in b0 b2; do mkdir -p /tmp/$b; cp out/*/${b}_*.log /tmp/$b/ 2>/dev/null; echo "### $b"; python3 bench/why.py /tmp/$b | tee -a $GITHUB_STEP_SUMMARY || true; done
+          echo "### redirect decisions (candidate)"; grep -h "^REDIRECT" out/*/b2_*.log out/*/b3_*.log 2>/dev/null | sed -E 's/^REDIRECT top=.*/REDIRECT considered (stack non-empty)/; s/ -> .*//; s/(api=[A-Za-z]+).*/\1/' | sort | uniq -c | sort -rn | head -30
