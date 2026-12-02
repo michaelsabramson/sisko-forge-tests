@@ -106,6 +106,7 @@ jobs:
           for b in b0 b1 b2 b3; do
             if grep -qs "^SAC" out/*/${b}_*.log; then echo "### $b"; mkdir -p /tmp/$b; cp out/*/${b}_*.log /tmp/$b/ 2>/dev/null; python3 bench/sac.py /tmp/$b | tee -a $GITHUB_STEP_SUMMARY; fi
             if grep -qs "^AIDBGSUM" out/*/${b}_*.log; then mkdir -p /tmp/$b; cp out/*/${b}_*.log /tmp/$b/ 2>/dev/null; python3 bench/why.py /tmp/$b | tee -a $GITHUB_STEP_SUMMARY; fi
+            if grep -qs "^EQUIP" out/*/${b}_*.log; then echo "### $b"; mkdir -p /tmp/$b; cp out/*/${b}_*.log /tmp/$b/ 2>/dev/null; python3 bench/equip.py /tmp/$b | tee -a $GITHUB_STEP_SUMMARY; fi
           done
       - if: ${{ inputs.mode == 'combat' }}
         run: |
