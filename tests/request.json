@@ -1,13 +1,13 @@
 {
-  "name": "ranking_of_kess_12",
-  "title": "Ranking of Kess",
+  "name": "ranking_of_norinb3_10",
+  "title": "Ranking of NorinB3",
   "arms": [
     {
-      "deck": "Kess",
+      "deck": "NorinB3",
       "card": "@audit",
-      "label": "Audit of Kess",
+      "label": "Audit of NorinB3",
       "mc": "on",
-      "key": "4081ccbe3cd6e2fac2f4",
+      "key": "251d3e1604e22a633b99",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 16423,
@@ -16,11 +16,11 @@
   ],
   "compare": [],
   "band": 0,
-  "minutes": 53,
+  "minutes": 34,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261202T211500-audit-kess.json",
-  "started": "2026-12-02T21:09:47Z",
+  "queued_from": "20261202T211501-audit-norinb3.json",
+  "started": "2026-12-02T21:48:18Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -425,14 +425,14 @@
     0
   ],
   "gpm": [
-    1.188
+    1.919
   ],
   "quota": [
     43
   ],
   "earlystop": true,
   "target_ci": 2.0,
-  "checkpoint": 8,
+  "checkpoint": 5,
   "first": [
     12
   ],
@@ -444,5 +444,5 @@
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 187495800
+  "seedbase": 187503600
 }
