@@ -1,102 +1,234 @@
-diff --git a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
-index 803cd2f0..ddbf3342 100644
---- a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
-+++ b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
-@@ -65,6 +65,13 @@ public class AttachAi extends SpellAbilityAi {
-             return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
-         }
+diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
+index b509bc65..9ab4006d 100644
+--- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
++++ b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
+@@ -1620,6 +1620,13 @@ public class PlayerControllerAi extends PlayerController {
  
-+        // a copy-enabling equipment (Helm of the Host) makes its copy at the beginning of combat: equip it before combat
-+        // on the AI's own turn, never after (the copy would wait a whole turn and the mana is better spent elsewhere)
-+        if (sa.isEquip() && "SplinterTwin".equals(source.getSVar("AttachAIPick"))
-+                && !ai.getGame().getPhaseHandler().is(PhaseType.MAIN1, ai)) {
-+            return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
+     @Override
+     public TargetChoices chooseNewTargetsFor(SpellAbility ability, Predicate<GameObject> filter, boolean optional) {
++        // local testing patch: the new target a redirect (AILogic$ Redirect, Deflecting Swat) was cast for
++        final GameObject want = forge.ai.ability.ChangeTargetsAi.takeRedirect(player);
++        if (want != null && (filter == null || filter.test(want)) && ability.canTarget(want)) {
++            ability.resetTargets();
++            ability.getTargets().add(want);
++            return ability.getTargets();
 +        }
-+
-         // Attach spells always have a target
-         final TargetRestrictions tgt = sa.getTargetRestrictions();
-         if (tgt != null) {
-@@ -1096,14 +1103,32 @@ public class AttachAi extends SpellAbilityAi {
-      * Deceiver Exarch, Zealous Conscripts); without one, a creature that can attack for at least two, doubled. A blocker
-      * or a utility creature (Spellskite) gains nothing, and the aura is not cast on it.
-      */
--    private static Card attachAICopyEnabler(final Player ai, final List<Card> list) {
-+    /**
-+     * The creature to attach a copy-enabler to (Splinter Twin; Helm of the Host: a token copy each turn). Scored by what a
-+     * copy entering is worth: 100 per enters-the-battlefield trigger of its own (Siege-Gang Commander's goblins), 30 per
-+     * permanent of the AI that triggers on any of its creatures entering (Purphoros, Impact Tremors), power as a
-+     * tiebreak. Equipment only: a creature that keeps leaving the battlefield (Norin the Wary exiles itself) drops the
-+     * equipment, so every copy costs the equip again; it ranks below a creature that stays unless nothing else is worth it.
-+     */
-+    private static Card attachAICopyEnabler(final Player ai, final List<Card> list, final Card attachSource) {
-+        final boolean equipment = attachSource != null && attachSource.isEquipment();
-+        int payoffs = 0;
-+        for (final Card p : ai.getCardsIn(ZoneType.Battlefield)) {
-+            for (final Trigger t : p.getTriggers()) {
-+                final String vc = t.getParam("ValidCard");
-+                if (t.getMode() == TriggerType.ChangesZone && "Battlefield".equals(t.getParam("Destination")) && vc != null
-+                        && vc.startsWith("Creature") && !vc.contains("Opp")) {
-+                    payoffs++;
-+                }
-+            }
+         // AI currently can't do this. But when it can it will need to be based on Ability API
+         return null;
+     }
+diff --git a/forge-ai/src/main/java/forge/ai/ability/ChangeTargetsAi.java b/forge-ai/src/main/java/forge/ai/ability/ChangeTargetsAi.java
+index 211e23c0..3be99107 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/ChangeTargetsAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/ChangeTargetsAi.java
+@@ -3,6 +3,9 @@ package forge.ai.ability;
+ import forge.ai.*;
+ import forge.card.mana.ManaCost;
+ import forge.game.Game;
++import forge.game.GameEntity;
++import forge.game.GameObject;
++import forge.game.ability.ApiType;
+ import forge.game.card.Card;
+ import forge.game.mana.ManaCostBeingPaid;
+ import forge.game.player.Player;
+@@ -15,9 +18,76 @@ import java.util.Map;
+ public class ChangeTargetsAi extends SpellAbilityAi {
+     @Override
+     public boolean confirmAction(Player player, SpellAbility sa, PlayerActionConfirmMode mode, String message, Map<String, Object> params) {
++        if ("Redirect".equals(sa.getParam("AILogic")) && REDIRECT.containsKey(player)) {
++            return true;   // the redirect this spell was cast for
 +        }
-         Card best = null;
-         int bestScore = 0;
-         for (final Card c : list) {
--            if (!c.isCreature() || !c.getController().equals(ai) || c.isEnchanted()) {
-+            if (!c.isCreature() || !c.getController().equals(ai) || (!equipment && c.isEnchanted())) {
-                 continue;
-             }
--            int score = 0;
-+            int score = 30 * payoffs;
-             for (final Trigger t : c.getTriggers()) {
-                 if (t.getMode() == TriggerType.ChangesZone && "Battlefield".equals(t.getParam("Destination"))
-                         && t.getParam("ValidCard") != null && t.getParam("ValidCard").startsWith("Card.Self")) {
-@@ -1113,6 +1138,9 @@ public class AttachAi extends SpellAbilityAi {
-             if (score == 0 && c.getNetPower() >= 2 && !c.hasKeyword(Keyword.DEFENDER)) {
-                 score = 10 * c.getNetPower();
-             }
-+            if (equipment && score > 0 && leavesOnItsOwn(c)) {
-+                score = Math.max(1, score / 3);   // the equipment falls off: each copy costs the equip again
-+            }
-             if (score > 0) {
-                 score += ComputerUtilCard.evaluateCreature(c) / 100;
-             }
-@@ -1124,9 +1152,25 @@ public class AttachAi extends SpellAbilityAi {
-         return best;
+         return MayDecisions.changeTargets(player, sa);
      }
  
-+    /** A creature with a trigger that exiles or bounces itself (Norin the Wary): it won't keep an equipment on. */
-+    private static boolean leavesOnItsOwn(final Card c) {
-+        for (final Trigger t : c.getTriggers()) {
-+            try {
-+                final SpellAbility ex = t.ensureAbility();
-+                if (ex != null && ex.getApi() == ApiType.ChangeZone && "Self".equals(ex.getParamOrDefault("Defined", ""))
-+                        && !"Battlefield".equals(ex.getParam("Destination"))) {
-+                    return true;
-+                }
-+            } catch (final RuntimeException e) {
-+                // unreadable trigger: assume it stays
-+            }
-+        }
-+        return false;
++    /**
++     * local testing patch, AILogic$ Redirect (Deflecting Swat): the new target chosen when the AI decided to cast the
++     * redirect, used once by PlayerControllerAi.chooseNewTargetsFor when the redirect resolves.
++     */
++    private static final Map<Player, GameObject> REDIRECT = new java.util.WeakHashMap<>();
++
++    public static GameObject takeRedirect(final Player ai) {
++        return REDIRECT.remove(ai);
 +    }
 +
-     private static Card attachAIPumpPreference(final Player ai, final SpellAbility sa, final List<Card> list, final boolean mandatory, final Card attachSource) {
-         if ("SplinterTwin".equals(attachSource.getSVar("AttachAIPick"))) {
--            return attachAICopyEnabler(ai, list);
-+            return attachAICopyEnabler(ai, list, attachSource);
++    private static final java.util.Set<ApiType> HARMFUL = java.util.EnumSet.of(ApiType.Destroy, ApiType.DealDamage,
++            ApiType.ChangeZone, ApiType.Sacrifice, ApiType.GainControl, ApiType.Tap, ApiType.Mill, ApiType.Discard,
++            ApiType.LoseLife, ApiType.Fight, ApiType.PutCounter, ApiType.Debuff);
++
++    /**
++     * An opponent's single-target spell or ability on top of the stack that hurts the AI or one of its permanents:
++     * redirect it to the opponents' best legal target (a permanent by its value, or the opponent player the AI would
++     * rather hurt). Only cast when such a new target exists.
++     */
++    private AiAbilityDecision redirect(final Player ai, final SpellAbility sa) {
++        final Game game = ai.getGame();
++        if (game.getStack().isEmpty()) {
++            return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++        }
++        final SpellAbility top = game.getStack().peekAbility();
++        if (top == null || top.getActivatingPlayer() == null || !top.getActivatingPlayer().isOpponentOf(ai)
++                || !top.usesTargeting() || top.getTargets().size() != 1 || top.getApi() == null) {
++            return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++        }
++        final GameObject cur = top.getTargets().getFirstTargetedCard() != null ? top.getTargets().getFirstTargetedCard() : top.getTargets().getFirstTargetedPlayer();
++        final boolean hitsUs = cur == ai || (cur instanceof Card c && c.getController() == ai);
++        final boolean harmful = top.isCurse() || HARMFUL.contains(top.getApi())
++                || (top.getApi() == ApiType.Pump && top.getParamOrDefault("NumDef", "").startsWith("-"));
++        if (!hitsUs || !harmful || (top.getApi() == ApiType.ChangeZone && "Hand".equals(top.getParam("Destination"))
++                && cur instanceof Card cc && cc.isToken())) {
++            return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++        }
++        GameObject best = null;
++        int bestValue = 0;
++        try {
++            for (final GameEntity o : top.getTargetRestrictions().getAllCandidates(top, true)) {
++                int v = 0;
++                if (o instanceof Player p && p.isOpponentOf(ai)) {
++                    v = 150 + Math.max(0, 40 - p.getLife()) * 5;   // a player: better the closer they are to dying
++                } else if (o instanceof Card c && c.getController() != null && c.getController().isOpponentOf(ai)) {
++                    v = c.isCreature() ? ComputerUtilCard.evaluateCreature(c) : ComputerUtilCard.evaluatePermanentList(new forge.game.card.CardCollection(c));
++                }
++                if (v > bestValue && top.canTarget(o)) {
++                    bestValue = v;
++                    best = o;
++                }
++            }
++        } catch (final RuntimeException e) {
++            return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++        }
++        if (best == null || !sa.canTargetSpellAbility(top)) {
++            return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++        }
++        sa.resetTargets();
++        sa.getTargets().add(top);
++        REDIRECT.put(ai, best);
++        return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++    }
++
+ 
+     /*
+      * (non-Javadoc)
+@@ -34,6 +104,9 @@ public class ChangeTargetsAi extends SpellAbilityAi {
+         if ("Self".equals(sa.getParam("DefinedMagnet"))) {
+             return doSpellMagnet(sa, topSa, ai);
          }
-         // AI For choosing a Card to Pump
-         Card card = null;
-diff --git a/forge-gui/res/cardsfolder/h/helm_of_the_host.txt b/forge-gui/res/cardsfolder/h/helm_of_the_host.txt
-index 75f56315..56819e9a 100644
---- a/forge-gui/res/cardsfolder/h/helm_of_the_host.txt
-+++ b/forge-gui/res/cardsfolder/h/helm_of_the_host.txt
-@@ -4,5 +4,6 @@ Types:Legendary Artifact Equipment
- K:Equip:5
- T:Mode$ Phase | Phase$ BeginCombat | ValidPlayer$ You | Execute$ TrigCopy | TriggerZones$ Battlefield | TriggerDescription$ At the beginning of combat on your turn, create a token that's a copy of equipped creature, except the token isn't legendary if equipped creature is legendary. That token gains haste.
- SVar:TrigCopy:DB$ CopyPermanent | Defined$ Equipped | PumpKeywords$ Haste | NonLegendary$ True
++        if ("Redirect".equals(sa.getParam("AILogic"))) {
++            return redirect(ai, sa);
++        }
+ 
+         // The AI can't otherwise play this ability, but should at least not
+         // miss mandatory activations (e.g. triggers).
+diff --git a/forge-ai/src/main/java/forge/ai/ability/ChooseGenericAi.java b/forge-ai/src/main/java/forge/ai/ability/ChooseGenericAi.java
+index cbc9b77f..f4984c69 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/ChooseGenericAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/ChooseGenericAi.java
+@@ -87,6 +87,21 @@ public class ChooseGenericAi extends SpellAbilityAi {
+         final String logic = sa.getParam("AILogic");
+         if (logic == null) {
+             return spells.get(0);
++        } else if ("LandOrNonland".equals(logic)) {
++            // local testing patch (Abundant Harvest): a land while short on them (under 5 in play and none in hand),
++            // otherwise a spell. The options are the "land" and "nonland" dig, in the script's order.
++            boolean landInHand = false;
++            for (final Card c : player.getCardsIn(ZoneType.Hand)) {
++                landInHand |= c.isLand();
++            }
++            final boolean shortOnLands = player.getLandsInPlay().size() < 5 && !landInHand;
++            for (final SpellAbility sp : spells) {
++                final String d = sp.getDescription();
++                if (d != null && shortOnLands == d.trim().startsWith("Land")) {
++                    return sp;
++                }
++            }
++            return spells.get(shortOnLands ? 0 : spells.size() - 1);
+         } else if ("Random".equals(logic)) {
+             return Aggregates.random(spells);
+         } else if ("Phasing".equals(logic)) { // Teferi's Realm : keep aggressive
+diff --git a/forge-ai/src/main/java/forge/ai/ability/CounterAi.java b/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
+index 0da82c2b..db88dae9 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
+@@ -86,6 +86,22 @@ public class CounterAi extends SpellAbilityAi {
+             } else {
+                 return new AiAbilityDecision(0, AiPlayDecision.TargetingFailed);
+             }
++        } else if ("CounterAllOpp".equals(sa.getParam("AILogic"))) {
++            // local testing patch (Glen Elendra's Answer): counter everything the opponents have on the stack, when
++            // that is worth a card: a spell of mana value 3 or more, or two or more of their spells and abilities
++            int items = 0, bigSpells = 0;
++            for (final forge.game.spellability.SpellAbilityStackInstance si : game.getStack()) {
++                final SpellAbility s0 = si.getSpellAbility();
++                if (s0 == null || s0.getActivatingPlayer() == null || !s0.getActivatingPlayer().isOpponentOf(ai)) {
++                    continue;
++                }
++                items++;
++                if (s0.isSpell() && s0.getHostCard() != null && s0.getHostCard().getCMC() >= 3) {
++                    bigSpells++;
++                }
++            }
++            return bigSpells > 0 || items >= 2 ? new AiAbilityDecision(100, AiPlayDecision.WillPlay)
++                    : new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+         } else {
+             // This spell doesn't target. Must be a "Counter All" or "Counter trigger" type of ability.
+             return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+diff --git a/forge-gui/res/cardsfolder/a/abundant_harvest.txt b/forge-gui/res/cardsfolder/a/abundant_harvest.txt
+index 7b248856..3109b991 100644
+--- a/forge-gui/res/cardsfolder/a/abundant_harvest.txt
++++ b/forge-gui/res/cardsfolder/a/abundant_harvest.txt
+@@ -1,7 +1,7 @@
+ Name:Abundant Harvest
+ ManaCost:G
+ Types:Sorcery
+-A:SP$ GenericChoice | Choices$ DigLand,DigNonland | SpellDescription$ Choose land or nonland. Reveal cards from the top of your library until you reveal a card of the chosen kind. Put that card into your hand and the rest on the bottom of your library in a random order.
++A:SP$ GenericChoice | Choices$ DigLand,DigNonland | AILogic$ LandOrNonland | SpellDescription$ Choose land or nonland. Reveal cards from the top of your library until you reveal a card of the chosen kind. Put that card into your hand and the rest on the bottom of your library in a random order.
+ SVar:DigLand:DB$ DigUntil | Valid$ Card.Land | ValidDescription$ land | FoundDestination$ Hand | RevealedDestination$ Library | RevealedLibraryPosition$ -1 | RevealRandomOrder$ True | SpellDescription$ Land
+ SVar:DigNonland:DB$ DigUntil | Valid$ Card.nonLand | ValidDescription$ nonland | FoundDestination$ Hand | RevealedDestination$ Library | RevealedLibraryPosition$ -1 | RevealRandomOrder$ True | SpellDescription$ Nonland
+ AI:RemoveDeck:All
+diff --git a/forge-gui/res/cardsfolder/d/deflecting_swat.txt b/forge-gui/res/cardsfolder/d/deflecting_swat.txt
+index 68de13b3..4e326582 100644
+--- a/forge-gui/res/cardsfolder/d/deflecting_swat.txt
++++ b/forge-gui/res/cardsfolder/d/deflecting_swat.txt
+@@ -2,5 +2,5 @@ Name:Deflecting Swat
+ ManaCost:2 R
+ Types:Instant
+ S:Mode$ AlternativeCost | ValidSA$ Spell | ValidCard$ Card.Self | ValidPlayer$ You | Cost$ 0 | EffectZone$ All | IsPresent$ Card.IsCommander+YouCtrl | Description$ If you control a commander, you may cast this spell without paying its mana cost.
+-A:SP$ ChangeTargets | TargetType$ Spell,Activated,Triggered | Optional$ True | ValidTgts$ Card,Emblem | TgtPrompt$ Select target spell or ability | SpellDescription$ You may choose new targets for target spell or ability.
++A:SP$ ChangeTargets | TargetType$ Spell,Activated,Triggered | Optional$ True | ValidTgts$ Card,Emblem | TgtPrompt$ Select target spell or ability | AILogic$ Redirect | SpellDescription$ You may choose new targets for target spell or ability.
+ Oracle:If you control a commander, you may cast this spell without paying its mana cost.\nYou may choose new targets for target spell or ability.
+diff --git a/forge-gui/res/cardsfolder/g/glen_elendras_answer.txt b/forge-gui/res/cardsfolder/g/glen_elendras_answer.txt
+index e37abc97..2e919dcf 100644
+--- a/forge-gui/res/cardsfolder/g/glen_elendras_answer.txt
++++ b/forge-gui/res/cardsfolder/g/glen_elendras_answer.txt
+@@ -2,7 +2,7 @@ Name:Glen Elendra's Answer
+ ManaCost:2 U U
+ Types:Instant
+ R:Event$ Counter | ValidCard$ Card.Self | ValidSA$ Spell | Layer$ CantHappen | Description$ This spell can't be countered.
+-A:SP$ Counter | Defined$ ValidStack Spell.OppCtrl,Activated.OppCtrl,Triggered.OppCtrl | RememberCounteredSA$ True | SubAbility$ DBToken | SpellDescription$ Counter all spells your opponents control and all abilities your opponents control. Create a 1/1 blue and black Faerie creature token with flying for each spell and ability countered this way.
++A:SP$ Counter | Defined$ ValidStack Spell.OppCtrl,Activated.OppCtrl,Triggered.OppCtrl | RememberCounteredSA$ True | AILogic$ CounterAllOpp | SubAbility$ DBToken | SpellDescription$ Counter all spells your opponents control and all abilities your opponents control. Create a 1/1 blue and black Faerie creature token with flying for each spell and ability countered this way.
+ SVar:DBToken:DB$ Token | TokenAmount$ X | TokenScript$ ub_1_1_faerie_flying | SubAbility$ DBCleanup
+ SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+ SVar:X:Count$RememberedSize
+diff --git a/forge-gui/res/cardsfolder/m/maelstrom_pulse.txt b/forge-gui/res/cardsfolder/m/maelstrom_pulse.txt
+index 70250879..fa2c3a63 100644
+--- a/forge-gui/res/cardsfolder/m/maelstrom_pulse.txt
++++ b/forge-gui/res/cardsfolder/m/maelstrom_pulse.txt
+@@ -1,6 +1,6 @@
+ Name:Maelstrom Pulse
+ ManaCost:1 B G
+ Types:Sorcery
+-A:SP$ TargetOnly | ValidTgts$ Permanent.nonLand | TgtPrompt$ Select target nonland permanent | SubAbility$ DestroyAll | SpellDescription$ Destroy target nonland permanent and all other permanents with the same name as that permanent.
+-SVar:DestroyAll:DB$ DestroyAll | ValidCards$ TargetedCard.Self,Permanent.NotDefinedTargeted+sharesNameWith Targeted
++A:SP$ Destroy | ValidTgts$ Permanent.nonLand | AITgts$ Permanent.OppCtrl | TgtPrompt$ Select target nonland permanent | SubAbility$ DestroyAll | SpellDescription$ Destroy target nonland permanent and all other permanents with the same name as that permanent.
++SVar:DestroyAll:DB$ DestroyAll | ValidCards$ Permanent.NotDefinedTargeted+sharesNameWith Targeted
+ Oracle:Destroy target nonland permanent and all other permanents with the same name as that permanent.
+diff --git a/forge-gui/res/cardsfolder/m/moonlit_meditation.txt b/forge-gui/res/cardsfolder/m/moonlit_meditation.txt
+index 6aceb764..56b59a80 100644
+--- a/forge-gui/res/cardsfolder/m/moonlit_meditation.txt
++++ b/forge-gui/res/cardsfolder/m/moonlit_meditation.txt
+@@ -2,6 +2,7 @@ Name:Moonlit Meditation
+ ManaCost:2 U
+ Types:Enchantment Aura
+ K:Enchant:Creature.YouCtrl,Artifact.YouCtrl:artifact or creature you control
 +SVar:AttachAIPick:SplinterTwin
- DeckHas:Ability$Token
- Oracle:At the beginning of combat on your turn, create a token that's a copy of equipped creature, except the token isn't legendary if equipped creature is legendary. That token gains haste.\nEquip {5}
+ DeckHints:Type$Creature|Artifact
+ R:Event$ CreateToken | ActiveZones$ Battlefield | CheckSVar$ X | SVarCompare$ EQ0 | ValidPlayer$ You | Optional$ True | Layer$ Copy | ReplaceWith$ DBCopy | Description$ The first time you would create one or more tokens each turn, you may instead create that many tokens that are copies of enchanted permanent.
+ SVar:DBCopy:DB$ ReplaceToken | Type$ ReplaceToken | ValidChoices$ Card.EnchantedBy | TokenScript$ Chosen
