@@ -4,104 +4,104 @@ Swapped card forced into opening hand (band 0). Same opponents for every list.
 
 | List | Card | Games | Wins | Win rate | Reused |
 |---|---|---|---|---|---|
-| Ironman | Audit of Ironman | 3451 | 207.25 | 6.0% | 0 |
+| Ironman | Audit of Ironman | 8133 | 463.83333333333337 | 5.7% | 0 |
 
 Gaps (95% interval):
 
 
-Deck audit: 3,451 games, 6.0% wins. Each card's change in win rate when it was seen at any point in the game (kept opening hand, drawn, tutored, cast or put into play), vs games where it never was (weakest first):
+Deck audit: 8,133 games, 5.7% wins. Each card's change in win rate when it was seen at any point in the game (kept opening hand, drawn, tutored, cast or put into play), vs games where it never was (weakest first):
 
 | Card | Games seen | Win rate seen | Change | ± |
 |---|---|---|---|---|
-| Cascade Bluffs | 730 | 8.5% | +3.2 | 2.2 |
-| Steam Vents | 2511 | 6.9% | +3.3 | 1.6 |
-| Idol of Oblivion | 634 | 8.9% | +3.5 | 2.4 |
-| Fiery Islet | 713 | 8.9% | +3.6 | 2.2 |
-| Polluted Delta | 717 | 9.2% | +4.0 | 2.3 |
-| An Offer You Can't Refuse | 621 | 9.3% | +4.1 | 2.4 |
-| Arid Mesa | 685 | 9.3% | +4.2 | 2.3 |
-| Temple of Epiphany | 691 | 9.4% | +4.2 | 2.3 |
-| Invert Polarity | 633 | 9.5% | +4.2 | 2.4 |
-| Liquimetal Torque | 616 | 9.6% | +4.4 | 2.5 |
-| Spirebluff Canal | 698 | 9.6% | +4.5 | 2.3 |
-| Uthros, Titanic Godcore | 709 | 9.6% | +4.5 | 2.3 |
-| Counterspell | 712 | 9.7% | +4.6 | 2.3 |
-| Secluded Starforge | 731 | 9.7% | +4.7 | 2.3 |
-| Command Tower | 699 | 9.9% | +4.8 | 2.4 |
-| Three Steps Ahead | 611 | 10.0% | +4.9 | 2.5 |
-| Saheeli, the Sun's Brilliance | 585 | 10.1% | +4.9 | 2.6 |
-| Mistrise Village | 726 | 9.9% | +5.0 | 2.3 |
-| Exotic Orchard | 715 | 9.9% | +5.0 | 2.3 |
-| Tolaria West | 749 | 9.9% | +5.0 | 2.3 |
-| Disruptor Flute | 623 | 10.1% | +5.0 | 2.5 |
-| Pact of Negation | 675 | 10.1% | +5.1 | 2.4 |
-| Bloodstained Mire | 737 | 10.0% | +5.1 | 2.3 |
-| Rescue, Pepper Potts | 581 | 10.3% | +5.2 | 2.6 |
-| Wooded Foothills | 698 | 10.2% | +5.2 | 2.4 |
-| Molten Duplication | 611 | 10.4% | +5.3 | 2.5 |
-| Esoteric Duplicator | 694 | 10.2% | +5.3 | 2.4 |
-| Urza's Saga | 521 | 10.6% | +5.4 | 2.8 |
-| Power Depot | 690 | 10.3% | +5.4 | 2.4 |
-| Seat of the Synod | 721 | 10.3% | +5.4 | 2.4 |
-| Academy Manufactor | 615 | 10.6% | +5.5 | 2.6 |
-| Island | 3011 | 6.7% | +5.6 | 1.3 |
-| Izzet Signet | 611 | 10.6% | +5.6 | 2.6 |
-| The Reaver Cleaver | 629 | 10.7% | +5.7 | 2.5 |
-| Futurist Forge | 639 | 10.6% | +5.7 | 2.5 |
-| S.H.I.E.L.D. Helicarrier | 647 | 10.7% | +5.7 | 2.5 |
-| Iron Lad, Diverging Destiny | 616 | 10.7% | +5.7 | 2.6 |
-| Talisman of Creativity | 625 | 10.7% | +5.8 | 2.5 |
-| Sulfur Falls | 693 | 10.7% | +5.8 | 2.4 |
-| Lightning Greaves | 612 | 10.9% | +6.0 | 2.6 |
-| Archway of Innovation | 648 | 11.0% | +6.1 | 2.5 |
-| Thought Vessel | 614 | 11.1% | +6.2 | 2.6 |
-| Abrade | 600 | 11.2% | +6.2 | 2.6 |
-| Stormcarved Coast | 712 | 11.0% | +6.3 | 2.4 |
-| Mountain | 2403 | 7.9% | +6.3 | 1.3 |
-| Scalding Tarn | 687 | 11.1% | +6.3 | 2.5 |
-| Weapons Manufacturing | 646 | 11.1% | +6.3 | 2.5 |
-| Arcbound Ravager | 583 | 11.3% | +6.4 | 2.7 |
-| Misty Rainforest | 713 | 11.1% | +6.4 | 2.4 |
-| Ring of the Lucii | 649 | 11.2% | +6.5 | 2.6 |
-| Force of Negation | 637 | 11.3% | +6.5 | 2.6 |
-| Mjölnir, Hammer of Thor | 686 | 11.2% | +6.5 | 2.5 |
-| Shuri, Wakandan Inventor | 569 | 11.5% | +6.5 | 2.7 |
-| Fellwar Stone | 586 | 11.4% | +6.5 | 2.7 |
-| Arcane Signet | 595 | 11.6% | +6.8 | 2.7 |
-| Pongify | 637 | 11.6% | +6.9 | 2.6 |
-| Solemn Simulacrum | 651 | 11.8% | +7.2 | 2.6 |
-| Blasphemous Act | 574 | 12.0% | +7.2 | 2.8 |
-| Cryogen Relic | 641 | 11.9% | +7.2 | 2.6 |
-| Rise and Shine | 617 | 12.0% | +7.3 | 2.7 |
-| Chimil, the Inner Sun | 631 | 12.2% | +7.6 | 2.7 |
-| Scour for Scrap | 622 | 12.2% | +7.6 | 2.7 |
-| Iron Man, Bleeding Edge | 651 | 12.3% | +7.7 | 2.6 |
-| Junk Diver | 651 | 12.3% | +7.7 | 2.6 |
-| Moonlit Meditation | 616 | 12.4% | +7.8 | 2.7 |
-| Sai, Master Thopterist | 636 | 12.4% | +7.9 | 2.7 |
-| Shivan Reef | 690 | 12.3% | +7.9 | 2.6 |
-| Rhystic Study | 624 | 12.5% | +7.9 | 2.7 |
-| Iron Man Armor | 609 | 12.6% | +8.1 | 2.8 |
-| The Ten Rings | 567 | 12.9% | +8.2 | 2.9 |
-| Iron Lad, Young Avenger | 658 | 12.8% | +8.3 | 2.7 |
-| Pinnacle Emissary | 631 | 13.2% | +8.8 | 2.7 |
-| Roaming Throne | 661 | 13.2% | +8.8 | 2.7 |
-| Armor Wars | 633 | 13.4% | +9.1 | 2.8 |
-| Nettlecyst | 624 | 13.5% | +9.1 | 2.8 |
-| Tony Stark | 578 | 13.7% | +9.2 | 2.9 |
-| Cosmic Cube | 597 | 14.1% | +9.8 | 2.9 |
-| Mox Amber | 660 | 13.9% | +9.8 | 2.7 |
-| Kappa Cannoneer | 585 | 14.2% | +9.8 | 2.9 |
-| Cyberdrive Awakener | 692 | 14.0% | +10.0 | 2.7 |
-| Soul-Guide Lantern | 1693 | 11.1% | +10.0 | 1.6 |
-| Skullclamp | 1625 | 11.5% | +10.3 | 1.6 |
-| Iron Suitcase | 1605 | 11.5% | +10.3 | 1.6 |
-| Sensei's Divining Top | 1634 | 11.6% | +10.7 | 1.6 |
-| Krang, Utrom Warlord | 696 | 14.8% | +11.0 | 2.7 |
-| Lost Jitte | 1614 | 11.9% | +11.1 | 1.6 |
-| Sol Ring | 1585 | 12.0% | +11.1 | 1.7 |
-| Arc Reactor | 636 | 15.3% | +11.3 | 2.9 |
-| Iron Man, Master of Machines | 621 | 15.9% | +12.1 | 3.0 |
-| The Invincible Iron Man | 211 | 19.9% | +14.8 | 5.4 |
+| Secluded Starforge | 1637 | 8.0% | +2.9 | 1.4 |
+| Steam Vents | 5920 | 6.6% | +3.2 | 1.0 |
+| Fiery Islet | 1711 | 8.3% | +3.2 | 1.4 |
+| Uthros, Titanic Godcore | 1730 | 8.6% | +3.7 | 1.4 |
+| Arid Mesa | 1669 | 8.7% | +3.8 | 1.4 |
+| Cascade Bluffs | 1747 | 8.8% | +3.9 | 1.4 |
+| Counterspell | 1622 | 9.0% | +4.1 | 1.5 |
+| Spirebluff Canal | 1665 | 9.1% | +4.3 | 1.5 |
+| Tolaria West | 1753 | 9.1% | +4.4 | 1.4 |
+| Esoteric Duplicator | 1649 | 9.2% | +4.4 | 1.5 |
+| Misty Rainforest | 1694 | 9.3% | +4.5 | 1.5 |
+| Power Depot | 1707 | 9.3% | +4.6 | 1.5 |
+| Exotic Orchard | 1690 | 9.4% | +4.6 | 1.5 |
+| Idol of Oblivion | 1520 | 9.5% | +4.7 | 1.6 |
+| Bloodstained Mire | 1741 | 9.4% | +4.7 | 1.5 |
+| Polluted Delta | 1700 | 9.5% | +4.8 | 1.5 |
+| Liquimetal Torque | 1504 | 9.7% | +4.9 | 1.6 |
+| Invert Polarity | 1470 | 9.8% | +4.9 | 1.6 |
+| Scalding Tarn | 1671 | 9.6% | +5.0 | 1.5 |
+| Molten Duplication | 1419 | 9.9% | +5.1 | 1.6 |
+| Island | 7133 | 6.3% | +5.1 | 0.9 |
+| Shivan Reef | 1701 | 9.8% | +5.1 | 1.5 |
+| Archway of Innovation | 1627 | 9.8% | +5.2 | 1.5 |
+| Urza's Saga | 1345 | 10.0% | +5.2 | 1.7 |
+| Talisman of Creativity | 1468 | 10.0% | +5.3 | 1.6 |
+| Mistrise Village | 1681 | 9.9% | +5.3 | 1.5 |
+| Pact of Negation | 1630 | 9.9% | +5.3 | 1.5 |
+| Temple of Epiphany | 1651 | 9.9% | +5.3 | 1.5 |
+| An Offer You Can't Refuse | 1570 | 10.0% | +5.3 | 1.6 |
+| Wooded Foothills | 1672 | 9.9% | +5.3 | 1.5 |
+| Disruptor Flute | 1476 | 10.1% | +5.4 | 1.6 |
+| Arcbound Ravager | 1420 | 10.2% | +5.4 | 1.6 |
+| Seat of the Synod | 1657 | 10.0% | +5.4 | 1.5 |
+| Three Steps Ahead | 1445 | 10.2% | +5.5 | 1.6 |
+| Futurist Forge | 1533 | 10.2% | +5.5 | 1.6 |
+| Command Tower | 1668 | 10.1% | +5.6 | 1.5 |
+| Weapons Manufacturing | 1474 | 10.3% | +5.6 | 1.6 |
+| Thought Vessel | 1474 | 10.3% | +5.7 | 1.6 |
+| Academy Manufactor | 1431 | 10.4% | +5.7 | 1.7 |
+| Mountain | 5680 | 7.4% | +5.7 | 0.8 |
+| Sulfur Falls | 1658 | 10.3% | +5.8 | 1.6 |
+| Izzet Signet | 1485 | 10.5% | +5.8 | 1.6 |
+| Fellwar Stone | 1420 | 10.5% | +5.8 | 1.7 |
+| S.H.I.E.L.D. Helicarrier | 1526 | 10.5% | +5.9 | 1.6 |
+| Rescue, Pepper Potts | 1511 | 10.5% | +5.9 | 1.6 |
+| The Reaver Cleaver | 1463 | 10.6% | +6.0 | 1.7 |
+| Iron Man Armor | 1487 | 10.6% | +6.0 | 1.6 |
+| Iron Lad, Diverging Destiny | 1473 | 10.7% | +6.0 | 1.6 |
+| Force of Negation | 1545 | 10.6% | +6.1 | 1.6 |
+| Abrade | 1478 | 10.7% | +6.1 | 1.6 |
+| Stormcarved Coast | 1705 | 10.5% | +6.1 | 1.5 |
+| Moonlit Meditation | 1438 | 10.7% | +6.1 | 1.7 |
+| Arcane Signet | 1443 | 10.8% | +6.2 | 1.7 |
+| Lightning Greaves | 1429 | 10.8% | +6.2 | 1.7 |
+| Mjölnir, Hammer of Thor | 1622 | 10.7% | +6.2 | 1.6 |
+| Rise and Shine | 1446 | 10.8% | +6.2 | 1.7 |
+| Pongify | 1505 | 11.0% | +6.5 | 1.7 |
+| Saheeli, the Sun's Brilliance | 1432 | 11.0% | +6.5 | 1.7 |
+| Cryogen Relic | 1486 | 11.1% | +6.5 | 1.7 |
+| Scour for Scrap | 1442 | 11.2% | +6.7 | 1.7 |
+| Ring of the Lucii | 1488 | 11.2% | +6.8 | 1.7 |
+| The Ten Rings | 1338 | 11.7% | +7.2 | 1.8 |
+| Junk Diver | 1536 | 11.6% | +7.3 | 1.7 |
+| Solemn Simulacrum | 1558 | 11.6% | +7.3 | 1.7 |
+| Chimil, the Inner Sun | 1468 | 11.7% | +7.3 | 1.7 |
+| Armor Wars | 1496 | 11.7% | +7.4 | 1.7 |
+| Rhystic Study | 1430 | 11.8% | +7.4 | 1.7 |
+| Shuri, Wakandan Inventor | 1424 | 11.9% | +7.5 | 1.8 |
+| Iron Man, Bleeding Edge | 1503 | 12.1% | +7.8 | 1.7 |
+| Blasphemous Act | 1332 | 12.3% | +7.9 | 1.8 |
+| Iron Lad, Young Avenger | 1534 | 12.1% | +7.9 | 1.7 |
+| Arc Reactor | 1451 | 12.4% | +8.2 | 1.8 |
+| Cyberdrive Awakener | 1597 | 12.3% | +8.2 | 1.7 |
+| Pinnacle Emissary | 1484 | 12.5% | +8.3 | 1.8 |
+| Roaming Throne | 1546 | 12.4% | +8.3 | 1.7 |
+| Tony Stark | 1470 | 12.8% | +8.7 | 1.8 |
+| Mox Amber | 1551 | 13.1% | +9.1 | 1.7 |
+| Soul-Guide Lantern | 3985 | 10.5% | +9.3 | 1.0 |
+| Kappa Cannoneer | 1428 | 13.4% | +9.4 | 1.8 |
+| Lost Jitte | 3888 | 10.6% | +9.4 | 1.0 |
+| Nettlecyst | 1486 | 13.5% | +9.5 | 1.8 |
+| Sai, Master Thopterist | 1507 | 13.6% | +9.6 | 1.8 |
+| Iron Suitcase | 3888 | 10.7% | +9.7 | 1.0 |
+| Sensei's Divining Top | 3917 | 10.7% | +9.7 | 1.0 |
+| Skullclamp | 3886 | 10.8% | +9.7 | 1.0 |
+| Cosmic Cube | 1410 | 14.1% | +10.1 | 1.9 |
+| Krang, Utrom Warlord | 1673 | 13.9% | +10.3 | 1.7 |
+| Sol Ring | 3723 | 11.3% | +10.3 | 1.1 |
+| Iron Man, Master of Machines | 1512 | 14.4% | +10.6 | 1.8 |
+| The Invincible Iron Man | 549 | 20.3% | +15.6 | 3.4 |
 
-<!-- data {"name": "ranking_of_ironman_6", "title": "Ranking of Ironman", "mode": "audit", "run_id": "46859659267", "finished": "2026-12-02T10:17:49Z", "arms": [{"deck": "Ironman", "card": "@audit", "games": 3451, "wins": 207.25, "run_games": 3451, "run_stalls": 1, "run_clean_wins": 207, "reused": 0, "mc": "on", "label": "Audit of Ironman"}], "batching": {"runners": 18, "claimed": 18, "retries": 0, "unclaimed": 0}, "compare": [], "opponents": ["Edgar", "UrDragon", "Prossh", "Meren", "Talrand_B3", "Krenko_B3", "RafiqoftheMany_B3", "TuvasatheSunlit_B3", "Tatyova_B3", "Kykar_B3"], "cutoffs": {"n": 1, "alive": {"4": 1}, "me_alive": 1, "median_life": 23, "opp": {"Prossh": [1057, 0], "Kykar_B3": [1017, 0], "Krenko_B3": [1062, 1], "Tatyova_B3": [991, 0], "Meren": [1047, 1], "Talrand_B3": [988, 1], "RafiqoftheMany_B3": [1076, 0], "TuvasatheSunlit_B3": [1042, 0], "UrDragon": [1022, 0], "Edgar": [1051, 0]}, "why": {"other": 1}, "opp_why": {"Talrand_B3": {"other": 1}, "Krenko_B3": {"other": 1}, "Meren": {"other": 1}}, "game_seconds": {"50": 37, "75": 60, "90": 92, "95": 119, "98": 152, "99": 172}}, "par_tally": {"games": 3451, "seats": 10353, "won": [96, 249, 458, 596, 688, 745, 771, 784, 787, 788], "opponents": ["Edgar", "Krenko_B3", "Kykar_B3", "Meren", "Prossh", "RafiqoftheMany_B3", "Talrand_B3", "Tatyova_B3", "TuvasatheSunlit_B3", "UrDragon"], "round_cap": 0, "decks": ["Ironman"], "mode": "audit", "game_timeout": 900}, "speed": 1.261, "audit": {"deck": "Ironman", "cards": [{"card": "Cascade Bluffs", "seen": 730, "wins": 62, "diff": 3.16, "ci": 2.19}, {"card": "Steam Vents", "seen": 2511, "wins": 173.25, "diff": 3.28, "ci": 1.55}, {"card": "Idol of Oblivion", "seen": 634, "wins": 56.25, "diff": 3.51, "ci": 2.36}, {"card": "Fiery Islet", "seen": 713, "wins": 63.25, "diff": 3.61, "ci": 2.25}, {"card": "Polluted Delta", "seen": 717, "wins": 66, "diff": 4.04, "ci": 2.27}, {"card": "An Offer You Can't Refuse", "seen": 621, "wins": 58, "diff": 4.07, "ci": 2.43}, {"card": "Arid Mesa", "seen": 685, "wins": 64, "diff": 4.16, "ci": 2.33}, {"card": "Temple of Epiphany", "seen": 691, "wins": 65, "diff": 4.25, "ci": 2.33}, {"card": "Invert Polarity", "seen": 633, "wins": 60, "diff": 4.25, "ci": 2.43}, {"card": "Liquimetal Torque", "seen": 616, "wins": 59.25, "diff": 4.4, "ci": 2.47}, {"card": "Spirebluff Canal", "seen": 698, "wins": 67, "diff": 4.5, "ci": 2.33}, {"card": "Uthros, Titanic Godcore", "seen": 709, "wins": 68, "diff": 4.51, "ci": 2.32}, {"card": "Counterspell", "seen": 712, "wins": 69, "diff": 4.64, "ci": 2.32}, {"card": "Secluded Starforge", "seen": 731, "wins": 71, "diff": 4.7, "ci": 2.3}, {"card": "Command Tower", "seen": 699, "wins": 69, "diff": 4.85, "ci": 2.36}, {"card": "Three Steps Ahead", "seen": 611, "wins": 61.25, "diff": 4.88, "ci": 2.52}, {"card": "Saheeli, the Sun's Brilliance", "seen": 585, "wins": 59, "diff": 4.91, "ci": 2.57}, {"card": "Mistrise Village", "seen": 726, "wins": 72, "diff": 4.95, "ci": 2.32}, {"card": "Exotic Orchard", "seen": 715, "wins": 71, "diff": 4.95, "ci": 2.34}, {"card": "Tolaria West", "seen": 749, "wins": 74.25, "diff": 4.99, "ci": 2.29}, {"card": "Disruptor Flute", "seen": 623, "wins": 63, "diff": 5.01, "ci": 2.5}, {"card": "Pact of Negation", "seen": 675, "wins": 68, "diff": 5.06, "ci": 2.41}, {"card": "Bloodstained Mire", "seen": 737, "wins": 74, "diff": 5.13, "ci": 2.32}, {"card": "Rescue, Pepper Potts", "seen": 581, "wins": 60, "diff": 5.2, "ci": 2.6}, {"card": "Wooded Foothills", "seen": 698, "wins": 71, "diff": 5.22, "ci": 2.38}, {"card": "Molten Duplication", "seen": 611, "wins": 63.25, "diff": 5.28, "ci": 2.55}, {"card": "Esoteric Duplicator", "seen": 694, "wins": 71, "diff": 5.29, "ci": 2.4}, {"card": "Urza's Saga", "seen": 521, "wins": 55, "diff": 5.36, "ci": 2.76}, {"card": "Power Depot", "seen": 690, "wins": 71, "diff": 5.36, "ci": 2.41}, {"card": "Seat of the Synod", "seen": 721, "wins": 74, "diff": 5.38, "ci": 2.36}, {"card": "Academy Manufactor", "seen": 615, "wins": 65, "diff": 5.55, "ci": 2.56}, {"card": "Island", "seen": 3011, "wins": 202.25, "diff": 5.58, "ci": 1.33}, {"card": "Izzet Signet", "seen": 611, "wins": 65, "diff": 5.63, "ci": 2.57}, {"card": "The Reaver Cleaver", "seen": 629, "wins": 67, "diff": 5.68, "ci": 2.54}, {"card": "Futurist Forge", "seen": 639, "wins": 68, "diff": 5.69, "ci": 2.52}, {"card": "S.H.I.E.L.D. Helicarrier", "seen": 647, "wins": 69, "diff": 5.73, "ci": 2.51}, {"card": "Iron Lad, Diverging Destiny", "seen": 616, "wins": 66, "diff": 5.73, "ci": 2.57}, {"card": "Talisman of Creativity", "seen": 625, "wins": 67, "diff": 5.76, "ci": 2.55}, {"card": "Sulfur Falls", "seen": 693, "wins": 74, "diff": 5.85, "ci": 2.43}, {"card": "Lightning Greaves", "seen": 612, "wins": 67, "diff": 6.01, "ci": 2.6}, {"card": "Archway of Innovation", "seen": 648, "wins": 71, "diff": 6.1, "ci": 2.53}, {"card": "Thought Vessel", "seen": 614, "wins": 68, "diff": 6.17, "ci": 2.61}, {"card": "Abrade", "seen": 600, "wins": 67, "diff": 6.25, "ci": 2.64}, {"card": "Stormcarved Coast", "seen": 712, "wins": 78.25, "diff": 6.28, "ci": 2.43}, {"card": "Mountain", "seen": 2403, "wins": 190.25, "diff": 6.3, "ci": 1.32}, {"card": "Scalding Tarn", "seen": 687, "wins": 76, "diff": 6.31, "ci": 2.48}, {"card": "Weapons Manufacturing", "seen": 646, "wins": 72, "diff": 6.32, "ci": 2.55}, {"card": "Arcbound Ravager", "seen": 583, "wins": 66, "diff": 6.4, "ci": 2.69}, {"card": "Misty Rainforest", "seen": 713, "wins": 79, "diff": 6.4, "ci": 2.44}, {"card": "Ring of the Lucii", "seen": 649, "wins": 73, "diff": 6.46, "ci": 2.56}, {"card": "Force of Negation", "seen": 637, "wins": 72, "diff": 6.5, "ci": 2.58}, {"card": "Mj\u00f6lnir, Hammer of Thor", "seen": 686, "wins": 77, "diff": 6.51, "ci": 2.49}, {"card": "Shuri, Wakandan Inventor", "seen": 569, "wins": 65.25, "diff": 6.54, "ci": 2.73}, {"card": "Fellwar Stone", "seen": 586, "wins": 67, "diff": 6.54, "ci": 2.69}, {"card": "Arcane Signet", "seen": 595, "wins": 69, "diff": 6.76, "ci": 2.69}, {"card": "Pongify", "seen": 637, "wins": 74, "diff": 6.88, "ci": 2.61}, {"card": "Solemn Simulacrum", "seen": 651, "wins": 77, "diff": 7.18, "ci": 2.6}, {"card": "Blasphemous Act", "seen": 574, "wins": 69, "diff": 7.22, "ci": 2.77}, {"card": "Cryogen Relic", "seen": 641, "wins": 76.25, "diff": 7.23, "ci": 2.62}, {"card": "Rise and Shine", "seen": 617, "wins": 74, "diff": 7.29, "ci": 2.68}, {"card": "Chimil, the Inner Sun", "seen": 631, "wins": 77, "diff": 7.58, "ci": 2.67}, {"card": "Scour for Scrap", "seen": 622, "wins": 76, "diff": 7.58, "ci": 2.69}, {"card": "Iron Man, Bleeding Edge", "seen": 651, "wins": 80, "diff": 7.74, "ci": 2.64}, {"card": "Junk Diver", "seen": 651, "wins": 80, "diff": 7.74, "ci": 2.64}, {"card": "Moonlit Meditation", "seen": 616, "wins": 76.25, "diff": 7.76, "ci": 2.71}, {"card": "Sai, Master Thopterist", "seen": 636, "wins": 79, "diff": 7.87, "ci": 2.68}, {"card": "Shivan Reef", "seen": 690, "wins": 85, "diff": 7.89, "ci": 2.57}, {"card": "Rhystic Study", "seen": 624, "wins": 78, "diff": 7.93, "ci": 2.71}, {"card": "Iron Man Armor", "seen": 609, "wins": 77, "diff": 8.06, "ci": 2.75}, {"card": "The Ten Rings", "seen": 567, "wins": 73, "diff": 8.22, "ci": 2.86}, {"card": "Iron Lad, Young Avenger", "seen": 658, "wins": 84, "diff": 8.35, "ci": 2.66}, {"card": "Pinnacle Emissary", "seen": 631, "wins": 83, "diff": 8.75, "ci": 2.74}, {"card": "Roaming Throne", "seen": 661, "wins": 87, "diff": 8.85, "ci": 2.69}, {"card": "Armor Wars", "seen": 633, "wins": 85, "diff": 9.09, "ci": 2.76}, {"card": "Nettlecyst", "seen": 624, "wins": 84, "diff": 9.1, "ci": 2.78}, {"card": "Tony Stark", "seen": 578, "wins": 79, "diff": 9.2, "ci": 2.9}, {"card": "Cosmic Cube", "seen": 597, "wins": 84, "diff": 9.75, "ci": 2.89}, {"card": "Mox Amber", "seen": 660, "wins": 92, "diff": 9.81, "ci": 2.74}, {"card": "Kappa Cannoneer", "seen": 585, "wins": 83, "diff": 9.85, "ci": 2.92}, {"card": "Cyberdrive Awakener", "seen": 692, "wins": 97, "diff": 10.02, "ci": 2.69}, {"card": "Soul-Guide Lantern", "seen": 1693, "wins": 188.25, "diff": 10.04, "ci": 1.57}, {"card": "Skullclamp", "seen": 1625, "wins": 186.25, "diff": 10.31, "ci": 1.62}, {"card": "Iron Suitcase", "seen": 1605, "wins": 185.25, "diff": 10.35, "ci": 1.64}, {"card": "Sensei's Divining Top", "seen": 1634, "wins": 190.25, "diff": 10.71, "ci": 1.62}, {"card": "Krang, Utrom Warlord", "seen": 696, "wins": 103, "diff": 11.01, "ci": 2.73}, {"card": "Lost Jitte", "seen": 1614, "wins": 192.25, "diff": 11.09, "ci": 1.63}, {"card": "Sol Ring", "seen": 1585, "wins": 190.25, "diff": 11.09, "ci": 1.66}, {"card": "Arc Reactor", "seen": 636, "wins": 97, "diff": 11.34, "ci": 2.88}, {"card": "Iron Man, Master of Machines", "seen": 621, "wins": 99, "diff": 12.12, "ci": 2.96}, {"card": "The Invincible Iron Man", "seen": 211, "wins": 42, "diff": 14.8, "ci": 5.44}], "chunk": null, "partial": false, "lands": {"curve": [["0-3", 885, 34], [4, 1148, 73], [5, 961, 67], ["6-8", 457, 33.25]], "value": 0.93, "ci": 0.75, "mean": 4.25, "games": 3451}, "pace": {"rounds": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "won": [0.0, 0.29, 1.27, 3.25, 4.72, 5.39, 5.65, 5.85, 5.94, 5.94], "games": 3451, "stalls": 0.0}, "median_ci": 2.55, "scoring": "any"}} -->
+<!-- data {"name": "ranking_of_ironman_6", "title": "Ranking of Ironman", "mode": "audit", "run_id": "46861303280", "finished": "2026-12-02T10:27:28Z", "arms": [{"deck": "Ironman", "card": "@audit", "games": 8133, "wins": 463.83333333333337, "run_games": 8133, "run_stalls": 3, "run_clean_wins": 463, "reused": 0, "mc": "on", "label": "Audit of Ironman"}], "batching": {"runners": 96, "claimed": 137, "retries": 0, "unclaimed": 0}, "compare": [], "opponents": ["Edgar", "UrDragon", "Prossh", "Meren", "Talrand_B3", "Krenko_B3", "RafiqoftheMany_B3", "TuvasatheSunlit_B3", "Tatyova_B3", "Kykar_B3"], "cutoffs": {"n": 3, "alive": {"3": 1, "4": 2}, "me_alive": 3, "median_life": 23, "opp": {"Prossh": [2466, 0], "Kykar_B3": [2432, 2], "Krenko_B3": [2454, 2], "Tatyova_B3": [2383, 2], "Meren": [2458, 1], "Talrand_B3": [2360, 2], "RafiqoftheMany_B3": [2491, 0], "TuvasatheSunlit_B3": [2478, 0], "UrDragon": [2444, 0], "Edgar": [2433, 0]}, "why": {"other": 3}, "opp_why": {"Kykar_B3": {"other": 2}, "Krenko_B3": {"other": 2}, "Tatyova_B3": {"other": 2}, "Talrand_B3": {"other": 2}, "Meren": {"other": 1}}, "game_seconds": {"50": 31, "75": 50, "90": 77, "95": 104, "98": 143, "99": 177}}, "par_tally": {"games": 8133, "seats": 24399, "won": [231, 584, 1071, 1445, 1690, 1825, 1889, 1922, 1932, 1937], "opponents": ["Edgar", "Krenko_B3", "Kykar_B3", "Meren", "Prossh", "RafiqoftheMany_B3", "Talrand_B3", "Tatyova_B3", "TuvasatheSunlit_B3", "UrDragon"], "round_cap": 0, "decks": ["Ironman"], "mode": "audit", "game_timeout": 900}, "speed": 1.427, "audit": {"deck": "Ironman", "cards": [{"card": "Secluded Starforge", "seen": 1637, "wins": 131, "diff": 2.88, "ci": 1.42}, {"card": "Steam Vents", "seen": 5920, "wins": 388.5, "diff": 3.16, "ci": 0.98}, {"card": "Fiery Islet", "seen": 1711, "wins": 141.5, "diff": 3.25, "ci": 1.41}, {"card": "Uthros, Titanic Godcore", "seen": 1730, "wins": 149.25, "diff": 3.71, "ci": 1.43}, {"card": "Arid Mesa", "seen": 1669, "wins": 146, "diff": 3.83, "ci": 1.45}, {"card": "Cascade Bluffs", "seen": 1747, "wins": 153.25, "diff": 3.91, "ci": 1.43}, {"card": "Counterspell", "seen": 1622, "wins": 145.33333333333331, "diff": 4.07, "ci": 1.49}, {"card": "Spirebluff Canal", "seen": 1665, "wins": 152, "diff": 4.31, "ci": 1.48}, {"card": "Tolaria West", "seen": 1753, "wins": 160.25, "diff": 4.38, "ci": 1.45}, {"card": "Esoteric Duplicator", "seen": 1649, "wins": 152.25, "diff": 4.43, "ci": 1.49}, {"card": "Misty Rainforest", "seen": 1694, "wins": 157, "diff": 4.5, "ci": 1.48}, {"card": "Power Depot", "seen": 1707, "wins": 159, "diff": 4.57, "ci": 1.47}, {"card": "Exotic Orchard", "seen": 1690, "wins": 158.33333333333331, "diff": 4.63, "ci": 1.48}, {"card": "Idol of Oblivion", "seen": 1520, "wins": 144.25, "diff": 4.66, "ci": 1.56}, {"card": "Bloodstained Mire", "seen": 1741, "wins": 163.25, "diff": 4.67, "ci": 1.46}, {"card": "Polluted Delta", "seen": 1700, "wins": 162, "diff": 4.84, "ci": 1.49}, {"card": "Liquimetal Torque", "seen": 1504, "wins": 146.25, "diff": 4.93, "ci": 1.58}, {"card": "Invert Polarity", "seen": 1470, "wins": 143.33333333333334, "diff": 4.94, "ci": 1.6}, {"card": "Scalding Tarn", "seen": 1671, "wins": 161.25, "diff": 4.97, "ci": 1.51}, {"card": "Molten Duplication", "seen": 1419, "wins": 140.5, "diff": 5.09, "ci": 1.64}, {"card": "Island", "seen": 7133, "wins": 451.83333333333337, "diff": 5.13, "ci": 0.88}, {"card": "Shivan Reef", "seen": 1701, "wins": 166, "diff": 5.13, "ci": 1.5}, {"card": "Archway of Innovation", "seen": 1627, "wins": 160.25, "diff": 5.18, "ci": 1.54}, {"card": "Urza's Saga", "seen": 1345, "wins": 135, "diff": 5.19, "ci": 1.69}, {"card": "Talisman of Creativity", "seen": 1468, "wins": 147, "diff": 5.26, "ci": 1.62}, {"card": "Mistrise Village", "seen": 1681, "wins": 166, "diff": 5.26, "ci": 1.52}, {"card": "Pact of Negation", "seen": 1630, "wins": 162, "diff": 5.3, "ci": 1.54}, {"card": "Temple of Epiphany", "seen": 1651, "wins": 164.25, "diff": 5.33, "ci": 1.53}, {"card": "An Offer You Can't Refuse", "seen": 1570, "wins": 157.25, "diff": 5.34, "ci": 1.57}, {"card": "Wooded Foothills", "seen": 1672, "wins": 166.25, "diff": 5.34, "ci": 1.52}, {"card": "Disruptor Flute", "seen": 1476, "wins": 149.25, "diff": 5.39, "ci": 1.62}, {"card": "Arcbound Ravager", "seen": 1420, "wins": 144.25, "diff": 5.4, "ci": 1.65}, {"card": "Seat of the Synod", "seen": 1657, "wins": 166, "diff": 5.42, "ci": 1.53}, {"card": "Three Steps Ahead", "seen": 1445, "wins": 147.5, "diff": 5.48, "ci": 1.64}, {"card": "Futurist Forge", "seen": 1533, "wins": 156, "diff": 5.51, "ci": 1.6}, {"card": "Command Tower", "seen": 1668, "wins": 169.25, "diff": 5.59, "ci": 1.54}, {"card": "Weapons Manufacturing", "seen": 1474, "wins": 151.58333333333331, "diff": 5.59, "ci": 1.63}, {"card": "Thought Vessel", "seen": 1474, "wins": 152.25, "diff": 5.65, "ci": 1.63}, {"card": "Academy Manufactor", "seen": 1431, "wins": 148.25, "diff": 5.65, "ci": 1.66}, {"card": "Mountain", "seen": 5680, "wins": 421.83333333333337, "diff": 5.71, "ci": 0.85}, {"card": "Sulfur Falls", "seen": 1658, "wins": 170.58333333333331, "diff": 5.76, "ci": 1.55}, {"card": "Izzet Signet", "seen": 1485, "wins": 155.25, "diff": 5.81, "ci": 1.64}, {"card": "Fellwar Stone", "seen": 1420, "wins": 149.33333333333331, "diff": 5.83, "ci": 1.67}, {"card": "S.H.I.E.L.D. Helicarrier", "seen": 1526, "wins": 160.25, "diff": 5.91, "ci": 1.62}, {"card": "Rescue, Pepper Potts", "seen": 1511, "wins": 159, "diff": 5.92, "ci": 1.63}, {"card": "The Reaver Cleaver", "seen": 1463, "wins": 155, "diff": 5.96, "ci": 1.66}, {"card": "Iron Man Armor", "seen": 1487, "wins": 157.25, "diff": 5.96, "ci": 1.64}, {"card": "Iron Lad, Diverging Destiny", "seen": 1473, "wins": 157, "diff": 6.05, "ci": 1.65}, {"card": "Force of Negation", "seen": 1545, "wins": 164, "diff": 6.06, "ci": 1.62}, {"card": "Abrade", "seen": 1478, "wins": 158, "diff": 6.09, "ci": 1.65}, {"card": "Stormcarved Coast", "seen": 1705, "wins": 179.5, "diff": 6.1, "ci": 1.54}, {"card": "Moonlit Meditation", "seen": 1438, "wins": 154.58333333333331, "diff": 6.13, "ci": 1.68}, {"card": "Arcane Signet", "seen": 1443, "wins": 155.33333333333331, "diff": 6.15, "ci": 1.68}, {"card": "Lightning Greaves", "seen": 1429, "wins": 154, "diff": 6.16, "ci": 1.68}, {"card": "Mj\u00f6lnir, Hammer of Thor", "seen": 1622, "wins": 173, "diff": 6.2, "ci": 1.58}, {"card": "Rise and Shine", "seen": 1446, "wins": 156.33333333333331, "diff": 6.21, "ci": 1.68}, {"card": "Pongify", "seen": 1505, "wins": 165, "diff": 6.45, "ci": 1.66}, {"card": "Saheeli, the Sun's Brilliance", "seen": 1432, "wins": 158, "diff": 6.47, "ci": 1.7}, {"card": "Cryogen Relic", "seen": 1486, "wins": 164.25, "diff": 6.55, "ci": 1.67}, {"card": "Scour for Scrap", "seen": 1442, "wins": 162, "diff": 6.72, "ci": 1.7}, {"card": "Ring of the Lucii", "seen": 1488, "wins": 167, "diff": 6.76, "ci": 1.68}, {"card": "The Ten Rings", "seen": 1338, "wins": 156.25, "diff": 7.15, "ci": 1.79}, {"card": "Junk Diver", "seen": 1536, "wins": 178.25, "diff": 7.28, "ci": 1.68}, {"card": "Solemn Simulacrum", "seen": 1558, "wins": 181, "diff": 7.32, "ci": 1.67}, {"card": "Chimil, the Inner Sun", "seen": 1468, "wins": 172, "diff": 7.34, "ci": 1.72}, {"card": "Armor Wars", "seen": 1496, "wins": 175.25, "diff": 7.37, "ci": 1.7}, {"card": "Rhystic Study", "seen": 1430, "wins": 169.25, "diff": 7.44, "ci": 1.74}, {"card": "Shuri, Wakandan Inventor", "seen": 1424, "wins": 169.25, "diff": 7.49, "ci": 1.75}, {"card": "Iron Man, Bleeding Edge", "seen": 1503, "wins": 181.25, "diff": 7.8, "ci": 1.72}, {"card": "Blasphemous Act", "seen": 1332, "wins": 164, "diff": 7.9, "ci": 1.83}, {"card": "Iron Lad, Young Avenger", "seen": 1534, "wins": 186, "diff": 7.91, "ci": 1.7}, {"card": "Arc Reactor", "seen": 1451, "wins": 180, "diff": 8.16, "ci": 1.76}, {"card": "Cyberdrive Awakener", "seen": 1597, "wins": 196, "diff": 8.18, "ci": 1.68}, {"card": "Pinnacle Emissary", "seen": 1484, "wins": 185.25, "diff": 8.29, "ci": 1.75}, {"card": "Roaming Throne", "seen": 1546, "wins": 192.25, "diff": 8.31, "ci": 1.71}, {"card": "Tony Stark", "seen": 1470, "wins": 188.33333333333331, "diff": 8.68, "ci": 1.77}, {"card": "Mox Amber", "seen": 1551, "wins": 203, "diff": 9.13, "ci": 1.74}, {"card": "Soul-Guide Lantern", "seen": 3985, "wins": 417.25, "diff": 9.35, "ci": 1.0}, {"card": "Kappa Cannoneer", "seen": 1428, "wins": 191.58333333333331, "diff": 9.36, "ci": 1.83}, {"card": "Lost Jitte", "seen": 3888, "wins": 412.25, "diff": 9.39, "ci": 1.02}, {"card": "Nettlecyst", "seen": 1486, "wins": 200, "diff": 9.49, "ci": 1.8}, {"card": "Sai, Master Thopterist", "seen": 1507, "wins": 204.25, "diff": 9.64, "ci": 1.79}, {"card": "Iron Suitcase", "seen": 3888, "wins": 417.5, "diff": 9.65, "ci": 1.02}, {"card": "Sensei's Divining Top", "seen": 3917, "wins": 419.83333333333337, "diff": 9.67, "ci": 1.02}, {"card": "Skullclamp", "seen": 3886, "wins": 418.83333333333337, "diff": 9.72, "ci": 1.02}, {"card": "Cosmic Cube", "seen": 1410, "wins": 198.33333333333331, "diff": 10.12, "ci": 1.87}, {"card": "Krang, Utrom Warlord", "seen": 1673, "wins": 232, "diff": 10.28, "ci": 1.72}, {"card": "Sol Ring", "seen": 3723, "wins": 420.83333333333337, "diff": 10.33, "ci": 1.06}, {"card": "Iron Man, Master of Machines", "seen": 1512, "wins": 217.25, "diff": 10.64, "ci": 1.83}, {"card": "The Invincible Iron Man", "seen": 549, "wins": 111.33333333333334, "diff": 15.63, "ci": 3.4}], "chunk": null, "partial": false, "lands": {"curve": [["0-2", 393, 8], [3, 1674, 76], [4, 2745, 169.33333333333331], [5, 2227, 144.25], ["6-8", 1094, 66.25]], "value": 0.44, "ci": 0.44, "mean": 4.26, "games": 8133}, "pace": {"rounds": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "won": [0.0, 0.23, 1.19, 2.94, 4.22, 4.92, 5.31, 5.52, 5.61, 5.63], "games": 8133, "stalls": 0.0}, "median_ci": 1.63, "scoring": "any"}} -->
