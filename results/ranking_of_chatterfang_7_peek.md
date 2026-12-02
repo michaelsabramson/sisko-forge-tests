@@ -4,99 +4,99 @@ Swapped card forced into opening hand (band 0). Same opponents for every list.
 
 | List | Card | Games | Wins | Win rate | Reused |
 |---|---|---|---|---|---|
-| Chatterfang | Audit of Chatterfang | 7656 | 1050.0 | 13.7% | 0 |
+| Chatterfang | Audit of Chatterfang | 11814 | 1641.3333333333326 | 13.9% | 0 |
 
 Gaps (95% interval):
 
 
-Deck audit: 7,656 games, 13.7% wins. Each card's change in win rate when it was seen at any point in the game (kept opening hand, drawn, tutored, cast or put into play), vs games where it never was, shown against the deck's average card (weakest first):
+Deck audit: 11,814 games, 13.9% wins. Each card's change in win rate when it was seen at any point in the game (kept opening hand, drawn, tutored, cast or put into play), vs games where it never was, shown against the deck's average card (weakest first):
 
 | Card | Games seen | Win rate seen | Change | ± |
 |---|---|---|---|---|
-| Saw in Half | 1410 | 12.4% | -4.4 | 1.9 |
-| Putrefy | 1450 | 12.8% | -4.0 | 1.9 |
-| Carrion Feeder | 1350 | 12.9% | -3.8 | 2.0 |
-| Regrowth | 1280 | 13.0% | -3.7 | 2.0 |
-| Squirrel Nest | 1313 | 13.1% | -3.6 | 2.0 |
-| Lightning Greaves | 1411 | 13.2% | -3.5 | 2.0 |
-| Yavimaya Elder | 1357 | 13.2% | -3.4 | 2.0 |
-| Hazel's Brewmaster | 1315 | 13.3% | -3.4 | 2.0 |
-| Plumb the Forbidden | 1284 | 13.5% | -3.2 | 2.0 |
-| Tireless Provisioner | 1312 | 13.6% | -3.0 | 2.0 |
-| Timeless Witness | 1338 | 13.7% | -2.9 | 2.0 |
-| Scurry of Squirrels | 1397 | 14.0% | -2.5 | 2.0 |
-| Shamanic Revelation | 1254 | 14.2% | -2.3 | 2.1 |
-| Maskwood Nexus | 1344 | 14.2% | -2.2 | 2.0 |
-| Golgari Signet | 1429 | 14.3% | -2.2 | 2.0 |
-| Tear Asunder | 1341 | 14.3% | -2.2 | 2.0 |
-| Skullclamp | 1335 | 14.3% | -2.2 | 2.1 |
-| Toski, Bearer of Secrets | 1255 | 14.4% | -2.0 | 2.1 |
-| Windswept Heath | 1486 | 14.5% | -1.9 | 2.0 |
-| Heroic Intervention | 1317 | 14.5% | -1.8 | 2.1 |
-| Arcane Signet | 1452 | 14.6% | -1.8 | 2.0 |
-| Unearth | 1299 | 14.6% | -1.7 | 2.1 |
-| Temple of Malady | 1586 | 14.7% | -1.6 | 1.9 |
-| Vile Entomber | 1346 | 14.8% | -1.6 | 2.1 |
-| Chitterspitter | 1320 | 14.8% | -1.5 | 2.1 |
-| Dictate of Erebos | 1304 | 14.8% | -1.5 | 2.1 |
-| Nested Shambler | 1379 | 14.8% | -1.5 | 2.1 |
-| Phyrexian Tower | 1457 | 14.8% | -1.5 | 2.0 |
-| Village Rites | 1288 | 14.9% | -1.4 | 2.1 |
-| Woe Strider | 1321 | 15.0% | -1.4 | 2.1 |
-| Maelstrom Pulse | 1323 | 15.0% | -1.3 | 2.1 |
-| Morbid Opportunist | 1250 | 15.0% | -1.3 | 2.1 |
-| Overgrown Tomb | 3750 | 14.6% | -1.1 | 1.5 |
-| Windgrace's Judgment | 1324 | 15.3% | -1.0 | 2.1 |
-| Binding the Old Gods | 1308 | 15.3% | -1.0 | 2.1 |
-| Squirrel Sovereign | 1314 | 15.3% | -0.9 | 2.1 |
-| Llanowar Wastes | 1491 | 15.3% | -0.9 | 2.0 |
-| Phyrexian Arena | 1346 | 15.4% | -0.8 | 2.1 |
-| Path of Ancestry | 1481 | 15.4% | -0.8 | 2.0 |
-| Gilded Goose | 1389 | 15.4% | -0.8 | 2.1 |
-| Viscera Seer | 1297 | 15.5% | -0.8 | 2.1 |
-| Tainted Wood | 1466 | 15.5% | -0.7 | 2.0 |
-| Deadly Dispute | 1314 | 15.6% | -0.6 | 2.1 |
-| Twilight Mire | 1435 | 15.6% | -0.5 | 2.1 |
-| Ashnod's Altar | 1388 | 15.6% | -0.5 | 2.1 |
-| Verdant Command | 1334 | 15.8% | -0.4 | 2.1 |
-| Second Harvest | 1401 | 15.8% | -0.3 | 2.1 |
-| Yavimaya, Cradle of Growth | 1310 | 15.8% | -0.3 | 2.1 |
-| Chatterstorm | 1409 | 15.8% | -0.3 | 2.1 |
-| Woodland Cemetery | 1512 | 15.8% | -0.3 | 2.0 |
-| Hazel of the Rootbloom | 1281 | 15.9% | -0.2 | 2.2 |
-| Ravenous Squirrel | 1323 | 15.9% | -0.2 | 2.1 |
-| Victimize | 1368 | 15.9% | -0.2 | 2.1 |
-| Necroblossom Snarl | 1458 | 15.9% | -0.1 | 2.1 |
-| Abundant Harvest | 1311 | 16.1% | +0.0 | 2.2 |
-| Marsh Flats | 1489 | 16.1% | +0.1 | 2.0 |
-| Exotic Orchard | 1480 | 16.1% | +0.1 | 2.0 |
-| Oran-Rief, the Vastwood | 1487 | 16.1% | +0.1 | 2.0 |
-| Scurry Oak | 1379 | 16.2% | +0.2 | 2.1 |
-| Deep Forest Hermit | 1320 | 16.3% | +0.3 | 2.2 |
-| Swarmyard | 1591 | 16.2% | +0.3 | 2.0 |
-| Academy Manufactor | 1317 | 16.4% | +0.4 | 2.2 |
-| Beledros Witherbloom | 1429 | 16.5% | +0.6 | 2.1 |
-| Deathcap Glade | 1507 | 16.7% | +0.8 | 2.1 |
-| Idol of Oblivion | 1304 | 16.8% | +0.9 | 2.2 |
-| Golgari Rot Farm | 1546 | 16.8% | +1.0 | 2.0 |
-| Ogre Slumlord | 1345 | 17.0% | +1.1 | 2.2 |
-| Haywire Mite | 1270 | 17.1% | +1.2 | 2.2 |
-| Command Tower | 1552 | 17.2% | +1.5 | 2.1 |
-| Ophiomancer | 1340 | 17.7% | +2.0 | 2.2 |
-| Beastmaster Ascension | 1384 | 18.0% | +2.4 | 2.2 |
-| Talisman of Resilience | 1406 | 18.2% | +2.6 | 2.2 |
-| Profane Tutor | 1359 | 18.3% | +2.7 | 2.2 |
-| Prosperous Innkeeper | 1297 | 18.8% | +3.3 | 2.3 |
-| Swamp | 6498 | 14.7% | +3.4 | 1.8 |
-| The Unbeatable Squirrel Girl | 1315 | 18.9% | +3.4 | 2.3 |
-| Forest | 6407 | 14.8% | +3.6 | 1.8 |
-| Sol Ring | 1361 | 19.4% | +4.0 | 2.2 |
-| Poison-Tip Archer | 1355 | 19.8% | +4.6 | 2.3 |
-| Swarmyard Massacre | 1297 | 20.0% | +4.7 | 2.3 |
-| Nadier's Nightblade | 1393 | 20.4% | +5.3 | 2.3 |
-| Bastion of Remembrance | 1365 | 21.4% | +6.5 | 2.3 |
-| Zulaport Cutthroat | 1419 | 23.5% | +9.2 | 2.3 |
-| Pitiless Plunderer | 1613 | 24.0% | +10.2 | 2.2 |
-| Warren Soultrader | 1432 | 25.7% | +11.9 | 2.4 |
+| Carrion Feeder | 2075 | 12.2% | -5.0 | 1.6 |
+| Saw in Half | 2158 | 12.5% | -4.8 | 1.6 |
+| Putrefy | 2271 | 12.9% | -4.2 | 1.6 |
+| Regrowth | 2019 | 12.9% | -4.2 | 1.6 |
+| Squirrel Nest | 2061 | 13.5% | -3.5 | 1.6 |
+| Lightning Greaves | 2169 | 13.6% | -3.4 | 1.6 |
+| Plumb the Forbidden | 2030 | 14.1% | -2.8 | 1.7 |
+| Hazel's Brewmaster | 2052 | 14.2% | -2.6 | 1.7 |
+| Yavimaya Elder | 2104 | 14.3% | -2.6 | 1.6 |
+| Tear Asunder | 2086 | 14.3% | -2.5 | 1.6 |
+| Maskwood Nexus | 2081 | 14.5% | -2.3 | 1.7 |
+| Unearth | 2017 | 14.6% | -2.2 | 1.7 |
+| Chitterspitter | 2062 | 14.6% | -2.2 | 1.7 |
+| Scurry of Squirrels | 2122 | 14.6% | -2.2 | 1.6 |
+| Toski, Bearer of Secrets | 1958 | 14.7% | -2.1 | 1.7 |
+| Timeless Witness | 2065 | 14.7% | -2.0 | 1.7 |
+| Golgari Signet | 2214 | 14.7% | -2.0 | 1.6 |
+| Skullclamp | 2063 | 14.8% | -1.9 | 1.7 |
+| Shamanic Revelation | 1982 | 14.8% | -1.9 | 1.7 |
+| Village Rites | 1972 | 15.0% | -1.7 | 1.7 |
+| Maelstrom Pulse | 2090 | 15.0% | -1.7 | 1.7 |
+| Vile Entomber | 2121 | 15.0% | -1.7 | 1.7 |
+| Viscera Seer | 2051 | 15.0% | -1.6 | 1.7 |
+| Dictate of Erebos | 2012 | 15.1% | -1.6 | 1.7 |
+| Tireless Provisioner | 2060 | 15.1% | -1.6 | 1.7 |
+| Woe Strider | 2040 | 15.3% | -1.3 | 1.7 |
+| Windswept Heath | 2343 | 15.2% | -1.3 | 1.6 |
+| Phyrexian Arena | 2084 | 15.3% | -1.2 | 1.7 |
+| Temple of Malady | 2407 | 15.3% | -1.2 | 1.6 |
+| Arcane Signet | 2262 | 15.3% | -1.2 | 1.6 |
+| Path of Ancestry | 2298 | 15.4% | -1.1 | 1.6 |
+| Heroic Intervention | 2036 | 15.5% | -1.1 | 1.7 |
+| Ashnod's Altar | 2123 | 15.5% | -1.1 | 1.7 |
+| Scurry Oak | 2094 | 15.5% | -1.0 | 1.7 |
+| Overgrown Tomb | 5812 | 14.9% | -0.9 | 1.2 |
+| Twilight Mire | 2274 | 15.6% | -0.9 | 1.6 |
+| Binding the Old Gods | 2103 | 15.7% | -0.8 | 1.7 |
+| Nested Shambler | 2108 | 15.7% | -0.8 | 1.7 |
+| Gilded Goose | 2185 | 15.7% | -0.8 | 1.7 |
+| Windgrace's Judgment | 2070 | 15.8% | -0.8 | 1.7 |
+| Chatterstorm | 2124 | 15.8% | -0.7 | 1.7 |
+| Hazel of the Rootbloom | 2056 | 15.8% | -0.7 | 1.7 |
+| Deadly Dispute | 2004 | 15.8% | -0.7 | 1.7 |
+| Morbid Opportunist | 1981 | 15.8% | -0.7 | 1.7 |
+| Verdant Command | 2086 | 15.9% | -0.6 | 1.7 |
+| Squirrel Sovereign | 2107 | 16.1% | -0.4 | 1.7 |
+| Abundant Harvest | 2021 | 16.1% | -0.3 | 1.7 |
+| Swarmyard | 2417 | 16.1% | -0.3 | 1.6 |
+| Ravenous Squirrel | 2078 | 16.2% | -0.3 | 1.7 |
+| Oran-Rief, the Vastwood | 2315 | 16.1% | -0.2 | 1.6 |
+| Phyrexian Tower | 2275 | 16.2% | -0.2 | 1.7 |
+| Woodland Cemetery | 2250 | 16.2% | -0.2 | 1.7 |
+| Ogre Slumlord | 2073 | 16.4% | +0.0 | 1.7 |
+| Llanowar Wastes | 2324 | 16.3% | +0.0 | 1.6 |
+| Tainted Wood | 2280 | 16.4% | +0.1 | 1.7 |
+| Marsh Flats | 2298 | 16.4% | +0.1 | 1.7 |
+| Second Harvest | 2167 | 16.6% | +0.3 | 1.7 |
+| Deathcap Glade | 2328 | 16.6% | +0.3 | 1.7 |
+| Idol of Oblivion | 2068 | 16.7% | +0.4 | 1.7 |
+| Command Tower | 2360 | 16.6% | +0.4 | 1.6 |
+| Deep Forest Hermit | 2068 | 16.7% | +0.4 | 1.7 |
+| Yavimaya, Cradle of Growth | 1997 | 16.7% | +0.4 | 1.8 |
+| Golgari Rot Farm | 2324 | 16.8% | +0.6 | 1.7 |
+| Necroblossom Snarl | 2256 | 16.8% | +0.6 | 1.7 |
+| Beledros Witherbloom | 2201 | 16.9% | +0.7 | 1.7 |
+| Exotic Orchard | 2322 | 16.9% | +0.8 | 1.7 |
+| Academy Manufactor | 2062 | 17.1% | +0.9 | 1.8 |
+| Victimize | 2083 | 17.3% | +1.1 | 1.8 |
+| Talisman of Resilience | 2184 | 17.3% | +1.2 | 1.7 |
+| Ophiomancer | 2111 | 17.5% | +1.3 | 1.8 |
+| Haywire Mite | 1956 | 17.8% | +1.7 | 1.8 |
+| Profane Tutor | 2132 | 17.9% | +1.8 | 1.8 |
+| Beastmaster Ascension | 2145 | 18.1% | +2.1 | 1.8 |
+| Swamp | 10003 | 14.8% | +2.9 | 1.5 |
+| Prosperous Innkeeper | 2030 | 19.1% | +3.3 | 1.8 |
+| Forest | 9912 | 15.0% | +3.8 | 1.4 |
+| Swarmyard Massacre | 2019 | 19.5% | +3.8 | 1.9 |
+| Sol Ring | 2132 | 19.8% | +4.2 | 1.8 |
+| The Unbeatable Squirrel Girl | 2061 | 20.0% | +4.4 | 1.9 |
+| Poison-Tip Archer | 2117 | 20.4% | +4.9 | 1.8 |
+| Nadier's Nightblade | 2142 | 20.9% | +5.6 | 1.8 |
+| Bastion of Remembrance | 2120 | 21.6% | +6.4 | 1.9 |
+| Zulaport Cutthroat | 2155 | 23.7% | +9.0 | 1.9 |
+| Pitiless Plunderer | 2512 | 23.6% | +9.3 | 1.8 |
+| Warren Soultrader | 2246 | 26.3% | +12.3 | 1.9 |
 
-<!-- data {"name": "ranking_of_chatterfang_7", "title": "Ranking of Chatterfang", "mode": "audit", "run_id": "46994140455", "finished": "2026-12-02T23:23:31Z", "arms": [{"deck": "Chatterfang", "card": "@audit", "games": 7656, "wins": 1050.0, "run_games": 7656, "run_stalls": 25, "run_clean_wins": 1042, "reused": 0, "mc": "on", "label": "Audit of Chatterfang"}], "batching": {"runners": 92, "claimed": 147, "retries": 0, "unclaimed": 0}, "compare": [], "opponents": ["Edgar", "UrDragon", "Prossh", "Meren", "Talrand_B3", "Krenko_B3", "RafiqoftheMany_B3", "TuvasatheSunlit_B3", "Tatyova_B3", "Kykar_B3"], "cutoffs": {"n": 25, "alive": {"2": 7, "4": 12, "3": 6}, "me_alive": 24, "median_life": 33, "opp": {"Talrand_B3": [2240, 6], "Kykar_B3": [2258, 6], "Edgar": [2303, 6], "Prossh": [2277, 7], "Tatyova_B3": [2265, 15], "Krenko_B3": [2294, 6], "TuvasatheSunlit_B3": [2293, 4], "RafiqoftheMany_B3": [2370, 6], "Meren": [2365, 10], "UrDragon": [2303, 9]}, "why": {"time": 11, "other": 14}, "opp_why": {"TuvasatheSunlit_B3": {"time": 3, "other": 1}, "Meren": {"time": 6, "other": 4}, "Talrand_B3": {"time": 3, "other": 3}, "Edgar": {"other": 4, "time": 2}, "RafiqoftheMany_B3": {"other": 3, "time": 3}, "Tatyova_B3": {"other": 11, "time": 4}, "Kykar_B3": {"other": 3, "time": 3}, "UrDragon": {"other": 5, "time": 4}, "Prossh": {"other": 4, "time": 3}, "Krenko_B3": {"other": 4, "time": 2}}, "game_seconds": {"50": 35, "75": 59, "90": 100, "95": 141, "98": 233, "99": 364}}, "par_tally": {"games": 7656, "seats": 22968, "won": [243, 678, 1342, 1953, 2378, 2617, 2731, 2793, 2820, 2828], "opponents": ["Edgar", "Krenko_B3", "Kykar_B3", "Meren", "Prossh", "RafiqoftheMany_B3", "Talrand_B3", "Tatyova_B3", "TuvasatheSunlit_B3", "UrDragon"], "round_cap": 0, "decks": ["Chatterfang"], "mode": "audit", "game_timeout": 900}, "speed": 1.116, "audit": {"deck": "Chatterfang", "cards": [{"card": "Saw in Half", "seen": 1410, "wins": 175.41666666666666, "diff": -4.41, "ci": 1.93}, {"card": "Putrefy", "seen": 1450, "wins": 185.83333333333331, "diff": -3.96, "ci": 1.92}, {"card": "Carrion Feeder", "seen": 1350, "wins": 174.33333333333331, "diff": -3.82, "ci": 1.98}, {"card": "Regrowth", "seen": 1280, "wins": 166.75, "diff": -3.68, "ci": 2.03}, {"card": "Squirrel Nest", "seen": 1313, "wins": 171.5, "diff": -3.64, "ci": 2.01}, {"card": "Lightning Greaves", "seen": 1411, "wins": 186.33333333333331, "diff": -3.47, "ci": 1.96}, {"card": "Yavimaya Elder", "seen": 1357, "wins": 179.58333333333331, "diff": -3.43, "ci": 1.99}, {"card": "Hazel's Brewmaster", "seen": 1315, "wins": 174.91666666666666, "diff": -3.35, "ci": 2.02}, {"card": "Plumb the Forbidden", "seen": 1284, "wins": 172.83333333333331, "diff": -3.16, "ci": 2.05}, {"card": "Tireless Provisioner", "seen": 1312, "wins": 178.58333333333331, "diff": -2.97, "ci": 2.04}, {"card": "Timeless Witness", "seen": 1338, "wins": 183.08333333333334, "diff": -2.89, "ci": 2.03}, {"card": "Scurry of Squirrels", "seen": 1397, "wins": 195.08333333333334, "diff": -2.54, "ci": 2.01}, {"card": "Shamanic Revelation", "seen": 1254, "wins": 177.58333333333334, "diff": -2.32, "ci": 2.1}, {"card": "Maskwood Nexus", "seen": 1344, "wins": 191.33333333333334, "diff": -2.22, "ci": 2.05}, {"card": "Golgari Signet", "seen": 1429, "wins": 203.83333333333334, "diff": -2.17, "ci": 2.0}, {"card": "Tear Asunder", "seen": 1341, "wins": 191.5, "diff": -2.16, "ci": 2.05}, {"card": "Skullclamp", "seen": 1335, "wins": 190.75, "diff": -2.16, "ci": 2.06}, {"card": "Toski, Bearer of Secrets", "seen": 1255, "wins": 180.58333333333334, "diff": -2.04, "ci": 2.12}, {"card": "Windswept Heath", "seen": 1486, "wins": 215.33333333333331, "diff": -1.89, "ci": 1.98}, {"card": "Heroic Intervention", "seen": 1317, "wins": 191.58333333333334, "diff": -1.84, "ci": 2.08}, {"card": "Arcane Signet", "seen": 1452, "wins": 211.33333333333331, "diff": -1.81, "ci": 2.0}, {"card": "Unearth", "seen": 1299, "wins": 190.16666666666669, "diff": -1.74, "ci": 2.1}, {"card": "Temple of Malady", "seen": 1586, "wins": 232.66666666666669, "diff": -1.65, "ci": 1.94}, {"card": "Vile Entomber", "seen": 1346, "wins": 198.58333333333331, "diff": -1.59, "ci": 2.07}, {"card": "Chitterspitter", "seen": 1320, "wins": 195.66666666666666, "diff": -1.51, "ci": 2.09}, {"card": "Dictate of Erebos", "seen": 1304, "wins": 193.58333333333334, "diff": -1.49, "ci": 2.1}, {"card": "Nested Shambler", "seen": 1379, "wins": 204.75, "diff": -1.47, "ci": 2.06}, {"card": "Phyrexian Tower", "seen": 1457, "wins": 216.25, "diff": -1.46, "ci": 2.01}, {"card": "Village Rites", "seen": 1288, "wins": 192.33333333333331, "diff": -1.39, "ci": 2.12}, {"card": "Woe Strider", "seen": 1321, "wins": 197.5, "diff": -1.36, "ci": 2.1}, {"card": "Maelstrom Pulse", "seen": 1323, "wins": 198.08333333333331, "diff": -1.33, "ci": 2.1}, {"card": "Morbid Opportunist", "seen": 1250, "wins": 187.33333333333334, "diff": -1.33, "ci": 2.15}, {"card": "Overgrown Tomb", "seen": 3750, "wins": 547.0, "diff": -1.14, "ci": 1.54}, {"card": "Windgrace's Judgment", "seen": 1324, "wins": 201.91666666666666, "diff": -0.99, "ci": 2.11}, {"card": "Binding the Old Gods", "seen": 1308, "wins": 199.83333333333334, "diff": -0.96, "ci": 2.12}, {"card": "Squirrel Sovereign", "seen": 1314, "wins": 201.58333333333334, "diff": -0.89, "ci": 2.12}, {"card": "Llanowar Wastes", "seen": 1491, "wins": 228.16666666666669, "diff": -0.88, "ci": 2.01}, {"card": "Phyrexian Arena", "seen": 1346, "wins": 207.25, "diff": -0.81, "ci": 2.1}, {"card": "Path of Ancestry", "seen": 1481, "wins": 228.0, "diff": -0.77, "ci": 2.02}, {"card": "Gilded Goose", "seen": 1389, "wins": 214.33333333333334, "diff": -0.75, "ci": 2.08}, {"card": "Viscera Seer", "seen": 1297, "wins": 200.5, "diff": -0.75, "ci": 2.14}, {"card": "Tainted Wood", "seen": 1466, "wins": 226.58333333333334, "diff": -0.7, "ci": 2.03}, {"card": "Deadly Dispute", "seen": 1314, "wins": 205.16666666666666, "diff": -0.56, "ci": 2.13}, {"card": "Twilight Mire", "seen": 1435, "wins": 223.75000000000003, "diff": -0.54, "ci": 2.06}, {"card": "Ashnod's Altar", "seen": 1388, "wins": 216.66666666666666, "diff": -0.54, "ci": 2.09}, {"card": "Verdant Command", "seen": 1334, "wins": 210.33333333333334, "diff": -0.36, "ci": 2.13}, {"card": "Second Harvest", "seen": 1401, "wins": 221.5, "diff": -0.29, "ci": 2.09}, {"card": "Yavimaya, Cradle of Growth", "seen": 1310, "wins": 207.58333333333331, "diff": -0.28, "ci": 2.15}, {"card": "Chatterstorm", "seen": 1409, "wins": 222.91666666666669, "diff": -0.27, "ci": 2.08}, {"card": "Woodland Cemetery", "seen": 1512, "wins": 238.75, "diff": -0.26, "ci": 2.02}, {"card": "Hazel of the Rootbloom", "seen": 1281, "wins": 203.75, "diff": -0.22, "ci": 2.17}, {"card": "Ravenous Squirrel", "seen": 1323, "wins": 210.33333333333334, "diff": -0.21, "ci": 2.14}, {"card": "Victimize", "seen": 1368, "wins": 217.5, "diff": -0.19, "ci": 2.11}, {"card": "Necroblossom Snarl", "seen": 1458, "wins": 232.5, "diff": -0.09, "ci": 2.06}, {"card": "Abundant Harvest", "seen": 1311, "wins": 210.75, "diff": 0.0, "ci": 2.16}, {"card": "Marsh Flats", "seen": 1489, "wins": 239.0, "diff": 0.05, "ci": 2.05}, {"card": "Exotic Orchard", "seen": 1480, "wins": 238.5, "diff": 0.13, "ci": 2.05}, {"card": "Oran-Rief, the Vastwood", "seen": 1487, "wins": 239.75, "diff": 0.14, "ci": 2.05}, {"card": "Scurry Oak", "seen": 1379, "wins": 224, "diff": 0.23, "ci": 2.12}, {"card": "Deep Forest Hermit", "seen": 1320, "wins": 215.5, "diff": 0.3, "ci": 2.16}, {"card": "Swarmyard", "seen": 1591, "wins": 257.91666666666663, "diff": 0.3, "ci": 2.0}, {"card": "Academy Manufactor", "seen": 1317, "wins": 216.33333333333334, "diff": 0.42, "ci": 2.17}, {"card": "Beledros Witherbloom", "seen": 1429, "wins": 235.75, "diff": 0.57, "ci": 2.1}, {"card": "Deathcap Glade", "seen": 1507, "wins": 251.25, "diff": 0.83, "ci": 2.06}, {"card": "Idol of Oblivion", "seen": 1304, "wins": 219.25, "diff": 0.89, "ci": 2.19}, {"card": "Golgari Rot Farm", "seen": 1546, "wins": 259.75, "diff": 1.02, "ci": 2.04}, {"card": "Ogre Slumlord", "seen": 1345, "wins": 228.08333333333331, "diff": 1.08, "ci": 2.17}, {"card": "Haywire Mite", "seen": 1270, "wins": 216.83333333333331, "diff": 1.18, "ci": 2.23}, {"card": "Command Tower", "seen": 1552, "wins": 266.6666666666667, "diff": 1.5, "ci": 2.06}, {"card": "Ophiomancer", "seen": 1340, "wins": 237.58333333333334, "diff": 2.02, "ci": 2.21}, {"card": "Beastmaster Ascension", "seen": 1384, "wins": 249.50000000000003, "diff": 2.41, "ci": 2.19}, {"card": "Talisman of Resilience", "seen": 1406, "wins": 255.75, "diff": 2.63, "ci": 2.18}, {"card": "Profane Tutor", "seen": 1359, "wins": 248.58333333333331, "diff": 2.71, "ci": 2.21}, {"card": "Prosperous Innkeeper", "seen": 1297, "wins": 244.08333333333331, "diff": 3.3, "ci": 2.28}, {"card": "Swamp", "seen": 6498, "wins": 952.1666666666667, "diff": 3.35, "ci": 1.82}, {"card": "The Unbeatable Squirrel Girl", "seen": 1315, "wins": 248.33333333333334, "diff": 3.39, "ci": 2.27}, {"card": "Forest", "seen": 6407, "wins": 945.75, "diff": 3.56, "ci": 1.76}, {"card": "Sol Ring", "seen": 1361, "wins": 263.58333333333337, "diff": 4.02, "ci": 2.25}, {"card": "Poison-Tip Archer", "seen": 1355, "wins": 268.58333333333337, "diff": 4.57, "ci": 2.27}, {"card": "Swarmyard Massacre", "seen": 1297, "wins": 259.25, "diff": 4.7, "ci": 2.32}, {"card": "Nadier's Nightblade", "seen": 1393, "wins": 284.4166666666667, "diff": 5.34, "ci": 2.27}, {"card": "Bastion of Remembrance", "seen": 1365, "wins": 292.4166666666667, "diff": 6.53, "ci": 2.32}, {"card": "Zulaport Cutthroat", "seen": 1419, "wins": 333.8333333333333, "diff": 9.19, "ci": 2.34}, {"card": "Pitiless Plunderer", "seen": 1613, "wins": 386.83333333333337, "diff": 10.16, "ci": 2.23}, {"card": "Warren Soultrader", "seen": 1432, "wins": 368.3333333333333, "diff": 11.92, "ci": 2.39}], "chunk": null, "partial": false, "lands": {"curve": [["0-2", 843, 76.83333333333334], [3, 2098, 251.91666666666666], [4, 2453, 359.5], [5, 1512, 246.33333333333334], ["6-8", 750, 115.41666666666669]], "value": 1.39, "ci": 0.64, "mean": 3.91, "games": 7656}, "pace": {"rounds": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "won": [1.58, 3.49, 6.26, 8.73, 10.71, 11.87, 12.72, 13.17, 13.39, 13.48], "games": 7656, "stalls": 0.3}, "median_ci": 2.09, "scoring": "any"}} -->
+<!-- data {"name": "ranking_of_chatterfang_7", "title": "Ranking of Chatterfang", "mode": "audit", "run_id": "46995912947", "finished": "2026-12-02T23:38:52Z", "arms": [{"deck": "Chatterfang", "card": "@audit", "games": 11814, "wins": 1641.3333333333326, "run_games": 11814, "run_stalls": 76, "run_clean_wins": 1618, "reused": 0, "mc": "on", "label": "Audit of Chatterfang"}], "batching": {"runners": 96, "claimed": 270, "retries": 0, "unclaimed": 0}, "compare": [], "opponents": ["Edgar", "UrDragon", "Prossh", "Meren", "Talrand_B3", "Krenko_B3", "RafiqoftheMany_B3", "TuvasatheSunlit_B3", "Tatyova_B3", "Kykar_B3"], "cutoffs": {"n": 76, "alive": {"2": 20, "4": 34, "3": 22}, "me_alive": 71, "median_life": 33, "opp": {"Talrand_B3": [3474, 22], "Kykar_B3": [3508, 20], "Edgar": [3527, 17], "Prossh": [3525, 18], "Tatyova_B3": [3527, 49], "Krenko_B3": [3500, 18], "TuvasatheSunlit_B3": [3534, 17], "RafiqoftheMany_B3": [3629, 17], "Meren": [3644, 26], "UrDragon": [3574, 24]}, "why": {"other": 30, "time": 46}, "opp_why": {"Tatyova_B3": {"other": 26, "time": 23}, "TuvasatheSunlit_B3": {"other": 8, "time": 9}, "UrDragon": {"other": 11, "time": 13}, "Meren": {"time": 20, "other": 6}, "Talrand_B3": {"time": 17, "other": 5}, "Edgar": {"other": 7, "time": 10}, "RafiqoftheMany_B3": {"other": 5, "time": 12}, "Kykar_B3": {"other": 8, "time": 12}, "Prossh": {"other": 8, "time": 10}, "Krenko_B3": {"other": 6, "time": 12}}, "game_seconds": {"50": 34, "75": 56, "90": 99, "95": 145, "98": 270, "99": 475}}, "par_tally": {"games": 11814, "seats": 35442, "won": [372, 1017, 2009, 2950, 3606, 3989, 4172, 4268, 4308, 4325], "opponents": ["Edgar", "Krenko_B3", "Kykar_B3", "Meren", "Prossh", "RafiqoftheMany_B3", "Talrand_B3", "Tatyova_B3", "TuvasatheSunlit_B3", "UrDragon"], "round_cap": 0, "decks": ["Chatterfang"], "mode": "audit", "game_timeout": 900}, "speed": 1.085, "audit": {"deck": "Chatterfang", "cards": [{"card": "Carrion Feeder", "seen": 2075, "wins": 253.58333333333334, "diff": -5.04, "ci": 1.57}, {"card": "Saw in Half", "seen": 2158, "wins": 268.75000000000006, "diff": -4.77, "ci": 1.56}, {"card": "Putrefy", "seen": 2271, "wins": 293.08333333333337, "diff": -4.23, "ci": 1.55}, {"card": "Regrowth", "seen": 2019, "wins": 260.33333333333337, "diff": -4.21, "ci": 1.62}, {"card": "Squirrel Nest", "seen": 2061, "wins": 277.9166666666667, "diff": -3.5, "ci": 1.63}, {"card": "Lightning Greaves", "seen": 2169, "wins": 295.1666666666667, "diff": -3.36, "ci": 1.6}, {"card": "Plumb the Forbidden", "seen": 2030, "wins": 286.41666666666674, "diff": -2.75, "ci": 1.66}, {"card": "Hazel's Brewmaster", "seen": 2052, "wins": 292.0, "diff": -2.6, "ci": 1.66}, {"card": "Yavimaya Elder", "seen": 2104, "wins": 300.08333333333337, "diff": -2.56, "ci": 1.64}, {"card": "Tear Asunder", "seen": 2086, "wins": 298.0, "diff": -2.53, "ci": 1.65}, {"card": "Maskwood Nexus", "seen": 2081, "wins": 302.0, "diff": -2.26, "ci": 1.66}, {"card": "Unearth", "seen": 2017, "wins": 293.75, "diff": -2.2, "ci": 1.68}, {"card": "Chitterspitter", "seen": 2062, "wins": 300.33333333333337, "diff": -2.2, "ci": 1.67}, {"card": "Scurry of Squirrels", "seen": 2122, "wins": 309.6666666666667, "diff": -2.16, "ci": 1.65}, {"card": "Toski, Bearer of Secrets", "seen": 1958, "wins": 287.3333333333333, "diff": -2.07, "ci": 1.71}, {"card": "Timeless Witness", "seen": 2065, "wins": 303.83333333333337, "diff": -2.02, "ci": 1.67}, {"card": "Golgari Signet", "seen": 2214, "wins": 325.6666666666667, "diff": -2.01, "ci": 1.63}, {"card": "Skullclamp", "seen": 2063, "wins": 304.58333333333337, "diff": -1.95, "ci": 1.68}, {"card": "Shamanic Revelation", "seen": 1982, "wins": 293.0833333333333, "diff": -1.94, "ci": 1.7}, {"card": "Village Rites", "seen": 1972, "wins": 295.25000000000006, "diff": -1.71, "ci": 1.71}, {"card": "Maelstrom Pulse", "seen": 2090, "wins": 313.33333333333337, "diff": -1.67, "ci": 1.68}, {"card": "Vile Entomber", "seen": 2121, "wins": 317.91666666666674, "diff": -1.67, "ci": 1.67}, {"card": "Viscera Seer", "seen": 2051, "wins": 308.33333333333337, "diff": -1.63, "ci": 1.69}, {"card": "Dictate of Erebos", "seen": 2012, "wins": 303.0833333333333, "diff": -1.6, "ci": 1.7}, {"card": "Tireless Provisioner", "seen": 2060, "wins": 310.6666666666667, "diff": -1.57, "ci": 1.69}, {"card": "Woe Strider", "seen": 2040, "wins": 311.5833333333333, "diff": -1.34, "ci": 1.7}, {"card": "Windswept Heath", "seen": 2343, "wins": 357.1666666666667, "diff": -1.32, "ci": 1.61}, {"card": "Phyrexian Arena", "seen": 2084, "wins": 319.6666666666667, "diff": -1.25, "ci": 1.69}, {"card": "Temple of Malady", "seen": 2407, "wins": 368.25, "diff": -1.24, "ci": 1.6}, {"card": "Arcane Signet", "seen": 2262, "wins": 347.00000000000006, "diff": -1.22, "ci": 1.64}, {"card": "Path of Ancestry", "seen": 2298, "wins": 353.9166666666667, "diff": -1.14, "ci": 1.63}, {"card": "Heroic Intervention", "seen": 2036, "wins": 314.75000000000006, "diff": -1.12, "ci": 1.71}, {"card": "Ashnod's Altar", "seen": 2123, "wins": 329.08333333333337, "diff": -1.05, "ci": 1.68}, {"card": "Scurry Oak", "seen": 2094, "wins": 325.5, "diff": -1.0, "ci": 1.69}, {"card": "Overgrown Tomb", "seen": 5812, "wins": 868.5833333333335, "diff": -0.94, "ci": 1.25}, {"card": "Twilight Mire", "seen": 2274, "wins": 354.0833333333333, "diff": -0.93, "ci": 1.64}, {"card": "Binding the Old Gods", "seen": 2103, "wins": 330.4166666666667, "diff": -0.8, "ci": 1.7}, {"card": "Nested Shambler", "seen": 2108, "wins": 331.25, "diff": -0.79, "ci": 1.7}, {"card": "Gilded Goose", "seen": 2185, "wins": 343.25, "diff": -0.78, "ci": 1.67}, {"card": "Windgrace's Judgment", "seen": 2070, "wins": 326.25, "diff": -0.75, "ci": 1.71}, {"card": "Chatterstorm", "seen": 2124, "wins": 334.6666666666667, "diff": -0.74, "ci": 1.69}, {"card": "Hazel of the Rootbloom", "seen": 2056, "wins": 324.9166666666667, "diff": -0.7, "ci": 1.72}, {"card": "Deadly Dispute", "seen": 2004, "wins": 316.9166666666667, "diff": -0.7, "ci": 1.73}, {"card": "Morbid Opportunist", "seen": 1981, "wins": 313.6666666666667, "diff": -0.68, "ci": 1.74}, {"card": "Verdant Command", "seen": 2086, "wins": 330.6666666666667, "diff": -0.63, "ci": 1.71}, {"card": "Squirrel Sovereign", "seen": 2107, "wins": 338.25, "diff": -0.38, "ci": 1.71}, {"card": "Abundant Harvest", "seen": 2021, "wins": 325.75, "diff": -0.33, "ci": 1.74}, {"card": "Swarmyard", "seen": 2417, "wins": 388.41666666666663, "diff": -0.27, "ci": 1.62}, {"card": "Ravenous Squirrel", "seen": 2078, "wins": 335.83333333333337, "diff": -0.26, "ci": 1.72}, {"card": "Oran-Rief, the Vastwood", "seen": 2315, "wins": 373.0, "diff": -0.25, "ci": 1.65}, {"card": "Phyrexian Tower", "seen": 2275, "wins": 367.6666666666667, "diff": -0.2, "ci": 1.66}, {"card": "Woodland Cemetery", "seen": 2250, "wins": 364.08333333333337, "diff": -0.18, "ci": 1.67}, {"card": "Ogre Slumlord", "seen": 2073, "wins": 339.75, "diff": 0.02, "ci": 1.73}, {"card": "Llanowar Wastes", "seen": 2324, "wins": 379.4166666666667, "diff": 0.02, "ci": 1.65}, {"card": "Tainted Wood", "seen": 2280, "wins": 373.16666666666663, "diff": 0.06, "ci": 1.66}, {"card": "Marsh Flats", "seen": 2298, "wins": 377.0, "diff": 0.11, "ci": 1.66}, {"card": "Second Harvest", "seen": 2167, "wins": 359.66666666666674, "diff": 0.3, "ci": 1.71}, {"card": "Deathcap Glade", "seen": 2328, "wins": 385.3333333333333, "diff": 0.3, "ci": 1.66}, {"card": "Idol of Oblivion", "seen": 2068, "wins": 345.08333333333337, "diff": 0.38, "ci": 1.74}, {"card": "Command Tower", "seen": 2360, "wins": 391.99999999999994, "diff": 0.39, "ci": 1.65}, {"card": "Deep Forest Hermit", "seen": 2068, "wins": 345.58333333333337, "diff": 0.41, "ci": 1.74}, {"card": "Yavimaya, Cradle of Growth", "seen": 1997, "wins": 334.41666666666674, "diff": 0.42, "ci": 1.77}, {"card": "Golgari Rot Farm", "seen": 2324, "wins": 390.75, "diff": 0.63, "ci": 1.67}, {"card": "Necroblossom Snarl", "seen": 2256, "wins": 379.99999999999994, "diff": 0.64, "ci": 1.69}, {"card": "Beledros Witherbloom", "seen": 2201, "wins": 372.6666666666667, "diff": 0.72, "ci": 1.71}, {"card": "Exotic Orchard", "seen": 2322, "wins": 392.99999999999994, "diff": 0.76, "ci": 1.67}, {"card": "Academy Manufactor", "seen": 2062, "wins": 353.0833333333333, "diff": 0.9, "ci": 1.76}, {"card": "Victimize", "seen": 2083, "wins": 360.5833333333333, "diff": 1.14, "ci": 1.76}, {"card": "Talisman of Resilience", "seen": 2184, "wins": 378.83333333333337, "diff": 1.23, "ci": 1.73}, {"card": "Ophiomancer", "seen": 2111, "wins": 368.5, "diff": 1.33, "ci": 1.75}, {"card": "Haywire Mite", "seen": 1956, "wins": 348.66666666666674, "diff": 1.7, "ci": 1.82}, {"card": "Profane Tutor", "seen": 2132, "wins": 380.75, "diff": 1.83, "ci": 1.76}, {"card": "Beastmaster Ascension", "seen": 2145, "wins": 388.25, "diff": 2.13, "ci": 1.76}, {"card": "Swamp", "seen": 10003, "wins": 1480.6666666666667, "diff": 2.92, "ci": 1.48}, {"card": "Prosperous Innkeeper", "seen": 2030, "wins": 388.58333333333326, "diff": 3.33, "ci": 1.84}, {"card": "Forest", "seen": 9912, "wins": 1485.0000000000002, "diff": 3.75, "ci": 1.42}, {"card": "Swarmyard Massacre", "seen": 2019, "wins": 394.1666666666667, "diff": 3.78, "ci": 1.85}, {"card": "Sol Ring", "seen": 2132, "wins": 422.8333333333333, "diff": 4.24, "ci": 1.82}, {"card": "The Unbeatable Squirrel Girl", "seen": 2061, "wins": 412.6666666666666, "diff": 4.41, "ci": 1.85}, {"card": "Poison-Tip Archer", "seen": 2117, "wins": 431.41666666666663, "diff": 4.89, "ci": 1.84}, {"card": "Nadier's Nightblade", "seen": 2142, "wins": 447.9999999999999, "diff": 5.57, "ci": 1.84}, {"card": "Bastion of Remembrance", "seen": 2120, "wins": 458.8333333333333, "diff": 6.43, "ci": 1.87}, {"card": "Zulaport Cutthroat", "seen": 2155, "wins": 510.8333333333333, "diff": 8.99, "ci": 1.91}, {"card": "Pitiless Plunderer", "seen": 2512, "wins": 592.7499999999999, "diff": 9.31, "ci": 1.78}, {"card": "Warren Soultrader", "seen": 2246, "wins": 590.9999999999999, "diff": 12.33, "ci": 1.93}], "chunk": null, "partial": false, "lands": {"curve": [["0-2", 1291, 117.33333333333333], [3, 3323, 399.16666666666663], [4, 3715, 562.25], [5, 2347, 389.0833333333332], ["6-8", 1138, 173.5]], "value": 1.39, "ci": 0.52, "mean": 3.91, "games": 11814}, "pace": {"rounds": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "won": [1.52, 3.45, 6.17, 8.68, 10.75, 11.95, 12.83, 13.28, 13.49, 13.58], "games": 11814, "stalls": 0.6}, "median_ci": 1.69, "scoring": "any"}} -->
