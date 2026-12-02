@@ -27678,6 +27678,15 @@
   ],
   "wins": 422.91666666666663
  },
+ "d139dfa30ed1ca64d0e2": {
+  "card": "@usage",
+  "deck": "Kess",
+  "games": 12396,
+  "runs": [
+   "card_usage_in_kess_bundle_test:46826366668"
+  ],
+  "wins": 1132.5833333333335
+ },
  "d652d94464fb5dcdf812": {
   "card": "@audit",
   "cards": {
