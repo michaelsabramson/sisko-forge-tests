@@ -363,28 +363,28 @@
  ],
  "*|Default+mc": [
   [
-   11826,
-   369798539
+   65760,
+   1991019755
   ],
   [
-   11826,
-   372116929
+   16953,
+   533959695
   ],
   [
-   11826,
-   360421236
+   12751,
+   547638289
   ],
   [
-   11826,
-   363316733
+   13820,
+   547411080
   ],
   [
-   11825,
-   357750131
+   7618,
+   524143866
   ],
   [
-   11809,
-   404076687
+   9901,
+   530718514
   ]
  ],
  "SiskoFinal|Atraxa,Prossh,UrDragon,Edgar,Meren|Hard+mc": [
@@ -451,10 +451,6 @@
  ],
  "Kess|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3|Default+mc": [
   [
-   17144,
-   1497555966
-  ],
-  [
    17504,
    1321531790
   ],
@@ -473,13 +469,13 @@
   [
    5421,
    272861259
+  ],
+  [
+   12751,
+   547638289
   ]
  ],
  "Necrobloom|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3|Default+mc": [
-  [
-   10693,
-   1566130543
-  ],
   [
    16407,
    2597738031
@@ -499,6 +495,10 @@
   [
    16434,
    1212346867
+  ],
+  [
+   7618,
+   524143866
   ]
  ],
  "SiskoFinal|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
@@ -549,6 +549,10 @@
   [
    16433,
    948850339
+  ],
+  [
+   9901,
+   530718514
   ]
  ],
  "Ironman|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3|Default+mc": [
@@ -563,6 +567,10 @@
   [
    10625,
    428787043
+  ],
+  [
+   13820,
+   547411080
   ]
  ],
  "Edgar|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
@@ -761,14 +769,6 @@
  ],
  "NorinB3|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3|Default+mc": [
   [
-   16437,
-   561027677
-  ],
-  [
-   5267,
-   163757861
-  ],
-  [
    45624,
    1392702004
   ],
@@ -783,6 +783,14 @@
   [
    11826,
    359467251
+  ],
+  [
+   65760,
+   1991019755
+  ],
+  [
+   16953,
+   533959695
   ]
  ],
  "SiskoFinal|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3|Lite+mc": [

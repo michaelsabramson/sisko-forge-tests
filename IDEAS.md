@@ -74,3 +74,22 @@ everything that passes as one engine update with one par rebuild and one round o
    that exiles itself and returns, or several token makers; otherwise Khans. Until then tests undersell Outpost Siege in Norin.
 (Creature-type choice for Molten Echoes: checked 2026-11-30, not needed. Forge already counts the commander double; in
    920 bench games Norin's AI named Warrior, Norin's own type, all 43 times it cast Molten Echoes.)
+
+## Mulligans: learned keep rules per deck + a Mulligan tab (noted 2026-12-01, after the any-time Rank study)
+- Warm-up phase per deck: play natural games, log every opening hand offered (not just the kept one), the mulligan count
+  and the result, then learn which hands win (lands, cheap plays, key cards) and feed that back as the deck's keep rule.
+- Mulligan insights tab: win rate by lands in hand, by hand size kept (7/6/5), and by key cards in the opener.
+- Groundwork: the TOP line already has the kept hand (hand size = mulligans); land counts in the first 10 are already
+  used for the mana balance chart. Missing: the hands that were sent back, and how Forge's AI decides to keep.
+
+## Sac outlets: sacrifice a creature that's about to die (noted 2026-12-01; candidate for the next engine update)
+- Forge already accepts a doomed creature as fodder once it pays a sacrifice cost (ComputerUtil.getCardPreference
+  "SacCost" priority 1 -> shouldSacrificeThreatenedCard), and sacrifices a doomed creature that is itself the outlet
+  (checkSacrificeCost, "creatureInDanger").
+- Gap: whether it activates an outlet at all with removal on the stack is up to each ability's own AI (ScryAi waits for
+  the end of turn, DamageDealAi needs a target it likes, mana outlets like Ashnod's Altar are never activated
+  speculatively). So "sac in response" probably happens only by accident.
+- Check first: diagnostic log in bench games (like the removal log): each time the tested deck's creature is
+  destroyed/exiled while it controlled a usable sac outlet, was it sacrificed in response? Norin now has Siege-Gang,
+  Ashnod's Altar candidates and goblin tokens, so it's a good test deck; Chatterfang and Necrobloom too.
+- Fix if needed: a generic "doomed creature: activate the best available sac outlet in response" rule.
