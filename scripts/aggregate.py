@@ -156,7 +156,7 @@ audit = None
 if req.get('mode') == 'audit':
     # every card: win rate when it was in the kept hand or the next 3 draws, vs games where it wasn't
     a0 = arms[0]; prior = cache.load().get(a0.get('key'), {}).get('cards', {})
-    cards = {k: [v[0], v[1]] for k, v in prior.items()}
+    cards = {k: [v[0], v[1]] for k, v in prior.items() if k}   # '' was a face-down card in early any-time Ranks
     for k, v in seen.items(): e = cards.setdefault(k, [0, 0]); e[0] += v[0]; e[1] += v[1]
     W, N = res[0]; rows = []; excl = {k: list(v) for k, v in cache.load().get(a0.get('key'), {}).get('excl', {}).items()}
     for k, (g_, w_) in forced_g.items(): e = excl.setdefault(k, [0, 0]); e[0] += g_; e[1] += w_
