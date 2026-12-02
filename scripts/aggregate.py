@@ -10,7 +10,7 @@ stl = [[0, 0] for _ in arms]   # this run: games cut off at the time limit (stal
 speed = [[0, 0] for _ in arms]   # games, total game milliseconds (per process, so games per process-minute)
 usage_rows = None
 usage = {}                     # usage runs: card -> how the AI handled it
-seen = {}                      # audit: card -> [games where it was in the kept hand + next 3 draws, wins in those games]
+seen = {}                      # audit: card -> [games where it was seen at any point (SEEN line; else the first 10 cards), wins in those games]
 side = [[{}, 0, 0] for _ in arms]   # other modes, per arm: same card tallies, games and wins with a logged opening (feeds the Rank)
 tops = []                      # audit: (first 10 cards, won) per game, for the land curve
 early_g = {}                   # tail Rank: card -> [games dealt it early, wins, games where it was among the first 10, wins]
@@ -20,13 +20,15 @@ cutoffs = {"opp": {}, "alive": {}, "me_alive": 0, "n": 0, "life": [], "why": {},
 paced = []                     # audit: (won, round, stall) per game, for the speed curve (scripts/pace.py)
 import pace
 for f in glob.glob('out/**/arm*_*.log', recursive=True):
-    i = int(re.match(r'arm(\d+)_', os.path.basename(f)).group(1)); me = arms[i]['deck']; top = None; fc = None; ec = None
+    i = int(re.match(r'arm(\d+)_', os.path.basename(f)).group(1)); me = arms[i]['deck']; top = None; fc = None; ec = None; anyset = None
     pod = []
     for l in open(f, errors='ignore'):
         if l.startswith('POD '): pod = [x.strip() for x in l[4:].strip().strip('[]').split(',')]
         if l.startswith('FORCE '): fc = l[6:].rstrip('\n'); continue
         if l.startswith('EARLY '): ec = l[6:].rstrip('\n'); continue
         if l.startswith('TOP '): topl = l[4:].rstrip('\n').split('|'); top = set(topl); continue
+        # Rank: every card of the deck seen at any point in the game (kept hand, drawn, tutored, cast or put into play)
+        if l.startswith('SEEN\t'): anyset = {e.rsplit('~', 1)[0] for e in l.rstrip('\n').split('\t')[1:]}; continue
         if l.startswith('USE\t'):
             for ent in l.rstrip('\n').split('\t')[1:]:
                 nm, first, held, cast, cturn, inhand = ent.rsplit('~', 5)
@@ -70,20 +72,20 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
                 for p_ in l.split('ms', 1)[-1].split():
                     if '=' in p_ and not p_.endswith('x') and p_.split('=')[1].lstrip('-').isdigit():
                         cutoffs["life"].append(int(p_.split('=')[1]))
-            if arms[i]['card'] == '@audit' and top is None: top = None; fc = None; ec = None; continue   # no draw log: skip the game for audits
+            if arms[i]['card'] == '@audit' and top is None: top = None; fc = None; ec = None; anyset = None; continue   # no draw log: skip the game for audits
             if arms[i]['card'] == '@audit' and ec:
                 # tail Rank, targeted game: the card was dealt among the first 10 cards. It only counts for that card's own
                 # "seen early" side, so every other card's comparison (and the headline win rate) stays on normal games
                 e = early_g.setdefault(ec, [0, 0, 0, 0]); e[0] += 1; e[1] += won
                 if ec in top: e[2] += 1; e[3] += won
-                top = None; fc = None; ec = None; continue
+                top = None; fc = None; ec = None; anyset = None; continue
             if arms[i]['card'] == '@audit' and fc:
                 # adaptive Rank, targeted game: the forced card's result goes to its verdict and the game is left out of
                 # that card's own comparison; every other card in the opening counts normally
                 e = forced_g.setdefault(fc, [0, 0]); e[0] += 1; e[1] += won
                 new[i][1] += 1; new[i][0] += won
-                for c in top - {fc}: e = seen.setdefault(c, [0, 0]); e[0] += 1; e[1] += won
-                top = None; fc = None; continue
+                for c in (anyset if anyset is not None else top) - {fc}: e = seen.setdefault(c, [0, 0]); e[0] += 1; e[1] += won
+                top = None; fc = None; anyset = None; continue
             if arms[i]['card'] == '@audit':
                 pg = pace.game(l, me)
                 if pg: paced.append(pg)
@@ -95,9 +97,9 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
                 sd = side[i]; sd[1] += 1; sd[2] += won
                 for c in top: e = sd[0].setdefault(c, [0, 0]); e[0] += 1; e[1] += won
             if top is not None:
-                for c in top: e = seen.setdefault(c, [0, 0]); e[0] += 1; e[1] += won
+                for c in (anyset if anyset is not None and arms[i]['card'] == '@audit' else top): e = seen.setdefault(c, [0, 0]); e[0] += 1; e[1] += won
                 if arms[i]['card'] == '@audit': tops.append((topl, won))
-            top = None; fc = None; ec = None
+            top = None; fc = None; ec = None; anyset = None
 # totals include games reused from the cache (recorded in the request when the run was dispatched)
 res = [[new[i][0] + a.get('prior_wins', 0), new[i][1] + a.get('prior_games', 0)] for i, a in enumerate(arms)]
 if PEEK and sum(g for _, g in new) == 0:
@@ -146,7 +148,7 @@ if req.get('mode') == 'tail':
 STOPPED = bool(os.environ.get("STOPPED"))
 if PEEK and req.get('earlystop') and settled and all(new[i][1] >= 0.25 * a.get('target_new', 0) for i, a in enumerate(arms)):
     open('stop.flag', 'w').write('1'); print("settled: asking the runners to stop")
-if STOPPED:
+if STOPPED and req.get('mode') != 'audit':
     t[0] += (f"\nStopped early: every gap was clear at 99% confidence after {sum(r[1] for r in res):,} games"
              f" ({100*sum(new[i][1] for i in range(len(arms)))/max(1, sum(a.get('target_new', 0) for a in arms)):.0f}% of the planned run)."
              + (" Every card's verdict is settled." if tail_rows is not None else " The winner is settled; the size of the gap is less precise than a full run.") + "\n")
@@ -167,6 +169,17 @@ if req.get('mode') == 'audit':
         rows.append({"card": k, "seen": n1, "wins": w1, "diff": round(100 * (p1 - p0), 2), "ci": round(196 * se, 2)})
     rows.sort(key=lambda r: r["diff"])
     audit = {"cards": rows, "tallies": cards, "excl": excl}
+    # Rank sized by precision: stop once the typical card's 95% range is within the target (req target_ci), with at
+    # least a quarter of the planned games in. The plan is sized for the slowest decks (a card seen in 10% of games);
+    # decks that see more of their cards get there sooner. The early read leaves stop.flag (see slot tests above).
+    if rows and req.get('target_ci'):
+        cis = sorted(r['ci'] for r in rows); med_ci = cis[len(cis) // 2]
+        audit["median_ci"] = med_ci
+        if PEEK and med_ci <= float(req['target_ci']) and new[0][1] >= 0.25 * arms[0].get('target_new', 0):
+            open('stop.flag', 'w').write('1'); print(f"precision reached (typical card ±{med_ci:.2f}): asking the runners to stop")
+        if STOPPED:
+            t[0] += f"\nStopped once the typical card's range reached ±{med_ci:.1f} points (target ±{float(req['target_ci']):.1f}), after {N:,} games.\n"
+
     # land curve: win rate by lands in the first 10 cards, basics counted by copies (scripts/landcurve.py)
     import landcurve
     prior_l = cache.load().get(a0.get('key'), {}).get('lands', {})
@@ -177,7 +190,7 @@ if req.get('mode') == 'audit':
     prior_p = cache.load().get(a0.get('key'), {}).get('pace')
     pt = pace.tally(paced, {"games": prior_p["games"], "stalls": prior_p["stalls"], "won": list(prior_p["won"])} if prior_p else None)
     audit["pace_tallies"] = pt; audit["pace"] = pace.summarize(pt)
-    t.append(f"\nDeck audit: {N:,} games, {100*W/max(1,N):.1f}% wins. Each card's change in win rate when it was in the kept opening hand or the next 3 draws, vs games where it wasn't (weakest first):\n")
+    t.append(f"\nDeck audit: {N:,} games, {100*W/max(1,N):.1f}% wins. Each card's change in win rate when it was seen at any point in the game (kept opening hand, drawn, tutored, cast or put into play), vs games where it never was (weakest first):\n")
     t.append("| Card | Games seen | Win rate seen | Change | ± |"); t.append("|---|---|---|---|---|")
     for r in rows: t.append(f"| {r['card']} | {r['seen']} | {100*r['wins']/r['seen']:.1f}% | {r['diff']:+.1f} | {r['ci']:.1f} |")
 if usage:

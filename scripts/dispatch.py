@@ -290,12 +290,12 @@ def main():
     req["round_cap"] = int(r.get("round_cap", DEFAULT_ROUND_CAP))       # 0 = no round cap (the time limit decides)
     limits = str(req["game_timeout"]) + (f"r{req['round_cap']}" if req["round_cap"] else "")
     if r.get("profile_jfr"): req["profile_jfr"] = True   # CPU profile of a few game processes (scripts/shard.sh)
-    if r.get("tail_rank") and r.get("mode") == "audit":
+    if False and r.get("tail_rank") and r.get("mode") == "audit":   # retired 2026-12: one Rank (any-time scoring)
         # tail Rank (aggregate.py): normal games first, then the early reads narrow down the cards that may be dragging the
         # deck down and deal them into the first 10 cards more often, until each is cleared or confirmed
         req["tail_rank"] = True; req["adaptive"] = True
         if r.get("tail_method"): req["tail_method"] = r["tail_method"]   # curve (default) | ci
-    if r.get("adaptive") and r.get("mode") == "audit":   # off by default (2026-11-25): more games beat targeted ones
+    if False and r.get("adaptive") and r.get("mode") == "audit":   # retired 2026-12: one Rank (any-time scoring)   # off by default (2026-11-25): more games beat targeted ones
         req["adaptive"] = True   # one-job Rank: targeted games for its uncertain cards in the second half (aggregate.py)
     if r.get("hidden"):
         req["hidden"] = True   # backend experiment: the app ignores its result (e.g. a Rank on another AI profile)
@@ -323,6 +323,8 @@ def main():
         a["key"] = cache.full_key(a, opps, req["band"], eng, a.get("profile") or req.get("profile"), req.get("opp_profile"),
                                   a.get("mc") or req.get("mc"), req.get("opp_mc"), limits)
         if a.get("jvm"): a["key"] = cache._h((a["key"] + "|jvm=" + a["jvm"]).encode())[:20]   # speed experiments stay apart
+        if a.get("card") == "@audit":   # Ranks score cards seen at any point (2026-12): their tallies don't mix with older ones
+            a["key"] = cache._h((a["key"] + "|rank=any").encode())[:20]
         if r.get("tail_rank") or r.get("fresh"):   # a study that must play its own games: no reuse of (or from) the cache
             a["key"] = cache._h((a["key"] + "|fresh=" + str(int(time.time()))).encode())[:20]
         e = c.get(a["key"], {})
@@ -354,6 +356,10 @@ def main():
             # slot tests can stop early once settled (scripts/aggregate.py): a smaller first round leaves more of the run
             # in batches, which runners stop claiming, and early reads come every 10 minutes instead of 20
             req["earlystop"] = req["mode"] in ("swap", "package", "pilot", "tail") and not r.get("full") and not r.get("no_earlystop")
+            if req["mode"] == "audit" and not r.get("full"):
+                # Rank: stop once the typical card's 95% range reaches the precision asked for (aggregate.py); the planned
+                # games (audit_games) are sized for a deck that sees only 10% of its cards, the worst case
+                req["earlystop"] = True; req["target_ci"] = req["precision"]
             if req["earlystop"]:
                 # about five looks per run: every 5 minutes for short runs, every 10 for the longest
                 est = max(need[i] / (per[i] * measured_gpm(arms[i]["deck"], opps, speed_profile(arms[i], req))) for i in todo)
