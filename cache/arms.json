@@ -8478,11 +8478,12 @@
  "48c54e9dac1801a3c4aa": {
   "card": "@usage",
   "deck": "Necrobloom",
-  "games": 7722,
+  "games": 8449,
   "runs": [
-   "card_usage_in_necrobloom_bundle_test:46837030002"
+   "card_usage_in_necrobloom_bundle_test:46837030002",
+   "card_usage_in_necrobloom_bundle_test:46842516069"
   ],
-  "wins": 712.8333333333335
+  "wins": 762.8333333333335
  },
  "48dd5489aa4fd9458d30": {
   "card": "@audit",

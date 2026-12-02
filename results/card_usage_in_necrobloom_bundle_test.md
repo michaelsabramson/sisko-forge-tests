@@ -4,7 +4,7 @@ Swapped card forced into opening hand (band 0). Same opponents for every list.
 
 | List | Card | Games | Wins | Win rate | Reused |
 |---|---|---|---|---|---|
-| Necrobloom | Card usage in Necrobloom | 7722 | 712.8333333333335 | 9.2% | 0 |
+| Necrobloom | Card usage in Necrobloom | 727 | 50 | 6.9% | 0 |
 
 Gaps (95% interval):
 
@@ -13,65 +13,65 @@ Card usage: how the AI handled each spell it held. 'Stuck' = held 3+ turns with 
 
 | Card | Games held | Cast rate | Median affordable turns before casting | Stuck |
 |---|---|---|---|---|
-| Life from the Loam | 1538 | 18% | 3 | 59% |
-| Victimize | 1249 | 40% | 4 | 38% |
-| Splendid Reclamation | 1109 | 42% | 2 | 32% |
-| Heroic Intervention | 1125 | 68% | 3 | 23% |
-| Conduit of Worlds | 1156 | 52% | 3 | 20% |
-| Scute Swarm | 1121 | 65% | 2 | 19% |
-| Winding Way | 1121 | 73% | 1 | 19% |
-| Felidar Retreat | 1122 | 56% | 2 | 18% |
-| Binding the Old Gods | 1105 | 55% | 2 | 18% |
-| Deadly Dispute | 1127 | 75% | 2 | 17% |
-| Crucible of Worlds | 1154 | 68% | 2 | 17% |
-| Ramunap Excavator | 1184 | 72% | 2 | 14% |
-| Shamanic Revelation | 1130 | 52% | 1 | 14% |
-| Titania, Protector of Argoth | 1191 | 51% | 2 | 14% |
-| Cache Grab | 1161 | 80% | 1 | 13% |
-| Elvish Rejuvenator | 1154 | 75% | 1 | 13% |
-| Dread Return | 1288 | 64% | 2 | 13% |
-| Wight of the Reliquary | 1199 | 79% | 1 | 13% |
-| World Shaper | 1249 | 61% | 2 | 13% |
-| Tireless Provisioner | 1119 | 75% | 1 | 12% |
-| Aftermath Analyst | 1160 | 80% | 1 | 12% |
-| Oracle of Mul Daya | 1098 | 65% | 2 | 12% |
-| Ripples of Undeath | 1157 | 81% | 1 | 11% |
-| Moldervine Reclamation | 1070 | 58% | 2 | 11% |
-| Six | 1139 | 75% | 1 | 10% |
-| Austere Command | 1119 | 54% | 1 | 10% |
-| Springbloom Druid | 1154 | 77% | 1 | 10% |
-| Sakura-Tribe Elder | 1154 | 83% | 1 | 10% |
-| Tireless Tracker | 1176 | 76% | 1 | 10% |
-| Sylvan Safekeeper | 1170 | 86% | 1 | 8% |
-| Mirari's Wake | 1132 | 62% | 1 | 6% |
-| Dryad of the Ilysian Grove | 1120 | 83% | 1 | 6% |
-| Disciple of Freyalise | 702 | 37% | 1 | 6% |
-| Yedora, Grave Gardener | 1188 | 68% | 1 | 5% |
-| Damn | 1158 | 92% | 1 | 4% |
-| Arcane Signet | 1248 | 90% | 0 | 4% |
-| Foundation Breaker | 1183 | 83% | 0 | 4% |
-| Springheart Nantuko | 1136 | 93% | 1 | 4% |
-| Assassin's Trophy | 1167 | 94% | 1 | 3% |
-| Rampant Growth | 1191 | 95% | 0 | 3% |
-| Flare of Cultivation | 1114 | 92% | 0 | 3% |
-| The Necrobloom | 362 | 88% | 1 | 2% |
-| Beast Within | 1157 | 91% | 1 | 2% |
-| Farseek | 1153 | 95% | 0 | 2% |
-| Greensleeves, Maro-Sorcerer | 1157 | 74% | 1 | 2% |
-| Rampaging Baloths | 781 | 65% | 1 | 2% |
-| Three Visits | 1252 | 96% | 0 | 2% |
-| Crop Rotation | 1178 | 97% | 0 | 2% |
-| Eerie Ultimatum | 1235 | 59% | 1 | 2% |
-| Avenger of Zendikar | 753 | 57% | 0 | 2% |
-| Lumra, Bellow of the Woods | 824 | 71% | 0 | 1% |
-| Sol Ring | 1180 | 96% | 0 | 1% |
-| Swords to Plowshares | 1133 | 98% | 1 | 1% |
-| Search for Tomorrow | 1046 | 71% | 0 | 1% |
-| Path to Exile | 1228 | 98% | 1 | 1% |
-| Sun Titan | 761 | 70% | 1 | 1% |
-| Generous Gift | 1121 | 95% | 1 | 0% |
-| Skullclamp | 1135 | 99% | 0 | 0% |
-| Hour of Promise | 1172 | 87% | 0 | 0% |
-| Zuran Orb | 1164 | 100% | 0 | 0% |
+| Life from the Loam | 118 | 18% | 2 | 64% |
+| Victimize | 114 | 32% | 4 | 46% |
+| Winding Way | 118 | 42% | 1 | 45% |
+| Splendid Reclamation | 116 | 26% | 2 | 30% |
+| Deadly Dispute | 104 | 56% | 3 | 30% |
+| Heroic Intervention | 105 | 59% | 3 | 29% |
+| Conduit of Worlds | 123 | 49% | 3 | 26% |
+| Binding the Old Gods | 101 | 44% | 2 | 23% |
+| Springbloom Druid | 93 | 63% | 1 | 22% |
+| Scute Swarm | 107 | 60% | 2 | 18% |
+| Cache Grab | 107 | 77% | 1 | 17% |
+| Elvish Rejuvenator | 109 | 72% | 2 | 16% |
+| Crucible of Worlds | 111 | 72% | 1 | 15% |
+| Ripples of Undeath | 118 | 71% | 1 | 15% |
+| Aftermath Analyst | 100 | 78% | 1 | 15% |
+| Wight of the Reliquary | 121 | 77% | 1 | 13% |
+| Ramunap Excavator | 100 | 71% | 1 | 13% |
+| Oracle of Mul Daya | 104 | 60% | 2 | 12% |
+| Dread Return | 117 | 57% | 2 | 12% |
+| Titania, Protector of Argoth | 101 | 38% | 2 | 12% |
+| Sakura-Tribe Elder | 102 | 78% | 1 | 12% |
+| Sylvan Safekeeper | 111 | 83% | 1 | 12% |
+| Shamanic Revelation | 94 | 44% | 1 | 12% |
+| Disciple of Freyalise | 62 | 34% | 1 | 11% |
+| Felidar Retreat | 119 | 53% | 2 | 11% |
+| Six | 104 | 70% | 1 | 11% |
+| Damn | 92 | 89% | 1 | 8% |
+| Tireless Provisioner | 94 | 82% | 1 | 7% |
+| Tireless Tracker | 101 | 71% | 1 | 7% |
+| Mirari's Wake | 117 | 62% | 1 | 7% |
+| World Shaper | 92 | 64% | 2 | 7% |
+| Dryad of the Ilysian Grove | 80 | 80% | 1 | 6% |
+| Assassin's Trophy | 112 | 93% | 1 | 5% |
+| Greensleeves, Maro-Sorcerer | 92 | 73% | 1 | 4% |
+| Arcane Signet | 105 | 91% | 0 | 4% |
+| Farseek | 112 | 96% | 0 | 4% |
+| Rampaging Baloths | 58 | 59% | 1 | 3% |
+| Rampant Growth | 121 | 93% | 0 | 3% |
+| Moldervine Reclamation | 93 | 63% | 1 | 3% |
+| Austere Command | 104 | 44% | 1 | 3% |
+| Foundation Breaker | 111 | 86% | 0 | 3% |
+| Crop Rotation | 111 | 96% | 0 | 3% |
+| Springheart Nantuko | 89 | 96% | 1 | 2% |
+| Flare of Cultivation | 90 | 92% | 1 | 2% |
+| Beast Within | 90 | 92% | 1 | 2% |
+| Generous Gift | 91 | 91% | 1 | 2% |
+| Lumra, Bellow of the Woods | 71 | 55% | 0 | 1% |
+| Search for Tomorrow | 81 | 70% | 0 | 1% |
+| Three Visits | 99 | 97% | 0 | 1% |
+| Path to Exile | 108 | 98% | 1 | 1% |
+| Zuran Orb | 80 | 100% | 0 | 0% |
+| Yedora, Grave Gardener | 107 | 62% | 1 | 0% |
+| The Necrobloom | 32 | 88% | 1 | 0% |
+| Swords to Plowshares | 97 | 100% | 1 | 0% |
+| Sun Titan | 75 | 63% | 1 | 0% |
+| Sol Ring | 101 | 94% | 0 | 0% |
+| Skullclamp | 102 | 100% | 0 | 0% |
+| Hour of Promise | 108 | 82% | 0 | 0% |
+| Eerie Ultimatum | 112 | 50% | 0 | 0% |
+| Avenger of Zendikar | 59 | 54% | 1 | 0% |
 
-<!-- data {"name": "card_usage_in_necrobloom_bundle_test", "title": "Card usage in Necrobloom (bundle test)", "mode": "usage", "run_id": "46837030002", "finished": "2026-12-02T08:25:27Z", "arms": [{"deck": "Necrobloom", "card": "@usage", "games": 7722, "wins": 712.8333333333335, "run_games": 7722, "run_stalls": 53, "run_clean_wins": 694, "reused": 0, "mc": "on", "label": "Card usage in Necrobloom"}], "batching": null, "compare": [], "opponents": ["Edgar", "UrDragon", "Prossh", "Meren", "Talrand_B3", "Krenko_B3", "RafiqoftheMany_B3", "TuvasatheSunlit_B3", "Tatyova_B3", "Kykar_B3"], "cutoffs": {"n": 53, "alive": {"2": 20, "3": 23, "4": 10}, "me_alive": 50, "median_life": 30, "opp": {"UrDragon": [2283, 12], "Meren": [2289, 11], "Krenko_B3": [2367, 21], "Prossh": [2310, 10], "TuvasatheSunlit_B3": [2348, 12], "RafiqoftheMany_B3": [2380, 6], "Tatyova_B3": [2248, 44], "Talrand_B3": [2234, 21], "Edgar": [2338, 11], "Kykar_B3": [2369, 11]}, "why": {"time": 28, "other": 25}, "opp_why": {"Kykar_B3": {"time": 4, "other": 7}, "Krenko_B3": {"time": 13, "other": 8}, "Prossh": {"time": 7, "other": 3}, "UrDragon": {"time": 5, "other": 7}, "Talrand_B3": {"time": 12, "other": 9}, "Tatyova_B3": {"other": 25, "time": 19}, "TuvasatheSunlit_B3": {"other": 4, "time": 8}, "Meren": {"other": 5, "time": 6}, "RafiqoftheMany_B3": {"other": 4, "time": 2}, "Edgar": {"time": 8, "other": 3}}, "game_seconds": {"50": 42, "75": 74, "90": 131, "95": 193, "98": 320, "99": 480}}, "par_tally": {"games": 7722, "seats": 23166, "won": [231, 633, 1213, 1829, 2259, 2518, 2654, 2733, 2776, 2798], "opponents": ["Edgar", "Krenko_B3", "Kykar_B3", "Meren", "Prossh", "RafiqoftheMany_B3", "Talrand_B3", "Tatyova_B3", "TuvasatheSunlit_B3", "UrDragon"], "round_cap": 0, "decks": ["Necrobloom"], "mode": "usage", "game_timeout": 900}, "speed": 0.885, "usage": {"deck": "Necrobloom", "cards": [{"card": "Life from the Loam", "games": 1538, "cast": 0.182, "median_wait": 3, "stuck": 0.589}, {"card": "Victimize", "games": 1249, "cast": 0.4, "median_wait": 4, "stuck": 0.383}, {"card": "Splendid Reclamation", "games": 1109, "cast": 0.416, "median_wait": 2, "stuck": 0.317}, {"card": "Heroic Intervention", "games": 1125, "cast": 0.678, "median_wait": 3, "stuck": 0.228}, {"card": "Conduit of Worlds", "games": 1156, "cast": 0.521, "median_wait": 3, "stuck": 0.2}, {"card": "Scute Swarm", "games": 1121, "cast": 0.649, "median_wait": 2, "stuck": 0.189}, {"card": "Winding Way", "games": 1121, "cast": 0.727, "median_wait": 1, "stuck": 0.186}, {"card": "Felidar Retreat", "games": 1122, "cast": 0.559, "median_wait": 2, "stuck": 0.182}, {"card": "Binding the Old Gods", "games": 1105, "cast": 0.553, "median_wait": 2, "stuck": 0.18}, {"card": "Deadly Dispute", "games": 1127, "cast": 0.752, "median_wait": 2, "stuck": 0.171}, {"card": "Crucible of Worlds", "games": 1154, "cast": 0.681, "median_wait": 2, "stuck": 0.17}, {"card": "Ramunap Excavator", "games": 1184, "cast": 0.719, "median_wait": 2, "stuck": 0.143}, {"card": "Shamanic Revelation", "games": 1130, "cast": 0.522, "median_wait": 1, "stuck": 0.141}, {"card": "Titania, Protector of Argoth", "games": 1191, "cast": 0.515, "median_wait": 2, "stuck": 0.139}, {"card": "Cache Grab", "games": 1161, "cast": 0.798, "median_wait": 1, "stuck": 0.133}, {"card": "Elvish Rejuvenator", "games": 1154, "cast": 0.75, "median_wait": 1, "stuck": 0.132}, {"card": "Dread Return", "games": 1288, "cast": 0.644, "median_wait": 2, "stuck": 0.13}, {"card": "Wight of the Reliquary", "games": 1199, "cast": 0.791, "median_wait": 1, "stuck": 0.129}, {"card": "World Shaper", "games": 1249, "cast": 0.614, "median_wait": 2, "stuck": 0.127}, {"card": "Tireless Provisioner", "games": 1119, "cast": 0.752, "median_wait": 1, "stuck": 0.122}, {"card": "Aftermath Analyst", "games": 1160, "cast": 0.796, "median_wait": 1, "stuck": 0.12}, {"card": "Oracle of Mul Daya", "games": 1098, "cast": 0.646, "median_wait": 2, "stuck": 0.118}, {"card": "Ripples of Undeath", "games": 1157, "cast": 0.81, "median_wait": 1, "stuck": 0.112}, {"card": "Moldervine Reclamation", "games": 1070, "cast": 0.583, "median_wait": 2, "stuck": 0.111}, {"card": "Six", "games": 1139, "cast": 0.754, "median_wait": 1, "stuck": 0.104}, {"card": "Austere Command", "games": 1119, "cast": 0.537, "median_wait": 1, "stuck": 0.104}, {"card": "Springbloom Druid", "games": 1154, "cast": 0.772, "median_wait": 1, "stuck": 0.103}, {"card": "Sakura-Tribe Elder", "games": 1154, "cast": 0.832, "median_wait": 1, "stuck": 0.102}, {"card": "Tireless Tracker", "games": 1176, "cast": 0.755, "median_wait": 1, "stuck": 0.101}, {"card": "Sylvan Safekeeper", "games": 1170, "cast": 0.862, "median_wait": 1, "stuck": 0.083}, {"card": "Mirari's Wake", "games": 1132, "cast": 0.62, "median_wait": 1, "stuck": 0.064}, {"card": "Dryad of the Ilysian Grove", "games": 1120, "cast": 0.831, "median_wait": 1, "stuck": 0.061}, {"card": "Disciple of Freyalise", "games": 702, "cast": 0.37, "median_wait": 1, "stuck": 0.056}, {"card": "Yedora, Grave Gardener", "games": 1188, "cast": 0.675, "median_wait": 1, "stuck": 0.045}, {"card": "Damn", "games": 1158, "cast": 0.916, "median_wait": 1, "stuck": 0.045}, {"card": "Arcane Signet", "games": 1248, "cast": 0.905, "median_wait": 0, "stuck": 0.045}, {"card": "Foundation Breaker", "games": 1183, "cast": 0.831, "median_wait": 0, "stuck": 0.037}, {"card": "Springheart Nantuko", "games": 1136, "cast": 0.926, "median_wait": 1, "stuck": 0.036}, {"card": "Assassin's Trophy", "games": 1167, "cast": 0.936, "median_wait": 1, "stuck": 0.034}, {"card": "Rampant Growth", "games": 1191, "cast": 0.953, "median_wait": 0, "stuck": 0.03}, {"card": "Flare of Cultivation", "games": 1114, "cast": 0.918, "median_wait": 0, "stuck": 0.028}, {"card": "The Necrobloom", "games": 362, "cast": 0.881, "median_wait": 1, "stuck": 0.025}, {"card": "Beast Within", "games": 1157, "cast": 0.908, "median_wait": 1, "stuck": 0.024}, {"card": "Farseek", "games": 1153, "cast": 0.951, "median_wait": 0, "stuck": 0.023}, {"card": "Greensleeves, Maro-Sorcerer", "games": 1157, "cast": 0.736, "median_wait": 1, "stuck": 0.023}, {"card": "Rampaging Baloths", "games": 781, "cast": 0.653, "median_wait": 1, "stuck": 0.022}, {"card": "Three Visits", "games": 1252, "cast": 0.955, "median_wait": 0, "stuck": 0.02}, {"card": "Crop Rotation", "games": 1178, "cast": 0.97, "median_wait": 0, "stuck": 0.018}, {"card": "Eerie Ultimatum", "games": 1235, "cast": 0.588, "median_wait": 1, "stuck": 0.016}, {"card": "Avenger of Zendikar", "games": 753, "cast": 0.571, "median_wait": 0, "stuck": 0.016}, {"card": "Lumra, Bellow of the Woods", "games": 824, "cast": 0.708, "median_wait": 0, "stuck": 0.015}, {"card": "Sol Ring", "games": 1180, "cast": 0.96, "median_wait": 0, "stuck": 0.014}, {"card": "Swords to Plowshares", "games": 1133, "cast": 0.981, "median_wait": 1, "stuck": 0.011}, {"card": "Search for Tomorrow", "games": 1046, "cast": 0.713, "median_wait": 0, "stuck": 0.011}, {"card": "Path to Exile", "games": 1228, "cast": 0.982, "median_wait": 1, "stuck": 0.01}, {"card": "Sun Titan", "games": 761, "cast": 0.703, "median_wait": 1, "stuck": 0.008}, {"card": "Generous Gift", "games": 1121, "cast": 0.951, "median_wait": 1, "stuck": 0.004}, {"card": "Skullclamp", "games": 1135, "cast": 0.991, "median_wait": 0, "stuck": 0.001}, {"card": "Hour of Promise", "games": 1172, "cast": 0.871, "median_wait": 0, "stuck": 0.001}, {"card": "Zuran Orb", "games": 1164, "cast": 0.996, "median_wait": 0, "stuck": 0.0}], "forced": []}} -->
+<!-- data {"name": "card_usage_in_necrobloom_bundle_test", "title": "Card usage in Necrobloom (bundle test)", "mode": "usage", "run_id": "46842516069", "finished": "2026-12-02T08:41:24Z", "arms": [{"deck": "Necrobloom", "card": "@usage", "games": 727, "wins": 50, "run_games": 727, "run_stalls": 0, "run_clean_wins": 50, "reused": 0, "mc": "on", "label": "Card usage in Necrobloom"}], "batching": {"runners": 58, "claimed": 0, "retries": 0, "unclaimed": 0}, "compare": [], "opponents": ["Edgar", "UrDragon", "Prossh", "Meren", "Talrand_B3", "Krenko_B3", "RafiqoftheMany_B3", "TuvasatheSunlit_B3", "Tatyova_B3", "Kykar_B3"], "par_tally": {"games": 727, "seats": 2181, "won": [20, 63, 123, 170, 198, 209, 223, 225, 228, 228], "opponents": ["Edgar", "Krenko_B3", "Kykar_B3", "Meren", "Prossh", "RafiqoftheMany_B3", "Talrand_B3", "Tatyova_B3", "TuvasatheSunlit_B3", "UrDragon"], "round_cap": 0, "decks": ["Necrobloom"], "mode": "usage", "game_timeout": 900}, "speed": 0.805, "usage": {"deck": "Necrobloom", "cards": [{"card": "Life from the Loam", "games": 118, "cast": 0.178, "median_wait": 2, "stuck": 0.636}, {"card": "Victimize", "games": 114, "cast": 0.316, "median_wait": 4, "stuck": 0.456}, {"card": "Winding Way", "games": 118, "cast": 0.415, "median_wait": 1, "stuck": 0.449}, {"card": "Splendid Reclamation", "games": 116, "cast": 0.259, "median_wait": 2, "stuck": 0.302}, {"card": "Deadly Dispute", "games": 104, "cast": 0.558, "median_wait": 3, "stuck": 0.298}, {"card": "Heroic Intervention", "games": 105, "cast": 0.59, "median_wait": 3, "stuck": 0.286}, {"card": "Conduit of Worlds", "games": 123, "cast": 0.488, "median_wait": 3, "stuck": 0.26}, {"card": "Binding the Old Gods", "games": 101, "cast": 0.436, "median_wait": 2, "stuck": 0.228}, {"card": "Springbloom Druid", "games": 93, "cast": 0.634, "median_wait": 1, "stuck": 0.215}, {"card": "Scute Swarm", "games": 107, "cast": 0.598, "median_wait": 2, "stuck": 0.178}, {"card": "Cache Grab", "games": 107, "cast": 0.766, "median_wait": 1, "stuck": 0.168}, {"card": "Elvish Rejuvenator", "games": 109, "cast": 0.725, "median_wait": 2, "stuck": 0.156}, {"card": "Crucible of Worlds", "games": 111, "cast": 0.721, "median_wait": 1, "stuck": 0.153}, {"card": "Ripples of Undeath", "games": 118, "cast": 0.712, "median_wait": 1, "stuck": 0.153}, {"card": "Aftermath Analyst", "games": 100, "cast": 0.78, "median_wait": 1, "stuck": 0.15}, {"card": "Wight of the Reliquary", "games": 121, "cast": 0.769, "median_wait": 1, "stuck": 0.132}, {"card": "Ramunap Excavator", "games": 100, "cast": 0.71, "median_wait": 1, "stuck": 0.13}, {"card": "Oracle of Mul Daya", "games": 104, "cast": 0.596, "median_wait": 2, "stuck": 0.125}, {"card": "Dread Return", "games": 117, "cast": 0.573, "median_wait": 2, "stuck": 0.12}, {"card": "Titania, Protector of Argoth", "games": 101, "cast": 0.376, "median_wait": 2, "stuck": 0.119}, {"card": "Sakura-Tribe Elder", "games": 102, "cast": 0.784, "median_wait": 1, "stuck": 0.118}, {"card": "Sylvan Safekeeper", "games": 111, "cast": 0.829, "median_wait": 1, "stuck": 0.117}, {"card": "Shamanic Revelation", "games": 94, "cast": 0.436, "median_wait": 1, "stuck": 0.117}, {"card": "Disciple of Freyalise", "games": 62, "cast": 0.339, "median_wait": 1, "stuck": 0.113}, {"card": "Felidar Retreat", "games": 119, "cast": 0.529, "median_wait": 2, "stuck": 0.109}, {"card": "Six", "games": 104, "cast": 0.702, "median_wait": 1, "stuck": 0.106}, {"card": "Damn", "games": 92, "cast": 0.891, "median_wait": 1, "stuck": 0.076}, {"card": "Tireless Provisioner", "games": 94, "cast": 0.819, "median_wait": 1, "stuck": 0.074}, {"card": "Tireless Tracker", "games": 101, "cast": 0.713, "median_wait": 1, "stuck": 0.069}, {"card": "Mirari's Wake", "games": 117, "cast": 0.624, "median_wait": 1, "stuck": 0.068}, {"card": "World Shaper", "games": 92, "cast": 0.641, "median_wait": 2, "stuck": 0.065}, {"card": "Dryad of the Ilysian Grove", "games": 80, "cast": 0.8, "median_wait": 1, "stuck": 0.062}, {"card": "Assassin's Trophy", "games": 112, "cast": 0.929, "median_wait": 1, "stuck": 0.054}, {"card": "Greensleeves, Maro-Sorcerer", "games": 92, "cast": 0.728, "median_wait": 1, "stuck": 0.043}, {"card": "Arcane Signet", "games": 105, "cast": 0.914, "median_wait": 0, "stuck": 0.038}, {"card": "Farseek", "games": 112, "cast": 0.955, "median_wait": 0, "stuck": 0.036}, {"card": "Rampaging Baloths", "games": 58, "cast": 0.586, "median_wait": 1, "stuck": 0.034}, {"card": "Rampant Growth", "games": 121, "cast": 0.926, "median_wait": 0, "stuck": 0.033}, {"card": "Moldervine Reclamation", "games": 93, "cast": 0.634, "median_wait": 1, "stuck": 0.032}, {"card": "Austere Command", "games": 104, "cast": 0.442, "median_wait": 1, "stuck": 0.029}, {"card": "Foundation Breaker", "games": 111, "cast": 0.856, "median_wait": 0, "stuck": 0.027}, {"card": "Crop Rotation", "games": 111, "cast": 0.964, "median_wait": 0, "stuck": 0.027}, {"card": "Springheart Nantuko", "games": 89, "cast": 0.955, "median_wait": 1, "stuck": 0.022}, {"card": "Flare of Cultivation", "games": 90, "cast": 0.922, "median_wait": 1, "stuck": 0.022}, {"card": "Beast Within", "games": 90, "cast": 0.922, "median_wait": 1, "stuck": 0.022}, {"card": "Generous Gift", "games": 91, "cast": 0.912, "median_wait": 1, "stuck": 0.022}, {"card": "Lumra, Bellow of the Woods", "games": 71, "cast": 0.549, "median_wait": 0, "stuck": 0.014}, {"card": "Search for Tomorrow", "games": 81, "cast": 0.704, "median_wait": 0, "stuck": 0.012}, {"card": "Three Visits", "games": 99, "cast": 0.97, "median_wait": 0, "stuck": 0.01}, {"card": "Path to Exile", "games": 108, "cast": 0.981, "median_wait": 1, "stuck": 0.009}, {"card": "Zuran Orb", "games": 80, "cast": 1.0, "median_wait": 0, "stuck": 0.0}, {"card": "Yedora, Grave Gardener", "games": 107, "cast": 0.617, "median_wait": 1, "stuck": 0.0}, {"card": "The Necrobloom", "games": 32, "cast": 0.875, "median_wait": 1, "stuck": 0.0}, {"card": "Swords to Plowshares", "games": 97, "cast": 1.0, "median_wait": 1, "stuck": 0.0}, {"card": "Sun Titan", "games": 75, "cast": 0.627, "median_wait": 1, "stuck": 0.0}, {"card": "Sol Ring", "games": 101, "cast": 0.941, "median_wait": 0, "stuck": 0.0}, {"card": "Skullclamp", "games": 102, "cast": 1.0, "median_wait": 0, "stuck": 0.0}, {"card": "Hour of Promise", "games": 108, "cast": 0.824, "median_wait": 0, "stuck": 0.0}, {"card": "Eerie Ultimatum", "games": 112, "cast": 0.5, "median_wait": 0, "stuck": 0.0}, {"card": "Avenger of Zendikar", "games": 59, "cast": 0.542, "median_wait": 1, "stuck": 0.0}], "forced": []}} -->
