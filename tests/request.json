@@ -1,13 +1,13 @@
 {
-  "name": "ranking_of_ironman_7",
-  "title": "Ranking of Ironman",
+  "name": "ranking_of_chatterfang_7",
+  "title": "Ranking of Chatterfang",
   "arms": [
     {
-      "deck": "Ironman",
+      "deck": "Chatterfang",
       "card": "@audit",
-      "label": "Audit of Ironman",
+      "label": "Audit of Chatterfang",
       "mc": "on",
-      "key": "f4d8adf992b8fbd018a2",
+      "key": "8bea253dd6c9ef3d7d34",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 16423,
@@ -16,11 +16,11 @@
   ],
   "compare": [],
   "band": 0,
-  "minutes": 51,
+  "minutes": 74,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261202T211502-audit-ironman.json",
-  "started": "2026-12-02T22:25:21Z",
+  "queued_from": "20261202T211503-audit-chatterfang.json",
+  "started": "2026-12-02T22:58:18Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -425,24 +425,24 @@
     0
   ],
   "gpm": [
-    1.228
+    0.834
   ],
   "quota": [
     43
   ],
   "earlystop": true,
   "target_ci": 2.0,
-  "checkpoint": 7,
+  "checkpoint": 10,
   "first": [
     12
   ],
   "batch": [
-    42
+    34
   ],
   "batches": [
-    282
+    348
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 187511000
+  "seedbase": 187517600
 }
