@@ -20,3 +20,5 @@ jobs:
           python3 bench/sac.py out | tee -a $GITHUB_STEP_SUMMARY || true
           for b in b0 b2; do mkdir -p /tmp/$b; cp out/*/${b}_*.log /tmp/$b/ 2>/dev/null; echo "### $b"; python3 bench/why.py /tmp/$b | tee -a $GITHUB_STEP_SUMMARY || true; done
           echo "### redirect decisions (candidate)"; grep -h "^REDIRECT" out/*/b2_*.log out/*/b3_*.log 2>/dev/null | sed -E 's/^REDIRECT top=.*/REDIRECT considered (stack non-empty)/; s/ -> .*//; s/(api=[A-Za-z]+).*/\1/' | sort | uniq -c | sort -rn | head -30
+          echo "### abilities offered (candidate)"; grep -h "^SALIST" out/*/b2_*.log out/*/b3_*.log 2>/dev/null | sed -E 's/ zone=[^ ]+//' | sort | uniq -c | sort -rn | head -12
+          echo "### hold reasons with tags (candidate)"; grep -h "^AIDBGSUM" out/*/b2_*.log out/*/b3_*.log 2>/dev/null | grep -E "Moonlit|Profane|Deflecting|Maelstrom|Abundant|Glen" | sort | head -40
