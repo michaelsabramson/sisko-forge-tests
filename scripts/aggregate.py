@@ -359,6 +359,7 @@ data = {"name": req['name'], "title": req.get('title'), "mode": req.get('mode', 
         **({"audit": {"deck": arms[0]['deck'], "cards": audit["cards"], "chunk": req.get('chunk'), "partial": bool(req.get('capped')),
                       **({"lands": audit["lands"]} if audit.get("lands") else {}),
                       **({"pace": audit["pace"]} if audit.get("pace") else {}),
+                      **({"median_ci": audit["median_ci"]} if audit.get("median_ci") is not None else {}), "scoring": "any",
                       **({"targeted": audit["targeted"]} if audit.get("targeted") else {})}} if audit else {})}
 t.append("\n<!-- data " + json.dumps(data) + " -->")
 txt = "\n".join(t) + "\n"
