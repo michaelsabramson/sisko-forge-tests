@@ -2262,6 +2262,31 @@
   ],
   "wins": 802.3333333333334
  },
+ "1379450111b8cd98022c": {
+  "card": "",
+  "deck": "RafiqoftheMany_B3",
+  "games": 4031,
+  "pace": {
+   "games": 4030,
+   "stalls": 22,
+   "won": [
+    58,
+    206,
+    440,
+    643,
+    759,
+    819,
+    847,
+    866,
+    870,
+    871
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 881.0833333333333
+ },
  "13939720cb4a8415b9fc": {
   "card": "@audit",
   "cards": {
@@ -3474,6 +3499,31 @@
    "smoke_and_meekstone_and_chalice_of_the_void_and_null_rod_and_war_s_toll_for_pand:46464379285:side"
   ],
   "wins": 186.75
+ },
+ "1894239bfb759f912142": {
+  "card": "",
+  "deck": "Meren",
+  "games": 3459,
+  "pace": {
+   "games": 3459,
+   "stalls": 19,
+   "won": [
+    7,
+    29,
+    102,
+    209,
+    344,
+    450,
+    527,
+    554,
+    583,
+    597
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 607.9166666666667
  },
  "18a4673a6e17eedac6d0": {
   "card": "",
@@ -8373,6 +8423,31 @@
   ],
   "wins": 1045
  },
+ "465bd7ffc7b60a7295a8": {
+  "card": "",
+  "deck": "TuvasatheSunlit_B3",
+  "games": 3038,
+  "pace": {
+   "games": 3038,
+   "stalls": 20,
+   "won": [
+    25,
+    126,
+    350,
+    645,
+    816,
+    916,
+    962,
+    979,
+    982,
+    991
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 998.0833333333334
+ },
  "47e3c83b370fac4eda3f": {
   "card": "Grand Abolisher",
   "deck": "SiskoFinal__GrandAbolisher__for__Manamorphose",
@@ -11348,6 +11423,31 @@
   ],
   "wins": 712.6666666666667
  },
+ "58d2fe212789d79932a0": {
+  "card": "",
+  "deck": "Prossh",
+  "games": 3397,
+  "pace": {
+   "games": 3397,
+   "stalls": 22,
+   "won": [
+    134,
+    361,
+    605,
+    818,
+    948,
+    996,
+    1024,
+    1032,
+    1035,
+    1036
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 1040.6666666666667
+ },
  "5a32f90b892c782c8a44": {
   "card": "Riku of Many Paths",
   "deck": "SiskoFinal__RikuOfManyPaths__for__Manamorphose",
@@ -12090,6 +12190,31 @@
    "par_games_the_bracket_3_pool_against_itself_played_to_the_end:46077260987"
   ],
   "wins": 516.3333333333333
+ },
+ "6134f6e51a5c5ed41014": {
+  "card": "",
+  "deck": "Talrand_B3",
+  "games": 2896,
+  "pace": {
+   "games": 2896,
+   "stalls": 12,
+   "won": [
+    0,
+    10,
+    42,
+    122,
+    225,
+    303,
+    347,
+    377,
+    391,
+    396
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 402.58333333333326
  },
  "625236bf81857348872b": {
   "card": "",
@@ -14110,6 +14235,31 @@
   ],
   "wins": 1201
  },
+ "72303c986bf8dcbc1c8d": {
+  "card": "",
+  "deck": "Kykar_B3",
+  "games": 3050,
+  "pace": {
+   "games": 3050,
+   "stalls": 21,
+   "won": [
+    2,
+    33,
+    135,
+    273,
+    363,
+    408,
+    427,
+    444,
+    450,
+    450
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 458.9166666666666
+ },
  "725424d566f55a9d7780": {
   "card": "@audit",
   "cards": {
@@ -15787,6 +15937,31 @@
    "caesar_vs_cultivate_and_manamorphose:44769997296"
   ],
   "wins": 1293
+ },
+ "7b681ab6edd2da4f87bd": {
+  "card": "",
+  "deck": "Tatyova_B3",
+  "games": 2123,
+  "pace": {
+   "games": 2123,
+   "stalls": 40,
+   "won": [
+    11,
+    85,
+    210,
+    330,
+    413,
+    453,
+    473,
+    482,
+    484,
+    484
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 503.08333333333314
  },
  "7c5bd53f0821d3024bcf": {
   "card": "@audit",
@@ -19432,6 +19607,31 @@
   ],
   "wins": 1385.1666666666663
  },
+ "96708206d04cc622ec16": {
+  "card": "",
+  "deck": "Krenko_B3",
+  "games": 3198,
+  "pace": {
+   "games": 3198,
+   "stalls": 23,
+   "won": [
+    135,
+    271,
+    471,
+    586,
+    665,
+    706,
+    721,
+    729,
+    730,
+    731
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 736.75
+ },
  "96ab5b7b38dadd9abd5b": {
   "card": "@audit",
   "cards": {
@@ -20824,6 +21024,31 @@
    "ranking_of_necrobloom_5:45938181634"
   ],
   "wins": 1709.9999999999977
+ },
+ "9b1ce560b133dd9ea200": {
+  "card": "",
+  "deck": "UrDragon",
+  "games": 3402,
+  "pace": {
+   "games": 3402,
+   "stalls": 18,
+   "won": [
+    82,
+    300,
+    605,
+    839,
+    960,
+    1012,
+    1041,
+    1051,
+    1056,
+    1057
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 1063.0833333333335
  },
  "9c8e7b12901b53b39a1c": {
   "card": "@audit",
@@ -24529,6 +24754,31 @@
    "ancient_tomb_mana_vault_grim_monolith_for_the_one_ring:46540030485:side"
   ],
   "wins": 344.0833333333333
+ },
+ "bd29dbd25ffd054132c3": {
+  "card": "",
+  "deck": "Edgar",
+  "games": 3542,
+  "pace": {
+   "games": 3542,
+   "stalls": 13,
+   "won": [
+    96,
+    334,
+    711,
+    1011,
+    1217,
+    1332,
+    1379,
+    1391,
+    1399,
+    1401
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 1405.6666666666667
  },
  "bf704e5f40f0da8e81e2": {
   "card": "@audit",
