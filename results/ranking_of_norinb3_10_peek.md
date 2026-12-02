@@ -4,84 +4,84 @@ Swapped card forced into opening hand (band 0). Same opponents for every list.
 
 | List | Card | Games | Wins | Win rate | Reused |
 |---|---|---|---|---|---|
-| NorinB3 | Audit of NorinB3 | 9286 | 1540.5000000000002 | 16.6% | 0 |
+| NorinB3 | Audit of NorinB3 | 15887 | 2639.0 | 16.6% | 0 |
 
 Gaps (95% interval):
 
 
-Deck audit: 9,286 games, 16.6% wins. Each card's change in win rate when it was seen at any point in the game (kept opening hand, drawn, tutored, cast or put into play), vs games where it never was, shown against the deck's average card (weakest first):
+Deck audit: 15,887 games, 16.6% wins. Each card's change in win rate when it was seen at any point in the game (kept opening hand, drawn, tutored, cast or put into play), vs games where it never was, shown against the deck's average card (weakest first):
 
 | Card | Games seen | Win rate seen | Change | ± |
 |---|---|---|---|---|
-| Molten Echoes | 1466 | 14.6% | -5.2 | 2.0 |
-| Helm of the Host | 1452 | 15.1% | -4.5 | 2.0 |
-| Abrade | 1460 | 15.5% | -4.1 | 2.0 |
-| Deflecting Swat | 1489 | 15.6% | -4.0 | 2.0 |
-| Thought Vessel | 1455 | 15.8% | -3.8 | 2.0 |
-| Outpost Siege | 1525 | 16.1% | -3.4 | 2.0 |
-| Mayhem Devil | 1475 | 16.4% | -3.0 | 2.1 |
-| Fire Diamond | 1518 | 16.5% | -2.9 | 2.0 |
-| Panharmonicon | 1447 | 16.6% | -2.9 | 2.1 |
-| God-Pharaoh's Statue | 1433 | 16.6% | -2.8 | 2.1 |
-| Kher Keep | 1549 | 17.0% | -2.3 | 2.0 |
-| Imperial Recruiter | 1484 | 17.0% | -2.3 | 2.1 |
-| Silent Arbiter | 1532 | 17.1% | -2.2 | 2.1 |
-| Sokenzan, Crucible of Defiance | 1620 | 17.1% | -2.1 | 2.0 |
-| Endless Atlas | 1473 | 17.2% | -2.1 | 2.1 |
-| War Room | 1630 | 17.2% | -2.1 | 2.0 |
-| Arcane Signet | 1449 | 17.2% | -2.0 | 2.1 |
-| Reliquary Tower | 1636 | 17.3% | -1.9 | 2.0 |
-| Siege-Gang Commander | 1482 | 17.3% | -1.9 | 2.1 |
-| Blasphemous Act | 1393 | 17.4% | -1.9 | 2.1 |
-| Vandalblast | 1440 | 17.6% | -1.6 | 2.1 |
-| Smoke | 1465 | 17.6% | -1.6 | 2.1 |
-| Fated Firepower | 1421 | 17.7% | -1.4 | 2.1 |
-| Temple of Power | 852 | 17.9% | -1.4 | 2.7 |
-| Terror of the Peaks | 1440 | 17.8% | -1.3 | 2.1 |
-| Red Elemental Blast | 1417 | 17.9% | -1.2 | 2.2 |
-| Etali, Primal Storm | 1524 | 17.9% | -1.2 | 2.1 |
-| Mechanized Warfare | 1489 | 17.9% | -1.2 | 2.1 |
-| The One Ring | 1398 | 18.0% | -1.2 | 2.2 |
-| Rose Room Treasurer | 1493 | 18.0% | -1.1 | 2.1 |
-| Fellwar Stone | 1452 | 18.0% | -1.1 | 2.1 |
-| Grab the Prize | 1462 | 18.1% | -0.9 | 2.1 |
-| Command Tower | 1666 | 18.2% | -0.8 | 2.0 |
-| Krenko, Tin Street Kingpin | 1544 | 18.4% | -0.6 | 2.1 |
-| Lightning Bolt | 1519 | 18.5% | -0.5 | 2.1 |
-| Ensnaring Bridge | 1521 | 18.6% | -0.3 | 2.1 |
-| Genesis Chamber | 1569 | 18.7% | -0.3 | 2.1 |
-| Fiery Emancipation | 1516 | 18.8% | -0.2 | 2.1 |
-| Chalice of the Void | 1499 | 19.0% | +0.1 | 2.1 |
-| Quakebringer | 1481 | 19.1% | +0.2 | 2.2 |
-| Pyrohemia | 1535 | 19.1% | +0.2 | 2.1 |
-| Pyroblast | 1372 | 19.2% | +0.3 | 2.2 |
-| Weftstalker Ardent | 1461 | 19.2% | +0.3 | 2.2 |
-| Zo-Zu the Punisher | 1489 | 19.2% | +0.4 | 2.2 |
-| Sulfuric Vortex | 1548 | 19.4% | +0.5 | 2.1 |
-| Beetleback Chief | 1525 | 19.5% | +0.7 | 2.1 |
-| Gamble | 1436 | 19.6% | +0.7 | 2.2 |
-| Burning Earth | 1528 | 19.5% | +0.7 | 2.1 |
-| Glacial Chasm | 1450 | 19.6% | +0.8 | 2.2 |
-| Court of Embereth | 1550 | 19.8% | +1.0 | 2.1 |
-| Manabarbs | 1511 | 20.1% | +1.4 | 2.2 |
-| Molten Gatekeeper | 1539 | 20.1% | +1.4 | 2.2 |
-| Roiling Vortex | 1462 | 20.2% | +1.5 | 2.2 |
-| Price of Progress | 1511 | 20.3% | +1.6 | 2.2 |
-| Harsh Mentor | 1534 | 20.4% | +1.7 | 2.2 |
-| Kazuul, Tyrant of the Cliffs | 1534 | 20.5% | +1.9 | 2.2 |
-| General Kreat, the Boltbringer | 1452 | 21.2% | +2.6 | 2.2 |
-| Solphim, Mayhem Dominus | 1537 | 21.2% | +2.7 | 2.2 |
-| Legion Warboss | 1546 | 21.2% | +2.8 | 2.2 |
-| Ojer Axonil, Deepest Might | 2532 | 20.7% | +2.9 | 1.8 |
-| Sol Ring | 1423 | 21.4% | +2.9 | 2.3 |
-| Slash, Reptile Rampager | 1408 | 21.6% | +3.1 | 2.3 |
-| Ankh of Mishra | 1510 | 21.6% | +3.2 | 2.2 |
-| Twinflame Tyrant | 1496 | 22.2% | +3.9 | 2.2 |
-| Goblin Rabblemaster | 1457 | 22.2% | +3.9 | 2.3 |
-| Torbran, Thane of Red Fell | 2055 | 22.1% | +4.2 | 2.0 |
-| Impact Tremors | 1482 | 23.4% | +5.3 | 2.3 |
-| Witty Roastmaster | 1483 | 23.4% | +5.3 | 2.3 |
-| Purphoros, God of the Forge | 1459 | 25.5% | +7.8 | 2.4 |
-| Agate Instigator | 1481 | 26.8% | +9.4 | 2.4 |
+| Molten Echoes | 2506 | 15.2% | -4.5 | 1.5 |
+| Helm of the Host | 2498 | 15.4% | -4.2 | 1.6 |
+| Endless Atlas | 2582 | 16.2% | -3.4 | 1.6 |
+| Abrade | 2537 | 16.2% | -3.3 | 1.6 |
+| Outpost Siege | 2613 | 16.3% | -3.3 | 1.6 |
+| Vandalblast | 2468 | 16.6% | -2.9 | 1.6 |
+| Mayhem Devil | 2486 | 16.7% | -2.7 | 1.6 |
+| Panharmonicon | 2538 | 16.7% | -2.7 | 1.6 |
+| Deflecting Swat | 2538 | 16.8% | -2.7 | 1.6 |
+| Fire Diamond | 2607 | 16.9% | -2.5 | 1.6 |
+| Thought Vessel | 2523 | 17.0% | -2.4 | 1.6 |
+| Smoke | 2497 | 17.1% | -2.3 | 1.6 |
+| God-Pharaoh's Statue | 2461 | 17.3% | -2.0 | 1.6 |
+| Silent Arbiter | 2593 | 17.5% | -1.9 | 1.6 |
+| Fated Firepower | 2440 | 17.5% | -1.9 | 1.6 |
+| Temple of Power | 1472 | 17.5% | -1.9 | 2.0 |
+| Red Elemental Blast | 2472 | 17.6% | -1.7 | 1.6 |
+| Arcane Signet | 2547 | 17.6% | -1.7 | 1.6 |
+| War Room | 2817 | 17.6% | -1.7 | 1.5 |
+| Fellwar Stone | 2504 | 17.7% | -1.6 | 1.6 |
+| Ensnaring Bridge | 2600 | 17.7% | -1.6 | 1.6 |
+| Blasphemous Act | 2420 | 17.9% | -1.4 | 1.6 |
+| Etali, Primal Storm | 2607 | 18.0% | -1.2 | 1.6 |
+| Pyroblast | 2402 | 18.2% | -1.0 | 1.7 |
+| Command Tower | 2827 | 18.1% | -1.0 | 1.6 |
+| Sokenzan, Crucible of Defiance | 2819 | 18.2% | -1.0 | 1.6 |
+| Siege-Gang Commander | 2570 | 18.2% | -1.0 | 1.6 |
+| Mechanized Warfare | 2513 | 18.3% | -0.9 | 1.6 |
+| Fiery Emancipation | 2571 | 18.4% | -0.8 | 1.6 |
+| Weftstalker Ardent | 2524 | 18.4% | -0.7 | 1.6 |
+| Kher Keep | 2772 | 18.4% | -0.7 | 1.6 |
+| Grab the Prize | 2413 | 18.5% | -0.6 | 1.7 |
+| Burning Earth | 2610 | 18.5% | -0.6 | 1.6 |
+| Imperial Recruiter | 2604 | 18.6% | -0.5 | 1.6 |
+| Beetleback Chief | 2664 | 18.6% | -0.5 | 1.6 |
+| Lightning Bolt | 2562 | 18.6% | -0.5 | 1.6 |
+| Pyrohemia | 2684 | 18.6% | -0.4 | 1.6 |
+| Reliquary Tower | 2834 | 18.7% | -0.4 | 1.6 |
+| Rose Room Treasurer | 2588 | 18.7% | -0.4 | 1.6 |
+| Zo-Zu the Punisher | 2545 | 18.9% | -0.2 | 1.6 |
+| Genesis Chamber | 2657 | 18.9% | -0.2 | 1.6 |
+| The One Ring | 2458 | 18.9% | -0.1 | 1.7 |
+| Terror of the Peaks | 2518 | 19.0% | -0.1 | 1.6 |
+| Krenko, Tin Street Kingpin | 2582 | 19.1% | +0.1 | 1.6 |
+| Sulfuric Vortex | 2574 | 19.2% | +0.2 | 1.6 |
+| Gamble | 2494 | 19.3% | +0.3 | 1.7 |
+| Chalice of the Void | 2522 | 19.5% | +0.6 | 1.7 |
+| Quakebringer | 2517 | 19.6% | +0.7 | 1.7 |
+| Price of Progress | 2553 | 19.7% | +0.8 | 1.7 |
+| Manabarbs | 2559 | 19.8% | +0.9 | 1.7 |
+| Court of Embereth | 2643 | 19.9% | +1.1 | 1.6 |
+| Glacial Chasm | 2490 | 20.0% | +1.2 | 1.7 |
+| Harsh Mentor | 2529 | 20.1% | +1.2 | 1.7 |
+| Roiling Vortex | 2526 | 20.1% | +1.3 | 1.7 |
+| Kazuul, Tyrant of the Cliffs | 2573 | 20.2% | +1.4 | 1.7 |
+| General Kreat, the Boltbringer | 2457 | 20.3% | +1.5 | 1.7 |
+| Legion Warboss | 2609 | 20.4% | +1.6 | 1.7 |
+| Solphim, Mayhem Dominus | 2608 | 20.4% | +1.7 | 1.7 |
+| Molten Gatekeeper | 2711 | 20.6% | +1.9 | 1.6 |
+| Goblin Rabblemaster | 2473 | 20.8% | +2.1 | 1.7 |
+| Sol Ring | 2432 | 20.8% | +2.1 | 1.7 |
+| Ankh of Mishra | 2620 | 20.9% | +2.2 | 1.7 |
+| Ojer Axonil, Deepest Might | 4347 | 20.5% | +2.5 | 1.4 |
+| Slash, Reptile Rampager | 2439 | 21.7% | +3.1 | 1.8 |
+| Twinflame Tyrant | 2511 | 22.5% | +4.2 | 1.8 |
+| Torbran, Thane of Red Fell | 3571 | 22.6% | +4.9 | 1.5 |
+| Impact Tremors | 2508 | 23.4% | +5.2 | 1.8 |
+| Witty Roastmaster | 2577 | 23.5% | +5.4 | 1.8 |
+| Purphoros, God of the Forge | 2566 | 25.6% | +7.9 | 1.8 |
+| Agate Instigator | 2535 | 28.0% | +10.7 | 1.9 |
 
-<!-- data {"name": "ranking_of_norinb3_10", "title": "Ranking of NorinB3", "mode": "audit", "run_id": "46982008775", "finished": "2026-12-02T22:09:35Z", "arms": [{"deck": "NorinB3", "card": "@audit", "games": 9286, "wins": 1540.5000000000002, "run_games": 9286, "run_stalls": 18, "run_clean_wins": 1534, "reused": 0, "mc": "on", "label": "Audit of NorinB3"}], "batching": {"runners": 95, "claimed": 159, "retries": 0, "unclaimed": 0}, "compare": [], "opponents": ["Edgar", "UrDragon", "Prossh", "Meren", "Talrand_B3", "Krenko_B3", "RafiqoftheMany_B3", "TuvasatheSunlit_B3", "Tatyova_B3", "Kykar_B3"], "cutoffs": {"n": 18, "alive": {"3": 9, "4": 4, "2": 5}, "me_alive": 18, "median_life": 33, "opp": {"Edgar": [2833, 6], "RafiqoftheMany_B3": [2780, 2], "Tatyova_B3": [2770, 18], "Kykar_B3": [2775, 7], "Meren": [2780, 6], "Krenko_B3": [2815, 2], "Talrand_B3": [2768, 4], "UrDragon": [2784, 3], "TuvasatheSunlit_B3": [2723, 0], "Prossh": [2830, 6]}, "why": {"other": 18}, "opp_why": {"Tatyova_B3": {"other": 18}, "Prossh": {"other": 6}, "Talrand_B3": {"other": 4}, "Kykar_B3": {"other": 7}, "Meren": {"other": 6}, "UrDragon": {"other": 3}, "RafiqoftheMany_B3": {"other": 2}, "Krenko_B3": {"other": 2}, "Edgar": {"other": 6}}, "game_seconds": {"50": 23, "75": 37, "90": 62, "95": 85, "98": 130, "99": 189}}, "par_tally": {"games": 9286, "seats": 27858, "won": [335, 877, 1664, 2447, 2995, 3272, 3428, 3489, 3506, 3513], "opponents": ["Edgar", "Krenko_B3", "Kykar_B3", "Meren", "Prossh", "RafiqoftheMany_B3", "Talrand_B3", "Tatyova_B3", "TuvasatheSunlit_B3", "UrDragon"], "round_cap": 0, "decks": ["NorinB3"], "mode": "audit", "game_timeout": 900}, "speed": 1.779, "audit": {"deck": "NorinB3", "cards": [{"card": "Molten Echoes", "seen": 1466, "wins": 213.41666666666666, "diff": -5.21, "ci": 1.99}, {"card": "Helm of the Host", "seen": 1452, "wins": 219.58333333333334, "diff": -4.54, "ci": 2.02}, {"card": "Abrade", "seen": 1460, "wins": 226.58333333333334, "diff": -4.07, "ci": 2.03}, {"card": "Deflecting Swat", "seen": 1489, "wins": 231.66666666666666, "diff": -4.03, "ci": 2.02}, {"card": "Thought Vessel", "seen": 1455, "wins": 229.25, "diff": -3.79, "ci": 2.05}, {"card": "Outpost Siege", "seen": 1525, "wins": 245, "diff": -3.43, "ci": 2.02}, {"card": "Mayhem Devil", "seen": 1475, "wins": 242.33333333333334, "diff": -2.99, "ci": 2.06}, {"card": "Fire Diamond", "seen": 1518, "wins": 250.33333333333334, "diff": -2.92, "ci": 2.04}, {"card": "Panharmonicon", "seen": 1447, "wins": 239.5, "diff": -2.85, "ci": 2.08}, {"card": "God-Pharaoh's Statue", "seen": 1433, "wins": 237.5, "diff": -2.82, "ci": 2.09}, {"card": "Kher Keep", "seen": 1549, "wins": 263.5, "diff": -2.29, "ci": 2.05}, {"card": "Imperial Recruiter", "seen": 1484, "wins": 252.91666666666666, "diff": -2.26, "ci": 2.08}, {"card": "Silent Arbiter", "seen": 1532, "wins": 262.16666666666663, "diff": -2.17, "ci": 2.06}, {"card": "Sokenzan, Crucible of Defiance", "seen": 1620, "wins": 277.41666666666663, "diff": -2.15, "ci": 2.01}, {"card": "Endless Atlas", "seen": 1473, "wins": 252.66666666666669, "diff": -2.13, "ci": 2.09}, {"card": "War Room", "seen": 1630, "wins": 280.08333333333337, "diff": -2.08, "ci": 2.01}, {"card": "Arcane Signet", "seen": 1449, "wins": 249.91666666666669, "diff": -2.02, "ci": 2.11}, {"card": "Reliquary Tower", "seen": 1636, "wins": 283.0, "diff": -1.94, "ci": 2.01}, {"card": "Siege-Gang Commander", "seen": 1482, "wins": 257.0, "diff": -1.91, "ci": 2.1}, {"card": "Blasphemous Act", "seen": 1393, "wins": 242.33333333333331, "diff": -1.85, "ci": 2.15}, {"card": "Vandalblast", "seen": 1440, "wins": 252.83333333333331, "diff": -1.65, "ci": 2.13}, {"card": "Smoke", "seen": 1465, "wins": 258.08333333333337, "diff": -1.58, "ci": 2.12}, {"card": "Fated Firepower", "seen": 1421, "wins": 252.0, "diff": -1.45, "ci": 2.15}, {"card": "Temple of Power", "seen": 852, "wins": 152.33333333333331, "diff": -1.38, "ci": 2.69}, {"card": "Terror of the Peaks", "seen": 1440, "wins": 256.66666666666663, "diff": -1.34, "ci": 2.14}, {"card": "Red Elemental Blast", "seen": 1417, "wins": 253.83333333333334, "diff": -1.24, "ci": 2.16}, {"card": "Etali, Primal Storm", "seen": 1524, "wins": 272.91666666666663, "diff": -1.22, "ci": 2.09}, {"card": "Mechanized Warfare", "seen": 1489, "wins": 267, "diff": -1.2, "ci": 2.11}, {"card": "The One Ring", "seen": 1398, "wins": 251.08333333333331, "diff": -1.19, "ci": 2.17}, {"card": "Rose Room Treasurer", "seen": 1493, "wins": 268.33333333333337, "diff": -1.15, "ci": 2.11}, {"card": "Fellwar Stone", "seen": 1452, "wins": 261.6666666666667, "diff": -1.1, "ci": 2.14}, {"card": "Grab the Prize", "seen": 1462, "wins": 265.33333333333337, "diff": -0.95, "ci": 2.14}, {"card": "Command Tower", "seen": 1666, "wins": 303.5833333333333, "diff": -0.81, "ci": 2.03}, {"card": "Krenko, Tin Street Kingpin", "seen": 1544, "wins": 284.16666666666663, "diff": -0.62, "ci": 2.1}, {"card": "Lightning Bolt", "seen": 1519, "wins": 281.5833333333333, "diff": -0.47, "ci": 2.12}, {"card": "Ensnaring Bridge", "seen": 1521, "wins": 283.58333333333337, "diff": -0.34, "ci": 2.12}, {"card": "Genesis Chamber", "seen": 1569, "wins": 293.33333333333337, "diff": -0.27, "ci": 2.1}, {"card": "Fiery Emancipation", "seen": 1516, "wins": 284.33333333333337, "diff": -0.21, "ci": 2.13}, {"card": "Chalice of the Void", "seen": 1499, "wins": 285.33333333333337, "diff": 0.12, "ci": 2.15}, {"card": "Quakebringer", "seen": 1481, "wins": 283.3333333333333, "diff": 0.22, "ci": 2.16}, {"card": "Pyrohemia", "seen": 1535, "wins": 293.3333333333333, "diff": 0.22, "ci": 2.13}, {"card": "Pyroblast", "seen": 1372, "wins": 263.3333333333333, "diff": 0.26, "ci": 2.24}, {"card": "Weftstalker Ardent", "seen": 1461, "wins": 280.58333333333337, "diff": 0.3, "ci": 2.18}, {"card": "Zo-Zu the Punisher", "seen": 1489, "wins": 286.5, "diff": 0.36, "ci": 2.16}, {"card": "Sulfuric Vortex", "seen": 1548, "wins": 299.83333333333337, "diff": 0.54, "ci": 2.13}, {"card": "Beetleback Chief", "seen": 1525, "wins": 297, "diff": 0.65, "ci": 2.15}, {"card": "Gamble", "seen": 1436, "wins": 280.91666666666663, "diff": 0.72, "ci": 2.21}, {"card": "Burning Earth", "seen": 1528, "wins": 298.6666666666667, "diff": 0.74, "ci": 2.15}, {"card": "Glacial Chasm", "seen": 1450, "wins": 284.91666666666663, "diff": 0.83, "ci": 2.2}, {"card": "Court of Embereth", "seen": 1550, "wins": 306.5, "diff": 1.02, "ci": 2.14}, {"card": "Manabarbs", "seen": 1511, "wins": 304, "diff": 1.42, "ci": 2.18}, {"card": "Molten Gatekeeper", "seen": 1539, "wins": 309.5, "diff": 1.42, "ci": 2.16}, {"card": "Roiling Vortex", "seen": 1462, "wins": 295.8333333333333, "diff": 1.53, "ci": 2.21}, {"card": "Price of Progress", "seen": 1511, "wins": 306.91666666666663, "diff": 1.65, "ci": 2.19}, {"card": "Harsh Mentor", "seen": 1534, "wins": 312.58333333333337, "diff": 1.74, "ci": 2.17}, {"card": "Kazuul, Tyrant of the Cliffs", "seen": 1534, "wins": 315.08333333333337, "diff": 1.93, "ci": 2.18}, {"card": "General Kreat, the Boltbringer", "seen": 1452, "wins": 307.6666666666667, "diff": 2.65, "ci": 2.25}, {"card": "Solphim, Mayhem Dominus", "seen": 1537, "wins": 325.16666666666663, "diff": 2.67, "ci": 2.2}, {"card": "Legion Warboss", "seen": 1546, "wins": 328.5, "diff": 2.79, "ci": 2.19}, {"card": "Ojer Axonil, Deepest Might", "seen": 2532, "wins": 524.5, "diff": 2.87, "ci": 1.79}, {"card": "Sol Ring", "seen": 1423, "wins": 305, "diff": 2.92, "ci": 2.28}, {"card": "Slash, Reptile Rampager", "seen": 1408, "wins": 304.16666666666663, "diff": 3.11, "ci": 2.29}, {"card": "Ankh of Mishra", "seen": 1510, "wins": 326.3333333333333, "diff": 3.2, "ci": 2.23}, {"card": "Twinflame Tyrant", "seen": 1496, "wins": 332.0, "diff": 3.88, "ci": 2.25}, {"card": "Goblin Rabblemaster", "seen": 1457, "wins": 324.0, "diff": 3.9, "ci": 2.28}, {"card": "Torbran, Thane of Red Fell", "seen": 2055, "wins": 453.6666666666667, "diff": 4.25, "ci": 1.97}, {"card": "Impact Tremors", "seen": 1482, "wins": 346.66666666666663, "diff": 5.29, "ci": 2.3}, {"card": "Witty Roastmaster", "seen": 1483, "wins": 347.5833333333333, "diff": 5.35, "ci": 2.3}, {"card": "Purphoros, God of the Forge", "seen": 1459, "wins": 372.08333333333337, "diff": 7.77, "ci": 2.37}, {"card": "Agate Instigator", "seen": 1481, "wins": 397.33333333333337, "diff": 9.38, "ci": 2.39}], "chunk": null, "partial": false, "lands": {"curve": [["0-2", 854, 102.75], [3, 2471, 391.25], [4, 2940, 574.25], [5, 1959, 323.41666666666663], ["6-8", 1062, 148.83333333333334]], "value": -0.15, "ci": 0.58, "mean": 4.01, "games": 9286}, "pace": {"rounds": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "won": [0.38, 2.11, 5.86, 9.92, 13.09, 14.87, 15.8, 16.2, 16.37, 16.48], "games": 9286, "stalls": 0.2}, "median_ci": 2.14, "scoring": "any"}} -->
+<!-- data {"name": "ranking_of_norinb3_10", "title": "Ranking of NorinB3", "mode": "audit", "run_id": "46983188494", "finished": "2026-12-02T22:16:21Z", "arms": [{"deck": "NorinB3", "card": "@audit", "games": 15887, "wins": 2639.0, "run_games": 15887, "run_stalls": 60, "run_clean_wins": 2619, "reused": 0, "mc": "on", "label": "Audit of NorinB3"}], "batching": {"runners": 96, "claimed": 282, "retries": 0, "unclaimed": 0}, "compare": [], "opponents": ["Edgar", "UrDragon", "Prossh", "Meren", "Talrand_B3", "Krenko_B3", "RafiqoftheMany_B3", "TuvasatheSunlit_B3", "Tatyova_B3", "Kykar_B3"], "cutoffs": {"n": 60, "alive": {"4": 19, "0": 3, "3": 21, "2": 17}, "me_alive": 55, "median_life": 32, "opp": {"Edgar": [4761, 11], "RafiqoftheMany_B3": [4785, 11], "Tatyova_B3": [4758, 48], "Kykar_B3": [4831, 16], "Meren": [4722, 19], "Krenko_B3": [4821, 12], "Talrand_B3": [4711, 16], "UrDragon": [4763, 8], "TuvasatheSunlit_B3": [4704, 22], "Prossh": [4805, 17]}, "why": {"time": 20, "loop": 3, "other": 37}, "opp_why": {"Meren": {"time": 7, "other": 12}, "TuvasatheSunlit_B3": {"time": 14, "other": 7, "loop": 1}, "Talrand_B3": {"time": 7, "loop": 1, "other": 8}, "Tatyova_B3": {"time": 10, "other": 37, "loop": 1}, "Prossh": {"loop": 3, "other": 12, "time": 2}, "RafiqoftheMany_B3": {"loop": 3, "time": 3, "other": 5}, "Krenko_B3": {"time": 5, "other": 7}, "Kykar_B3": {"other": 11, "time": 5}, "UrDragon": {"other": 4, "time": 4}, "Edgar": {"time": 3, "other": 8}}, "game_seconds": {"50": 22, "75": 34, "90": 57, "95": 82, "98": 136, "99": 231}}, "par_tally": {"games": 15887, "seats": 47661, "won": [572, 1511, 2884, 4258, 5172, 5669, 5933, 6039, 6073, 6085], "opponents": ["Edgar", "Krenko_B3", "Kykar_B3", "Meren", "Prossh", "RafiqoftheMany_B3", "Talrand_B3", "Tatyova_B3", "TuvasatheSunlit_B3", "UrDragon"], "round_cap": 0, "decks": ["NorinB3"], "mode": "audit", "game_timeout": 900}, "speed": 1.79, "audit": {"deck": "NorinB3", "cards": [{"card": "Molten Echoes", "seen": 2506, "wins": 382.08333333333337, "diff": -4.49, "ci": 1.54}, {"card": "Helm of the Host", "seen": 2498, "wins": 385.91666666666663, "diff": -4.25, "ci": 1.55}, {"card": "Endless Atlas", "seen": 2582, "wins": 418.50000000000006, "diff": -3.35, "ci": 1.56}, {"card": "Abrade", "seen": 2537, "wins": 411.83333333333337, "diff": -3.32, "ci": 1.57}, {"card": "Outpost Siege", "seen": 2613, "wins": 425.58333333333326, "diff": -3.26, "ci": 1.55}, {"card": "Vandalblast", "seen": 2468, "wins": 410.1666666666667, "diff": -2.86, "ci": 1.6}, {"card": "Mayhem Devil", "seen": 2486, "wins": 415.91666666666663, "diff": -2.73, "ci": 1.6}, {"card": "Panharmonicon", "seen": 2538, "wins": 424.99999999999994, "diff": -2.71, "ci": 1.58}, {"card": "Deflecting Swat", "seen": 2538, "wins": 426.16666666666663, "diff": -2.66, "ci": 1.59}, {"card": "Fire Diamond", "seen": 2607, "wins": 441.0833333333333, "diff": -2.5, "ci": 1.57}, {"card": "Thought Vessel", "seen": 2523, "wins": 429.4166666666667, "diff": -2.38, "ci": 1.6}, {"card": "Smoke", "seen": 2497, "wins": 426.4166666666667, "diff": -2.32, "ci": 1.6}, {"card": "God-Pharaoh's Statue", "seen": 2461, "wins": 426.25, "diff": -2.03, "ci": 1.62}, {"card": "Silent Arbiter", "seen": 2593, "wins": 452.49999999999994, "diff": -1.87, "ci": 1.59}, {"card": "Fated Firepower", "seen": 2440, "wins": 426.1666666666667, "diff": -1.86, "ci": 1.63}, {"card": "Temple of Power", "seen": 1472, "wins": 258.08333333333337, "diff": -1.85, "ci": 2.03}, {"card": "Red Elemental Blast", "seen": 2472, "wins": 434.75, "diff": -1.71, "ci": 1.63}, {"card": "Arcane Signet", "seen": 2547, "wins": 448.25, "diff": -1.69, "ci": 1.61}, {"card": "War Room", "seen": 2817, "wins": 495.41666666666663, "diff": -1.68, "ci": 1.54}, {"card": "Fellwar Stone", "seen": 2504, "wins": 441.99999999999994, "diff": -1.63, "ci": 1.62}, {"card": "Ensnaring Bridge", "seen": 2600, "wins": 460.0, "diff": -1.58, "ci": 1.6}, {"card": "Blasphemous Act", "seen": 2420, "wins": 433.1666666666667, "diff": -1.35, "ci": 1.65}, {"card": "Etali, Primal Storm", "seen": 2607, "wins": 470.0833333333333, "diff": -1.17, "ci": 1.6}, {"card": "Pyroblast", "seen": 2402, "wins": 436.6666666666667, "diff": -1.02, "ci": 1.66}, {"card": "Command Tower", "seen": 2827, "wins": 512.9166666666667, "diff": -1.01, "ci": 1.56}, {"card": "Sokenzan, Crucible of Defiance", "seen": 2819, "wins": 511.66666666666663, "diff": -1.0, "ci": 1.56}, {"card": "Siege-Gang Commander", "seen": 2570, "wins": 467.66666666666663, "diff": -0.98, "ci": 1.62}, {"card": "Mechanized Warfare", "seen": 2513, "wins": 459.33333333333337, "diff": -0.89, "ci": 1.64}, {"card": "Fiery Emancipation", "seen": 2571, "wins": 472.50000000000006, "diff": -0.76, "ci": 1.62}, {"card": "Weftstalker Ardent", "seen": 2524, "wins": 465.49999999999994, "diff": -0.69, "ci": 1.64}, {"card": "Kher Keep", "seen": 2772, "wins": 510.25, "diff": -0.69, "ci": 1.57}, {"card": "Grab the Prize", "seen": 2413, "wins": 447.5, "diff": -0.59, "ci": 1.67}, {"card": "Burning Earth", "seen": 2610, "wins": 483.66666666666663, "diff": -0.57, "ci": 1.62}, {"card": "Imperial Recruiter", "seen": 2604, "wins": 483.8333333333333, "diff": -0.51, "ci": 1.62}, {"card": "Beetleback Chief", "seen": 2664, "wins": 495.33333333333326, "diff": -0.49, "ci": 1.61}, {"card": "Lightning Bolt", "seen": 2562, "wins": 477.5, "diff": -0.45, "ci": 1.63}, {"card": "Pyrohemia", "seen": 2684, "wins": 500.41666666666663, "diff": -0.42, "ci": 1.6}, {"card": "Reliquary Tower", "seen": 2834, "wins": 528.5833333333333, "diff": -0.39, "ci": 1.57}, {"card": "Rose Room Treasurer", "seen": 2588, "wins": 483.91666666666663, "diff": -0.38, "ci": 1.63}, {"card": "Zo-Zu the Punisher", "seen": 2545, "wins": 479.8333333333333, "diff": -0.2, "ci": 1.64}, {"card": "Genesis Chamber", "seen": 2657, "wins": 501.41666666666663, "diff": -0.16, "ci": 1.61}, {"card": "The One Ring", "seen": 2458, "wins": 465.0833333333333, "diff": -0.14, "ci": 1.67}, {"card": "Terror of the Peaks", "seen": 2518, "wins": 477.25, "diff": -0.09, "ci": 1.65}, {"card": "Krenko, Tin Street Kingpin", "seen": 2582, "wins": 492.3333333333333, "diff": 0.06, "ci": 1.64}, {"card": "Sulfuric Vortex", "seen": 2574, "wins": 493.25, "diff": 0.18, "ci": 1.64}, {"card": "Gamble", "seen": 2494, "wins": 481.25, "diff": 0.32, "ci": 1.67}, {"card": "Chalice of the Void", "seen": 2522, "wins": 491.41666666666663, "diff": 0.55, "ci": 1.67}, {"card": "Quakebringer", "seen": 2517, "wins": 493.0833333333333, "diff": 0.67, "ci": 1.67}, {"card": "Price of Progress", "seen": 2553, "wins": 502.5833333333333, "diff": 0.79, "ci": 1.66}, {"card": "Manabarbs", "seen": 2559, "wins": 506.6666666666667, "diff": 0.93, "ci": 1.66}, {"card": "Court of Embereth", "seen": 2643, "wins": 526.5833333333333, "diff": 1.1, "ci": 1.65}, {"card": "Glacial Chasm", "seen": 2490, "wins": 499.0, "diff": 1.2, "ci": 1.69}, {"card": "Harsh Mentor", "seen": 2529, "wins": 507.1666666666667, "diff": 1.22, "ci": 1.68}, {"card": "Roiling Vortex", "seen": 2526, "wins": 508.9166666666667, "diff": 1.33, "ci": 1.68}, {"card": "Kazuul, Tyrant of the Cliffs", "seen": 2573, "wins": 519.5, "diff": 1.4, "ci": 1.67}, {"card": "General Kreat, the Boltbringer", "seen": 2457, "wins": 499.33333333333326, "diff": 1.52, "ci": 1.71}, {"card": "Legion Warboss", "seen": 2609, "wins": 531.0, "diff": 1.61, "ci": 1.67}, {"card": "Solphim, Mayhem Dominus", "seen": 2608, "wins": 532.25, "diff": 1.67, "ci": 1.67}, {"card": "Molten Gatekeeper", "seen": 2711, "wins": 557.4166666666667, "diff": 1.89, "ci": 1.64}, {"card": "Goblin Rabblemaster", "seen": 2473, "wins": 514.75, "diff": 2.11, "ci": 1.72}, {"card": "Sol Ring", "seen": 2432, "wins": 506.8333333333333, "diff": 2.12, "ci": 1.73}, {"card": "Ankh of Mishra", "seen": 2620, "wins": 547.25, "diff": 2.25, "ci": 1.68}, {"card": "Ojer Axonil, Deepest Might", "seen": 4347, "wins": 890.9166666666666, "diff": 2.48, "ci": 1.37}, {"card": "Slash, Reptile Rampager", "seen": 2439, "wins": 528.8333333333333, "diff": 3.12, "ci": 1.75}, {"card": "Twinflame Tyrant", "seen": 2511, "wins": 565.5833333333333, "diff": 4.15, "ci": 1.75}, {"card": "Torbran, Thane of Red Fell", "seen": 3571, "wins": 808.7499999999999, "diff": 4.92, "ci": 1.51}, {"card": "Impact Tremors", "seen": 2508, "wins": 587.5833333333333, "diff": 5.23, "ci": 1.77}, {"card": "Witty Roastmaster", "seen": 2577, "wins": 606.5000000000001, "diff": 5.39, "ci": 1.75}, {"card": "Purphoros, God of the Forge", "seen": 2566, "wins": 657.1666666666667, "diff": 7.86, "ci": 1.79}, {"card": "Agate Instigator", "seen": 2535, "wins": 710.0, "diff": 10.69, "ci": 1.85}], "chunk": null, "partial": false, "lands": {"curve": [["0-2", 1473, 165.0], [3, 4177, 674.3333333333334], [4, 5012, 946.5], [5, 3400, 574.0], [6, 1442, 227.83333333333331], ["7-8", 383, 51.333333333333336]], "value": 0.1, "ci": 0.48, "mean": 4.02, "games": 15887}, "pace": {"rounds": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "won": [0.33, 2.12, 5.74, 9.76, 12.9, 14.76, 15.74, 16.15, 16.31, 16.44], "games": 15887, "stalls": 0.4}, "median_ci": 1.63, "scoring": "any"}} -->
