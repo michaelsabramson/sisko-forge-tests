@@ -102,6 +102,11 @@ jobs:
           python3 bench/compare.py | tee -a $GITHUB_STEP_SUMMARY
           # with -Dsisko.combatLog on: combat diagnostics per process
           if grep -qs "^COMBAT" out/*/b0_*.log; then for b in b0 b1 b2 b3; do python3 bench/combat.py out $b | tee -a $GITHUB_STEP_SUMMARY; done; fi
+          # diagnostics given to one process only (e.g. the candidate's cand_flags): summarised per process
+          for b in b0 b1 b2 b3; do
+            if grep -qs "^SAC" out/*/${b}_*.log; then echo "### $b"; mkdir -p /tmp/$b; cp out/*/${b}_*.log /tmp/$b/ 2>/dev/null; python3 bench/sac.py /tmp/$b | tee -a $GITHUB_STEP_SUMMARY; fi
+            if grep -qs "^AIDBGSUM" out/*/${b}_*.log; then mkdir -p /tmp/$b; cp out/*/${b}_*.log /tmp/$b/ 2>/dev/null; python3 bench/why.py /tmp/$b | tee -a $GITHUB_STEP_SUMMARY; fi
+          done
       - if: ${{ inputs.mode == 'combat' }}
         run: |
           python3 bench/combat.py out | tee -a $GITHUB_STEP_SUMMARY
