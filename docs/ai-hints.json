@@ -140,6 +140,30 @@
   "Witty Roastmaster": {
    "hint": "Cast early in the main phase (raised priority), so the AI doesn't sit on it.",
    "since": "2026-11-19"
+  },
+  "The One Ring": {
+   "hint": "Cast like any artifact: its protection ETB no longer counts as a bad effect (was never cast).",
+   "since": "2026-12-02"
+  },
+  "Disruptor Flute": {
+   "hint": "Cast: naming a card as it enters no longer blocks the cast (was never cast).",
+   "since": "2026-12-02"
+  },
+  "Cyberdrive Awakener": {
+   "hint": "Cast: animating your own artifacts on entry no longer blocks the cast (was never cast).",
+   "since": "2026-12-02"
+  },
+  "Viscera Seer": {
+   "hint": "Judged by the AI like any card (Forge's 'AI plays poorly' flag no longer drops it); sacrifices doomed creatures in response.",
+   "since": "2026-12-02"
+  },
+  "Goblin Bombardment": {
+   "hint": "Judged by the AI like any card; sacrifices doomed creatures in response.",
+   "since": "2026-12-02"
+  },
+  "Toxic Deluge": {
+   "hint": "Judged by the AI like any card (Forge's 'AI plays poorly' flag no longer drops it).",
+   "since": "2026-12-02"
   }
  }
 }

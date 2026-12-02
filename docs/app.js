@@ -1007,7 +1007,7 @@ async function drawAudit(body, name) {
   let h = act.length ? `<div class="note" style="margin-bottom:12px">Ranking ${act.some(x => x.state === 'Testing now') ? 'running' : 'queued'} · <a href="#runs">Runs</a></div>` : '';
   if (!a) {
     body.innerHTML = h + `<div class="card stack"><h2>Find this deck's weakest slots</h2>
-      <p class="muted">A ranking plays the list as built against the ${esc(poolName(String(deckBracket(name))))} pool and logs each game's kept opening hand plus the next three draws. Every card is then scored by how the deck does when the shuffle gives it to you early, compared with games where it didn't. One run covers every card at once.</p>${runBtn}</div>`;
+      <p class="muted">A ranking plays the list as built against the ${esc(poolName(String(deckBracket(name))))} pool and logs every card you get during each game: the kept opening hand, draws, tutors, and anything cast or put into play. Every card is then scored by how the deck does in games where you got it, compared with games where you never did. One run covers every card at once, and it stops as soon as the scores reach the precision you picked.</p>${runBtn}</div>`;
     bindAuditRun(name); return;
   }
   const inList = new Set([...S.deck.d.main.map(r => r.name)]);
@@ -1024,7 +1024,7 @@ async function drawAudit(body, name) {
   const N = a.arms[0]?.games || 0;
   h += `<div class="card"><div class="res-head"><div><div class="res-title">Card rank</div>
       <div class="small muted"><span class="pill">vs ${esc(poolName(a.auditPool))}</span> ${N.toLocaleString()} games${a.date ? ' · ' + esc(ago(a.date)) : ''}${(() => { const ed = Object.values(S.hints || {}).map(h => h.since).sort().pop() || ''; return ed && (a.date || '') < ed && !a.peek ? ' · <span class="pill" title="Measured before the latest AI fixes; a fresh ranking will replace it">older engine</span>' : ''; })()}${a.peek ? ' · <span class="pill gold">still running · early read, refreshes every ~20 min</span>' : a.audit.partial ? ' · <span class="pill gold">more games coming</span>' : ''}</div></div></div>
-<details class="info"><summary>ⓘ How to read this</summary><p class="small muted">Each card's change in win rate when the shuffle put it in your kept opening hand or next three draws, compared with games where it didn't. Cards that matter late (finishers, answers to specific threats) can score lower than their real value, and with this many cards a few will look bad by chance. Confirm a weak slot with a swap test before cutting it.</p></details>
+<details class="info"><summary>ⓘ How to read this</summary><p class="small muted">Each card's change in win rate in games where you got it at any point (kept opening hand, drawn, tutored, cast or put into play), compared with games where you never did. A card that only shows up once the game is decided gets little credit either way, and with this many cards a few will look bad by chance. Confirm a weak slot with a swap test before cutting it.</p></details>
     ${outliers.length ? `<div class="sect">Outliers <span style="text-transform:none;font-weight:500;letter-spacing:0">· test a replacement first</span></div>
     <p class="small muted" style="margin:4px 0 6px">Far below the rest of this deck, beyond its normal spread and noise.</p>
     <table class="weak"><tbody>${outliers.map(weakRow).join('')}</tbody></table>` : ''}

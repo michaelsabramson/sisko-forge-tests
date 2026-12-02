@@ -2262,6 +2262,31 @@
   ],
   "wins": 802.3333333333334
  },
+ "1379450111b8cd98022c": {
+  "card": "",
+  "deck": "RafiqoftheMany_B3",
+  "games": 4031,
+  "pace": {
+   "games": 4030,
+   "stalls": 22,
+   "won": [
+    58,
+    206,
+    440,
+    643,
+    759,
+    819,
+    847,
+    866,
+    870,
+    871
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 881.0833333333333
+ },
  "13939720cb4a8415b9fc": {
   "card": "@audit",
   "cards": {
@@ -3474,6 +3499,31 @@
    "smoke_and_meekstone_and_chalice_of_the_void_and_null_rod_and_war_s_toll_for_pand:46464379285:side"
   ],
   "wins": 186.75
+ },
+ "1894239bfb759f912142": {
+  "card": "",
+  "deck": "Meren",
+  "games": 3459,
+  "pace": {
+   "games": 3459,
+   "stalls": 19,
+   "won": [
+    7,
+    29,
+    102,
+    209,
+    344,
+    450,
+    527,
+    554,
+    583,
+    597
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 607.9166666666667
  },
  "18a4673a6e17eedac6d0": {
   "card": "",
@@ -8373,6 +8423,31 @@
   ],
   "wins": 1045
  },
+ "465bd7ffc7b60a7295a8": {
+  "card": "",
+  "deck": "TuvasatheSunlit_B3",
+  "games": 3038,
+  "pace": {
+   "games": 3038,
+   "stalls": 20,
+   "won": [
+    25,
+    126,
+    350,
+    645,
+    816,
+    916,
+    962,
+    979,
+    982,
+    991
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 998.0833333333334
+ },
  "47e3c83b370fac4eda3f": {
   "card": "Grand Abolisher",
   "deck": "SiskoFinal__GrandAbolisher__for__Manamorphose",
@@ -8399,6 +8474,15 @@
    "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end:46282447006"
   ],
   "wins": 545.8333333333333
+ },
+ "48c54e9dac1801a3c4aa": {
+  "card": "@usage",
+  "deck": "Necrobloom",
+  "games": 7722,
+  "runs": [
+   "card_usage_in_necrobloom_bundle_test:46837030002"
+  ],
+  "wins": 712.8333333333335
  },
  "48dd5489aa4fd9458d30": {
   "card": "@audit",
@@ -11348,6 +11432,31 @@
   ],
   "wins": 712.6666666666667
  },
+ "58d2fe212789d79932a0": {
+  "card": "",
+  "deck": "Prossh",
+  "games": 3397,
+  "pace": {
+   "games": 3397,
+   "stalls": 22,
+   "won": [
+    134,
+    361,
+    605,
+    818,
+    948,
+    996,
+    1024,
+    1032,
+    1035,
+    1036
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 1040.6666666666667
+ },
  "5a32f90b892c782c8a44": {
   "card": "Riku of Many Paths",
   "deck": "SiskoFinal__RikuOfManyPaths__for__Manamorphose",
@@ -12090,6 +12199,31 @@
    "par_games_the_bracket_3_pool_against_itself_played_to_the_end:46077260987"
   ],
   "wins": 516.3333333333333
+ },
+ "6134f6e51a5c5ed41014": {
+  "card": "",
+  "deck": "Talrand_B3",
+  "games": 2896,
+  "pace": {
+   "games": 2896,
+   "stalls": 12,
+   "won": [
+    0,
+    10,
+    42,
+    122,
+    225,
+    303,
+    347,
+    377,
+    391,
+    396
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 402.58333333333326
  },
  "625236bf81857348872b": {
   "card": "",
@@ -14110,6 +14244,31 @@
   ],
   "wins": 1201
  },
+ "72303c986bf8dcbc1c8d": {
+  "card": "",
+  "deck": "Kykar_B3",
+  "games": 3050,
+  "pace": {
+   "games": 3050,
+   "stalls": 21,
+   "won": [
+    2,
+    33,
+    135,
+    273,
+    363,
+    408,
+    427,
+    444,
+    450,
+    450
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 458.9166666666666
+ },
  "725424d566f55a9d7780": {
   "card": "@audit",
   "cards": {
@@ -15788,6 +15947,31 @@
   ],
   "wins": 1293
  },
+ "7b681ab6edd2da4f87bd": {
+  "card": "",
+  "deck": "Tatyova_B3",
+  "games": 2123,
+  "pace": {
+   "games": 2123,
+   "stalls": 40,
+   "won": [
+    11,
+    85,
+    210,
+    330,
+    413,
+    453,
+    473,
+    482,
+    484,
+    484
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 503.08333333333314
+ },
  "7c5bd53f0821d3024bcf": {
   "card": "@audit",
   "cards": {
@@ -17326,6 +17510,15 @@
   ],
   "wins": 1870.3333333333323
  },
+ "871c299f2ae17ad50a2b": {
+  "card": "@usage",
+  "deck": "NorinB3",
+  "games": 16241,
+  "runs": [
+   "card_usage_in_norinb3_bundle_test:46821132832"
+  ],
+  "wins": 2670.3333333333335
+ },
  "87e6ee7d6a561bf769d0": {
   "card": "@usage",
   "deck": "SiskoFinal",
@@ -18034,6 +18227,15 @@
    "smoke_and_meekstone_and_chalice_of_the_void_and_null_rod_and_war_s_toll_for_pand:46464379285:side"
   ],
   "wins": 170.25
+ },
+ "89977989c86b50a2b563": {
+  "card": "@usage",
+  "deck": "Ironman",
+  "games": 13684,
+  "runs": [
+   "card_usage_in_ironman_bundle_test:46831625326"
+  ],
+  "wins": 884.5000000000001
  },
  "89f455fb29359b725a29": {
   "card": "@audit",
@@ -19432,6 +19634,31 @@
   ],
   "wins": 1385.1666666666663
  },
+ "96708206d04cc622ec16": {
+  "card": "",
+  "deck": "Krenko_B3",
+  "games": 3198,
+  "pace": {
+   "games": 3198,
+   "stalls": 23,
+   "won": [
+    135,
+    271,
+    471,
+    586,
+    665,
+    706,
+    721,
+    729,
+    730,
+    731
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 736.75
+ },
  "96ab5b7b38dadd9abd5b": {
   "card": "@audit",
   "cards": {
@@ -20824,6 +21051,31 @@
    "ranking_of_necrobloom_5:45938181634"
   ],
   "wins": 1709.9999999999977
+ },
+ "9b1ce560b133dd9ea200": {
+  "card": "",
+  "deck": "UrDragon",
+  "games": 3402,
+  "pace": {
+   "games": 3402,
+   "stalls": 18,
+   "won": [
+    82,
+    300,
+    605,
+    839,
+    960,
+    1012,
+    1041,
+    1051,
+    1056,
+    1057
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 1063.0833333333335
  },
  "9c8e7b12901b53b39a1c": {
   "card": "@audit",
@@ -23600,6 +23852,321 @@
   ],
   "wins": 1025
  },
+ "b3dd159efe017789dda9": {
+  "card": "@audit",
+  "cards": {
+   "": [
+    575,
+    152.58333333333331
+   ],
+   "Abrade": [
+    7946,
+    1244.2500000000002
+   ],
+   "Agate Instigator": [
+    8016,
+    2148.2499999999995
+   ],
+   "Ankh of Mishra": [
+    8080,
+    1612.6666666666663
+   ],
+   "Arcane Signet": [
+    7917,
+    1338.0833333333333
+   ],
+   "Beetleback Chief": [
+    7992,
+    1367.9999999999998
+   ],
+   "Blasphemous Act": [
+    7686,
+    1298.6666666666663
+   ],
+   "Burning Earth": [
+    8069,
+    1563.5833333333335
+   ],
+   "Chalice of the Void": [
+    7924,
+    1428.083333333333
+   ],
+   "Command Tower": [
+    8854,
+    1609.833333333333
+   ],
+   "Court of Embereth": [
+    7922,
+    1474.75
+   ],
+   "Deflecting Swat": [
+    7971,
+    1281.1666666666667
+   ],
+   "Endless Atlas": [
+    7906,
+    1295.666666666667
+   ],
+   "Ensnaring Bridge": [
+    7908,
+    1438.0
+   ],
+   "Etali, Primal Storm": [
+    8032,
+    1354.083333333333
+   ],
+   "Fated Firepower": [
+    8005,
+    1386.9166666666665
+   ],
+   "Fellwar Stone": [
+    7958,
+    1350.2499999999995
+   ],
+   "Fiery Emancipation": [
+    8033,
+    1446.333333333333
+   ],
+   "Fire Diamond": [
+    7972,
+    1356.75
+   ],
+   "Gamble": [
+    8197,
+    1565.75
+   ],
+   "General Kreat, the Boltbringer": [
+    7822,
+    1609.4999999999998
+   ],
+   "Genesis Chamber": [
+    8181,
+    1522.9166666666665
+   ],
+   "Glacial Chasm": [
+    7875,
+    1586.9999999999995
+   ],
+   "Goblin Rabblemaster": [
+    7973,
+    1630.4999999999998
+   ],
+   "God-Pharaoh's Statue": [
+    7854,
+    1345.4166666666663
+   ],
+   "Grab the Prize": [
+    8016,
+    1427.7499999999995
+   ],
+   "Harsh Mentor": [
+    7901,
+    1605.5833333333328
+   ],
+   "Helm of the Host": [
+    7867,
+    1172.6666666666665
+   ],
+   "Impact Tremors": [
+    7965,
+    1822.0833333333328
+   ],
+   "Imperial Recruiter": [
+    7993,
+    1404.25
+   ],
+   "Kazuul, Tyrant of the Cliffs": [
+    7901,
+    1488.4166666666665
+   ],
+   "Kher Keep": [
+    8768,
+    1594.833333333333
+   ],
+   "Krenko, Tin Street Kingpin": [
+    8055,
+    1440.333333333333
+   ],
+   "Legion Warboss": [
+    8122,
+    1554.7499999999998
+   ],
+   "Lightning Bolt": [
+    7997,
+    1371.7499999999998
+   ],
+   "Manabarbs": [
+    8168,
+    1613.9166666666663
+   ],
+   "Mayhem Devil": [
+    7848,
+    1331.0833333333333
+   ],
+   "Mechanized Warfare": [
+    8002,
+    1426.9166666666667
+   ],
+   "Molten Echoes": [
+    8026,
+    1269.0833333333335
+   ],
+   "Molten Gatekeeper": [
+    8223,
+    1705.5
+   ],
+   "Mountain": [
+    49857,
+    8115.916666666651
+   ],
+   "Ojer Axonil, Deepest Might": [
+    13998,
+    2814.500000000001
+   ],
+   "Outpost Siege": [
+    7884,
+    1227.3333333333333
+   ],
+   "Panharmonicon": [
+    8069,
+    1313.25
+   ],
+   "Price of Progress": [
+    8061,
+    1497.3333333333328
+   ],
+   "Purphoros, God of the Forge": [
+    8068,
+    1992.4166666666663
+   ],
+   "Pyroblast": [
+    7931,
+    1359.5
+   ],
+   "Pyrohemia": [
+    8562,
+    1730.1666666666656
+   ],
+   "Quakebringer": [
+    8103,
+    1592.5833333333333
+   ],
+   "Red Elemental Blast": [
+    7865,
+    1418.3333333333333
+   ],
+   "Reliquary Tower": [
+    8755,
+    1591.1666666666663
+   ],
+   "Roiling Vortex": [
+    8117,
+    1578.4999999999995
+   ],
+   "Rose Room Treasurer": [
+    7974,
+    1397.4166666666663
+   ],
+   "Siege-Gang Commander": [
+    8087,
+    1421.3333333333333
+   ],
+   "Silent Arbiter": [
+    8209,
+    1455.9166666666663
+   ],
+   "Slash, Reptile Rampager": [
+    8002,
+    1732.4999999999993
+   ],
+   "Smoke": [
+    8002,
+    1338.1666666666665
+   ],
+   "Sokenzan, Crucible of Defiance": [
+    9025,
+    1686.166666666666
+   ],
+   "Sol Ring": [
+    7972,
+    1652.5833333333328
+   ],
+   "Solphim, Mayhem Dominus": [
+    8014,
+    1611.3333333333328
+   ],
+   "Sulfuric Vortex": [
+    8219,
+    1499.25
+   ],
+   "Temple of Power": [
+    4610,
+    841.6666666666667
+   ],
+   "Terror of the Peaks": [
+    7993,
+    1407.4999999999998
+   ],
+   "The One Ring": [
+    7905,
+    1304.7499999999998
+   ],
+   "Thought Vessel": [
+    7894,
+    1274.0
+   ],
+   "Torbran, Thane of Red Fell": [
+    11338,
+    2371.0
+   ],
+   "Twinflame Tyrant": [
+    7883,
+    1715.7499999999998
+   ],
+   "Vandalblast": [
+    7907,
+    1286.2500000000002
+   ],
+   "War Room": [
+    8772,
+    1532.7499999999998
+   ],
+   "Weftstalker Ardent": [
+    8016,
+    1565.083333333333
+   ],
+   "Witty Roastmaster": [
+    8128,
+    1877.9999999999993
+   ],
+   "Zo-Zu the Punisher": [
+    8022,
+    1497.6666666666665
+   ]
+  },
+  "deck": "NorinB3",
+  "games": 49878,
+  "pace": {
+   "games": 49878,
+   "stalls": 277,
+   "won": [
+    126,
+    958,
+    2769,
+    4855,
+    6367,
+    7248,
+    7721,
+    7878,
+    7965,
+    8002
+   ]
+  },
+  "runs": [
+   "ranking_of_norinb3_bundle_test:46810212685"
+  ],
+  "wins": 8115.916666666651
+ },
  "b59fd9268b4447947e5a": {
   "card": "",
   "deck": "NorinB3__pkg_4babd834",
@@ -24529,6 +25096,31 @@
    "ancient_tomb_mana_vault_grim_monolith_for_the_one_ring:46540030485:side"
   ],
   "wins": 344.0833333333333
+ },
+ "bd29dbd25ffd054132c3": {
+  "card": "",
+  "deck": "Edgar",
+  "games": 3542,
+  "pace": {
+   "games": 3542,
+   "stalls": 13,
+   "won": [
+    96,
+    334,
+    711,
+    1011,
+    1217,
+    1332,
+    1379,
+    1391,
+    1399,
+    1401
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 1405.6666666666667
  },
  "bf704e5f40f0da8e81e2": {
   "card": "@audit",
@@ -27103,6 +27695,15 @@
    "par_games_attack_ai_v2_the_bracket_3_pool_against_itself_played_to_the_end:46342559543"
   ],
   "wins": 422.91666666666663
+ },
+ "d139dfa30ed1ca64d0e2": {
+  "card": "@usage",
+  "deck": "Kess",
+  "games": 12396,
+  "runs": [
+   "card_usage_in_kess_bundle_test:46826366668"
+  ],
+  "wins": 1132.5833333333335
  },
  "d652d94464fb5dcdf812": {
   "card": "@audit",
