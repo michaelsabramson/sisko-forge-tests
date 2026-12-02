@@ -1,13 +1,13 @@
 {
-  "name": "card_usage_in_norinb3_bundle_test",
-  "title": "Card usage in NorinB3 (bundle test)",
+  "name": "card_usage_in_kess_bundle_test",
+  "title": "Card usage in Kess (bundle test)",
   "arms": [
     {
-      "deck": "NorinB3",
+      "deck": "Kess",
       "card": "@usage",
-      "label": "Card usage in NorinB3",
+      "label": "Card usage in Kess",
       "mc": "on",
-      "key": "871c299f2ae17ad50a2b",
+      "key": "d139dfa30ed1ca64d0e2",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -18,8 +18,8 @@
   "minutes": 25,
   "shards": 96,
   "mode": "usage",
-  "queued_from": "20261202T060000-usage-norinb3-bundle.json",
-  "started": "2026-12-02T05:59:10Z",
+  "queued_from": "20261202T063931-usage-kess-bundle.json",
+  "started": "2026-12-02T06:39:31Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -37,5 +37,5 @@
   "main_shards": 38,
   "helper": "magic-the-science/sisko-forge-helper",
   "allcached": false,
-  "seedbase": 187313800
+  "seedbase": 187321800
 }
