@@ -46,7 +46,7 @@ index ed86a96d..5e6eaf95 100644
              }
              if (sa.isActivatedAbility() && !sa.isSpell() && !sa.isManaAbility() && sa.costHasManaX()) {
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
-index c70eb965..4ec89e7e 100644
+index c70eb965..80417917 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
 @@ -84,6 +84,8 @@ public class ComputerUtilAbility {
@@ -58,17 +58,19 @@ index c70eb965..4ec89e7e 100644
      public static List<SpellAbility> getSpellAbilities(final CardCollectionView all, final Player activator) {
          final List<SpellAbility> spellAbilities = Lists.newArrayList();
          for (final Card c : all) {
-@@ -96,6 +98,14 @@ public class ComputerUtilAbility {
+@@ -96,6 +98,16 @@ public class ComputerUtilAbility {
                  }
              }
              spellAbilities.addAll(possible);
 +            // diagnostics: -Dsisko.saList=<card;card> prints which abilities the AI is offered for those cards (once a turn)
 +            final String watch = System.getProperty("sisko.saList");
 +            if (watch != null && java.util.Arrays.asList(watch.replace('_', ' ').split(";")).contains(c.getName())
++                    && c.getGame().getPhaseHandler().isPlayerTurn(activator) && c.getGame().getPhaseHandler().getPhase().isMain()
++                    && c.getGame().getStack().isEmpty()
 +                    && SALIST_SEEN.add(c.getId() + "@" + c.getGame().getPhaseHandler().getTurn())) {
 +                final List<SpellAbility> allSa = Lists.newArrayList(c.getAllSpellAbilities());
 +                System.out.println("SALIST " + c.getName().replace(' ', '_') + " zone=" + c.getZone() + " offered=" + possible.size()
-+                        + " all=" + allSa.size() + " " + allSa.stream().map(s -> (s.isSpell() ? "spell" : "ab") + "[" + String.valueOf(s).replace(' ', '_').substring(0, Math.min(40, String.valueOf(s).length())) + "]:" + possible.contains(s)).toList());
++                        + " all=" + allSa.size() + " canPlay=" + allSa.stream().map(x -> { x.setActivatingPlayer(activator); return String.valueOf(x.canPlay()); }).toList() + " " + allSa.stream().map(s -> (s.isSpell() ? "spell" : "ab") + "[" + String.valueOf(s).replace(' ', '_').substring(0, Math.min(40, String.valueOf(s).length())) + "]:" + possible.contains(s)).toList());
 +            }
          }
          return spellAbilities;
@@ -119,7 +121,7 @@ index 06ff492c..8cfe8bff 100644
  
      /**
 diff --git a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
-index 803cd2f0..2aa05e53 100644
+index 803cd2f0..de166f9a 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
 @@ -1125,6 +1125,24 @@ public class AttachAi extends SpellAbilityAi {
@@ -147,6 +149,17 @@ index 803cd2f0..2aa05e53 100644
          if ("SplinterTwin".equals(attachSource.getSVar("AttachAIPick"))) {
              return attachAICopyEnabler(ai, list);
          }
+@@ -1392,6 +1410,10 @@ public class AttachAi extends SpellAbilityAi {
+                     .or(card -> ComputerUtilCard.isUselessCreature(aiPlayer, card.getAttachedTo())));
+ 
+             return !list.isEmpty() ? ComputerUtilCard.getBestAI(list) : null;
++        } else if ("CopyBest".equals(attachSource.getSVar("AttachAIPick")) && sa.usesTargeting()) {
++            // local testing patch (Moonlit Meditation): straight to the copy pick; the general flow wants a pump or a
++            // curse logic for an aura and bails out ("no preferred cards") for one that only changes tokens
++            return attachAIPumpPreference(aiPlayer, sa, CardUtil.getValidCardsToTarget(sa), mandatory, attachSource);
+         } else if ("Unenchanted".equals(sa.getParam("AILogic"))) {
+             List<Card> list = CardUtil.getValidCardsToTarget(sa);
+             CardCollection preferred = CardLists.filter(list, card -> !card.hasCardAttachments());
 diff --git a/forge-ai/src/main/java/forge/ai/ability/ChangeTargetsAi.java b/forge-ai/src/main/java/forge/ai/ability/ChangeTargetsAi.java
 index 211e23c0..86e30f44 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/ChangeTargetsAi.java
