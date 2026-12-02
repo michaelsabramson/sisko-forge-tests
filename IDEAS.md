@@ -93,3 +93,15 @@ everything that passes as one engine update with one par rebuild and one round o
   destroyed/exiled while it controlled a usable sac outlet, was it sacrificed in response? Norin now has Siege-Gang,
   Ashnod's Altar candidates and goblin tokens, so it's a good test deck; Chatterfang and Necrobloom too.
 - Fix if needed: a generic "doomed creature: activate the best available sac outlet in response" rule.
+
+## Slot tests by replaying the Rank's games (agreed 2026-12-02; on hold until the card-scoped engine fixes are done)
+- For a slot test of card Y in card X's slot: take the deck's latest Rank (same list, pool, engine), replay with Y in X's
+  place only the games where the Rank says X was encountered (same seed, so Y sits where X sat in the library), and
+  reuse every other game unchanged. List Y's win rate = (wins in untouched games + wins in replays) / all games: the
+  same scale as Rank and package tests, natural draws, and about as cheap as today's dealt slot tests.
+- Replay set = the Rank's own "encountered" games, nothing more: mulligan hands, scry/surveil, mill and tutor searches
+  are ignored (decided with the user: consistency with the Rank, effect well under 1% of games).
+- Validate by replaying X itself: it should reproduce the Rank's win rate within the noise (watch tutor-heavy decks).
+- Needs: a "play these game numbers" mode in the runner, the replay set per card from the Rank's SEEN log, and the
+  aggregator combining replays with the untouched games. Replaces dealt slot tests.
+- Note: merging main into a branch carries tests/request.json and re-runs it there; clear it when merging.
