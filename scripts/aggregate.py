@@ -167,6 +167,10 @@ if req.get('mode') == 'audit':
         p1, p0 = w1 / n1, w0 / n0
         se = math.sqrt(p1 * (1 - p1) / n1 + p0 * (1 - p0) / n0)
         rows.append({"card": k, "seen": n1, "wins": w1, "diff": round(100 * (p1 - p0), 2), "ci": round(196 * se, 2)})
+    # against the deck's average card: seeing a card at any point goes with longer games, an offset every card shares
+    if rows:
+        mean = sum(r["diff"] for r in rows) / len(rows)
+        for r in rows: r["diff"] = round(r["diff"] - mean, 2)
     rows.sort(key=lambda r: r["diff"])
     audit = {"cards": rows, "tallies": cards, "excl": excl}
     # Rank sized by precision: stop once the typical card's 95% range is within the target (req target_ci), with at
@@ -190,7 +194,7 @@ if req.get('mode') == 'audit':
     prior_p = cache.load().get(a0.get('key'), {}).get('pace')
     pt = pace.tally(paced, {"games": prior_p["games"], "stalls": prior_p["stalls"], "won": list(prior_p["won"])} if prior_p else None)
     audit["pace_tallies"] = pt; audit["pace"] = pace.summarize(pt)
-    t.append(f"\nDeck audit: {N:,} games, {100*W/max(1,N):.1f}% wins. Each card's change in win rate when it was seen at any point in the game (kept opening hand, drawn, tutored, cast or put into play), vs games where it never was (weakest first):\n")
+    t.append(f"\nDeck audit: {N:,} games, {100*W/max(1,N):.1f}% wins. Each card's change in win rate when it was seen at any point in the game (kept opening hand, drawn, tutored, cast or put into play), vs games where it never was, shown against the deck's average card (weakest first):\n")
     t.append("| Card | Games seen | Win rate seen | Change | ± |"); t.append("|---|---|---|---|---|")
     for r in rows: t.append(f"| {r['card']} | {r['seen']} | {100*r['wins']/r['seen']:.1f}% | {r['diff']:+.1f} | {r['ci']:.1f} |")
 if usage:
