@@ -4,107 +4,107 @@ Swapped card forced into opening hand (band 0). Same opponents for every list.
 
 | List | Card | Games | Wins | Win rate | Reused |
 |---|---|---|---|---|---|
-| Necrobloom | Audit of Necrobloom | 5860 | 567.3333333333334 | 9.7% | 0 |
+| Necrobloom | Audit of Necrobloom | 9100 | 850.5000000000002 | 9.3% | 0 |
 
 Gaps (95% interval):
 
 
-Deck audit: 5,860 games, 9.7% wins. Each card's change in win rate when it was seen at any point in the game (kept opening hand, drawn, tutored, cast or put into play), vs games where it never was (weakest first):
+Deck audit: 9,100 games, 9.3% wins. Each card's change in win rate when it was seen at any point in the game (kept opening hand, drawn, tutored, cast or put into play), vs games where it never was (weakest first):
 
 | Card | Games seen | Win rate seen | Change | ± |
 |---|---|---|---|---|
-| Beast Within | 913 | 7.8% | -2.2 | 1.9 |
-| Farseek | 888 | 8.2% | -1.7 | 2.0 |
-| Assassin's Trophy | 899 | 9.2% | -0.6 | 2.1 |
-| Generous Gift | 934 | 9.3% | -0.5 | 2.0 |
-| Swords to Plowshares | 904 | 9.3% | -0.5 | 2.1 |
-| Crop Rotation | 900 | 9.3% | -0.5 | 2.1 |
-| Flare of Cultivation | 898 | 9.4% | -0.3 | 2.1 |
-| Path to Exile | 897 | 10.0% | +0.4 | 2.1 |
-| Conduit of Worlds | 981 | 10.2% | +0.7 | 2.1 |
-| Deadly Dispute | 917 | 10.3% | +0.7 | 2.1 |
-| Garden of Freyalise | 254 | 10.6% | +0.9 | 3.9 |
-| Heroic Intervention | 897 | 10.5% | +1.0 | 2.2 |
-| Rampant Growth | 933 | 10.6% | +1.1 | 2.1 |
-| Shamanic Revelation | 907 | 10.7% | +1.2 | 2.2 |
-| Hour of Promise | 913 | 10.9% | +1.5 | 2.2 |
-| Life from the Loam | 1233 | 10.9% | +1.6 | 1.9 |
-| Dread Return | 1079 | 11.0% | +1.6 | 2.0 |
-| Winding Way | 842 | 11.2% | +1.8 | 2.3 |
-| Search for Tomorrow | 848 | 11.6% | +2.2 | 2.3 |
-| Splendid Reclamation | 899 | 11.6% | +2.2 | 2.2 |
-| Damn | 888 | 11.6% | +2.2 | 2.3 |
-| Victimize | 1059 | 11.6% | +2.4 | 2.1 |
-| Foundation Breaker | 999 | 11.7% | +2.4 | 2.1 |
-| Skullclamp | 1053 | 11.8% | +2.6 | 2.1 |
-| Austere Command | 963 | 12.0% | +2.8 | 2.2 |
-| Moldervine Reclamation | 992 | 12.1% | +2.9 | 2.2 |
-| Binding the Old Gods | 981 | 12.2% | +3.0 | 2.2 |
-| Wight of the Reliquary | 1013 | 12.4% | +3.3 | 2.2 |
-| Tireless Provisioner | 1015 | 12.5% | +3.4 | 2.2 |
-| Three Visits | 923 | 12.5% | +3.4 | 2.3 |
-| Oracle of Mul Daya | 968 | 12.7% | +3.6 | 2.2 |
-| Sylvan Safekeeper | 989 | 12.7% | +3.6 | 2.2 |
-| Dryad of the Ilysian Grove | 1053 | 12.7% | +3.6 | 2.2 |
-| Cache Grab | 929 | 12.9% | +3.9 | 2.3 |
-| Sakura-Tribe Elder | 1055 | 13.0% | +4.0 | 2.2 |
-| Yedora, Grave Gardener | 1043 | 13.0% | +4.0 | 2.2 |
-| Crucible of Worlds | 1007 | 13.2% | +4.2 | 2.2 |
-| Ramunap Excavator | 1042 | 13.2% | +4.2 | 2.2 |
-| Elvish Rejuvenator | 1010 | 13.3% | +4.3 | 2.2 |
-| Tireless Tracker | 1059 | 13.5% | +4.7 | 2.2 |
-| Springheart Nantuko | 1042 | 13.6% | +4.7 | 2.2 |
-| Disciple of Freyalise | 739 | 13.9% | +4.8 | 2.6 |
-| World Shaper | 953 | 13.7% | +4.8 | 2.3 |
-| Greensleeves, Maro-Sorcerer | 1064 | 13.6% | +4.8 | 2.2 |
-| Arcane Signet | 1003 | 13.7% | +4.8 | 2.3 |
-| Springbloom Druid | 1001 | 13.8% | +5.0 | 2.3 |
-| Ripples of Undeath | 915 | 14.2% | +5.4 | 2.4 |
-| Mirari's Wake | 981 | 14.4% | +5.7 | 2.3 |
-| Sol Ring | 984 | 14.5% | +5.7 | 2.3 |
-| Zuran Orb | 1017 | 14.4% | +5.8 | 2.3 |
-| Titania, Protector of Argoth | 1002 | 14.6% | +5.9 | 2.3 |
-| Isolated Chapel | 1567 | 14.1% | +6.0 | 1.9 |
-| Tranquil Thicket | 1534 | 14.3% | +6.3 | 1.9 |
-| Fetid Heath | 1495 | 14.4% | +6.3 | 1.9 |
-| Exotic Orchard | 1465 | 14.6% | +6.6 | 2.0 |
-| Sunpetal Grove | 1502 | 14.7% | +6.7 | 2.0 |
-| Marsh Flats | 1552 | 14.7% | +6.8 | 1.9 |
-| Haunted Mire | 2388 | 13.9% | +7.0 | 1.6 |
-| High Market | 1541 | 15.0% | +7.2 | 1.9 |
-| Woodland Cemetery | 1559 | 15.0% | +7.2 | 1.9 |
-| Barren Moor | 1518 | 15.1% | +7.3 | 2.0 |
-| Ash Barrens | 1572 | 15.1% | +7.3 | 1.9 |
-| Golgari Rot Farm | 1498 | 15.2% | +7.4 | 2.0 |
-| Six | 1017 | 15.8% | +7.5 | 2.4 |
-| Radiant Grove | 2401 | 14.2% | +7.6 | 1.6 |
-| Bojuka Bog | 1474 | 15.4% | +7.6 | 2.0 |
-| Shattered Sanctum | 1529 | 15.4% | +7.7 | 2.0 |
-| Godless Shrine | 2201 | 14.5% | +7.7 | 1.7 |
-| Urza's Cave | 1470 | 15.5% | +7.8 | 2.0 |
-| Eerie Ultimatum | 1047 | 16.1% | +7.9 | 2.4 |
-| Canopy Vista | 2367 | 14.4% | +7.9 | 1.6 |
-| Deathcap Glade | 1511 | 15.8% | +8.2 | 2.0 |
-| Twilight Mire | 1584 | 15.7% | +8.3 | 2.0 |
-| Deceptive Landscape | 1519 | 15.9% | +8.4 | 2.0 |
-| Sandsteppe Citadel | 1490 | 15.9% | +8.4 | 2.0 |
-| Rampaging Baloths | 772 | 17.0% | +8.4 | 2.8 |
-| Aftermath Analyst | 1022 | 16.7% | +8.4 | 2.4 |
-| Overgrown Farmland | 1512 | 16.0% | +8.6 | 2.0 |
-| Yavimaya, Cradle of Growth | 1418 | 16.2% | +8.6 | 2.1 |
-| Razorverge Thicket | 1494 | 16.3% | +8.8 | 2.0 |
-| Sun Titan | 787 | 17.5% | +9.0 | 2.8 |
-| Plains | 4870 | 11.2% | +9.2 | 1.2 |
-| Command Tower | 1476 | 16.6% | +9.3 | 2.0 |
-| Strip Mine | 1500 | 16.6% | +9.3 | 2.0 |
-| Evolving Wilds | 1464 | 17.1% | +9.8 | 2.1 |
-| Forest | 4057 | 12.7% | +9.9 | 1.3 |
-| Terramorphic Expanse | 1586 | 16.9% | +9.9 | 2.0 |
-| Felidar Retreat | 928 | 18.2% | +10.1 | 2.6 |
-| Swamp | 4280 | 12.4% | +10.2 | 1.2 |
-| Scute Swarm | 993 | 18.4% | +10.5 | 2.5 |
-| Field of the Dead | 1544 | 18.5% | +12.0 | 2.1 |
-| Avenger of Zendikar | 777 | 20.3% | +12.2 | 2.9 |
-| Lumra, Bellow of the Woods | 847 | 22.9% | +15.4 | 2.9 |
+| Beast Within | 1391 | 8.0% | -1.6 | 1.6 |
+| Garden of Freyalise | 395 | 8.5% | -0.8 | 2.8 |
+| Farseek | 1370 | 9.1% | -0.3 | 1.6 |
+| Generous Gift | 1393 | 9.1% | -0.3 | 1.6 |
+| Assassin's Trophy | 1403 | 9.5% | +0.2 | 1.7 |
+| Swords to Plowshares | 1409 | 9.6% | +0.3 | 1.7 |
+| Crop Rotation | 1437 | 9.7% | +0.4 | 1.7 |
+| Path to Exile | 1400 | 9.7% | +0.5 | 1.7 |
+| Shamanic Revelation | 1394 | 9.8% | +0.5 | 1.7 |
+| Damn | 1390 | 10.0% | +0.8 | 1.7 |
+| Heroic Intervention | 1379 | 10.1% | +0.8 | 1.7 |
+| Flare of Cultivation | 1394 | 10.1% | +0.9 | 1.7 |
+| Rampant Growth | 1471 | 10.3% | +1.2 | 1.7 |
+| Conduit of Worlds | 1484 | 10.4% | +1.3 | 1.7 |
+| Winding Way | 1373 | 10.4% | +1.3 | 1.7 |
+| Deadly Dispute | 1384 | 10.5% | +1.4 | 1.7 |
+| Foundation Breaker | 1535 | 10.9% | +1.9 | 1.7 |
+| Search for Tomorrow | 1329 | 11.0% | +1.9 | 1.8 |
+| Dread Return | 1660 | 11.0% | +2.0 | 1.6 |
+| Life from the Loam | 1914 | 11.0% | +2.1 | 1.6 |
+| Austere Command | 1461 | 11.2% | +2.2 | 1.7 |
+| Hour of Promise | 1438 | 11.4% | +2.4 | 1.8 |
+| Splendid Reclamation | 1396 | 11.4% | +2.5 | 1.8 |
+| Skullclamp | 1641 | 11.5% | +2.7 | 1.7 |
+| Binding the Old Gods | 1508 | 11.6% | +2.7 | 1.7 |
+| Sylvan Safekeeper | 1532 | 11.7% | +2.8 | 1.7 |
+| Three Visits | 1412 | 11.8% | +2.9 | 1.8 |
+| Victimize | 1637 | 11.7% | +2.9 | 1.7 |
+| Wight of the Reliquary | 1591 | 11.8% | +2.9 | 1.7 |
+| Moldervine Reclamation | 1523 | 11.9% | +3.1 | 1.8 |
+| Sakura-Tribe Elder | 1622 | 12.0% | +3.2 | 1.7 |
+| Ramunap Excavator | 1609 | 12.1% | +3.3 | 1.7 |
+| World Shaper | 1517 | 12.1% | +3.3 | 1.8 |
+| Dryad of the Ilysian Grove | 1618 | 12.3% | +3.6 | 1.7 |
+| Oracle of Mul Daya | 1534 | 12.3% | +3.6 | 1.8 |
+| Tireless Provisioner | 1573 | 12.5% | +3.8 | 1.8 |
+| Cache Grab | 1443 | 12.6% | +3.8 | 1.8 |
+| Yedora, Grave Gardener | 1603 | 12.6% | +3.9 | 1.7 |
+| Disciple of Freyalise | 1175 | 12.8% | +4.0 | 2.0 |
+| Tireless Tracker | 1650 | 12.8% | +4.2 | 1.7 |
+| Ripples of Undeath | 1421 | 13.3% | +4.7 | 1.9 |
+| Sol Ring | 1576 | 13.2% | +4.7 | 1.8 |
+| Arcane Signet | 1488 | 13.4% | +4.8 | 1.8 |
+| Springbloom Druid | 1546 | 13.4% | +4.8 | 1.8 |
+| Crucible of Worlds | 1585 | 13.4% | +4.8 | 1.8 |
+| Springheart Nantuko | 1611 | 13.4% | +4.9 | 1.8 |
+| Elvish Rejuvenator | 1587 | 13.4% | +4.9 | 1.8 |
+| Zuran Orb | 1611 | 13.5% | +5.1 | 1.8 |
+| Greensleeves, Maro-Sorcerer | 1651 | 13.5% | +5.1 | 1.8 |
+| Mirari's Wake | 1529 | 13.8% | +5.4 | 1.8 |
+| Titania, Protector of Argoth | 1598 | 14.1% | +5.7 | 1.8 |
+| Tranquil Thicket | 2390 | 13.7% | +5.9 | 1.5 |
+| Exotic Orchard | 2293 | 13.9% | +6.1 | 1.6 |
+| Fetid Heath | 2371 | 14.0% | +6.3 | 1.5 |
+| Haunted Mire | 3701 | 13.2% | +6.5 | 1.3 |
+| Isolated Chapel | 2406 | 14.1% | +6.5 | 1.5 |
+| Shattered Sanctum | 2361 | 14.5% | +6.9 | 1.6 |
+| Urza's Cave | 2317 | 14.5% | +6.9 | 1.6 |
+| High Market | 2390 | 14.5% | +6.9 | 1.5 |
+| Sunpetal Grove | 2333 | 14.6% | +7.1 | 1.6 |
+| Barren Moor | 2334 | 14.7% | +7.2 | 1.6 |
+| Bojuka Bog | 2275 | 14.7% | +7.2 | 1.6 |
+| Marsh Flats | 2410 | 14.6% | +7.2 | 1.5 |
+| Eerie Ultimatum | 1609 | 15.3% | +7.2 | 1.9 |
+| Six | 1586 | 15.3% | +7.3 | 1.9 |
+| Radiant Grove | 3710 | 13.7% | +7.3 | 1.3 |
+| Woodland Cemetery | 2392 | 14.7% | +7.3 | 1.6 |
+| Sandsteppe Citadel | 2359 | 14.8% | +7.3 | 1.6 |
+| Ash Barrens | 2421 | 14.7% | +7.3 | 1.6 |
+| Golgari Rot Farm | 2299 | 14.8% | +7.3 | 1.6 |
+| Aftermath Analyst | 1583 | 15.4% | +7.3 | 1.9 |
+| Godless Shrine | 3452 | 13.9% | +7.4 | 1.3 |
+| Canopy Vista | 3663 | 14.0% | +7.9 | 1.3 |
+| Twilight Mire | 2480 | 15.1% | +7.9 | 1.5 |
+| Overgrown Farmland | 2382 | 15.2% | +8.0 | 1.6 |
+| Deathcap Glade | 2333 | 15.3% | +8.0 | 1.6 |
+| Razorverge Thicket | 2305 | 15.4% | +8.2 | 1.6 |
+| Deceptive Landscape | 2334 | 15.4% | +8.2 | 1.6 |
+| Rampaging Baloths | 1186 | 16.6% | +8.3 | 2.2 |
+| Yavimaya, Cradle of Growth | 2219 | 15.6% | +8.3 | 1.6 |
+| Strip Mine | 2333 | 15.7% | +8.5 | 1.6 |
+| Evolving Wilds | 2301 | 15.7% | +8.6 | 1.6 |
+| Terramorphic Expanse | 2432 | 15.7% | +8.6 | 1.6 |
+| Plains | 7565 | 10.8% | +8.6 | 1.0 |
+| Sun Titan | 1209 | 17.0% | +8.9 | 2.2 |
+| Command Tower | 2291 | 16.0% | +8.9 | 1.6 |
+| Forest | 6314 | 12.1% | +9.1 | 1.0 |
+| Swamp | 6680 | 11.9% | +9.7 | 1.0 |
+| Scute Swarm | 1525 | 17.7% | +10.0 | 2.0 |
+| Felidar Retreat | 1474 | 17.9% | +10.2 | 2.0 |
+| Avenger of Zendikar | 1221 | 19.0% | +11.2 | 2.3 |
+| Field of the Dead | 2396 | 17.9% | +11.7 | 1.6 |
+| Lumra, Bellow of the Woods | 1267 | 22.0% | +14.7 | 2.4 |
 
-<!-- data {"name": "ranking_of_necrobloom_8", "title": "Ranking of Necrobloom", "mode": "audit", "run_id": "46881868709", "finished": "2026-12-02T12:31:26Z", "arms": [{"deck": "Necrobloom", "card": "@audit", "games": 5860, "wins": 567.3333333333334, "run_games": 5860, "run_stalls": 19, "run_clean_wins": 561, "reused": 0, "mc": "on", "label": "Audit of Necrobloom"}], "batching": {"runners": 81, "claimed": 109, "retries": 0, "unclaimed": 0}, "compare": [], "opponents": ["Edgar", "UrDragon", "Prossh", "Meren", "Talrand_B3", "Krenko_B3", "RafiqoftheMany_B3", "TuvasatheSunlit_B3", "Tatyova_B3", "Kykar_B3"], "cutoffs": {"n": 19, "alive": {"3": 10, "4": 4, "2": 5}, "me_alive": 18, "median_life": 23, "opp": {"UrDragon": [1767, 3], "Edgar": [1773, 3], "Kykar_B3": [1780, 5], "TuvasatheSunlit_B3": [1739, 3], "RafiqoftheMany_B3": [1802, 5], "Krenko_B3": [1814, 6], "Meren": [1738, 5], "Talrand_B3": [1780, 13], "Tatyova_B3": [1694, 13], "Prossh": [1693, 1]}, "why": {"time": 15, "other": 4}, "opp_why": {"Tatyova_B3": {"time": 9, "other": 4}, "Edgar": {"time": 3}, "Talrand_B3": {"time": 12, "other": 1}, "Meren": {"time": 4, "other": 1}, "Prossh": {"time": 1}, "RafiqoftheMany_B3": {"time": 4, "other": 1}, "TuvasatheSunlit_B3": {"other": 1, "time": 2}, "Kykar_B3": {"other": 1, "time": 4}, "Krenko_B3": {"other": 1, "time": 5}, "UrDragon": {"other": 2, "time": 1}}, "game_seconds": {"50": 45, "75": 79, "90": 137, "95": 204, "98": 341, "99": 472}}, "par_tally": {"games": 5860, "seats": 17580, "won": [180, 475, 886, 1346, 1678, 1879, 1991, 2049, 2077, 2094], "opponents": ["Edgar", "Krenko_B3", "Kykar_B3", "Meren", "Prossh", "RafiqoftheMany_B3", "Talrand_B3", "Tatyova_B3", "TuvasatheSunlit_B3", "UrDragon"], "round_cap": 0, "decks": ["Necrobloom"], "mode": "audit", "game_timeout": 900}, "speed": 0.852, "audit": {"deck": "Necrobloom", "cards": [{"card": "Beast Within", "seen": 913, "wins": 71.66666666666667, "diff": -2.17, "ci": 1.93}, {"card": "Farseek", "seen": 888, "wins": 72.91666666666666, "diff": -1.73, "ci": 1.99}, {"card": "Assassin's Trophy", "seen": 899, "wins": 82.66666666666667, "diff": -0.57, "ci": 2.06}, {"card": "Generous Gift", "seen": 934, "wins": 86.66666666666666, "diff": -0.48, "ci": 2.04}, {"card": "Swords to Plowshares", "seen": 904, "wins": 83.91666666666667, "diff": -0.47, "ci": 2.06}, {"card": "Crop Rotation", "seen": 900, "wins": 83.58333333333333, "diff": -0.47, "ci": 2.07}, {"card": "Flare of Cultivation", "seen": 898, "wins": 84.33333333333333, "diff": -0.34, "ci": 2.08}, {"card": "Path to Exile", "seen": 897, "wins": 89.58333333333333, "diff": 0.36, "ci": 2.13}, {"card": "Conduit of Worlds", "seen": 981, "wins": 100.33333333333333, "diff": 0.66, "ci": 2.07}, {"card": "Deadly Dispute", "seen": 917, "wins": 94.0, "diff": 0.67, "ci": 2.13}, {"card": "Garden of Freyalise", "seen": 254, "wins": 26.833333333333336, "diff": 0.92, "ci": 3.86}, {"card": "Heroic Intervention", "seen": 897, "wins": 94.41666666666667, "diff": 1.0, "ci": 2.17}, {"card": "Rampant Growth", "seen": 933, "wins": 98.91666666666666, "diff": 1.09, "ci": 2.14}, {"card": "Shamanic Revelation", "seen": 907, "wins": 97.08333333333333, "diff": 1.21, "ci": 2.17}, {"card": "Hour of Promise", "seen": 913, "wins": 99.91666666666666, "diff": 1.5, "ci": 2.18}, {"card": "Life from the Loam", "seen": 1233, "wins": 134.50000000000003, "diff": 1.55, "ci": 1.93}, {"card": "Dread Return", "seen": 1079, "wins": 118.66666666666667, "diff": 1.61, "ci": 2.04}, {"card": "Winding Way", "seen": 842, "wins": 94.16666666666666, "diff": 1.75, "ci": 2.28}, {"card": "Search for Tomorrow", "seen": 848, "wins": 97.99999999999999, "diff": 2.19, "ci": 2.3}, {"card": "Splendid Reclamation", "seen": 899, "wins": 103.99999999999999, "diff": 2.23, "ci": 2.24}, {"card": "Damn", "seen": 888, "wins": 102.91666666666667, "diff": 2.25, "ci": 2.26}, {"card": "Victimize", "seen": 1059, "wins": 123.16666666666666, "diff": 2.38, "ci": 2.1}, {"card": "Foundation Breaker", "seen": 999, "wins": 116.91666666666666, "diff": 2.44, "ci": 2.15}, {"card": "Skullclamp", "seen": 1053, "wins": 124.41666666666667, "diff": 2.6, "ci": 2.11}, {"card": "Austere Command", "seen": 963, "wins": 115.66666666666666, "diff": 2.79, "ci": 2.21}, {"card": "Moldervine Reclamation", "seen": 992, "wins": 119.83333333333333, "diff": 2.89, "ci": 2.18}, {"card": "Binding the Old Gods", "seen": 981, "wins": 119.91666666666667, "diff": 3.05, "ci": 2.2}, {"card": "Wight of the Reliquary", "seen": 1013, "wins": 125.83333333333333, "diff": 3.31, "ci": 2.19}, {"card": "Tireless Provisioner", "seen": 1015, "wins": 126.49999999999999, "diff": 3.36, "ci": 2.19}, {"card": "Three Visits", "seen": 923, "wins": 115.66666666666666, "diff": 3.38, "ci": 2.28}, {"card": "Oracle of Mul Daya", "seen": 968, "wins": 122.66666666666666, "diff": 3.58, "ci": 2.25}, {"card": "Sylvan Safekeeper", "seen": 989, "wins": 125.16666666666667, "diff": 3.58, "ci": 2.22}, {"card": "Dryad of the Ilysian Grove", "seen": 1053, "wins": 133.33333333333334, "diff": 3.63, "ci": 2.17}, {"card": "Cache Grab", "seen": 929, "wins": 120.16666666666667, "diff": 3.87, "ci": 2.3}, {"card": "Sakura-Tribe Elder", "seen": 1055, "wins": 136.91666666666666, "diff": 4.02, "ci": 2.18}, {"card": "Yedora, Grave Gardener", "seen": 1043, "wins": 135.66666666666669, "diff": 4.05, "ci": 2.2}, {"card": "Crucible of Worlds", "seen": 1007, "wins": 132.58333333333334, "diff": 4.21, "ci": 2.24}, {"card": "Ramunap Excavator", "seen": 1042, "wins": 137.25, "diff": 4.25, "ci": 2.21}, {"card": "Elvish Rejuvenator", "seen": 1010, "wins": 134.16666666666669, "diff": 4.35, "ci": 2.24}, {"card": "Tireless Tracker", "seen": 1059, "wins": 142.91666666666669, "diff": 4.66, "ci": 2.21}, {"card": "Springheart Nantuko", "seen": 1042, "wins": 141.41666666666666, "diff": 4.73, "ci": 2.23}, {"card": "Disciple of Freyalise", "seen": 739, "wins": 102.5, "diff": 4.79, "ci": 2.61}, {"card": "World Shaper", "seen": 953, "wins": 130.66666666666669, "diff": 4.81, "ci": 2.32}, {"card": "Greensleeves, Maro-Sorcerer", "seen": 1064, "wins": 144.91666666666669, "diff": 4.81, "ci": 2.21}, {"card": "Arcane Signet", "seen": 1003, "wins": 137.33333333333331, "diff": 4.84, "ci": 2.27}, {"card": "Springbloom Druid", "seen": 1001, "wins": 138.16666666666669, "diff": 4.97, "ci": 2.28}, {"card": "Ripples of Undeath", "seen": 915, "wins": 130.0, "diff": 5.36, "ci": 2.4}, {"card": "Mirari's Wake", "seen": 981, "wins": 141.58333333333331, "diff": 5.71, "ci": 2.34}, {"card": "Sol Ring", "seen": 984, "wins": 142.25, "diff": 5.74, "ci": 2.34}, {"card": "Zuran Orb", "seen": 1017, "wins": 146.91666666666669, "diff": 5.77, "ci": 2.3}, {"card": "Titania, Protector of Argoth", "seen": 1002, "wins": 146.25000000000003, "diff": 5.93, "ci": 2.32}, {"card": "Isolated Chapel", "seen": 1567, "wins": 220.5, "diff": 5.99, "ci": 1.9}, {"card": "Tranquil Thicket", "seen": 1534, "wins": 219.41666666666669, "diff": 6.26, "ci": 1.93}, {"card": "Fetid Heath", "seen": 1495, "wins": 214.66666666666666, "diff": 6.28, "ci": 1.95}, {"card": "Exotic Orchard", "seen": 1465, "wins": 214.08333333333334, "diff": 6.58, "ci": 1.98}, {"card": "Sunpetal Grove", "seen": 1502, "wins": 220.75, "diff": 6.74, "ci": 1.96}, {"card": "Marsh Flats", "seen": 1552, "wins": 227.41666666666666, "diff": 6.76, "ci": 1.93}, {"card": "Haunted Mire", "seen": 2388, "wins": 330.75, "diff": 7.04, "ci": 1.62}, {"card": "High Market", "seen": 1541, "wins": 230.75, "diff": 7.18, "ci": 1.95}, {"card": "Woodland Cemetery", "seen": 1559, "wins": 233.16666666666669, "diff": 7.19, "ci": 1.94}, {"card": "Barren Moor", "seen": 1518, "wins": 229.25, "diff": 7.32, "ci": 1.97}, {"card": "Ash Barrens", "seen": 1572, "wins": 236.75, "diff": 7.35, "ci": 1.94}, {"card": "Golgari Rot Farm", "seen": 1498, "wins": 227.91666666666669, "diff": 7.43, "ci": 1.98}, {"card": "Six", "seen": 1017, "wins": 161.08333333333334, "diff": 7.45, "ci": 2.38}, {"card": "Radiant Grove", "seen": 2401, "wins": 340.0, "diff": 7.59, "ci": 1.62}, {"card": "Bojuka Bog", "seen": 1474, "wins": 226.66666666666669, "diff": 7.61, "ci": 2.0}, {"card": "Shattered Sanctum", "seen": 1529, "wins": 234.83333333333334, "diff": 7.68, "ci": 1.97}, {"card": "Godless Shrine", "seen": 2201, "wins": 318.66666666666663, "diff": 7.68, "ci": 1.68}, {"card": "Urza's Cave", "seen": 1470, "wins": 228.41666666666669, "diff": 7.82, "ci": 2.01}, {"card": "Eerie Ultimatum", "seen": 1047, "wins": 169.08333333333334, "diff": 7.87, "ci": 2.36}, {"card": "Canopy Vista", "seen": 2367, "wins": 341.16666666666663, "diff": 7.94, "ci": 1.63}, {"card": "Deathcap Glade", "seen": 1511, "wins": 238.83333333333334, "diff": 8.25, "ci": 2.0}, {"card": "Twilight Mire", "seen": 1584, "wins": 249.08333333333334, "diff": 8.28, "ci": 1.96}, {"card": "Deceptive Landscape", "seen": 1519, "wins": 241.08333333333334, "diff": 8.36, "ci": 2.0}, {"card": "Sandsteppe Citadel", "seen": 1490, "wins": 237.25, "diff": 8.37, "ci": 2.02}, {"card": "Rampaging Baloths", "seen": 772, "wins": 131.08333333333331, "diff": 8.41, "ci": 2.76}, {"card": "Aftermath Analyst", "seen": 1022, "wins": 170.25000000000003, "diff": 8.45, "ci": 2.41}, {"card": "Overgrown Farmland", "seen": 1512, "wins": 242.25, "diff": 8.55, "ci": 2.01}, {"card": "Yavimaya, Cradle of Growth", "seen": 1418, "wins": 229.83333333333337, "diff": 8.61, "ci": 2.07}, {"card": "Razorverge Thicket", "seen": 1494, "wins": 242.91666666666669, "diff": 8.83, "ci": 2.03}, {"card": "Sun Titan", "seen": 787, "wins": 137.58333333333334, "diff": 9.01, "ci": 2.76}, {"card": "Plains", "seen": 4870, "wins": 547.3333333333334, "diff": 9.22, "ci": 1.25}, {"card": "Command Tower", "seen": 1476, "wins": 245.58333333333337, "diff": 9.3, "ci": 2.05}, {"card": "Strip Mine", "seen": 1500, "wins": 249.16666666666669, "diff": 9.31, "ci": 2.04}, {"card": "Evolving Wilds", "seen": 1464, "wins": 249.91666666666669, "diff": 9.85, "ci": 2.07}, {"card": "Forest", "seen": 4057, "wins": 516.3333333333333, "diff": 9.9, "ci": 1.28}, {"card": "Terramorphic Expanse", "seen": 1586, "wins": 268.3333333333333, "diff": 9.92, "ci": 2.0}, {"card": "Felidar Retreat", "seen": 928, "wins": 168.91666666666666, "diff": 10.12, "ci": 2.6}, {"card": "Swamp", "seen": 4280, "wins": 532.3333333333334, "diff": 10.22, "ci": 1.23}, {"card": "Scute Swarm", "seen": 993, "wins": 182.75, "diff": 10.5, "ci": 2.53}, {"card": "Field of the Dead", "seen": 1544, "wins": 285.75, "diff": 11.98, "ci": 2.07}, {"card": "Avenger of Zendikar", "seen": 777, "wins": 157.5, "diff": 12.21, "ci": 2.92}, {"card": "Lumra, Bellow of the Woods", "seen": 847, "wins": 193.58333333333331, "diff": 15.4, "ci": 2.92}], "chunk": null, "partial": false, "lands": {"curve": [["1-2", 437, 21.25], [3, 1244, 113.41666666666667], [4, 1766, 171.0], [5, 1529, 171.66666666666669], ["6-9", 884, 90]], "value": 0.63, "ci": 0.6, "mean": 4.24, "games": 5860}, "pace": {"rounds": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "won": [0.03, 0.46, 1.81, 4.32, 6.5, 7.82, 8.7, 9.2, 9.35, 9.51], "games": 5860, "stalls": 0.3}, "median_ci": 2.13, "scoring": "any"}} -->
+<!-- data {"name": "ranking_of_necrobloom_8", "title": "Ranking of Necrobloom", "mode": "audit", "run_id": "46883823034", "finished": "2026-12-02T12:42:51Z", "arms": [{"deck": "Necrobloom", "card": "@audit", "games": 9100, "wins": 850.5000000000002, "run_games": 9100, "run_stalls": 50, "run_clean_wins": 834, "reused": 0, "mc": "on", "label": "Audit of Necrobloom"}], "batching": {"runners": 96, "claimed": 239, "retries": 0, "unclaimed": 0}, "compare": [], "opponents": ["Edgar", "UrDragon", "Prossh", "Meren", "Talrand_B3", "Krenko_B3", "RafiqoftheMany_B3", "TuvasatheSunlit_B3", "Tatyova_B3", "Kykar_B3"], "cutoffs": {"n": 50, "alive": {"3": 28, "2": 10, "4": 12}, "me_alive": 48, "median_life": 28, "opp": {"Edgar": [2765, 8], "Tatyova_B3": [2660, 34], "Talrand_B3": [2754, 22], "Meren": [2680, 17], "Prossh": [2660, 8], "TuvasatheSunlit_B3": [2663, 14], "UrDragon": [2759, 6], "RafiqoftheMany_B3": [2817, 15], "Krenko_B3": [2803, 13], "Kykar_B3": [2739, 13]}, "why": {"time": 40, "other": 10}, "opp_why": {"Tatyova_B3": {"time": 24, "other": 10}, "Edgar": {"time": 8}, "Talrand_B3": {"time": 20, "other": 2}, "RafiqoftheMany_B3": {"time": 12, "other": 3}, "Kykar_B3": {"time": 10, "other": 3}, "Meren": {"time": 15, "other": 2}, "Prossh": {"other": 2, "time": 6}, "Krenko_B3": {"time": 10, "other": 3}, "TuvasatheSunlit_B3": {"time": 12, "other": 2}, "UrDragon": {"time": 3, "other": 3}}, "game_seconds": {"50": 42, "75": 75, "90": 137, "95": 210, "98": 362, "99": 544}}, "par_tally": {"games": 9100, "seats": 27300, "won": [279, 729, 1404, 2141, 2654, 2964, 3139, 3232, 3276, 3300], "opponents": ["Edgar", "Krenko_B3", "Kykar_B3", "Meren", "Prossh", "RafiqoftheMany_B3", "Talrand_B3", "Tatyova_B3", "TuvasatheSunlit_B3", "UrDragon"], "round_cap": 0, "decks": ["Necrobloom"], "mode": "audit", "game_timeout": 900}, "speed": 0.853, "audit": {"deck": "Necrobloom", "cards": [{"card": "Beast Within", "seen": 1391, "wins": 111.58333333333333, "diff": -1.56, "ci": 1.57}, {"card": "Garden of Freyalise", "seen": 395, "wins": 33.75, "diff": -0.84, "ci": 2.82}, {"card": "Farseek", "seen": 1370, "wins": 123.99999999999997, "diff": -0.35, "ci": 1.65}, {"card": "Generous Gift", "seen": 1393, "wins": 126.8333333333333, "diff": -0.28, "ci": 1.65}, {"card": "Assassin's Trophy", "seen": 1403, "wins": 133.08333333333331, "diff": 0.16, "ci": 1.67}, {"card": "Swords to Plowshares", "seen": 1409, "wins": 135.08333333333331, "diff": 0.29, "ci": 1.67}, {"card": "Crop Rotation", "seen": 1437, "wins": 139.58333333333334, "diff": 0.44, "ci": 1.66}, {"card": "Path to Exile", "seen": 1400, "wins": 136.33333333333331, "diff": 0.46, "ci": 1.68}, {"card": "Shamanic Revelation", "seen": 1394, "wins": 136.08333333333331, "diff": 0.49, "ci": 1.69}, {"card": "Damn", "seen": 1390, "wins": 138.83333333333331, "diff": 0.76, "ci": 1.7}, {"card": "Heroic Intervention", "seen": 1379, "wins": 138.83333333333331, "diff": 0.85, "ci": 1.71}, {"card": "Flare of Cultivation", "seen": 1394, "wins": 140.41666666666666, "diff": 0.86, "ci": 1.71}, {"card": "Rampant Growth", "seen": 1471, "wins": 152.0, "diff": 1.18, "ci": 1.68}, {"card": "Conduit of Worlds", "seen": 1484, "wins": 154.5, "diff": 1.27, "ci": 1.68}, {"card": "Winding Way", "seen": 1373, "wins": 143.08333333333334, "diff": 1.27, "ci": 1.74}, {"card": "Deadly Dispute", "seen": 1384, "wins": 145.16666666666669, "diff": 1.35, "ci": 1.74}, {"card": "Foundation Breaker", "seen": 1535, "wins": 167.16666666666669, "diff": 1.86, "ci": 1.69}, {"card": "Search for Tomorrow", "seen": 1329, "wins": 145.83333333333331, "diff": 1.91, "ci": 1.8}, {"card": "Dread Return", "seen": 1660, "wins": 182.75, "diff": 2.03, "ci": 1.64}, {"card": "Life from the Loam", "seen": 1914, "wins": 210.83333333333337, "diff": 2.11, "ci": 1.55}, {"card": "Austere Command", "seen": 1461, "wins": 164.16666666666666, "diff": 2.25, "ci": 1.74}, {"card": "Hour of Promise", "seen": 1438, "wins": 163.83333333333334, "diff": 2.43, "ci": 1.76}, {"card": "Splendid Reclamation", "seen": 1396, "wins": 159.75, "diff": 2.48, "ci": 1.79}, {"card": "Skullclamp", "seen": 1641, "wins": 189.08333333333337, "diff": 2.66, "ci": 1.67}, {"card": "Binding the Old Gods", "seen": 1508, "wins": 175.00000000000003, "diff": 2.71, "ci": 1.74}, {"card": "Sylvan Safekeeper", "seen": 1532, "wins": 178.66666666666669, "diff": 2.79, "ci": 1.73}, {"card": "Three Visits", "seen": 1412, "wins": 166.66666666666666, "diff": 2.91, "ci": 1.8}, {"card": "Victimize", "seen": 1637, "wins": 192.16666666666669, "diff": 2.92, "ci": 1.69}, {"card": "Wight of the Reliquary", "seen": 1591, "wins": 187.0, "diff": 2.92, "ci": 1.71}, {"card": "Moldervine Reclamation", "seen": 1523, "wins": 181.33333333333334, "diff": 3.07, "ci": 1.75}, {"card": "Sakura-Tribe Elder", "seen": 1622, "wins": 194.75, "diff": 3.24, "ci": 1.71}, {"card": "Ramunap Excavator", "seen": 1609, "wins": 194.0, "diff": 3.29, "ci": 1.72}, {"card": "World Shaper", "seen": 1517, "wins": 183.75000000000003, "diff": 3.32, "ci": 1.76}, {"card": "Dryad of the Ilysian Grove", "seen": 1618, "wins": 198.91666666666669, "diff": 3.59, "ci": 1.72}, {"card": "Oracle of Mul Daya", "seen": 1534, "wins": 189.41666666666666, "diff": 3.61, "ci": 1.77}, {"card": "Tireless Provisioner", "seen": 1573, "wins": 196.25, "diff": 3.78, "ci": 1.75}, {"card": "Cache Grab", "seen": 1443, "wins": 181.5, "diff": 3.84, "ci": 1.82}, {"card": "Yedora, Grave Gardener", "seen": 1603, "wins": 201.66666666666669, "diff": 3.93, "ci": 1.74}, {"card": "Disciple of Freyalise", "seen": 1175, "wins": 150.75, "diff": 4.0, "ci": 2.01}, {"card": "Tireless Tracker", "seen": 1650, "wins": 211.5, "diff": 4.24, "ci": 1.73}, {"card": "Ripples of Undeath", "seen": 1421, "wins": 188.75, "diff": 4.67, "ci": 1.87}, {"card": "Sol Ring", "seen": 1576, "wins": 208.75, "diff": 4.72, "ci": 1.79}, {"card": "Arcane Signet", "seen": 1488, "wins": 198.66666666666669, "diff": 4.79, "ci": 1.84}, {"card": "Springbloom Druid", "seen": 1546, "wins": 206.66666666666666, "diff": 4.84, "ci": 1.81}, {"card": "Crucible of Worlds", "seen": 1585, "wins": 211.66666666666669, "diff": 4.85, "ci": 1.79}, {"card": "Springheart Nantuko", "seen": 1611, "wins": 215.41666666666666, "diff": 4.89, "ci": 1.78}, {"card": "Elvish Rejuvenator", "seen": 1587, "wins": 212.50000000000003, "diff": 4.9, "ci": 1.79}, {"card": "Zuran Orb", "seen": 1611, "wins": 217.91666666666669, "diff": 5.08, "ci": 1.78}, {"card": "Greensleeves, Maro-Sorcerer", "seen": 1651, "wins": 223.16666666666666, "diff": 5.1, "ci": 1.77}, {"card": "Mirari's Wake", "seen": 1529, "wins": 211.08333333333334, "diff": 5.36, "ci": 1.84}, {"card": "Titania, Protector of Argoth", "seen": 1598, "wins": 225.00000000000003, "diff": 5.74, "ci": 1.82}, {"card": "Tranquil Thicket", "seen": 2390, "wins": 327.1666666666667, "diff": 5.89, "ci": 1.52}, {"card": "Exotic Orchard", "seen": 2293, "wins": 319.41666666666663, "diff": 6.13, "ci": 1.55}, {"card": "Fetid Heath", "seen": 2371, "wins": 333.0, "diff": 6.35, "ci": 1.54}, {"card": "Haunted Mire", "seen": 3701, "wins": 488.7499999999999, "diff": 6.51, "ci": 1.28}, {"card": "Isolated Chapel", "seen": 2406, "wins": 340.00000000000006, "diff": 6.51, "ci": 1.53}, {"card": "Shattered Sanctum", "seen": 2361, "wins": 341.83333333333337, "diff": 6.93, "ci": 1.55}, {"card": "Urza's Cave", "seen": 2317, "wins": 336.25, "diff": 6.93, "ci": 1.57}, {"card": "High Market", "seen": 2390, "wins": 345.49999999999994, "diff": 6.93, "ci": 1.54}, {"card": "Sunpetal Grove", "seen": 2333, "wins": 341.75000000000006, "diff": 7.13, "ci": 1.57}, {"card": "Barren Moor", "seen": 2334, "wins": 342.5833333333333, "diff": 7.17, "ci": 1.57}, {"card": "Bojuka Bog", "seen": 2275, "wins": 335.00000000000006, "diff": 7.17, "ci": 1.59}, {"card": "Marsh Flats", "seen": 2410, "wins": 352.33333333333337, "diff": 7.17, "ci": 1.54}, {"card": "Eerie Ultimatum", "seen": 1609, "wins": 245.58333333333334, "diff": 7.19, "ci": 1.86}, {"card": "Six", "seen": 1586, "wins": 243.41666666666669, "diff": 7.27, "ci": 1.88}, {"card": "Radiant Grove", "seen": 3710, "wins": 506.7499999999999, "diff": 7.28, "ci": 1.28}, {"card": "Woodland Cemetery", "seen": 2392, "wins": 352.4166666666667, "diff": 7.31, "ci": 1.55}, {"card": "Sandsteppe Citadel", "seen": 2359, "wins": 348.5833333333333, "diff": 7.33, "ci": 1.56}, {"card": "Ash Barrens", "seen": 2421, "wins": 356.75000000000006, "diff": 7.34, "ci": 1.55}, {"card": "Golgari Rot Farm", "seen": 2299, "wins": 341.1666666666667, "diff": 7.35, "ci": 1.58}, {"card": "Aftermath Analyst", "seen": 1583, "wins": 244.00000000000003, "diff": 7.35, "ci": 1.88}, {"card": "Godless Shrine", "seen": 3452, "wins": 480.9166666666665, "diff": 7.39, "ci": 1.32}, {"card": "Canopy Vista", "seen": 3663, "wins": 514.3333333333333, "diff": 7.86, "ci": 1.29}, {"card": "Twilight Mire", "seen": 2480, "wins": 374.3333333333333, "diff": 7.9, "ci": 1.54}, {"card": "Overgrown Farmland", "seen": 2382, "wins": 362.8333333333333, "diff": 7.97, "ci": 1.57}, {"card": "Deathcap Glade", "seen": 2333, "wins": 357.0833333333333, "diff": 8.01, "ci": 1.59}, {"card": "Razorverge Thicket", "seen": 2305, "wins": 355.6666666666667, "diff": 8.15, "ci": 1.6}, {"card": "Deceptive Landscape", "seen": 2334, "wins": 359.75, "diff": 8.16, "ci": 1.59}, {"card": "Rampaging Baloths", "seen": 1186, "wins": 196.41666666666666, "diff": 8.3, "ci": 2.2}, {"card": "Yavimaya, Cradle of Growth", "seen": 2219, "wins": 347.16666666666674, "diff": 8.33, "ci": 1.63}, {"card": "Strip Mine", "seen": 2333, "wins": 366.24999999999994, "diff": 8.54, "ci": 1.6}, {"card": "Evolving Wilds", "seen": 2301, "wins": 362.25, "diff": 8.56, "ci": 1.61}, {"card": "Terramorphic Expanse", "seen": 2432, "wins": 380.66666666666663, "diff": 8.61, "ci": 1.57}, {"card": "Plains", "seen": 7565, "wins": 817.0000000000001, "diff": 8.62, "ci": 1.01}, {"card": "Sun Titan", "seen": 1209, "wins": 205.83333333333337, "diff": 8.86, "ci": 2.2}, {"card": "Command Tower", "seen": 2291, "wins": 367.49999999999994, "diff": 8.95, "ci": 1.62}, {"card": "Forest", "seen": 6314, "wins": 765.5, "diff": 9.07, "ci": 1.03}, {"card": "Swamp", "seen": 6680, "wins": 796.9166666666669, "diff": 9.72, "ci": 0.97}, {"card": "Scute Swarm", "seen": 1525, "wins": 269.33333333333337, "diff": 9.99, "ci": 2.01}, {"card": "Felidar Retreat", "seen": 1474, "wins": 263.4166666666667, "diff": 10.17, "ci": 2.05}, {"card": "Avenger of Zendikar", "seen": 1221, "wins": 232.08333333333334, "diff": 11.16, "ci": 2.28}, {"card": "Field of the Dead", "seen": 2396, "wins": 429.6666666666666, "diff": 11.66, "ci": 1.64}, {"card": "Lumra, Bellow of the Woods", "seen": 1267, "wins": 278.83333333333337, "diff": 14.71, "ci": 2.35}], "chunk": null, "partial": false, "lands": {"curve": [["1-2", 685, 37.583333333333336], [3, 1979, 167.99999999999997], [4, 2726, 263.58333333333337], [5, 2353, 250.33333333333337], [6, 1044, 105.0], ["7-9", 313, 26]], "value": 0.42, "ci": 0.5, "mean": 4.22, "games": 9100}, "pace": {"rounds": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "won": [0.05, 0.48, 1.84, 4.21, 6.26, 7.58, 8.35, 8.8, 8.95, 9.09], "games": 9100, "stalls": 0.5}, "median_ci": 1.69, "scoring": "any"}} -->
