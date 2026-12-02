@@ -162,10 +162,93 @@ index 4dfcdd59..6e30e15f 100644
          boolean enableRandomTrades = false;
          boolean randomTradeIfBehindOnBoard = false;
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index 2d74bcf6..6a60ac62 100644
+index 2d74bcf6..ed86a96d 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
-@@ -990,7 +990,10 @@ public class AiController {
+@@ -193,6 +193,15 @@ public class AiController {
+     private StormSolver stormSolver;
+ 
+     /** Whether Flat Monte Carlo is switched on for this player. */
++    /**
++     * Without Flat MC, a card marked AI:RemoveDeck:All used to be dropped from the AI's plays altogether (never cast,
++     * its abilities never used: Viscera Seer, Goblin Bombardment, Toxic Deluge, Sylvan Safekeeper in an opponent's deck
++     * or with -Dsisko.mc=off). The marker is Forge's deck-building hint that the heuristics play the card poorly, not
++     * that they can't: with this on (the default) they judge it like any other card. -Dsisko.remDeckHeuristics=false
++     * restores the old filter.
++     */
++    static final boolean REMDECK_HEURISTICS = !"false".equals(System.getProperty("sisko.remDeckHeuristics"));
++
+     public boolean flatMonteCarloActive() {
+         return (flatMcOverride != null ? flatMcOverride : game.getAIFlatMonteCarlo()) && !flatMcOff()
+                 && simMode == null && getBoolProperty(AiProps.FLAT_MC_ENABLED);
+@@ -307,6 +316,48 @@ public class AiController {
+         }
+     }
+ 
++    /**
++     * A mandatory ETB effect that can't hurt its controller: choosing a name, type, color or number, gaining life, scrying,
++     * or a non-curse pump/animation of the controller or only its own permanents. checkETBEffects asks "would the AI run
++     * this if it were optional?", and the AI logic for these often says no for lack of a reason to (Disruptor Flute's
++     * "choose a card name", Cyberdrive Awakener animating your own artifacts, The One Ring's protection) - which kept the
++     * permanent from ever being cast. Such an effect only blocks the cast when its own logic finds it harmful, never here.
++     */
++    private static boolean benignEtb(final SpellAbility exSA) {
++        for (SpellAbility s = exSA; s != null; s = s.getSubAbility()) {
++            final ApiType a = s.getApi();
++            if (a == null || s.isCurse() || s.usesTargeting()) {
++                return false;
++            }
++            switch (a) {
++                case NameCard: case ChooseType: case ChooseColor: case ChooseNumber: case ChooseDirection: case GainLife: case Scry:
++                    if (s.hasParam("Defined") && !"You".equals(s.getParam("Defined"))) {
++                        return false;
++                    }
++                    break;
++                case Pump: {
++                    final String def = s.getParamOrDefault("Defined", "Self");
++                    if (!("You".equals(def) || "Self".equals(def)) || s.getParamOrDefault("NumAtt", "").startsWith("-")
++                            || s.getParamOrDefault("NumDef", "").startsWith("-")) {
++                        return false;
++                    }
++                    break;
++                }
++                case PumpAll: case AnimateAll: {
++                    final String valid = s.getParamOrDefault("ValidCards", "");
++                    if (!valid.contains("YouCtrl") || s.getParamOrDefault("NumAtt", "").startsWith("-")
++                            || s.getParamOrDefault("NumDef", "").startsWith("-")) {
++                        return false;
++                    }
++                    break;
++                }
++                default:
++                    return false;
++            }
++        }
++        return true;
++    }
++
+     private boolean checkETBEffectsPreparedCard(final Card card, final SpellAbility sa, final ApiType api) {
+         final Player activator = sa.getActivatingPlayer();
+ 
+@@ -350,7 +401,7 @@ public class AiController {
+                 exSA = exSA.copy(activator);
+ 
+                 // These checks only work if the Executing SpellAbility is an Ability_Sub.
+-                if (exSA instanceof AbilitySub && !doTrigger(exSA, false)) {
++                if (exSA instanceof AbilitySub && !doTrigger(exSA, false) && !benignEtb(exSA)) {
+                     return false;
+                 }
+             }
+@@ -437,7 +488,7 @@ public class AiController {
+ 
+             // Run non-mandatory trigger.
+             // These checks only work if the Executing SpellAbility is an Ability_Sub.
+-            if (exSA instanceof AbilitySub && !doTrigger(exSA, false)) {
++            if (exSA instanceof AbilitySub && !doTrigger(exSA, false) && !benignEtb(exSA)) {
+                 // AI would not run this trigger if given the chance
+                 if (api == null && card.isCreature() && !ComputerUtilAbility.isFullyTargetable(exSA) &&
+                         (ComputerUtil.aiLifeInDanger(activator, true, 0) || "BadETB".equals(tr.getParam("AILogic")))) {
+@@ -990,7 +1041,10 @@ public class AiController {
          }
  
          try {
@@ -177,7 +260,7 @@ index 2d74bcf6..6a60ac62 100644
          } finally {
              // in addition to engine some AI api can also switch host
              if (sa.getHostCard() != host) {
-@@ -1683,6 +1686,11 @@ public class AiController {
+@@ -1683,6 +1737,11 @@ public class AiController {
          }
      }
  
@@ -189,7 +272,7 @@ index 2d74bcf6..6a60ac62 100644
      public void declareAttackers(Player attacker, Combat combat) {
          if (attackOverride != null) {
              declareOverriddenAttackers(combat);
-@@ -1696,7 +1704,12 @@ public class AiController {
+@@ -1696,7 +1755,12 @@ public class AiController {
          Object limit = null;
          try {
              limit = AITimeoutTracker.arm(AITimeoutTracker.deadlineNanos(id, timeoutNanos), false);
@@ -203,7 +286,7 @@ index 2d74bcf6..6a60ac62 100644
  
              aiAtk.reinforceWithBanding(combat);
              // a creature for this attack commited
-@@ -1717,6 +1730,22 @@ public class AiController {
+@@ -1717,6 +1781,22 @@ public class AiController {
          // Correctness-critical and cheap, so it also runs when the deadline fired (outside the armed region).
          removeUnpayableAttackers(attacker, combat);
  
@@ -226,7 +309,7 @@ index 2d74bcf6..6a60ac62 100644
          // if invalid: just try an attack declaration that we know to be legal
          if (!CombatUtil.validateAttackers(combat)) {
              // only this player's attackers are replaced, so a teammate's part of a team attack stays (CR 805.10b)
-@@ -1856,10 +1885,28 @@ public class AiController {
+@@ -1856,10 +1936,34 @@ public class AiController {
          // Reset priority mana reservation that's meant to work for one spell only
          memory.clearMemorySet(AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_NEXT_SPELL);
  
@@ -234,6 +317,12 @@ index 2d74bcf6..6a60ac62 100644
 +        final SpellAbility comboAnswer = ComboShortcut.respond(player);
 +        if (comboAnswer != null) {
 +            return singleSpellAbilityList(comboAnswer);
++        }
++
++        // local testing patch: removal on the stack about to take a creature: sacrifice it to an outlet first (SacInResponse)
++        final SpellAbility sacResponse = SacInResponse.choose(player);
++        if (sacResponse != null) {
++            return singleSpellAbilityList(sacResponse);
 +        }
 +
          if (waitsForMainPhase()) {
@@ -255,6 +344,26 @@ index 2d74bcf6..6a60ac62 100644
          if (usesFullSimulation()) {
              return singleSpellAbilityList(simPicker.chooseSpellAbilityToPlay(null));
          }
+@@ -2161,7 +2265,7 @@ public class AiController {
+                 return true;
+             }
+             final Card h = spellAbility.getHostCard();
+-            return h != null && ((ComputerUtilCard.isCardRemAIDeck(h) && !flatMc) || ComboAssembly.deadOnArrival(player, spellAbility)
++            return h != null && ((ComputerUtilCard.isCardRemAIDeck(h) && !flatMc && !REMDECK_HEURISTICS) || ComboAssembly.deadOnArrival(player, spellAbility)
+                     || (flatMc && LoopRunner.held(player, spellAbility))
+                     || (flatMc && SurpriseEntry.isEntryAbility(spellAbility) && !SurpriseEntry.offered(player, spellAbility))
+                     || (flatMc && FlatMonteCarloPicker.needlessTrick(player, spellAbility))
+@@ -3079,8 +3183,9 @@ public class AiController {
+                     // PhaseHandler ph = game.getPhaseHandler();
+                     // System.out.printf("Ai thinks '%s' of %s -> %s @ %s %s >>> \n", opinion, sa.getHostCard(), sa, Lang.getInstance().getPossesive(ph.getPlayerTurn().getName()), ph.getPhase());
+ 
+-                    if (isFlatMcOnlyPlay(sa)) {
++                    if (isFlatMcOnlyPlay(sa) && !(REMDECK_HEURISTICS && opinion == AiPlayDecision.WillPlay)) {
+                         // never approved by the heuristics: only a play for the rollouts to weigh, and only with discovery
++                        // (with REMDECK_HEURISTICS a play the heuristics approve goes through like any other)
+                         if (extrasOut != null && isLegalDiscovery(sa, opinion)) {
+                             extrasOut.add(sa);
+                         }
 diff --git a/forge-ai/src/main/java/forge/ai/ComboShortcut.java b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
 new file mode 100644
 index 00000000..0d52766a
@@ -1105,7 +1214,7 @@ index 00000000..0d52766a
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
-index 7802d28a..17803180 100644
+index 7802d28a..fcd88b1a 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 @@ -276,6 +276,15 @@ public class ComputerUtil {
@@ -1124,6 +1233,18 @@ index 7802d28a..17803180 100644
  
          final Cost cost = sa.getPayCosts();
          final CostPayment pay = new CostPayment(cost, sa);
+@@ -623,7 +632,10 @@ public class ComputerUtil {
+         int count = 0;
+ 
+         while (count < amount) {
+-            Card prefCard = getCardPreference(ai, source, "SacCost", typeList, ability);
++            Card prefCard = count == 0 ? SacInResponse.forcedFodder(ai, typeList) : null; // the doomed creature (SacInResponse)
++            if (prefCard == null) {
++                prefCard = getCardPreference(ai, source, "SacCost", typeList, ability);
++            }
+             if (prefCard == null && ability.isManaAbility()) {
+                 // paying for mana: give up what the AI would miss least (a token, a creature that comes back)
+                 prefCard = ManaSacrifice.chooseFodder(ai, typeList);
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
 index 2c1a1b0d..5b95f002 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
@@ -1241,12 +1362,139 @@ index 00000000..e763b845
 +        return null;
 +    }
 +}
+diff --git a/forge-ai/src/main/java/forge/ai/SacInResponse.java b/forge-ai/src/main/java/forge/ai/SacInResponse.java
+new file mode 100644
+index 00000000..e24bad99
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/SacInResponse.java
+@@ -0,0 +1,121 @@
++package forge.ai;
++
++import java.util.ArrayList;
++import java.util.WeakHashMap;
++import java.util.List;
++import java.util.Map;
++
++import forge.game.Game;
++import forge.game.GameObject;
++import forge.game.card.Card;
++import forge.game.cost.CostPart;
++import forge.game.cost.CostSacrifice;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.zone.ZoneType;
++
++/**
++ * local testing patch: when an opponent's spell or ability on top of the stack is about to destroy, exile, bounce or
++ * otherwise kill one of the AI's creatures, sacrifice that creature in response to an outlet it controls, for whatever
++ * the outlet gives (a scry, damage, a counter, a token...), and to deny the removal (and its rider: Swords to
++ * Plowshares' life, an exile against recursion). Each outlet's own AI logic only asks "is this worth doing now?", which
++ * says no for a scry or a ping, so before this the AI sacrificed in response about 1 time in 12 (bench diagnostics,
++ * 2026-12-01). Mana abilities (Ashnod's Altar) are left out: their mana would only float away.
++ * -Dsisko.sacInResponse=false turns it off.
++ */
++public final class SacInResponse {
++    private SacInResponse() { }
++
++    static final boolean ENABLED = !"false".equals(System.getProperty("sisko.sacInResponse"));
++
++    /** The creature the next sacrifice-cost payment of this player must take (set by choose, used once). */
++    private static final Map<Player, Card> FORCED = new WeakHashMap<>();
++
++    /** The doomed creature to sacrifice for this cost, if one was chosen for it; consumed. */
++    public static Card forcedFodder(final Player ai, final List<Card> options) {
++        final Card c = FORCED.remove(ai);
++        return c != null && options.contains(c) ? c : null;
++    }
++
++    public static SpellAbility choose(final Player ai) {
++        FORCED.remove(ai); // a choice that was never paid for does not carry over
++        if (!ENABLED) {
++            return null;
++        }
++        final Game game = ai.getGame();
++        if (game.getStack().isEmpty()) {
++            return null;
++        }
++        final SpellAbility top = game.getStack().peekAbility();
++        if (top == null || top.getActivatingPlayer() == null || !top.getActivatingPlayer().isOpponentOf(ai)) {
++            return null;
++        }
++        final List<Card> doomed = new ArrayList<>();
++        try {
++            for (final GameObject o : ComputerUtil.predictThreatenedObjects(ai, null, true)) {
++                if (o instanceof Card c && c.isCreature() && c.isInPlay() && c.getController() == ai
++                        && !ComputerUtilCard.hasActiveUndyingOrPersist(c)) {
++                    doomed.add(c);
++                }
++            }
++        } catch (final RuntimeException e) {
++            return null;
++        }
++        if (doomed.isEmpty()) {
++            return null;
++        }
++        // the most valuable doomed creature first: if only one can go, it is the one worth the most
++        doomed.sort((a, b) -> Integer.compare(ComputerUtilCard.evaluateCreature(b), ComputerUtilCard.evaluateCreature(a)));
++        for (final Card victim : doomed) {
++            for (final Card src : ai.getCardsIn(ZoneType.Battlefield)) {
++                for (final SpellAbility sa : src.getSpellAbilities()) {
++                    if (!sa.isActivatedAbility() || sa.isManaAbility() || sa.getPayCosts() == null) {
++                        continue;
++                    }
++                    CostSacrifice sac = null;
++                    for (final CostPart part : sa.getPayCosts().getCostParts()) {
++                        if (part instanceof CostSacrifice cs) {
++                            sac = cs;
++                        }
++                    }
++                    if (sac == null || sac.payCostFromSource() && src != victim) {
++                        continue;
++                    }
++                    try {
++                        sa.setActivatingPlayer(ai);
++                        if (!sac.payCostFromSource() && !victim.isValid(sac.getType().split(";"), ai, src, sa)) {
++                            continue;
++                        }
++                        if (!sa.canPlay()) {
++                            continue;
++                        }
++                        // aim it (Goblin Bombardment, a pump on another creature...): the ability's own AI, as if it had to
++                        sa.resetTargets();
++                        if (sa.usesTargeting() && !((PlayerControllerAi) ai.getController()).getAi().doTrigger(sa, true)) {
++                            continue;
++                        }
++                        if (sa.usesTargeting() && !sa.isTargetNumberValid()) {
++                            continue;
++                        }
++                        // not the victim as its own target, and not a pump or a save for a creature that is about to go
++                        if (sa.usesTargeting() && (sa.getTargets().contains(victim) || sa.getTargets().getTargetCards().stream().anyMatch(doomed::contains))) {
++                            sa.resetTargets();
++                            continue;
++                        }
++                        if (!ComputerUtilCost.canPayCost(sa, ai, false)) {
++                            sa.resetTargets();
++                            continue;
++                        }
++                        if (!sac.payCostFromSource()) {
++                            FORCED.put(ai, victim);
++                        }
++                        return sa;
++                    } catch (final RuntimeException e) {
++                        sa.resetTargets();
++                    }
++                }
++            }
++        }
++        return null;
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/SmartCombat.java b/forge-ai/src/main/java/forge/ai/SmartCombat.java
 new file mode 100644
-index 00000000..4a991215
+index 00000000..799d43d3
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/SmartCombat.java
-@@ -0,0 +1,651 @@
+@@ -0,0 +1,704 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -1488,7 +1736,60 @@ index 00000000..4a991215
 +        return true;
 +    }
 +
++    /** -Dsisko.attackWalkers=false: never send attackers at planeswalkers (the old behaviour). */
++    static final boolean WALKERS = !"false".equals(System.getProperty("sisko.attackWalkers"));
++
 +    public static boolean declare(Player me, Combat combat) {
++        boolean handled = declarePlayers(me, combat);
++        if (handled && WALKERS) {
++            try { planeswalkers(me, combat); } catch (Throwable t) { /* keep the plan as it was */ }
++            return validOrUndo(me, combat);
++        }
++        return handled;
++    }
++
++    /**
++     * After the attacks on players are planned: an opposing planeswalker that some of the creatures already attacking its
++     * controller can kill (unblocked: free() against that player's blockers) gets those creatures instead, the fewest
++     * damage that does it. Not when the attack on that player is lethal. Before this the planner only ever attacked
++     * players, so planeswalkers kept ticking up for free.
++     */
++    static void planeswalkers(Player me, Combat combat) {
++        for (GameEntity d : new ArrayList<>(combat.getDefenders())) {
++            if (!(d instanceof Card pw) || !pw.isPlaneswalker() || pw.getController() == null || !pw.getController().isOpponentOf(me)) continue;
++            Player o = pw.getController();
++            int loyalty = pw.getCurrentLoyalty();
++            if (loyalty <= 0) continue;
++            List<Card> onO = new ArrayList<>();
++            for (Card c : combat.getAttackersOf(o)) if (c.getController() == me) onO.add(c);
++            if (onO.isEmpty()) continue;
++            int total = 0;
++            for (Card c : onO) total += judging(me, o, () -> dmg(c));
++            if (total >= o.getLife()) continue;   // going for the kill: leave it
++            List<Card> bl = blockers(o), ok = new ArrayList<>();
++            for (Card c : onO) {
++                boolean can;
++                try { can = CombatUtil.canAttack(c, pw); } catch (Throwable t) { can = false; }
++                if (can && free(c, o, bl) && dmg(c) > 0) ok.add(c);
++            }
++            if (ok.isEmpty()) continue;
++            // one creature that does it alone, the smallest such; otherwise the biggest first until it's enough
++            Card single = null;
++            for (Card c : ok) if (dmg(c) >= loyalty && (single == null || dmg(c) < dmg(single))) single = c;
++            List<Card> send = new ArrayList<>();
++            if (single != null) send.add(single);
++            else {
++                ok.sort(Comparator.comparingInt(SmartCombat::dmg).reversed());
++                int sum = 0;
++                for (Card c : ok) { if (sum >= loyalty) break; send.add(c); sum += dmg(c); }
++                if (sum < loyalty) continue;   // can't finish it: keep hitting the player
++            }
++            for (Card c : send) { combat.removeFromCombat(c); combat.addAttacker(c, pw); }
++            note(me, "planeswalker");
++        }
++    }
++
++    static boolean declarePlayers(Player me, Combat combat) {
 +        List<Player> opps = new ArrayList<>();
 +        for (GameEntity d : combat.getDefenders()) if (d instanceof Player p && !p.hasLost() && p.isOpponentOf(me)) opps.add(p);
 +        if (opps.isEmpty()) return false;
@@ -2107,6 +2408,24 @@ index 265d1549..635e4fb4 100644
          if (sa.usesTargeting()) {
              sa.resetTargets();
              if (!sa.canTarget(opp)) {
+diff --git a/forge-ai/src/main/java/forge/ai/ability/PumpAi.java b/forge-ai/src/main/java/forge/ai/ability/PumpAi.java
+index 3bdee0c4..d4fc8bed 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/PumpAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/PumpAi.java
+@@ -638,6 +638,13 @@ public class PumpAi extends PumpAiBase {
+             if (mandatory) {
+                 return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
+             }
++            // a pump that only helps the AI itself or the card itself (The One Ring: "you gain protection from everything
++            // until your next turn"). Asked as "would you run this?" for a permanent's mandatory ETB trigger, a "no" here
++            // kept the permanent from ever being cast (BadEtbEffects)
++            final String def = sa.getParamOrDefault("Defined", "");
++            if (!sa.isCurse() && attack >= 0 && defense >= 0 && ("You".equals(def) || "Self".equals(def))) {
++                return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++            }
+             return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+         }
+ 
 diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
 index 90e80e71..87e32aa7 100644
 --- a/forge-game/src/main/java/forge/game/Game.java

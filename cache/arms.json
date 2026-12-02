@@ -2262,6 +2262,31 @@
   ],
   "wins": 802.3333333333334
  },
+ "1379450111b8cd98022c": {
+  "card": "",
+  "deck": "RafiqoftheMany_B3",
+  "games": 4031,
+  "pace": {
+   "games": 4030,
+   "stalls": 22,
+   "won": [
+    58,
+    206,
+    440,
+    643,
+    759,
+    819,
+    847,
+    866,
+    870,
+    871
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 881.0833333333333
+ },
  "13939720cb4a8415b9fc": {
   "card": "@audit",
   "cards": {
@@ -3475,6 +3500,31 @@
   ],
   "wins": 186.75
  },
+ "1894239bfb759f912142": {
+  "card": "",
+  "deck": "Meren",
+  "games": 3459,
+  "pace": {
+   "games": 3459,
+   "stalls": 19,
+   "won": [
+    7,
+    29,
+    102,
+    209,
+    344,
+    450,
+    527,
+    554,
+    583,
+    597
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 607.9166666666667
+ },
  "18a4673a6e17eedac6d0": {
   "card": "",
   "deck": "RafiqoftheMany_B3",
@@ -4633,6 +4683,15 @@
    "par_games_attack_ai_v2_the_bracket_3_pool_against_itself_played_to_the_end:46342559543"
   ],
   "wins": 948.4166666666666
+ },
+ "277c050025591c1c87cf": {
+  "card": "@usage",
+  "deck": "Chatterfang",
+  "games": 9901,
+  "runs": [
+   "card_usage_in_chatterfang_2:46763035940"
+  ],
+  "wins": 1543.0833333333328
  },
  "280f3ac1fc92e1c08915": {
   "card": "Pact of Negation",
@@ -5818,6 +5877,443 @@
    "tail_check_of_ironman_lookahead:45488510483"
   ],
   "wins": 447
+ },
+ "3625cf8f8130a17eca24": {
+  "card": "@audit",
+  "cards": {
+   "Aftermath Analyst": [
+    1932,
+    294.08333333333337
+   ],
+   "Arcane Signet": [
+    1827,
+    245.66666666666669
+   ],
+   "Ash Barrens": [
+    3013,
+    448.41666666666663
+   ],
+   "Assassin's Trophy": [
+    1724,
+    167.25
+   ],
+   "Austere Command": [
+    1764,
+    203.58333333333331
+   ],
+   "Avenger of Zendikar": [
+    1532,
+    306.2499999999999
+   ],
+   "Barren Moor": [
+    2852,
+    429.33333333333326
+   ],
+   "Beast Within": [
+    1706,
+    154.5
+   ],
+   "Binding the Old Gods": [
+    1841,
+    214.91666666666666
+   ],
+   "Bojuka Bog": [
+    2826,
+    413.24999999999994
+   ],
+   "Cache Grab": [
+    1759,
+    223.08333333333337
+   ],
+   "Canopy Vista": [
+    4501,
+    643.0833333333334
+   ],
+   "Command Tower": [
+    2856,
+    460.91666666666646
+   ],
+   "Conduit of Worlds": [
+    1804,
+    198.75
+   ],
+   "Crop Rotation": [
+    1746,
+    170.91666666666666
+   ],
+   "Crucible of Worlds": [
+    1923,
+    266.1666666666667
+   ],
+   "Damn": [
+    1686,
+    171.83333333333334
+   ],
+   "Deadly Dispute": [
+    1701,
+    189.25000000000006
+   ],
+   "Deathcap Glade": [
+    2869,
+    446.4166666666666
+   ],
+   "Deceptive Landscape": [
+    2887,
+    448.0833333333332
+   ],
+   "Disciple of Freyalise": [
+    1456,
+    198.33333333333331
+   ],
+   "Dread Return": [
+    2055,
+    228.75
+   ],
+   "Dryad of the Ilysian Grove": [
+    2023,
+    257.08333333333337
+   ],
+   "Eerie Ultimatum": [
+    1974,
+    309.75
+   ],
+   "Elvish Rejuvenator": [
+    1947,
+    277.33333333333337
+   ],
+   "Evolving Wilds": [
+    2851,
+    466.0833333333332
+   ],
+   "Exotic Orchard": [
+    2850,
+    418.33333333333326
+   ],
+   "Farseek": [
+    1670,
+    155.83333333333331
+   ],
+   "Felidar Retreat": [
+    1825,
+    330.5
+   ],
+   "Fetid Heath": [
+    2957,
+    427.7499999999999
+   ],
+   "Field of the Dead": [
+    2973,
+    533.6666666666665
+   ],
+   "Flare of Cultivation": [
+    1690,
+    182.08333333333334
+   ],
+   "Forest": [
+    7768,
+    963.5000000000003
+   ],
+   "Foundation Breaker": [
+    1924,
+    225.41666666666669
+   ],
+   "Garden of Freyalise": [
+    492,
+    45.583333333333336
+   ],
+   "Generous Gift": [
+    1720,
+    169.75
+   ],
+   "Godless Shrine": [
+    4229,
+    596.3333333333333
+   ],
+   "Golgari Rot Farm": [
+    2865,
+    435.2499999999999
+   ],
+   "Greensleeves, Maro-Sorcerer": [
+    2003,
+    278.5
+   ],
+   "Haunted Mire": [
+    4499,
+    612.5833333333335
+   ],
+   "Heroic Intervention": [
+    1696,
+    170.58333333333334
+   ],
+   "High Market": [
+    2962,
+    440.1666666666665
+   ],
+   "Hour of Promise": [
+    1762,
+    203.50000000000003
+   ],
+   "Isolated Chapel": [
+    2971,
+    437.83333333333326
+   ],
+   "Life from the Loam": [
+    2385,
+    266.75000000000006
+   ],
+   "Lumra, Bellow of the Woods": [
+    1566,
+    343.8333333333333
+   ],
+   "Marsh Flats": [
+    2962,
+    447.49999999999994
+   ],
+   "Mirari's Wake": [
+    1909,
+    275.16666666666674
+   ],
+   "Moldervine Reclamation": [
+    1847,
+    232.91666666666669
+   ],
+   "Oracle of Mul Daya": [
+    1891,
+    242.25
+   ],
+   "Overgrown Farmland": [
+    2907,
+    454.1666666666665
+   ],
+   "Path to Exile": [
+    1730,
+    178.16666666666666
+   ],
+   "Plains": [
+    9281,
+    1034.1666666666674
+   ],
+   "Radiant Grove": [
+    4570,
+    636.0000000000001
+   ],
+   "Rampaging Baloths": [
+    1470,
+    246.33333333333337
+   ],
+   "Rampant Growth": [
+    1789,
+    197.1666666666667
+   ],
+   "Ramunap Excavator": [
+    1997,
+    251.4166666666667
+   ],
+   "Razorverge Thicket": [
+    2838,
+    451.5833333333332
+   ],
+   "Ripples of Undeath": [
+    1778,
+    231.66666666666666
+   ],
+   "Sakura-Tribe Elder": [
+    1951,
+    254.66666666666674
+   ],
+   "Sandsteppe Citadel": [
+    2918,
+    449.08333333333314
+   ],
+   "Scute Swarm": [
+    1896,
+    352.66666666666663
+   ],
+   "Search for Tomorrow": [
+    1635,
+    177.66666666666666
+   ],
+   "Shamanic Revelation": [
+    1722,
+    174.75000000000003
+   ],
+   "Shattered Sanctum": [
+    2934,
+    432.41666666666663
+   ],
+   "Six": [
+    1957,
+    295.8333333333333
+   ],
+   "Skullclamp": [
+    2017,
+    239.33333333333337
+   ],
+   "Sol Ring": [
+    1922,
+    261.0
+   ],
+   "Splendid Reclamation": [
+    1701,
+    200.16666666666669
+   ],
+   "Springbloom Druid": [
+    1891,
+    254.75
+   ],
+   "Springheart Nantuko": [
+    2009,
+    277.5
+   ],
+   "Strip Mine": [
+    2874,
+    450.91666666666663
+   ],
+   "Sun Titan": [
+    1490,
+    258.66666666666674
+   ],
+   "Sunpetal Grove": [
+    2866,
+    421.24999999999994
+   ],
+   "Swamp": [
+    8205,
+    1005.5000000000007
+   ],
+   "Swords to Plowshares": [
+    1752,
+    176.91666666666669
+   ],
+   "Sylvan Safekeeper": [
+    1900,
+    223.83333333333331
+   ],
+   "Terramorphic Expanse": [
+    2984,
+    478.6666666666666
+   ],
+   "Three Visits": [
+    1722,
+    197.08333333333334
+   ],
+   "Tireless Provisioner": [
+    1943,
+    253.5833333333334
+   ],
+   "Tireless Tracker": [
+    2036,
+    270.5
+   ],
+   "Titania, Protector of Argoth": [
+    1964,
+    279.1666666666667
+   ],
+   "Tranquil Thicket": [
+    2910,
+    398.1666666666666
+   ],
+   "Twilight Mire": [
+    3036,
+    470.58333333333314
+   ],
+   "Urza's Cave": [
+    2860,
+    418.9166666666666
+   ],
+   "Victimize": [
+    1985,
+    236.16666666666669
+   ],
+   "Wight of the Reliquary": [
+    1963,
+    248.08333333333334
+   ],
+   "Winding Way": [
+    1680,
+    175.08333333333337
+   ],
+   "Woodland Cemetery": [
+    2949,
+    452.6666666666667
+   ],
+   "World Shaper": [
+    1860,
+    227.08333333333337
+   ],
+   "Yavimaya, Cradle of Growth": [
+    2731,
+    444.99999999999994
+   ],
+   "Yedora, Grave Gardener": [
+    1975,
+    250.50000000000003
+   ],
+   "Zuran Orb": [
+    1984,
+    274.33333333333337
+   ]
+  },
+  "deck": "Necrobloom",
+  "games": 11143,
+  "lands": {
+   "1": [
+    50,
+    3
+   ],
+   "2": [
+    788,
+    48.08333333333334
+   ],
+   "3": [
+    2404,
+    216.33333333333337
+   ],
+   "4": [
+    3375,
+    334.0
+   ],
+   "5": [
+    2845,
+    319.8333333333333
+   ],
+   "6": [
+    1298,
+    128.41666666666669
+   ],
+   "7": [
+    339,
+    24
+   ],
+   "8": [
+    42,
+    2.25
+   ],
+   "9": [
+    2,
+    0
+   ]
+  },
+  "pace": {
+   "games": 11143,
+   "stalls": 108,
+   "won": [
+    6,
+    51,
+    206,
+    468,
+    703,
+    848,
+    935,
+    991,
+    1012,
+    1029
+   ]
+  },
+  "runs": [
+   "ranking_of_necrobloom_8:46877712810"
+  ],
+  "wins": 1075.9166666666672
  },
  "371d3b48ef245723af07": {
   "card": "",
@@ -8364,6 +8860,31 @@
   ],
   "wins": 1045
  },
+ "465bd7ffc7b60a7295a8": {
+  "card": "",
+  "deck": "TuvasatheSunlit_B3",
+  "games": 3038,
+  "pace": {
+   "games": 3038,
+   "stalls": 20,
+   "won": [
+    25,
+    126,
+    350,
+    645,
+    816,
+    916,
+    962,
+    979,
+    982,
+    991
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 998.0833333333334
+ },
  "47e3c83b370fac4eda3f": {
   "card": "Grand Abolisher",
   "deck": "SiskoFinal__GrandAbolisher__for__Manamorphose",
@@ -8390,6 +8911,16 @@
    "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end:46282447006"
   ],
   "wins": 545.8333333333333
+ },
+ "48c54e9dac1801a3c4aa": {
+  "card": "@usage",
+  "deck": "Necrobloom",
+  "games": 8449,
+  "runs": [
+   "card_usage_in_necrobloom_bundle_test:46837030002",
+   "card_usage_in_necrobloom_bundle_test:46842516069"
+  ],
+  "wins": 762.8333333333335
  },
  "48dd5489aa4fd9458d30": {
   "card": "@audit",
@@ -10517,6 +11048,15 @@
   ],
   "wins": 728
  },
+ "51d0292f4054db13e5d1": {
+  "card": "@usage",
+  "deck": "Necrobloom",
+  "games": 7618,
+  "runs": [
+   "card_usage_in_necrobloom_2:46758072614"
+  ],
+  "wins": 779.0000000000002
+ },
  "5203466f1fe405873a5a": {
   "card": "@audit",
   "cards": {
@@ -11330,6 +11870,31 @@
   ],
   "wins": 712.6666666666667
  },
+ "58d2fe212789d79932a0": {
+  "card": "",
+  "deck": "Prossh",
+  "games": 3397,
+  "pace": {
+   "games": 3397,
+   "stalls": 22,
+   "won": [
+    134,
+    361,
+    605,
+    818,
+    948,
+    996,
+    1024,
+    1032,
+    1035,
+    1036
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 1040.6666666666667
+ },
  "5a32f90b892c782c8a44": {
   "card": "Riku of Many Paths",
   "deck": "SiskoFinal__RikuOfManyPaths__for__Manamorphose",
@@ -12072,6 +12637,31 @@
    "par_games_the_bracket_3_pool_against_itself_played_to_the_end:46077260987"
   ],
   "wins": 516.3333333333333
+ },
+ "6134f6e51a5c5ed41014": {
+  "card": "",
+  "deck": "Talrand_B3",
+  "games": 2896,
+  "pace": {
+   "games": 2896,
+   "stalls": 12,
+   "won": [
+    0,
+    10,
+    42,
+    122,
+    225,
+    303,
+    347,
+    377,
+    391,
+    396
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 402.58333333333326
  },
  "625236bf81857348872b": {
   "card": "",
@@ -14092,6 +14682,31 @@
   ],
   "wins": 1201
  },
+ "72303c986bf8dcbc1c8d": {
+  "card": "",
+  "deck": "Kykar_B3",
+  "games": 3050,
+  "pace": {
+   "games": 3050,
+   "stalls": 21,
+   "won": [
+    2,
+    33,
+    135,
+    273,
+    363,
+    408,
+    427,
+    444,
+    450,
+    450
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 458.9166666666666
+ },
  "725424d566f55a9d7780": {
   "card": "@audit",
   "cards": {
@@ -14534,6 +15149,15 @@
   ],
   "wins": 43
  },
+ "73c810223b023973ed42": {
+  "card": "@usage",
+  "deck": "NorinB3",
+  "games": 16953,
+  "runs": [
+   "card_usage_in_norinb3:46742478309"
+  ],
+  "wins": 2950.083333333334
+ },
  "73d7cf3588634bb67fd4": {
   "card": "War's Toll",
   "deck": "NorinB3__WarsToll__for__Pandemonium",
@@ -14542,6 +15166,15 @@
    "smoke_and_meekstone_and_chalice_of_the_void_and_null_rod_and_war_s_toll_for_pand:46464379285"
   ],
   "wins": 165
+ },
+ "7457eba8842a9ce2c131": {
+  "card": "@usage",
+  "deck": "Ironman",
+  "games": 13820,
+  "runs": [
+   "card_usage_in_ironman_2:46753000257"
+  ],
+  "wins": 1000.166666666667
  },
  "752df063216ce2bc436f": {
   "card": "",
@@ -15751,6 +16384,31 @@
    "caesar_vs_cultivate_and_manamorphose:44769997296"
   ],
   "wins": 1293
+ },
+ "7b681ab6edd2da4f87bd": {
+  "card": "",
+  "deck": "Tatyova_B3",
+  "games": 2123,
+  "pace": {
+   "games": 2123,
+   "stalls": 40,
+   "won": [
+    11,
+    85,
+    210,
+    330,
+    413,
+    453,
+    473,
+    482,
+    484,
+    484
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 503.08333333333314
  },
  "7c5bd53f0821d3024bcf": {
   "card": "@audit",
@@ -17290,6 +17948,15 @@
   ],
   "wins": 1870.3333333333323
  },
+ "871c299f2ae17ad50a2b": {
+  "card": "@usage",
+  "deck": "NorinB3",
+  "games": 16241,
+  "runs": [
+   "card_usage_in_norinb3_bundle_test:46821132832"
+  ],
+  "wins": 2670.3333333333335
+ },
  "87e6ee7d6a561bf769d0": {
   "card": "@usage",
   "deck": "SiskoFinal",
@@ -17998,6 +18665,15 @@
    "smoke_and_meekstone_and_chalice_of_the_void_and_null_rod_and_war_s_toll_for_pand:46464379285:side"
   ],
   "wins": 170.25
+ },
+ "89977989c86b50a2b563": {
+  "card": "@usage",
+  "deck": "Ironman",
+  "games": 13684,
+  "runs": [
+   "card_usage_in_ironman_bundle_test:46831625326"
+  ],
+  "wins": 884.5000000000001
  },
  "89f455fb29359b725a29": {
   "card": "@audit",
@@ -19396,6 +20072,31 @@
   ],
   "wins": 1385.1666666666663
  },
+ "96708206d04cc622ec16": {
+  "card": "",
+  "deck": "Krenko_B3",
+  "games": 3198,
+  "pace": {
+   "games": 3198,
+   "stalls": 23,
+   "won": [
+    135,
+    271,
+    471,
+    586,
+    665,
+    706,
+    721,
+    729,
+    730,
+    731
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 736.75
+ },
  "96ab5b7b38dadd9abd5b": {
   "card": "@audit",
   "cards": {
@@ -20789,6 +21490,496 @@
   ],
   "wins": 1709.9999999999977
  },
+ "9b1ce560b133dd9ea200": {
+  "card": "",
+  "deck": "UrDragon",
+  "games": 3402,
+  "pace": {
+   "games": 3402,
+   "stalls": 18,
+   "won": [
+    82,
+    300,
+    605,
+    839,
+    960,
+    1012,
+    1041,
+    1051,
+    1056,
+    1057
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 1063.0833333333335
+ },
+ "9c61ad51b0504e6f3242": {
+  "card": "@audit",
+  "cards": {
+   "Abrade": [
+    4066,
+    1779.1666666666663
+   ],
+   "Abzan Charm": [
+    3735,
+    1611.5833333333333
+   ],
+   "Academy Instructor": [
+    3889,
+    1768.3333333333333
+   ],
+   "Agate Instigator": [
+    4179,
+    2054.6666666666665
+   ],
+   "An Offer You Can't Refuse": [
+    3581,
+    1264.75
+   ],
+   "Arid Mesa": [
+    3347,
+    1243.4166666666667
+   ],
+   "Assassin's Trophy": [
+    4325,
+    1741.9166666666667
+   ],
+   "Badlands": [
+    4265,
+    1714.3333333333333
+   ],
+   "Bayou": [
+    4156,
+    1643.25
+   ],
+   "Birds of Paradise": [
+    4066,
+    1787.9166666666667
+   ],
+   "Black Market Connections": [
+    3916,
+    1831.0833333333333
+   ],
+   "Blood Crypt": [
+    4144,
+    1621.333333333333
+   ],
+   "Bloodstained Mire": [
+    3333,
+    1204.3333333333335
+   ],
+   "Bloom Tender": [
+    4029,
+    1849.9166666666667
+   ],
+   "Boros Charm": [
+    2909,
+    1033.9166666666665
+   ],
+   "Captain James T. Kirk": [
+    3907,
+    1867.3333333333333
+   ],
+   "City of Brass": [
+    3441,
+    1308.3333333333333
+   ],
+   "Collective Defiance": [
+    3759,
+    1570.4166666666667
+   ],
+   "Collective Effort": [
+    3881,
+    1715.9166666666667
+   ],
+   "Command Decision": [
+    3680,
+    1571.9999999999998
+   ],
+   "Command Tower": [
+    3440,
+    1407.75
+   ],
+   "Consider the Prime Directive": [
+    2834,
+    1027.0
+   ],
+   "Corpse Knight": [
+    4101,
+    1909.6666666666665
+   ],
+   "Counterspell": [
+    2922,
+    1016.8333333333334
+   ],
+   "Cultivate": [
+    3849,
+    1675.3333333333335
+   ],
+   "Deadly Rollick": [
+    3733,
+    1645.9166666666665
+   ],
+   "Diabolic Intent": [
+    4247,
+    1791.9166666666667
+   ],
+   "Elesh Norn, Mother of Machines": [
+    3731,
+    1764.3333333333333
+   ],
+   "Elim Garak, Simple Tailor": [
+    3900,
+    1838.4166666666665
+   ],
+   "Ertai Resurrected": [
+    3635,
+    1517.9999999999998
+   ],
+   "Esper Charm": [
+    3675,
+    1527.9999999999998
+   ],
+   "Esper Sentinel": [
+    4032,
+    1849.3333333333333
+   ],
+   "Farseek": [
+    4086,
+    1797.4999999999998
+   ],
+   "Fatal Push": [
+    4162,
+    1690.2499999999998
+   ],
+   "Federation Outpost": [
+    3389,
+    1321.0
+   ],
+   "Fierce Guardianship": [
+    2947,
+    1062.5833333333335
+   ],
+   "Flooded Strand": [
+    3391,
+    1246.8333333333335
+   ],
+   "Forest": [
+    5295,
+    2153.25
+   ],
+   "Gala Greeters": [
+    4127,
+    2168.8333333333335
+   ],
+   "Godless Shrine": [
+    6185,
+    2229.6666666666665
+   ],
+   "Heartless Act": [
+    3885,
+    1727.0833333333333
+   ],
+   "Impact Tremors": [
+    4080,
+    1912.8333333333333
+   ],
+   "Impossible Choice": [
+    3865,
+    1680.7499999999998
+   ],
+   "Island": [
+    5968,
+    2384.583333333333
+   ],
+   "Jeska's Will": [
+    3740,
+    1678.5833333333333
+   ],
+   "Llanowar Elves": [
+    4168,
+    1812.1666666666665
+   ],
+   "Make It So": [
+    2815,
+    1066.9166666666665
+   ],
+   "Mana Confluence": [
+    3365,
+    1266.4166666666667
+   ],
+   "Manamorphose": [
+    4060,
+    1830.6666666666667
+   ],
+   "Marsh Flats": [
+    3396,
+    1222.9166666666667
+   ],
+   "Misty Rainforest": [
+    3340,
+    1239.1666666666667
+   ],
+   "Molten Gatekeeper": [
+    3954,
+    1797.25
+   ],
+   "Ni'Var Science Academy": [
+    3333,
+    1277.5
+   ],
+   "Noble Hierarch": [
+    4138,
+    1846.25
+   ],
+   "Norin the Wary": [
+    4308,
+    2068.333333333333
+   ],
+   "Ojer Axonil, Deepest Might": [
+    3807,
+    1843.5
+   ],
+   "Outlaws' Merriment": [
+    3680,
+    1624.7500000000002
+   ],
+   "Overgrown Tomb": [
+    4135,
+    1602.1666666666667
+   ],
+   "Panharmonicon": [
+    3632,
+    1554.0833333333333
+   ],
+   "Parallel Lives": [
+    3637,
+    1581.6666666666665
+   ],
+   "Path to Exile": [
+    4164,
+    1767.5000000000002
+   ],
+   "Plains": [
+    5795,
+    2243.75
+   ],
+   "Plateau": [
+    6066,
+    2261.583333333333
+   ],
+   "Polluted Delta": [
+    3439,
+    1261.75
+   ],
+   "Prismari Command": [
+    3496,
+    1522.5833333333333
+   ],
+   "Purphoros, God of the Forge": [
+    5250,
+    2477.0
+   ],
+   "Pyroblast": [
+    3879,
+    1651.8333333333333
+   ],
+   "Q Continuum": [
+    3400,
+    1401.3333333333333
+   ],
+   "Quark's Bar": [
+    3455,
+    1416.1666666666665
+   ],
+   "Rapid Hybridization": [
+    4267,
+    1743.4166666666667
+   ],
+   "Resistance Is Futile": [
+    4110,
+    1886.3333333333333
+   ],
+   "Retreat to Hagra": [
+    3842,
+    1793.5833333333333
+   ],
+   "Rhystic Study": [
+    3821,
+    1759.1666666666667
+   ],
+   "Riku of Many Paths": [
+    3981,
+    1794.4166666666665
+   ],
+   "Roaming Throne": [
+    3782,
+    1719.5833333333333
+   ],
+   "Sacred Foundry": [
+    6049,
+    2107.4166666666665
+   ],
+   "Savannah": [
+    6308,
+    2320.0833333333335
+   ],
+   "Scalding Tarn": [
+    3364,
+    1282.1666666666667
+   ],
+   "Scrubland": [
+    6108,
+    2175.25
+   ],
+   "Smuggler's Surprise": [
+    2931,
+    1137.5833333333333
+   ],
+   "Sol Ring": [
+    4136,
+    1918.9166666666665
+   ],
+   "Steam Vents": [
+    5287,
+    1912.333333333333
+   ],
+   "Swords to Plowshares": [
+    4121,
+    1802.0833333333333
+   ],
+   "Sylvan Library": [
+    4067,
+    1689.3333333333333
+   ],
+   "Taiga": [
+    4089,
+    1611.9999999999998
+   ],
+   "Temple of Power": [
+    762,
+    290.5
+   ],
+   "Test of Conviction": [
+    4128,
+    1797.25
+   ],
+   "Test of Loyalty": [
+    2944,
+    1123.25
+   ],
+   "Test of Priorities": [
+    3144,
+    1285.1666666666667
+   ],
+   "The Unicomplex": [
+    3426,
+    1344.6666666666665
+   ],
+   "Tropical Island": [
+    5438,
+    2120.1666666666665
+   ],
+   "Tundra": [
+    7538,
+    2730.6666666666665
+   ],
+   "Underground Sea": [
+    5796,
+    2243.0833333333335
+   ],
+   "Utopia Sprawl": [
+    4063,
+    1721.5833333333333
+   ],
+   "Verdant Catacombs": [
+    3443,
+    1282.9166666666665
+   ],
+   "Volcanic Island": [
+    5306,
+    2104.75
+   ],
+   "Warleader's Call": [
+    4031,
+    1968.75
+   ],
+   "Windswept Heath": [
+    3429,
+    1272.0833333333335
+   ],
+   "Witty Roastmaster": [
+    3977,
+    1906.6666666666667
+   ],
+   "Wooded Foothills": [
+    3517,
+    1297.2499999999998
+   ]
+  },
+  "deck": "SiskoFinal",
+  "games": 16452,
+  "lands": {
+   "0": [
+    8,
+    0
+   ],
+   "1": [
+    52,
+    0
+   ],
+   "2": [
+    532,
+    84.0
+   ],
+   "3": [
+    3148,
+    907.5000000000001
+   ],
+   "4": [
+    5792,
+    1884.083333333333
+   ],
+   "5": [
+    4528,
+    1641.5
+   ],
+   "6": [
+    1905,
+    721.0833333333334
+   ],
+   "7": [
+    438,
+    141.25
+   ],
+   "8": [
+    49,
+    13
+   ]
+  },
+  "pace": {
+   "games": 16452,
+   "stalls": 51,
+   "won": [
+    148,
+    937,
+    2523,
+    3928,
+    4760,
+    5144,
+    5291,
+    5347,
+    5367,
+    5374
+   ]
+  },
+  "runs": [
+   "ranking_of_siskofinal_9:46848207767"
+  ],
+  "wins": 5392.416666666666
+ },
  "9c8e7b12901b53b39a1c": {
   "card": "@audit",
   "cards": {
@@ -21577,6 +22768,459 @@
    "winter_orb_and_static_orb_and_tangle_wire_and_damping_sphere_and_trinisphere_and:46425309282:side"
   ],
   "wins": 220.5
+ },
+ "a023989b34b9af92cce9": {
+  "card": "@audit",
+  "cards": {
+   "All-Out Assault": [
+    2727,
+    714.1666666666666
+   ],
+   "An Offer You Can't Refuse": [
+    2655,
+    569.3333333333334
+   ],
+   "Anguished Unmaking": [
+    2640,
+    503.9166666666666
+   ],
+   "Arcane Signet": [
+    2719,
+    704.9999999999999
+   ],
+   "Ash Barrens": [
+    2963,
+    747.1666666666667
+   ],
+   "Aurelia, the Warleader": [
+    2716,
+    654.5833333333334
+   ],
+   "Aven Interrupter": [
+    2719,
+    557.8333333333333
+   ],
+   "Azorius Signet": [
+    2669,
+    546.1666666666666
+   ],
+   "Banner of Kinship": [
+    2686,
+    603.3333333333333
+   ],
+   "Bloodstained Mire": [
+    3013,
+    709.0833333333334
+   ],
+   "Blooming Marsh": [
+    3062,
+    750.6666666666666
+   ],
+   "Boros Charm": [
+    2795,
+    537.1666666666666
+   ],
+   "Boros Signet": [
+    2802,
+    634.6666666666667
+   ],
+   "Breeding Pool": [
+    4622,
+    1075.666666666667
+   ],
+   "Canopy Vista": [
+    6116,
+    1379.0833333333333
+   ],
+   "Chronicle of Victory": [
+    2564,
+    565.9166666666666
+   ],
+   "City of Brass": [
+    3037,
+    725.2500000000001
+   ],
+   "Command Tower": [
+    2964,
+    793.6666666666666
+   ],
+   "Concealed Courtyard": [
+    2935,
+    717.3333333333333
+   ],
+   "Counterspell": [
+    2739,
+    590.0
+   ],
+   "Curse of Opulence": [
+    2731,
+    607.3333333333334
+   ],
+   "Deathcap Glade": [
+    3031,
+    753.4166666666666
+   ],
+   "Defense of the Heart": [
+    2693,
+    733.3333333333335
+   ],
+   "Despark": [
+    2664,
+    603.3333333333334
+   ],
+   "Dragonlord Dromoka": [
+    2818,
+    705.9166666666667
+   ],
+   "Dreamroot Cascade": [
+    2976,
+    710.6666666666667
+   ],
+   "Esper Sentinel": [
+    2654,
+    740.9166666666667
+   ],
+   "Exotic Orchard": [
+    2979,
+    772.5833333333335
+   ],
+   "Faeburrow Elder": [
+    4992,
+    1329.0
+   ],
+   "Farseek": [
+    2691,
+    625.6666666666666
+   ],
+   "Fellwar Stone": [
+    2652,
+    666.3333333333334
+   ],
+   "Flare of Fortitude": [
+    2729,
+    578.4166666666667
+   ],
+   "Force of Vigor": [
+    2676,
+    532.1666666666667
+   ],
+   "Forest": [
+    6664,
+    1617.0833333333333
+   ],
+   "Giver of Runes": [
+    2652,
+    605.3333333333334
+   ],
+   "Godless Shrine": [
+    7100,
+    1668.75
+   ],
+   "Great Train Heist": [
+    2692,
+    555.4166666666666
+   ],
+   "Grim Hireling": [
+    4487,
+    1820.75
+   ],
+   "Grove of the Burnwillows": [
+    2998,
+    712.4166666666666
+   ],
+   "Heroic Intervention": [
+    2682,
+    528.8333333333334
+   ],
+   "High Market": [
+    2969,
+    617.7500000000001
+   ],
+   "Imperial Recruiter": [
+    2681,
+    604.3333333333334
+   ],
+   "Island": [
+    4672,
+    1126.5833333333335
+   ],
+   "Laelia, the Blade Reforged": [
+    2627,
+    642.5833333333333
+   ],
+   "Land Tax": [
+    2680,
+    646.5
+   ],
+   "Mana Confluence": [
+    2961,
+    758.0833333333334
+   ],
+   "Mardu Siegebreaker": [
+    2570,
+    547.1666666666666
+   ],
+   "Mirari's Wake": [
+    2610,
+    624.4166666666667
+   ],
+   "Misty Rainforest": [
+    3048,
+    685.1666666666667
+   ],
+   "Monastery Mentor": [
+    2741,
+    622.6666666666666
+   ],
+   "Mountain": [
+    4745,
+    1276.6666666666665
+   ],
+   "Mystic Monastery": [
+    3034,
+    770.0833333333334
+   ],
+   "Nature's Claim": [
+    2685,
+    572.75
+   ],
+   "Nature's Will": [
+    2700,
+    1065.6666666666667
+   ],
+   "Nightblade Brigade": [
+    2704,
+    597.5
+   ],
+   "Noble Hierarch": [
+    2856,
+    643.5833333333335
+   ],
+   "Opulent Palace": [
+    3026,
+    708.3333333333334
+   ],
+   "Orim's Chant": [
+    2731,
+    592.1666666666666
+   ],
+   "Orzhov Signet": [
+    2779,
+    639.5833333333334
+   ],
+   "Path of Ancestry": [
+    3058,
+    775.0833333333334
+   ],
+   "Plains": [
+    7082,
+    1688.2499999999998
+   ],
+   "Polluted Delta": [
+    3107,
+    709.0
+   ],
+   "Pongify": [
+    2657,
+    554.75
+   ],
+   "Prairie Stream": [
+    7389,
+    1655.3333333333333
+   ],
+   "Professional Face-Breaker": [
+    2630,
+    643.5
+   ],
+   "Recruiter of the Guard": [
+    2701,
+    734.25
+   ],
+   "Reprieve": [
+    2625,
+    574.25
+   ],
+   "Sandsteppe Citadel": [
+    3058,
+    723.0833333333334
+   ],
+   "Scalding Tarn": [
+    3017,
+    657.3333333333334
+   ],
+   "Selesnya Signet": [
+    2760,
+    558.25
+   ],
+   "Shalai, Voice of Plenty": [
+    2656,
+    576.8333333333334
+   ],
+   "Shock Brigade": [
+    2739,
+    598.4166666666667
+   ],
+   "Sidar Kondo of Jamuraa": [
+    2876,
+    708.4166666666666
+   ],
+   "Skullclamp": [
+    2605,
+    514.4166666666665
+   ],
+   "Sol Ring": [
+    2704,
+    783.5
+   ],
+   "Steam Vents": [
+    6159,
+    1462.2499999999998
+   ],
+   "Stroke of Midnight": [
+    2683,
+    539.1666666666666
+   ],
+   "Sundown Pass": [
+    3017,
+    778.0000000000001
+   ],
+   "Swamp": [
+    4926,
+    1188.416666666667
+   ],
+   "Swiftfoot Boots": [
+    2755,
+    582.0
+   ],
+   "Swords to Plowshares": [
+    2700,
+    608.0833333333334
+   ],
+   "Sylvan Library": [
+    2589,
+    553.5833333333333
+   ],
+   "Sylvan Safekeeper": [
+    2733,
+    632.2500000000001
+   ],
+   "Talisman of Creativity": [
+    2744,
+    667.5833333333333
+   ],
+   "Talisman of Curiosity": [
+    2782,
+    630.0
+   ],
+   "Talisman of Progress": [
+    2742,
+    620.5833333333334
+   ],
+   "Third Path Iconoclast": [
+    2588,
+    628.9166666666666
+   ],
+   "Tymna the Weaver": [
+    2706,
+    632.9166666666666
+   ],
+   "Veil of Summer": [
+    2518,
+    544.3333333333333
+   ],
+   "Voice of Victory": [
+    2648,
+    606.5833333333334
+   ],
+   "White Orchid Phantom": [
+    2649,
+    610.0833333333333
+   ],
+   "Windswept Heath": [
+    3078,
+    724.9166666666666
+   ],
+   "Winternight Stories": [
+    2560,
+    523.1666666666667
+   ],
+   "Wooded Foothills": [
+    3145,
+    746.1666666666667
+   ],
+   "Yavimaya, Cradle of Growth": [
+    2637,
+    628.3333333333334
+   ],
+   "Zack Fair": [
+    2621,
+    601.3333333333333
+   ],
+   "Zurgo's Vanguard": [
+    2769,
+    611.0833333333333
+   ]
+  },
+  "deck": "KW-Najeela-1123",
+  "games": 16452,
+  "lands": {
+   "0": [
+    4,
+    0
+   ],
+   "1": [
+    20,
+    0
+   ],
+   "2": [
+    1617,
+    260.25
+   ],
+   "3": [
+    4388,
+    952.0833333333334
+   ],
+   "4": [
+    5190,
+    1276.75
+   ],
+   "5": [
+    3424,
+    859.1666666666667
+   ],
+   "6": [
+    1430,
+    386.58333333333337
+   ],
+   "7": [
+    337,
+    96.33333333333333
+   ],
+   "8": [
+    42,
+    13
+   ]
+  },
+  "pace": {
+   "games": 16452,
+   "stalls": 62,
+   "won": [
+    1297,
+    2177,
+    2929,
+    3377,
+    3611,
+    3732,
+    3783,
+    3803,
+    3814,
+    3821
+   ]
+  },
+  "runs": [
+   "ranking_of_kw_najeela_1123_5:46863663711"
+  ],
+  "wins": 3844.166666666668
  },
  "a0cb319d55a332e860e9": {
   "card": "@audit",
@@ -22563,6 +24207,800 @@
    "ancient_tomb_mana_vault_grim_monolith_for_the_one_ring:46540030485"
   ],
   "wins": 575.8333333333333
+ },
+ "ae4ba76b1296f30b3fab": {
+  "card": "@audit",
+  "cards": {
+   "Abrade": [
+    2015,
+    236.25
+   ],
+   "Academy Manufactor": [
+    1979,
+    237.24999999999997
+   ],
+   "An Offer You Can't Refuse": [
+    2125,
+    226.5
+   ],
+   "Arc Reactor": [
+    1989,
+    274.0
+   ],
+   "Arcane Signet": [
+    1977,
+    238.41666666666669
+   ],
+   "Arcbound Ravager": [
+    1935,
+    220.75
+   ],
+   "Archway of Innovation": [
+    2227,
+    241.25
+   ],
+   "Arid Mesa": [
+    2275,
+    221.66666666666666
+   ],
+   "Armor Wars": [
+    2034,
+    251.33333333333334
+   ],
+   "Blasphemous Act": [
+    1798,
+    241.66666666666669
+   ],
+   "Bloodstained Mire": [
+    2302,
+    241.50000000000003
+   ],
+   "Cascade Bluffs": [
+    2306,
+    225.08333333333331
+   ],
+   "Chimil, the Inner Sun": [
+    1940,
+    242.83333333333334
+   ],
+   "Command Tower": [
+    2275,
+    250.25
+   ],
+   "Cosmic Cube": [
+    1889,
+    272.4166666666667
+   ],
+   "Counterspell": [
+    2177,
+    213.08333333333334
+   ],
+   "Cryogen Relic": [
+    1975,
+    242.25
+   ],
+   "Cyberdrive Awakener": [
+    2159,
+    285.4166666666667
+   ],
+   "Disruptor Flute": [
+    1979,
+    221.0
+   ],
+   "Esoteric Duplicator": [
+    2256,
+    237.16666666666666
+   ],
+   "Exotic Orchard": [
+    2242,
+    240.25
+   ],
+   "Fellwar Stone": [
+    1977,
+    236.83333333333334
+   ],
+   "Fiery Islet": [
+    2271,
+    217.5
+   ],
+   "Force of Negation": [
+    2097,
+    241.83333333333331
+   ],
+   "Futurist Forge": [
+    2074,
+    240.75000000000003
+   ],
+   "Idol of Oblivion": [
+    2061,
+    225.58333333333334
+   ],
+   "Invert Polarity": [
+    1989,
+    232.83333333333334
+   ],
+   "Iron Lad, Diverging Destiny": [
+    2011,
+    231.83333333333334
+   ],
+   "Iron Lad, Young Avenger": [
+    2051,
+    266.16666666666663
+   ],
+   "Iron Man Armor": [
+    2042,
+    250.50000000000003
+   ],
+   "Iron Man, Bleeding Edge": [
+    2031,
+    283.41666666666674
+   ],
+   "Iron Man, Master of Machines": [
+    2073,
+    328.16666666666663
+   ],
+   "Iron Suitcase": [
+    5240,
+    627.5833333333334
+   ],
+   "Island": [
+    9523,
+    681.5833333333333
+   ],
+   "Izzet Signet": [
+    2013,
+    235.58333333333334
+   ],
+   "Junk Diver": [
+    2016,
+    269.0
+   ],
+   "Kappa Cannoneer": [
+    1927,
+    287.24999999999994
+   ],
+   "Krang, Utrom Warlord": [
+    2289,
+    355.3333333333333
+   ],
+   "Lightning Greaves": [
+    1983,
+    225.83333333333334
+   ],
+   "Liquimetal Torque": [
+    2042,
+    225.58333333333334
+   ],
+   "Lost Jitte": [
+    5217,
+    624.5833333333335
+   ],
+   "Mistrise Village": [
+    2288,
+    247.5
+   ],
+   "Misty Rainforest": [
+    2290,
+    232.75000000000003
+   ],
+   "Mj\u00f6lnir, Hammer of Thor": [
+    2195,
+    266.1666666666667
+   ],
+   "Molten Duplication": [
+    1907,
+    209.91666666666666
+   ],
+   "Moonlit Meditation": [
+    1956,
+    232.5
+   ],
+   "Mountain": [
+    7632,
+    629.0833333333334
+   ],
+   "Mox Amber": [
+    2083,
+    289.08333333333337
+   ],
+   "Nettlecyst": [
+    2001,
+    305.5
+   ],
+   "Pact of Negation": [
+    2227,
+    232.66666666666669
+   ],
+   "Pinnacle Emissary": [
+    2021,
+    286.6666666666667
+   ],
+   "Polluted Delta": [
+    2290,
+    230.08333333333334
+   ],
+   "Pongify": [
+    2059,
+    245.25
+   ],
+   "Power Depot": [
+    2327,
+    241.5
+   ],
+   "Rescue, Pepper Potts": [
+    2030,
+    230.5
+   ],
+   "Rhystic Study": [
+    1945,
+    255.00000000000003
+   ],
+   "Ring of the Lucii": [
+    2034,
+    253.83333333333334
+   ],
+   "Rise and Shine": [
+    1953,
+    230.41666666666666
+   ],
+   "Roaming Throne": [
+    2097,
+    290.6666666666667
+   ],
+   "S.H.I.E.L.D. Helicarrier": [
+    2086,
+    242.08333333333334
+   ],
+   "Saheeli, the Sun's Brilliance": [
+    1947,
+    240.0
+   ],
+   "Sai, Master Thopterist": [
+    2051,
+    286.0833333333333
+   ],
+   "Scalding Tarn": [
+    2255,
+    238.08333333333334
+   ],
+   "Scour for Scrap": [
+    1933,
+    238.33333333333337
+   ],
+   "Seat of the Synod": [
+    2239,
+    250.25
+   ],
+   "Secluded Starforge": [
+    2197,
+    194.83333333333334
+   ],
+   "Sensei's Divining Top": [
+    5318,
+    631.3333333333334
+   ],
+   "Shivan Reef": [
+    2294,
+    256.33333333333337
+   ],
+   "Shuri, Wakandan Inventor": [
+    1904,
+    247.41666666666669
+   ],
+   "Skullclamp": [
+    5254,
+    630.25
+   ],
+   "Sol Ring": [
+    4999,
+    630.25
+   ],
+   "Solemn Simulacrum": [
+    2086,
+    269.3333333333333
+   ],
+   "Soul-Guide Lantern": [
+    5324,
+    629.0833333333334
+   ],
+   "Spirebluff Canal": [
+    2241,
+    224.16666666666669
+   ],
+   "Steam Vents": [
+    7890,
+    581.9166666666666
+   ],
+   "Stormcarved Coast": [
+    2295,
+    262.08333333333337
+   ],
+   "Sulfur Falls": [
+    2259,
+    265.25
+   ],
+   "Talisman of Creativity": [
+    1987,
+    218.16666666666666
+   ],
+   "Temple of Epiphany": [
+    2236,
+    242.33333333333331
+   ],
+   "The Invincible Iron Man": [
+    781,
+    165.16666666666666
+   ],
+   "The Reaver Cleaver": [
+    1994,
+    236.5
+   ],
+   "The Ten Rings": [
+    1809,
+    219.08333333333331
+   ],
+   "Thought Vessel": [
+    1975,
+    229.5
+   ],
+   "Three Steps Ahead": [
+    1946,
+    211.66666666666669
+   ],
+   "Tolaria West": [
+    2387,
+    237.75
+   ],
+   "Tony Stark": [
+    2005,
+    278.16666666666663
+   ],
+   "Urza's Saga": [
+    1831,
+    210.83333333333331
+   ],
+   "Uthros, Titanic Godcore": [
+    2327,
+    222.91666666666669
+   ],
+   "Weapons Manufacturing": [
+    1990,
+    225.0
+   ],
+   "Wooded Foothills": [
+    2219,
+    230.58333333333331
+   ]
+  },
+  "deck": "Ironman",
+  "games": 10846,
+  "lands": {
+   "0": [
+    9,
+    0
+   ],
+   "1": [
+    35,
+    0
+   ],
+   "2": [
+    478,
+    17
+   ],
+   "3": [
+    2239,
+    120.58333333333333
+   ],
+   "4": [
+    3659,
+    254.91666666666669
+   ],
+   "5": [
+    2967,
+    208.0
+   ],
+   "6": [
+    1220,
+    90.83333333333333
+   ],
+   "7": [
+    216,
+    8.25
+   ],
+   "8": [
+    23,
+    1
+   ]
+  },
+  "pace": {
+   "games": 10846,
+   "stalls": 34,
+   "won": [
+    3,
+    32,
+    140,
+    352,
+    504,
+    588,
+    638,
+    663,
+    679,
+    685
+   ]
+  },
+  "runs": [
+   "ranking_of_ironman_6:46857699101"
+  ],
+  "wins": 700.5833333333334
+ },
+ "af79d6bc32a457686abd": {
+  "card": "@audit",
+  "cards": {
+   "An Offer You Can't Refuse": [
+    2759,
+    360.75
+   ],
+   "Arcane Signet": [
+    2447,
+    356.3333333333333
+   ],
+   "Archmage Emeritus": [
+    2456,
+    354.8333333333333
+   ],
+   "Archmage's Charm": [
+    2378,
+    323.25
+   ],
+   "Baleful Strix": [
+    2404,
+    336.25
+   ],
+   "Bedevil": [
+    2686,
+    374.5
+   ],
+   "Big Score": [
+    2496,
+    345.49999999999994
+   ],
+   "Blasphemous Act": [
+    2283,
+    321.8333333333333
+   ],
+   "Bloodstained Mire": [
+    2444,
+    297.0833333333333
+   ],
+   "Chaos Warp": [
+    2516,
+    374.9166666666667
+   ],
+   "Command Tower": [
+    2377,
+    299.25
+   ],
+   "Consider": [
+    2402,
+    330.6666666666667
+   ],
+   "Coruscation Mage": [
+    2443,
+    442.33333333333326
+   ],
+   "Counterspell": [
+    2543,
+    322.5833333333333
+   ],
+   "Diabolic Intent": [
+    2483,
+    309.6666666666667
+   ],
+   "Dig Through Time": [
+    2303,
+    345.00000000000006
+   ],
+   "Dimir Signet": [
+    2377,
+    300.0
+   ],
+   "Dragon's Rage Channeler": [
+    2300,
+    326.4166666666667
+   ],
+   "Dragonskull Summit": [
+    2435,
+    308.16666666666663
+   ],
+   "Drowned Catacomb": [
+    2362,
+    312.5833333333333
+   ],
+   "Evolving Wilds": [
+    2413,
+    327.74999999999994
+   ],
+   "Exotic Orchard": [
+    2277,
+    257.08333333333337
+   ],
+   "Expressive Iteration": [
+    2305,
+    339.5833333333333
+   ],
+   "Faithless Looting": [
+    2341,
+    323.75
+   ],
+   "Feed the Swarm": [
+    2512,
+    310.99999999999994
+   ],
+   "Force of Negation": [
+    2571,
+    332.8333333333333
+   ],
+   "Frantic Search": [
+    2609,
+    335.5833333333333
+   ],
+   "Glen Elendra's Answer": [
+    2640,
+    343.08333333333337
+   ],
+   "Goblin Electromancer": [
+    2398,
+    346.25
+   ],
+   "Guttersnipe": [
+    2444,
+    410.99999999999994
+   ],
+   "Harmonized Trio": [
+    2345,
+    327.0833333333333
+   ],
+   "Invert Polarity": [
+    2540,
+    358.91666666666663
+   ],
+   "Island": [
+    9624,
+    859.5000000000002
+   ],
+   "Izzet Signet": [
+    2446,
+    334.33333333333337
+   ],
+   "Ledger Shredder": [
+    2357,
+    318.3333333333333
+   ],
+   "Lightning Bolt": [
+    2386,
+    321.4166666666667
+   ],
+   "Mission Briefing": [
+    2344,
+    310.5
+   ],
+   "Mountain": [
+    7414,
+    765.8333333333334
+   ],
+   "Murktide Regent": [
+    3064,
+    451.58333333333326
+   ],
+   "Narset's Reversal": [
+    2460,
+    332.6666666666667
+   ],
+   "Night's Whisper": [
+    2468,
+    340.5
+   ],
+   "Opt": [
+    2285,
+    321.58333333333337
+   ],
+   "Pact of Negation": [
+    2430,
+    295.1666666666667
+   ],
+   "Polluted Delta": [
+    2420,
+    297.33333333333337
+   ],
+   "Ponder": [
+    2320,
+    346.08333333333337
+   ],
+   "Preordain": [
+    2337,
+    339.16666666666663
+   ],
+   "Ruby Medallion": [
+    2436,
+    317.0833333333333
+   ],
+   "Sapphire Medallion": [
+    2445,
+    327.5833333333333
+   ],
+   "Serum Visions": [
+    2341,
+    322.24999999999994
+   ],
+   "Sheoldred's Edict": [
+    2373,
+    334.83333333333337
+   ],
+   "Sleight of Hand": [
+    2418,
+    339.6666666666667
+   ],
+   "Snapcaster Mage": [
+    2329,
+    338.0833333333333
+   ],
+   "Sol Ring": [
+    2425,
+    364.5
+   ],
+   "Spellbook Seeker": [
+    2796,
+    390.41666666666663
+   ],
+   "Spirebluff Canal": [
+    2386,
+    316.08333333333326
+   ],
+   "Steam Vents": [
+    3552,
+    419.1666666666666
+   ],
+   "Storm-Kiln Artist": [
+    2540,
+    345.08333333333326
+   ],
+   "Stormcarved Coast": [
+    2473,
+    321.5
+   ],
+   "Sulfur Falls": [
+    2365,
+    328.8333333333333
+   ],
+   "Swamp": [
+    8785,
+    823.1666666666667
+   ],
+   "Talisman of Creativity": [
+    2453,
+    332.49999999999994
+   ],
+   "Talisman of Dominance": [
+    2430,
+    321.1666666666667
+   ],
+   "Talisman of Indulgence": [
+    2395,
+    323.75
+   ],
+   "Talrand, Sky Summoner": [
+    2451,
+    383.9166666666667
+   ],
+   "Temple of Epiphany": [
+    2433,
+    290.5
+   ],
+   "Third Path Iconoclast": [
+    2393,
+    346.08333333333337
+   ],
+   "This Town Ain't Big Enough": [
+    2454,
+    341.33333333333337
+   ],
+   "Three Steps Ahead": [
+    2306,
+    344.8333333333333
+   ],
+   "Torment of Hailfire": [
+    2342,
+    505.5833333333333
+   ],
+   "Toxic Deluge": [
+    2471,
+    345.00000000000006
+   ],
+   "Tyrant's Scorn": [
+    2408,
+    312.66666666666674
+   ],
+   "Unexpected Windfall": [
+    2432,
+    339.8333333333333
+   ],
+   "Unholy Heat": [
+    2384,
+    326.75
+   ],
+   "Vandalblast": [
+    2459,
+    304.8333333333333
+   ],
+   "Xander's Lounge": [
+    4138,
+    477.99999999999994
+   ],
+   "Young Pyromancer": [
+    2364,
+    317.91666666666663
+   ]
+  },
+  "deck": "Kess",
+  "games": 9901,
+  "lands": {
+   "0": [
+    1,
+    0
+   ],
+   "1": [
+    20,
+    1
+   ],
+   "2": [
+    473,
+    28.5
+   ],
+   "3": [
+    1887,
+    168.0
+   ],
+   "4": [
+    3163,
+    279.83333333333337
+   ],
+   "5": [
+    2695,
+    230.83333333333331
+   ],
+   "6": [
+    1291,
+    117.74999999999999
+   ],
+   "7": [
+    334,
+    32.58333333333333
+   ],
+   "8": [
+    37,
+    5
+   ]
+  },
+  "pace": {
+   "games": 9901,
+   "stalls": 43,
+   "won": [
+    1,
+    10,
+    71,
+    177,
+    330,
+    479,
+    601,
+    699,
+    764,
+    803
+   ]
+  },
+  "runs": [
+   "ranking_of_kess_11:46871634701"
+  ],
+  "wins": 863.5000000000002
  },
  "b056bf769fa9125be7c8": {
   "card": "@audit",
@@ -23564,6 +26002,321 @@
   ],
   "wins": 1025
  },
+ "b3dd159efe017789dda9": {
+  "card": "@audit",
+  "cards": {
+   "": [
+    575,
+    152.58333333333331
+   ],
+   "Abrade": [
+    7946,
+    1244.2500000000002
+   ],
+   "Agate Instigator": [
+    8016,
+    2148.2499999999995
+   ],
+   "Ankh of Mishra": [
+    8080,
+    1612.6666666666663
+   ],
+   "Arcane Signet": [
+    7917,
+    1338.0833333333333
+   ],
+   "Beetleback Chief": [
+    7992,
+    1367.9999999999998
+   ],
+   "Blasphemous Act": [
+    7686,
+    1298.6666666666663
+   ],
+   "Burning Earth": [
+    8069,
+    1563.5833333333335
+   ],
+   "Chalice of the Void": [
+    7924,
+    1428.083333333333
+   ],
+   "Command Tower": [
+    8854,
+    1609.833333333333
+   ],
+   "Court of Embereth": [
+    7922,
+    1474.75
+   ],
+   "Deflecting Swat": [
+    7971,
+    1281.1666666666667
+   ],
+   "Endless Atlas": [
+    7906,
+    1295.666666666667
+   ],
+   "Ensnaring Bridge": [
+    7908,
+    1438.0
+   ],
+   "Etali, Primal Storm": [
+    8032,
+    1354.083333333333
+   ],
+   "Fated Firepower": [
+    8005,
+    1386.9166666666665
+   ],
+   "Fellwar Stone": [
+    7958,
+    1350.2499999999995
+   ],
+   "Fiery Emancipation": [
+    8033,
+    1446.333333333333
+   ],
+   "Fire Diamond": [
+    7972,
+    1356.75
+   ],
+   "Gamble": [
+    8197,
+    1565.75
+   ],
+   "General Kreat, the Boltbringer": [
+    7822,
+    1609.4999999999998
+   ],
+   "Genesis Chamber": [
+    8181,
+    1522.9166666666665
+   ],
+   "Glacial Chasm": [
+    7875,
+    1586.9999999999995
+   ],
+   "Goblin Rabblemaster": [
+    7973,
+    1630.4999999999998
+   ],
+   "God-Pharaoh's Statue": [
+    7854,
+    1345.4166666666663
+   ],
+   "Grab the Prize": [
+    8016,
+    1427.7499999999995
+   ],
+   "Harsh Mentor": [
+    7901,
+    1605.5833333333328
+   ],
+   "Helm of the Host": [
+    7867,
+    1172.6666666666665
+   ],
+   "Impact Tremors": [
+    7965,
+    1822.0833333333328
+   ],
+   "Imperial Recruiter": [
+    7993,
+    1404.25
+   ],
+   "Kazuul, Tyrant of the Cliffs": [
+    7901,
+    1488.4166666666665
+   ],
+   "Kher Keep": [
+    8768,
+    1594.833333333333
+   ],
+   "Krenko, Tin Street Kingpin": [
+    8055,
+    1440.333333333333
+   ],
+   "Legion Warboss": [
+    8122,
+    1554.7499999999998
+   ],
+   "Lightning Bolt": [
+    7997,
+    1371.7499999999998
+   ],
+   "Manabarbs": [
+    8168,
+    1613.9166666666663
+   ],
+   "Mayhem Devil": [
+    7848,
+    1331.0833333333333
+   ],
+   "Mechanized Warfare": [
+    8002,
+    1426.9166666666667
+   ],
+   "Molten Echoes": [
+    8026,
+    1269.0833333333335
+   ],
+   "Molten Gatekeeper": [
+    8223,
+    1705.5
+   ],
+   "Mountain": [
+    49857,
+    8115.916666666651
+   ],
+   "Ojer Axonil, Deepest Might": [
+    13998,
+    2814.500000000001
+   ],
+   "Outpost Siege": [
+    7884,
+    1227.3333333333333
+   ],
+   "Panharmonicon": [
+    8069,
+    1313.25
+   ],
+   "Price of Progress": [
+    8061,
+    1497.3333333333328
+   ],
+   "Purphoros, God of the Forge": [
+    8068,
+    1992.4166666666663
+   ],
+   "Pyroblast": [
+    7931,
+    1359.5
+   ],
+   "Pyrohemia": [
+    8562,
+    1730.1666666666656
+   ],
+   "Quakebringer": [
+    8103,
+    1592.5833333333333
+   ],
+   "Red Elemental Blast": [
+    7865,
+    1418.3333333333333
+   ],
+   "Reliquary Tower": [
+    8755,
+    1591.1666666666663
+   ],
+   "Roiling Vortex": [
+    8117,
+    1578.4999999999995
+   ],
+   "Rose Room Treasurer": [
+    7974,
+    1397.4166666666663
+   ],
+   "Siege-Gang Commander": [
+    8087,
+    1421.3333333333333
+   ],
+   "Silent Arbiter": [
+    8209,
+    1455.9166666666663
+   ],
+   "Slash, Reptile Rampager": [
+    8002,
+    1732.4999999999993
+   ],
+   "Smoke": [
+    8002,
+    1338.1666666666665
+   ],
+   "Sokenzan, Crucible of Defiance": [
+    9025,
+    1686.166666666666
+   ],
+   "Sol Ring": [
+    7972,
+    1652.5833333333328
+   ],
+   "Solphim, Mayhem Dominus": [
+    8014,
+    1611.3333333333328
+   ],
+   "Sulfuric Vortex": [
+    8219,
+    1499.25
+   ],
+   "Temple of Power": [
+    4610,
+    841.6666666666667
+   ],
+   "Terror of the Peaks": [
+    7993,
+    1407.4999999999998
+   ],
+   "The One Ring": [
+    7905,
+    1304.7499999999998
+   ],
+   "Thought Vessel": [
+    7894,
+    1274.0
+   ],
+   "Torbran, Thane of Red Fell": [
+    11338,
+    2371.0
+   ],
+   "Twinflame Tyrant": [
+    7883,
+    1715.7499999999998
+   ],
+   "Vandalblast": [
+    7907,
+    1286.2500000000002
+   ],
+   "War Room": [
+    8772,
+    1532.7499999999998
+   ],
+   "Weftstalker Ardent": [
+    8016,
+    1565.083333333333
+   ],
+   "Witty Roastmaster": [
+    8128,
+    1877.9999999999993
+   ],
+   "Zo-Zu the Punisher": [
+    8022,
+    1497.6666666666665
+   ]
+  },
+  "deck": "NorinB3",
+  "games": 49878,
+  "pace": {
+   "games": 49878,
+   "stalls": 277,
+   "won": [
+    126,
+    958,
+    2769,
+    4855,
+    6367,
+    7248,
+    7721,
+    7878,
+    7965,
+    8002
+   ]
+  },
+  "runs": [
+   "ranking_of_norinb3_bundle_test:46810212685"
+  ],
+  "wins": 8115.916666666651
+ },
  "b59fd9268b4447947e5a": {
   "card": "",
   "deck": "NorinB3__pkg_4babd834",
@@ -24201,6 +26954,15 @@
   ],
   "wins": 469.08333333333337
  },
+ "ba63e0c0ce915c6b92ad": {
+  "card": "@usage",
+  "deck": "Chatterfang",
+  "games": 9604,
+  "runs": [
+   "card_usage_in_chatterfang_3:46843667313"
+  ],
+  "wins": 1329.5833333333333
+ },
  "ba712d021fb7a6caade4": {
   "card": "@audit",
   "cards": {
@@ -24493,6 +27255,31 @@
    "ancient_tomb_mana_vault_grim_monolith_for_the_one_ring:46540030485:side"
   ],
   "wins": 344.0833333333333
+ },
+ "bd29dbd25ffd054132c3": {
+  "card": "",
+  "deck": "Edgar",
+  "games": 3542,
+  "pace": {
+   "games": 3542,
+   "stalls": 13,
+   "won": [
+    96,
+    334,
+    711,
+    1011,
+    1217,
+    1332,
+    1379,
+    1391,
+    1399,
+    1401
+   ]
+  },
+  "runs": [
+   "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
+  ],
+  "wins": 1405.6666666666667
  },
  "bf704e5f40f0da8e81e2": {
   "card": "@audit",
@@ -26043,6 +28830,15 @@
   ],
   "wins": 206.5
  },
+ "c592163c9320271f6089": {
+  "card": "@usage",
+  "deck": "Kess",
+  "games": 12751,
+  "runs": [
+   "card_usage_in_kess_2:46747743429"
+  ],
+  "wins": 1220.7499999999998
+ },
  "c61810f84e6f0f9ed656": {
   "card": "",
   "deck": "Kykar_B3",
@@ -27058,6 +29854,15 @@
    "par_games_attack_ai_v2_the_bracket_3_pool_against_itself_played_to_the_end:46342559543"
   ],
   "wins": 422.91666666666663
+ },
+ "d139dfa30ed1ca64d0e2": {
+  "card": "@usage",
+  "deck": "Kess",
+  "games": 12396,
+  "runs": [
+   "card_usage_in_kess_bundle_test:46826366668"
+  ],
+  "wins": 1132.5833333333335
  },
  "d652d94464fb5dcdf812": {
   "card": "@audit",
@@ -35461,6 +38266,411 @@
    "ranking_of_siskofinal_2:45335516700"
   ],
   "wins": 4340
+ },
+ "fa168a26d4b1b477a64b": {
+  "card": "@audit",
+  "cards": {
+   "Abundant Harvest": [
+    2484,
+    387.6666666666666
+   ],
+   "Academy Manufactor": [
+    2497,
+    400.16666666666663
+   ],
+   "Arcane Signet": [
+    2564,
+    419.6666666666666
+   ],
+   "Ashnod's Altar": [
+    2500,
+    376.41666666666663
+   ],
+   "Bastion of Remembrance": [
+    2444,
+    553.4999999999999
+   ],
+   "Beastmaster Ascension": [
+    2577,
+    495.6666666666666
+   ],
+   "Beledros Witherbloom": [
+    2610,
+    487.33333333333326
+   ],
+   "Binding the Old Gods": [
+    2442,
+    408.1666666666666
+   ],
+   "Carrion Feeder": [
+    2427,
+    283.50000000000006
+   ],
+   "Chatterstorm": [
+    2434,
+    424.9166666666665
+   ],
+   "Chitterspitter": [
+    2445,
+    390.08333333333326
+   ],
+   "Command Tower": [
+    2757,
+    488.5833333333332
+   ],
+   "Deadly Dispute": [
+    2498,
+    430.91666666666663
+   ],
+   "Deathcap Glade": [
+    2768,
+    509.6666666666665
+   ],
+   "Deep Forest Hermit": [
+    2391,
+    441.99999999999994
+   ],
+   "Dictate of Erebos": [
+    2420,
+    416.5
+   ],
+   "Exotic Orchard": [
+    2771,
+    482.5833333333332
+   ],
+   "Forest": [
+    11921,
+    1840.5833333333317
+   ],
+   "Gilded Goose": [
+    2488,
+    435.16666666666663
+   ],
+   "Golgari Rot Farm": [
+    2824,
+    489.2499999999999
+   ],
+   "Golgari Signet": [
+    2569,
+    424.8333333333333
+   ],
+   "Haywire Mite": [
+    2440,
+    440.41666666666663
+   ],
+   "Hazel of the Rootbloom": [
+    2559,
+    423.5833333333333
+   ],
+   "Hazel's Brewmaster": [
+    2455,
+    402.1666666666666
+   ],
+   "Heroic Intervention": [
+    2529,
+    406.33333333333326
+   ],
+   "Idol of Oblivion": [
+    2471,
+    421.9166666666667
+   ],
+   "Lightning Greaves": [
+    2486,
+    368.91666666666674
+   ],
+   "Llanowar Wastes": [
+    2773,
+    479.24999999999994
+   ],
+   "Maelstrom Pulse": [
+    2473,
+    443.24999999999994
+   ],
+   "Marsh Flats": [
+    2851,
+    487.9999999999999
+   ],
+   "Maskwood Nexus": [
+    2450,
+    407.7499999999999
+   ],
+   "Morbid Opportunist": [
+    2455,
+    398.08333333333326
+   ],
+   "Nadier's Nightblade": [
+    2449,
+    550.0833333333333
+   ],
+   "Necroblossom Snarl": [
+    2800,
+    494.2499999999999
+   ],
+   "Nested Shambler": [
+    2496,
+    418.24999999999994
+   ],
+   "Ogre Slumlord": [
+    2396,
+    426.58333333333326
+   ],
+   "Ophiomancer": [
+    2440,
+    446.3333333333332
+   ],
+   "Oran-Rief, the Vastwood": [
+    2735,
+    424.5833333333332
+   ],
+   "Overgrown Tomb": [
+    6926,
+    1114.2500000000002
+   ],
+   "Path of Ancestry": [
+    2726,
+    485.49999999999994
+   ],
+   "Phyrexian Arena": [
+    2466,
+    411.41666666666663
+   ],
+   "Phyrexian Tower": [
+    2839,
+    491.2499999999999
+   ],
+   "Pitiless Plunderer": [
+    2952,
+    732.7500000000002
+   ],
+   "Plumb the Forbidden": [
+    2530,
+    386.91666666666663
+   ],
+   "Poison-Tip Archer": [
+    2472,
+    563.6666666666665
+   ],
+   "Profane Tutor": [
+    2496,
+    476.9999999999999
+   ],
+   "Prosperous Innkeeper": [
+    2386,
+    490.8333333333332
+   ],
+   "Putrefy": [
+    2615,
+    387.5
+   ],
+   "Ravenous Squirrel": [
+    2456,
+    409.91666666666663
+   ],
+   "Regrowth": [
+    2496,
+    328.0
+   ],
+   "Saw in Half": [
+    2534,
+    341.91666666666663
+   ],
+   "Scurry Oak": [
+    2429,
+    414.33333333333326
+   ],
+   "Scurry of Squirrels": [
+    2530,
+    399.66666666666663
+   ],
+   "Second Harvest": [
+    2528,
+    417.7499999999999
+   ],
+   "Shamanic Revelation": [
+    2470,
+    390.41666666666663
+   ],
+   "Skullclamp": [
+    2435,
+    397.83333333333326
+   ],
+   "Sol Ring": [
+    2607,
+    571.75
+   ],
+   "Squirrel Nest": [
+    2513,
+    358.6666666666665
+   ],
+   "Squirrel Sovereign": [
+    2509,
+    442.41666666666663
+   ],
+   "Swamp": [
+    11851,
+    1840.9999999999986
+   ],
+   "Swarmyard": [
+    2800,
+    476.5833333333332
+   ],
+   "Swarmyard Massacre": [
+    2489,
+    461.08333333333326
+   ],
+   "Tainted Wood": [
+    2865,
+    489.49999999999994
+   ],
+   "Talisman of Resilience": [
+    2629,
+    393.4999999999999
+   ],
+   "Tear Asunder": [
+    2443,
+    383.5833333333333
+   ],
+   "Temple of Malady": [
+    2759,
+    459.7499999999999
+   ],
+   "The Unbeatable Squirrel Girl": [
+    2441,
+    496.4999999999999
+   ],
+   "Timeless Witness": [
+    2411,
+    365.0
+   ],
+   "Tireless Provisioner": [
+    2440,
+    395.66666666666663
+   ],
+   "Toski, Bearer of Secrets": [
+    2390,
+    420.4166666666666
+   ],
+   "Twilight Mire": [
+    2781,
+    450.9166666666667
+   ],
+   "Unearth": [
+    2406,
+    409.83333333333326
+   ],
+   "Verdant Command": [
+    2467,
+    397.24999999999994
+   ],
+   "Victimize": [
+    2444,
+    443.41666666666663
+   ],
+   "Vile Entomber": [
+    2470,
+    400.5833333333333
+   ],
+   "Village Rites": [
+    2437,
+    412.3333333333333
+   ],
+   "Viscera Seer": [
+    2429,
+    423.4166666666665
+   ],
+   "Warren Soultrader": [
+    2654,
+    680.8333333333335
+   ],
+   "Windgrace's Judgment": [
+    2470,
+    394.33333333333326
+   ],
+   "Windswept Heath": [
+    2791,
+    437.33333333333326
+   ],
+   "Woe Strider": [
+    2452,
+    385.91666666666663
+   ],
+   "Woodland Cemetery": [
+    2896,
+    518.75
+   ],
+   "Yavimaya Elder": [
+    2478,
+    378.9166666666665
+   ],
+   "Yavimaya, Cradle of Growth": [
+    2475,
+    431.49999999999994
+   ],
+   "Zulaport Cutthroat": [
+    2617,
+    594.9166666666664
+   ]
+  },
+  "deck": "Chatterfang",
+  "games": 14107,
+  "lands": {
+   "0": [
+    6,
+    0
+   ],
+   "1": [
+    24,
+    1
+   ],
+   "2": [
+    1405,
+    127.5
+   ],
+   "3": [
+    3821,
+    516.4999999999998
+   ],
+   "4": [
+    4533,
+    696.8333333333333
+   ],
+   "5": [
+    2962,
+    502.9166666666666
+   ],
+   "6": [
+    1088,
+    166.66666666666669
+   ],
+   "7": [
+    240,
+    33.166666666666664
+   ],
+   "8": [
+    28,
+    5.333333333333333
+   ]
+  },
+  "pace": {
+   "games": 14107,
+   "stalls": 169,
+   "won": [
+    220,
+    447,
+    843,
+    1228,
+    1536,
+    1748,
+    1865,
+    1935,
+    1972,
+    1979
+   ]
+  },
+  "runs": [
+   "ranking_of_chatterfang_6:46886705270"
+  ],
+  "wins": 2049.9166666666647
  },
  "fb32b649a82078487082": {
   "card": "Seven of Nine",

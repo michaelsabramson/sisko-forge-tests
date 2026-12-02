@@ -300,6 +300,22 @@ public class Run {
         @com.google.common.eventbus.Subscribe public void fire(forge.game.event.GameEventSpellResolved e){
           try{ if(e.spell()==null || e.spell().getHostCard()==null || !names.contains(e.spell().getHostCard().getName())) return;
             System.out.println("EQUIPFIRE card="+nm(e.spell().getHostCard().getName())+" t="+game.getPhaseHandler().getTurn()+" what="+nm(e.stackDescription()==null?"":e.stackDescription().length()>60?e.stackDescription().substring(0,60):e.stackDescription())); }catch(Throwable t){ } } });
+      // Rank (-Daudit): every card of the audited deck it encountered, with the audited player's
+      // own turn when it first did. Encountered = in the kept opening hand, put into hand later (drawn, tutored, returned),
+      // put onto the battlefield from anywhere, or cast from anywhere (e.g. from exile). Milled or exiled-and-never-played
+      // cards don't count, nor do tokens, the commander, or cards seen only in mulligan hands. "SEEN" line before the G line.
+      final Map<String,Integer> seenA=new LinkedHashMap<>(); final int[] seenT={0}; final boolean[] seenGo={false};
+      if(auditDeck!=null) game.subscribeToEvents(new Object(){
+        boolean mine(forge.game.card.Card c){ return c!=null && !c.isToken() && !c.isCommander() && !c.isFaceDown() && c.getName()!=null && !c.getName().isEmpty() && c.getOwner()!=null && c.getOwner().getName().equals(auditDeck); }
+        @com.google.common.eventbus.Subscribe public void sTurn(forge.game.event.GameEventTurnBegan e){
+          for(Player p:game.getRegisteredPlayers()) if(p.getName().equals(auditDeck)){
+            if(e.turnOwner().toString().contains(p.getName())) seenT[0]++;
+            if(!seenGo[0]){ seenGo[0]=true; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Hand)) if(mine(c)) seenA.putIfAbsent(c.getName(),seenT[0]); } } }
+        @com.google.common.eventbus.Subscribe public void sZone(forge.game.event.GameEventCardChangeZone e){
+          if(!seenGo[0] || e.to()==null || e.card()==null) return;
+          forge.game.card.Card c=game.findById(e.card().getId()); if(!mine(c)) return;
+          var z=e.to().zoneType();
+          if(z==forge.game.zone.ZoneType.Hand || z==forge.game.zone.ZoneType.Battlefield || z==forge.game.zone.ZoneType.Stack) seenA.putIfAbsent(c.getName(),seenT[0]); } });
       final Map<String,Integer> seen=new LinkedHashMap<>(); final StringBuilder offs=new StringBuilder(); final int[] myTurn={0};
       game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void on(forge.game.event.GameEventTurnBegan e){
         for(Player p:game.getPlayers()) if(p.getName().startsWith("Sisko") && e.turnOwner().toString().contains(p.getName())){ myTurn[0]++;
@@ -433,6 +449,7 @@ public class Run {
       wins.merge(res2,1,Integer::sum);
       StringBuilder life=new StringBuilder(); for(Player p:game.getRegisteredPlayers()) life.append(p.getName().replaceAll(" .*","")).append("=").append(p.getLife()).append(p.hasLost()?"x ":" ");
       if(!use.isEmpty()){ StringBuilder ub=new StringBuilder("USE"); for(var en:use.entrySet()){ int[] r=en.getValue(); ub.append("\t").append(en.getKey()).append("~").append(r[0]).append("~").append(r[1]).append("~").append(r[2]).append("~").append(r[3]).append("~").append(r[4]); } System.out.println(ub); }
+      if(!seenA.isEmpty()){ StringBuilder sb=new StringBuilder("SEEN"); for(var en:seenA.entrySet()) sb.append("\t").append(en.getKey()).append("~").append(en.getValue()); System.out.println(sb); }
       System.out.println("POD "+pod.stream().map(Deck::getName).toList()); System.out.printf("G%d winner=%s turn=%d (round %.1f) %dms  %s%n", g+1, res2, turn, turn/(double)k, System.currentTimeMillis()-s, life);
       { int T=tick[0]+1; for(Player p:game.getRegisteredPlayers()) if(p.hasLost()) outAt.putIfAbsent(p.getName(),T);
         StringBuilder sb=new StringBuilder("PLACE "); for(Player p:game.getRegisteredPlayers()){ Integer o=outAt.get(p.getName()); sb.append(p.getName()).append(":").append(o==null?"alive":o).append(":").append(p.getLife()).append(" "); } System.out.println(sb); }
