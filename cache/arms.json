@@ -24805,6 +24805,15 @@
   ],
   "wins": 469.08333333333337
  },
+ "ba63e0c0ce915c6b92ad": {
+  "card": "@usage",
+  "deck": "Chatterfang",
+  "games": 9604,
+  "runs": [
+   "card_usage_in_chatterfang_3:46843667313"
+  ],
+  "wins": 1329.5833333333333
+ },
  "ba712d021fb7a6caade4": {
   "card": "@audit",
   "cards": {
