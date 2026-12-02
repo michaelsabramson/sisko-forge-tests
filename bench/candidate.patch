@@ -16,8 +16,37 @@ index b509bc65..9ab4006d 100644
          // AI currently can't do this. But when it can it will need to be based on Ability API
          return null;
      }
+diff --git a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
+index 803cd2f0..2aa05e53 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
+@@ -1125,6 +1125,24 @@ public class AttachAi extends SpellAbilityAi {
+     }
+ 
+     private static Card attachAIPumpPreference(final Player ai, final SpellAbility sa, final List<Card> list, final boolean mandatory, final Card attachSource) {
++        if ("CopyBest".equals(attachSource.getSVar("AttachAIPick"))) {
++            // local testing patch (Moonlit Meditation: tokens become copies of the enchanted permanent): the AI's most
++            // valuable creature or artifact, by the same scale for both (creature value, or a permanent's value)
++            Card best = null;
++            int bestValue = 0;
++            for (final Card c : list) {
++                if (!c.getController().equals(ai) || !(c.isCreature() || c.isArtifact()) || c.isToken()) {
++                    continue;
++                }
++                final int v = c.isCreature() ? ComputerUtilCard.evaluateCreature(c)
++                        : ComputerUtilCard.evaluatePermanentList(new forge.game.card.CardCollection(c));
++                if (v > bestValue) {
++                    bestValue = v;
++                    best = c;
++                }
++            }
++            return best;
++        }
+         if ("SplinterTwin".equals(attachSource.getSVar("AttachAIPick"))) {
+             return attachAICopyEnabler(ai, list);
+         }
 diff --git a/forge-ai/src/main/java/forge/ai/ability/ChangeTargetsAi.java b/forge-ai/src/main/java/forge/ai/ability/ChangeTargetsAi.java
-index 211e23c0..3be99107 100644
+index 211e23c0..296af8a3 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/ChangeTargetsAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/ChangeTargetsAi.java
 @@ -3,6 +3,9 @@ package forge.ai.ability;
@@ -30,7 +59,7 @@ index 211e23c0..3be99107 100644
  import forge.game.card.Card;
  import forge.game.mana.ManaCostBeingPaid;
  import forge.game.player.Player;
-@@ -15,9 +18,76 @@ import java.util.Map;
+@@ -15,9 +18,91 @@ import java.util.Map;
  public class ChangeTargetsAi extends SpellAbilityAi {
      @Override
      public boolean confirmAction(Player player, SpellAbility sa, PlayerActionConfirmMode mode, String message, Map<String, Object> params) {
@@ -59,15 +88,27 @@ index 211e23c0..3be99107 100644
 +     * redirect it to the opponents' best legal target (a permanent by its value, or the opponent player the AI would
 +     * rather hurt). Only cast when such a new target exists.
 +     */
++    private static final boolean DBG = Boolean.getBoolean("sisko.redirectDbg");
++
++    private static AiAbilityDecision no(final String why) {
++        if (DBG) {
++            System.out.println("REDIRECT no " + why);
++        }
++        return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++    }
++
 +    private AiAbilityDecision redirect(final Player ai, final SpellAbility sa) {
 +        final Game game = ai.getGame();
 +        if (game.getStack().isEmpty()) {
 +            return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
 +        }
++        if (DBG) {
++            System.out.println("REDIRECT top=" + game.getStack().peekAbility());
++        }
 +        final SpellAbility top = game.getStack().peekAbility();
 +        if (top == null || top.getActivatingPlayer() == null || !top.getActivatingPlayer().isOpponentOf(ai)
 +                || !top.usesTargeting() || top.getTargets().size() != 1 || top.getApi() == null) {
-+            return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++            return no("not an opponent's single-target ability");
 +        }
 +        final GameObject cur = top.getTargets().getFirstTargetedCard() != null ? top.getTargets().getFirstTargetedCard() : top.getTargets().getFirstTargetedPlayer();
 +        final boolean hitsUs = cur == ai || (cur instanceof Card c && c.getController() == ai);
@@ -75,7 +116,7 @@ index 211e23c0..3be99107 100644
 +                || (top.getApi() == ApiType.Pump && top.getParamOrDefault("NumDef", "").startsWith("-"));
 +        if (!hitsUs || !harmful || (top.getApi() == ApiType.ChangeZone && "Hand".equals(top.getParam("Destination"))
 +                && cur instanceof Card cc && cc.isToken())) {
-+            return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++            return no("hitsUs=" + hitsUs + " harmful=" + harmful + " api=" + top.getApi());
 +        }
 +        GameObject best = null;
 +        int bestValue = 0;
@@ -93,10 +134,13 @@ index 211e23c0..3be99107 100644
 +                }
 +            }
 +        } catch (final RuntimeException e) {
-+            return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++            return no("candidates: " + e);
 +        }
 +        if (best == null || !sa.canTargetSpellAbility(top)) {
-+            return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++            return no("best=" + best + " canTarget=" + sa.canTargetSpellAbility(top));
++        }
++        if (DBG) {
++            System.out.println("REDIRECT yes -> " + best);
 +        }
 +        sa.resetTargets();
 +        sa.getTargets().add(top);
@@ -107,7 +151,7 @@ index 211e23c0..3be99107 100644
  
      /*
       * (non-Javadoc)
-@@ -34,6 +104,9 @@ public class ChangeTargetsAi extends SpellAbilityAi {
+@@ -34,6 +119,9 @@ public class ChangeTargetsAi extends SpellAbilityAi {
          if ("Self".equals(sa.getParam("DefinedMagnet"))) {
              return doSpellMagnet(sa, topSa, ai);
          }
@@ -118,9 +162,18 @@ index 211e23c0..3be99107 100644
          // The AI can't otherwise play this ability, but should at least not
          // miss mandatory activations (e.g. triggers).
 diff --git a/forge-ai/src/main/java/forge/ai/ability/ChooseGenericAi.java b/forge-ai/src/main/java/forge/ai/ability/ChooseGenericAi.java
-index cbc9b77f..f4984c69 100644
+index cbc9b77f..f694da3d 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/ChooseGenericAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/ChooseGenericAi.java
+@@ -31,7 +31,7 @@ public class ChooseGenericAi extends SpellAbilityAi {
+                     return true;
+                 }
+             }
+-        } else if ("Always".equals(aiLogic)) {
++        } else if ("Always".equals(aiLogic) || "LandOrNonland".equals(aiLogic)) {
+             return true;
+         }
+         return false;
 @@ -87,6 +87,21 @@ public class ChooseGenericAi extends SpellAbilityAi {
          final String logic = sa.getParam("AILogic");
          if (logic == null) {
@@ -170,6 +223,22 @@ index 0da82c2b..db88dae9 100644
          } else {
              // This spell doesn't target. Must be a "Counter All" or "Counter trigger" type of ability.
              return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+diff --git a/forge-ai/src/main/java/forge/ai/ability/DestroyAllAi.java b/forge-ai/src/main/java/forge/ai/ability/DestroyAllAi.java
+index 6dc9a8c7..fdcb6591 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/DestroyAllAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/DestroyAllAi.java
+@@ -33,6 +33,11 @@ public class DestroyAllAi extends SpellAbilityAi {
+ 
+     @Override
+     public AiAbilityDecision chkDrawback(Player aiPlayer, SpellAbility sa) {
++        // local testing patch (Maelstrom Pulse): a sub-ability that only destroys the other permanents sharing the
++        // targeted one's name is a clean-up of the main effect, not a board wipe to weigh on its own
++        if (sa.getParamOrDefault("ValidCards", "").contains("sharesNameWith Targeted")) {
++            return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++        }
+         return doMassRemovalLogic(aiPlayer, sa);
+     }
+ 
 diff --git a/forge-gui/res/cardsfolder/a/abundant_harvest.txt b/forge-gui/res/cardsfolder/a/abundant_harvest.txt
 index 7b248856..3109b991 100644
 --- a/forge-gui/res/cardsfolder/a/abundant_harvest.txt
@@ -221,14 +290,14 @@ index 70250879..fa2c3a63 100644
 +SVar:DestroyAll:DB$ DestroyAll | ValidCards$ Permanent.NotDefinedTargeted+sharesNameWith Targeted
  Oracle:Destroy target nonland permanent and all other permanents with the same name as that permanent.
 diff --git a/forge-gui/res/cardsfolder/m/moonlit_meditation.txt b/forge-gui/res/cardsfolder/m/moonlit_meditation.txt
-index 6aceb764..56b59a80 100644
+index 6aceb764..5dbc1bca 100644
 --- a/forge-gui/res/cardsfolder/m/moonlit_meditation.txt
 +++ b/forge-gui/res/cardsfolder/m/moonlit_meditation.txt
 @@ -2,6 +2,7 @@ Name:Moonlit Meditation
  ManaCost:2 U
  Types:Enchantment Aura
  K:Enchant:Creature.YouCtrl,Artifact.YouCtrl:artifact or creature you control
-+SVar:AttachAIPick:SplinterTwin
++SVar:AttachAIPick:CopyBest
  DeckHints:Type$Creature|Artifact
  R:Event$ CreateToken | ActiveZones$ Battlefield | CheckSVar$ X | SVarCompare$ EQ0 | ValidPlayer$ You | Optional$ True | Layer$ Copy | ReplaceWith$ DBCopy | Description$ The first time you would create one or more tokens each turn, you may instead create that many tokens that are copies of enchanted permanent.
  SVar:DBCopy:DB$ ReplaceToken | Type$ ReplaceToken | ValidChoices$ Card.EnchantedBy | TokenScript$ Chosen
