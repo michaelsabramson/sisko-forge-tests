@@ -1,13 +1,13 @@
 {
-  "name": "ranking_of_kw_najeela_1123_5",
-  "title": "Ranking of KW-Najeela-1123",
+  "name": "ranking_of_kess_11",
+  "title": "Ranking of Kess",
   "arms": [
     {
-      "deck": "KW-Najeela-1123",
+      "deck": "Kess",
       "card": "@audit",
-      "label": "Audit of KW-Najeela-1123",
+      "label": "Audit of Kess",
       "mc": "on",
-      "key": "a023989b34b9af92cce9",
+      "key": "af79d6bc32a457686abd",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 16423,
@@ -16,11 +16,11 @@
   ],
   "compare": [],
   "band": 0,
-  "minutes": 51,
+  "minutes": 57,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261202T084002-audit-kw-najeela-1123.json",
-  "started": "2026-12-02T10:41:07Z",
+  "queued_from": "20261202T084003-audit-kess.json",
+  "started": "2026-12-02T11:28:57Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -425,14 +425,14 @@
     0
   ],
   "gpm": [
-    1.242
+    1.102
   ],
   "quota": [
     43
   ],
   "earlystop": true,
   "target_ci": 2.0,
-  "checkpoint": 7,
+  "checkpoint": 8,
   "first": [
     12
   ],
@@ -444,5 +444,5 @@
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 187370200
+  "seedbase": 187379600
 }
