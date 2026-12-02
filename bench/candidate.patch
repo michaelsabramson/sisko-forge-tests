@@ -1,3 +1,78 @@
+diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
+index ed86a96d..5e6eaf95 100644
+--- a/forge-ai/src/main/java/forge/ai/AiController.java
++++ b/forge-ai/src/main/java/forge/ai/AiController.java
+@@ -1041,9 +1041,10 @@ public class AiController {
+         }
+ 
+         try {
++            WHY.remove();
+             AiPlayDecision dd = canPlayAndPayForFace(sa);
+             if (System.getProperty("aidbg") != null && host.getController() != null && host.getController().getName().equals(System.getProperty("aidbg")))
+-                System.out.println("    AIDBG " + host.getName() + " :: " + dd + " phase=" + game.getPhaseHandler().getPhase());
++                System.out.println("    AIDBG " + host.getName() + " :: " + dd + (WHY.get() != null && Boolean.getBoolean("sisko.whyTag") ? "@" + WHY.get() : "") + " phase=" + game.getPhaseHandler().getPhase());
+             return dd;
+         } finally {
+             // in addition to engine some AI api can also switch host
+@@ -1118,8 +1119,12 @@ public class AiController {
+         return false;
+     }
+ 
++    /** diagnostics (-Dsisko.whyTag with -Daidbg): where a CantPlayAi came from, appended to the AIDBG line */
++    public static final ThreadLocal<String> WHY = new ThreadLocal<>();
++
+     public AiPlayDecision canPlaySa(SpellAbility sa) {
+         if (hasFailedToCast(sa)) {
++            WHY.set("failedToCastThisTurn");
+             return AiPlayDecision.CantPlayAi; // it could not be put on the stack earlier this turn
+         }
+         if (deckPlan(player).combos.outletMustWait(player, sa)) {
+@@ -1132,6 +1137,7 @@ public class AiController {
+             return AiPlayDecision.AnotherTime; // Breakthrough without the Diamond and a dredger only empties the hand
+         }
+         if (!checkAiSpecificRestrictions(sa)) {
++            WHY.set("aiSpecificRestrictions");
+             return AiPlayDecision.CantPlayAi;
+         }
+         if (ComputerUtil.cannotPayPact(player, sa)) {
+@@ -1176,6 +1182,9 @@ public class AiController {
+             Sentry.removeExtra("SA");
+ 
+             if (!canPlay) {
++                if (WHY.get() == null) {
++                    WHY.set("api:" + SpellApiToAi.Converter.get(sa).getClass().getSimpleName());
++                }
+                 return AiPlayDecision.CantPlayAi;
+             }
+             if (sa.isActivatedAbility() && !sa.isSpell() && !sa.isManaAbility() && sa.costHasManaX()) {
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
+index c70eb965..4ec89e7e 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
+@@ -84,6 +84,8 @@ public class ComputerUtilAbility {
+         return all;
+     }
+ 
++    private static final java.util.Set<String> SALIST_SEEN = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
++
+     public static List<SpellAbility> getSpellAbilities(final CardCollectionView all, final Player activator) {
+         final List<SpellAbility> spellAbilities = Lists.newArrayList();
+         for (final Card c : all) {
+@@ -96,6 +98,14 @@ public class ComputerUtilAbility {
+                 }
+             }
+             spellAbilities.addAll(possible);
++            // diagnostics: -Dsisko.saList=<card;card> prints which abilities the AI is offered for those cards (once a turn)
++            final String watch = System.getProperty("sisko.saList");
++            if (watch != null && java.util.Arrays.asList(watch.replace('_', ' ').split(";")).contains(c.getName())
++                    && SALIST_SEEN.add(c.getId() + "@" + c.getGame().getPhaseHandler().getTurn())) {
++                final List<SpellAbility> allSa = Lists.newArrayList(c.getAllSpellAbilities());
++                System.out.println("SALIST " + c.getName().replace(' ', '_') + " zone=" + c.getZone() + " offered=" + possible.size()
++                        + " all=" + allSa.size() + " " + allSa.stream().map(s -> (s.isSpell() ? "spell" : "ab") + "[" + String.valueOf(s).replace(' ', '_').substring(0, Math.min(40, String.valueOf(s).length())) + "]:" + possible.contains(s)).toList());
++            }
+         }
+         return spellAbilities;
+     }
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 index b509bc65..9ab4006d 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
@@ -16,6 +91,33 @@ index b509bc65..9ab4006d 100644
          // AI currently can't do this. But when it can it will need to be based on Ability API
          return null;
      }
+diff --git a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
+index 06ff492c..8cfe8bff 100644
+--- a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
++++ b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
+@@ -56,6 +56,9 @@ public abstract class SpellAbilityAi extends SpellAbilityEffect {
+     public final AiAbilityDecision canPlayWithSubs(final Player aiPlayer, final SpellAbility sa) {
+         AiAbilityDecision decision = canPlay(aiPlayer, sa);
+         if (!decision.willingToPlay() && !"PlayForSub".equals(sa.getParam("AILogic"))) {
++            if (AiController.WHY.get() == null) {
++                AiController.WHY.set(getClass().getSimpleName() + ":" + decision.decision());
++            }
+             return decision;
+         }
+         final AbilitySub subAb = sa.getSubAbility();
+@@ -63,7 +66,11 @@ public abstract class SpellAbilityAi extends SpellAbilityEffect {
+             return decision;
+         }
+ 
+-        return chkDrawbackWithSubs(aiPlayer, subAb);
++        final AiAbilityDecision sub = chkDrawbackWithSubs(aiPlayer, subAb);
++        if (!sub.willingToPlay() && AiController.WHY.get() == null) {
++            AiController.WHY.set(getClass().getSimpleName() + ":sub " + subAb.getApi() + ":" + sub.decision());
++        }
++        return sub;
+     }
+ 
+     /**
 diff --git a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
 index 803cd2f0..2aa05e53 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
@@ -46,7 +148,7 @@ index 803cd2f0..2aa05e53 100644
              return attachAICopyEnabler(ai, list);
          }
 diff --git a/forge-ai/src/main/java/forge/ai/ability/ChangeTargetsAi.java b/forge-ai/src/main/java/forge/ai/ability/ChangeTargetsAi.java
-index 211e23c0..296af8a3 100644
+index 211e23c0..86e30f44 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/ChangeTargetsAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/ChangeTargetsAi.java
 @@ -3,6 +3,9 @@ package forge.ai.ability;
@@ -151,12 +253,16 @@ index 211e23c0..296af8a3 100644
  
      /*
       * (non-Javadoc)
-@@ -34,6 +119,9 @@ public class ChangeTargetsAi extends SpellAbilityAi {
+@@ -34,6 +119,13 @@ public class ChangeTargetsAi extends SpellAbilityAi {
          if ("Self".equals(sa.getParam("DefinedMagnet"))) {
              return doSpellMagnet(sa, topSa, ai);
          }
 +        if ("Redirect".equals(sa.getParam("AILogic"))) {
-+            return redirect(ai, sa);
++            try {
++                return redirect(ai, sa);
++            } catch (final RuntimeException e) {
++                return no("exception " + e);
++            }
 +        }
  
          // The AI can't otherwise play this ability, but should at least not
