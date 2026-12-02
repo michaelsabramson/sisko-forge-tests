@@ -280,6 +280,26 @@ public class Run {
               System.out.println("SAC t="+r[5]+" p="+nm((String)r[4])+" card="+nm(c.getName())+" kind="+r[2]+" by="+nm((String)r[6])
                 +" result="+what+" outlets="+r[3]); }
           }catch(Throwable t){ } } });
+      /* -Dsisko.equipLog=<card name>[;<card name>...]: diagnostics only. For each named Equipment: every attach (target, phase),
+         and at the beginning of its controller's combat whether it is attached and to what, with that player's untapped
+         lands as a proxy for spare mana; and each time one of its triggers resolves. bench/equip.py summarises. */
+      final String eqNames=System.getProperty("sisko.equipLog","");
+      if(!eqNames.isEmpty()) game.subscribeToEvents(new Object(){
+        final java.util.Set<String> names=new java.util.HashSet<>(java.util.Arrays.asList(eqNames.replace('_',' ').split(";")));   // underscores for spaces (JVM flags are split on spaces)
+        String nm(String s){ return s==null?"none":s.replace(' ','_').replace(",",""); }
+        @com.google.common.eventbus.Subscribe public void att(forge.game.event.GameEventCardAttachment e){
+          try{ if(e.equipment()==null || !names.contains(e.equipment().getName()) || e.newTarget()==null) return;
+            System.out.println("EQUIP card="+nm(e.equipment().getName())+" p="+nm(e.equipment().getController()==null?null:e.equipment().getController().getName())
+              +" t="+game.getPhaseHandler().getTurn()+" phase="+game.getPhaseHandler().getPhase()+" target="+nm(e.newTarget().toString().replaceAll(" \\(\\d+\\)$",""))); }catch(Throwable t){ } }
+        @com.google.common.eventbus.Subscribe public void ph(forge.game.event.GameEventTurnPhase e){
+          try{ if(e.phase()!=forge.game.phase.PhaseType.COMBAT_BEGIN) return;
+            Player p=game.getPhaseHandler().getPlayerTurn(); if(p==null) return;
+            for(forge.game.card.Card c:p.getCardsIn(forge.game.zone.ZoneType.Battlefield)) if(names.contains(c.getName())){
+              int untapped=0; for(forge.game.card.Card l:p.getCardsIn(forge.game.zone.ZoneType.Battlefield)) if(l.isLand() && !l.isTapped()) untapped++;
+              System.out.println("EQUIPCHK card="+nm(c.getName())+" p="+nm(p.getName())+" t="+game.getPhaseHandler().getTurn()+" on="+nm(c.isEquipping()?c.getEquipping().getName():null)+" untapped="+untapped); } }catch(Throwable t){ } }
+        @com.google.common.eventbus.Subscribe public void fire(forge.game.event.GameEventSpellResolved e){
+          try{ if(e.spell()==null || e.spell().getHostCard()==null || !names.contains(e.spell().getHostCard().getName())) return;
+            System.out.println("EQUIPFIRE card="+nm(e.spell().getHostCard().getName())+" t="+game.getPhaseHandler().getTurn()+" what="+nm(e.stackDescription()==null?"":e.stackDescription().length()>60?e.stackDescription().substring(0,60):e.stackDescription())); }catch(Throwable t){ } } });
       final Map<String,Integer> seen=new LinkedHashMap<>(); final StringBuilder offs=new StringBuilder(); final int[] myTurn={0};
       game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void on(forge.game.event.GameEventTurnBegan e){
         for(Player p:game.getPlayers()) if(p.getName().startsWith("Sisko") && e.turnOwner().toString().contains(p.getName())){ myTurn[0]++;

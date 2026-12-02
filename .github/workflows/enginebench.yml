@@ -112,6 +112,7 @@ jobs:
           python3 bench/combat.py out | tee -a $GITHUB_STEP_SUMMARY
           if grep -qs "^SAC" out/*/b*_*.log; then python3 bench/sac.py out | tee -a $GITHUB_STEP_SUMMARY; fi
           if grep -qs "^AIDBGSUM" out/*/b*_*.log; then python3 bench/why.py out | tee -a $GITHUB_STEP_SUMMARY; fi
+          if grep -qs "^EQUIP" out/*/b*_*.log; then python3 bench/equip.py out | tee -a $GITHUB_STEP_SUMMARY; fi
       - if: ${{ inputs.mode == 'profile' }}
         run: |
           python3 bench/slowstacks.py | tee -a $GITHUB_STEP_SUMMARY
