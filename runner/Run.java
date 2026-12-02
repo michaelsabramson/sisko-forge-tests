@@ -246,9 +246,10 @@ public class Run {
             if(e.turnOwner().toString().contains(p.getName())) seenT[0]++;
             if(!seenGo[0]){ seenGo[0]=true; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Hand)) if(mine(c)) seenA.putIfAbsent(c.getName(),seenT[0]); } } }
         @com.google.common.eventbus.Subscribe public void sZone(forge.game.event.GameEventCardChangeZone e){
-          if(!seenGo[0] || e.to()==null || !mine(e.card())) return;
+          if(!seenGo[0] || e.to()==null || e.card()==null) return;
+          forge.game.card.Card c=game.findById(e.card().getId()); if(!mine(c)) return;
           var z=e.to().zoneType();
-          if(z==forge.game.zone.ZoneType.Hand || z==forge.game.zone.ZoneType.Battlefield || z==forge.game.zone.ZoneType.Stack) seenA.putIfAbsent(e.card().getName(),seenT[0]); } });
+          if(z==forge.game.zone.ZoneType.Hand || z==forge.game.zone.ZoneType.Battlefield || z==forge.game.zone.ZoneType.Stack) seenA.putIfAbsent(c.getName(),seenT[0]); } });
       final Map<String,Integer> seen=new LinkedHashMap<>(); final StringBuilder offs=new StringBuilder(); final int[] myTurn={0};
       game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void on(forge.game.event.GameEventTurnBegan e){
         for(Player p:game.getPlayers()) if(p.getName().startsWith("Sisko") && e.turnOwner().toString().contains(p.getName())){ myTurn[0]++;
