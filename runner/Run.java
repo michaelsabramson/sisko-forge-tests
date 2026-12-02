@@ -240,7 +240,7 @@ public class Run {
       // cards don't count, nor do tokens, the commander, or cards seen only in mulligan hands. "SEEN" line before the G line.
       final Map<String,Integer> seenA=new LinkedHashMap<>(); final int[] seenT={0}; final boolean[] seenGo={false};
       if(auditDeck!=null) game.subscribeToEvents(new Object(){
-        boolean mine(forge.game.card.Card c){ return c!=null && !c.isToken() && !c.isCommander() && c.getOwner()!=null && c.getOwner().getName().equals(auditDeck); }
+        boolean mine(forge.game.card.Card c){ return c!=null && !c.isToken() && !c.isCommander() && !c.isFaceDown() && c.getName()!=null && !c.getName().isEmpty() && c.getOwner()!=null && c.getOwner().getName().equals(auditDeck); }
         @com.google.common.eventbus.Subscribe public void sTurn(forge.game.event.GameEventTurnBegan e){
           for(Player p:game.getRegisteredPlayers()) if(p.getName().equals(auditDeck)){
             if(e.turnOwner().toString().contains(p.getName())) seenT[0]++;

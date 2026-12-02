@@ -28,7 +28,7 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
         if l.startswith('EARLY '): ec = l[6:].rstrip('\n'); continue
         if l.startswith('TOP '): topl = l[4:].rstrip('\n').split('|'); top = set(topl); continue
         # Rank: every card of the deck seen at any point in the game (kept hand, drawn, tutored, cast or put into play)
-        if l.startswith('SEEN\t'): anyset = {e.rsplit('~', 1)[0] for e in l.rstrip('\n').split('\t')[1:]}; continue
+        if l.startswith('SEEN\t'): anyset = {e.rsplit('~', 1)[0] for e in l.rstrip('\n').split('\t')[1:]} - {''}; continue   # '' = a face-down card
         if l.startswith('USE\t'):
             for ent in l.rstrip('\n').split('\t')[1:]:
                 nm, first, held, cast, cturn, inhand = ent.rsplit('~', 5)
