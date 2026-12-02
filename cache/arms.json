@@ -18219,6 +18219,15 @@
   ],
   "wins": 170.25
  },
+ "89977989c86b50a2b563": {
+  "card": "@usage",
+  "deck": "Ironman",
+  "games": 13684,
+  "runs": [
+   "card_usage_in_ironman_bundle_test:46831625326"
+  ],
+  "wins": 884.5000000000001
+ },
  "89f455fb29359b725a29": {
   "card": "@audit",
   "cards": {
