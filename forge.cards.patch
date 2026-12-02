@@ -1,8 +1,321 @@
+diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
+index ed86a96d..5e6eaf95 100644
+--- a/forge-ai/src/main/java/forge/ai/AiController.java
++++ b/forge-ai/src/main/java/forge/ai/AiController.java
+@@ -1041,9 +1041,10 @@ public class AiController {
+         }
+ 
+         try {
++            WHY.remove();
+             AiPlayDecision dd = canPlayAndPayForFace(sa);
+             if (System.getProperty("aidbg") != null && host.getController() != null && host.getController().getName().equals(System.getProperty("aidbg")))
+-                System.out.println("    AIDBG " + host.getName() + " :: " + dd + " phase=" + game.getPhaseHandler().getPhase());
++                System.out.println("    AIDBG " + host.getName() + " :: " + dd + (WHY.get() != null && Boolean.getBoolean("sisko.whyTag") ? "@" + WHY.get() : "") + " phase=" + game.getPhaseHandler().getPhase());
+             return dd;
+         } finally {
+             // in addition to engine some AI api can also switch host
+@@ -1118,8 +1119,12 @@ public class AiController {
+         return false;
+     }
+ 
++    /** diagnostics (-Dsisko.whyTag with -Daidbg): where a CantPlayAi came from, appended to the AIDBG line */
++    public static final ThreadLocal<String> WHY = new ThreadLocal<>();
++
+     public AiPlayDecision canPlaySa(SpellAbility sa) {
+         if (hasFailedToCast(sa)) {
++            WHY.set("failedToCastThisTurn");
+             return AiPlayDecision.CantPlayAi; // it could not be put on the stack earlier this turn
+         }
+         if (deckPlan(player).combos.outletMustWait(player, sa)) {
+@@ -1132,6 +1137,7 @@ public class AiController {
+             return AiPlayDecision.AnotherTime; // Breakthrough without the Diamond and a dredger only empties the hand
+         }
+         if (!checkAiSpecificRestrictions(sa)) {
++            WHY.set("aiSpecificRestrictions");
+             return AiPlayDecision.CantPlayAi;
+         }
+         if (ComputerUtil.cannotPayPact(player, sa)) {
+@@ -1176,6 +1182,9 @@ public class AiController {
+             Sentry.removeExtra("SA");
+ 
+             if (!canPlay) {
++                if (WHY.get() == null) {
++                    WHY.set("api:" + SpellApiToAi.Converter.get(sa).getClass().getSimpleName());
++                }
+                 return AiPlayDecision.CantPlayAi;
+             }
+             if (sa.isActivatedAbility() && !sa.isSpell() && !sa.isManaAbility() && sa.costHasManaX()) {
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
+index c70eb965..80417917 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
+@@ -84,6 +84,8 @@ public class ComputerUtilAbility {
+         return all;
+     }
+ 
++    private static final java.util.Set<String> SALIST_SEEN = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
++
+     public static List<SpellAbility> getSpellAbilities(final CardCollectionView all, final Player activator) {
+         final List<SpellAbility> spellAbilities = Lists.newArrayList();
+         for (final Card c : all) {
+@@ -96,6 +98,16 @@ public class ComputerUtilAbility {
+                 }
+             }
+             spellAbilities.addAll(possible);
++            // diagnostics: -Dsisko.saList=<card;card> prints which abilities the AI is offered for those cards (once a turn)
++            final String watch = System.getProperty("sisko.saList");
++            if (watch != null && java.util.Arrays.asList(watch.replace('_', ' ').split(";")).contains(c.getName())
++                    && c.getGame().getPhaseHandler().isPlayerTurn(activator) && c.getGame().getPhaseHandler().getPhase().isMain()
++                    && c.getGame().getStack().isEmpty()
++                    && SALIST_SEEN.add(c.getId() + "@" + c.getGame().getPhaseHandler().getTurn())) {
++                final List<SpellAbility> allSa = Lists.newArrayList(c.getAllSpellAbilities());
++                System.out.println("SALIST " + c.getName().replace(' ', '_') + " zone=" + c.getZone() + " offered=" + possible.size()
++                        + " all=" + allSa.size() + " canPlay=" + allSa.stream().map(x -> { x.setActivatingPlayer(activator); return String.valueOf(x.canPlay()); }).toList() + " " + allSa.stream().map(s -> (s.isSpell() ? "spell" : "ab") + "[" + String.valueOf(s).replace(' ', '_').substring(0, Math.min(40, String.valueOf(s).length())) + "]:" + possible.contains(s)).toList());
++            }
+         }
+         return spellAbilities;
+     }
+diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
+index b509bc65..9ab4006d 100644
+--- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
++++ b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
+@@ -1620,6 +1620,13 @@ public class PlayerControllerAi extends PlayerController {
+ 
+     @Override
+     public TargetChoices chooseNewTargetsFor(SpellAbility ability, Predicate<GameObject> filter, boolean optional) {
++        // local testing patch: the new target a redirect (AILogic$ Redirect, Deflecting Swat) was cast for
++        final GameObject want = forge.ai.ability.ChangeTargetsAi.takeRedirect(player);
++        if (want != null && (filter == null || filter.test(want)) && ability.canTarget(want)) {
++            ability.resetTargets();
++            ability.getTargets().add(want);
++            return ability.getTargets();
++        }
+         // AI currently can't do this. But when it can it will need to be based on Ability API
+         return null;
+     }
+diff --git a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
+index 06ff492c..8cfe8bff 100644
+--- a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
++++ b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
+@@ -56,6 +56,9 @@ public abstract class SpellAbilityAi extends SpellAbilityEffect {
+     public final AiAbilityDecision canPlayWithSubs(final Player aiPlayer, final SpellAbility sa) {
+         AiAbilityDecision decision = canPlay(aiPlayer, sa);
+         if (!decision.willingToPlay() && !"PlayForSub".equals(sa.getParam("AILogic"))) {
++            if (AiController.WHY.get() == null) {
++                AiController.WHY.set(getClass().getSimpleName() + ":" + decision.decision());
++            }
+             return decision;
+         }
+         final AbilitySub subAb = sa.getSubAbility();
+@@ -63,7 +66,11 @@ public abstract class SpellAbilityAi extends SpellAbilityEffect {
+             return decision;
+         }
+ 
+-        return chkDrawbackWithSubs(aiPlayer, subAb);
++        final AiAbilityDecision sub = chkDrawbackWithSubs(aiPlayer, subAb);
++        if (!sub.willingToPlay() && AiController.WHY.get() == null) {
++            AiController.WHY.set(getClass().getSimpleName() + ":sub " + subAb.getApi() + ":" + sub.decision());
++        }
++        return sub;
+     }
+ 
+     /**
+diff --git a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
+index 803cd2f0..de166f9a 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
+@@ -1125,6 +1125,24 @@ public class AttachAi extends SpellAbilityAi {
+     }
+ 
+     private static Card attachAIPumpPreference(final Player ai, final SpellAbility sa, final List<Card> list, final boolean mandatory, final Card attachSource) {
++        if ("CopyBest".equals(attachSource.getSVar("AttachAIPick"))) {
++            // local testing patch (Moonlit Meditation: tokens become copies of the enchanted permanent): the AI's most
++            // valuable creature or artifact, by the same scale for both (creature value, or a permanent's value)
++            Card best = null;
++            int bestValue = 0;
++            for (final Card c : list) {
++                if (!c.getController().equals(ai) || !(c.isCreature() || c.isArtifact()) || c.isToken()) {
++                    continue;
++                }
++                final int v = c.isCreature() ? ComputerUtilCard.evaluateCreature(c)
++                        : ComputerUtilCard.evaluatePermanentList(new forge.game.card.CardCollection(c));
++                if (v > bestValue) {
++                    bestValue = v;
++                    best = c;
++                }
++            }
++            return best;
++        }
+         if ("SplinterTwin".equals(attachSource.getSVar("AttachAIPick"))) {
+             return attachAICopyEnabler(ai, list);
+         }
+@@ -1392,6 +1410,10 @@ public class AttachAi extends SpellAbilityAi {
+                     .or(card -> ComputerUtilCard.isUselessCreature(aiPlayer, card.getAttachedTo())));
+ 
+             return !list.isEmpty() ? ComputerUtilCard.getBestAI(list) : null;
++        } else if ("CopyBest".equals(attachSource.getSVar("AttachAIPick")) && sa.usesTargeting()) {
++            // local testing patch (Moonlit Meditation): straight to the copy pick; the general flow wants a pump or a
++            // curse logic for an aura and bails out ("no preferred cards") for one that only changes tokens
++            return attachAIPumpPreference(aiPlayer, sa, CardUtil.getValidCardsToTarget(sa), mandatory, attachSource);
+         } else if ("Unenchanted".equals(sa.getParam("AILogic"))) {
+             List<Card> list = CardUtil.getValidCardsToTarget(sa);
+             CardCollection preferred = CardLists.filter(list, card -> !card.hasCardAttachments());
+diff --git a/forge-ai/src/main/java/forge/ai/ability/ChangeTargetsAi.java b/forge-ai/src/main/java/forge/ai/ability/ChangeTargetsAi.java
+index 211e23c0..86e30f44 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/ChangeTargetsAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/ChangeTargetsAi.java
+@@ -3,6 +3,9 @@ package forge.ai.ability;
+ import forge.ai.*;
+ import forge.card.mana.ManaCost;
+ import forge.game.Game;
++import forge.game.GameEntity;
++import forge.game.GameObject;
++import forge.game.ability.ApiType;
+ import forge.game.card.Card;
+ import forge.game.mana.ManaCostBeingPaid;
+ import forge.game.player.Player;
+@@ -15,9 +18,91 @@ import java.util.Map;
+ public class ChangeTargetsAi extends SpellAbilityAi {
+     @Override
+     public boolean confirmAction(Player player, SpellAbility sa, PlayerActionConfirmMode mode, String message, Map<String, Object> params) {
++        if ("Redirect".equals(sa.getParam("AILogic")) && REDIRECT.containsKey(player)) {
++            return true;   // the redirect this spell was cast for
++        }
+         return MayDecisions.changeTargets(player, sa);
+     }
+ 
++    /**
++     * local testing patch, AILogic$ Redirect (Deflecting Swat): the new target chosen when the AI decided to cast the
++     * redirect, used once by PlayerControllerAi.chooseNewTargetsFor when the redirect resolves.
++     */
++    private static final Map<Player, GameObject> REDIRECT = new java.util.WeakHashMap<>();
++
++    public static GameObject takeRedirect(final Player ai) {
++        return REDIRECT.remove(ai);
++    }
++
++    private static final java.util.Set<ApiType> HARMFUL = java.util.EnumSet.of(ApiType.Destroy, ApiType.DealDamage,
++            ApiType.ChangeZone, ApiType.Sacrifice, ApiType.GainControl, ApiType.Tap, ApiType.Mill, ApiType.Discard,
++            ApiType.LoseLife, ApiType.Fight, ApiType.PutCounter, ApiType.Debuff);
++
++    /**
++     * An opponent's single-target spell or ability on top of the stack that hurts the AI or one of its permanents:
++     * redirect it to the opponents' best legal target (a permanent by its value, or the opponent player the AI would
++     * rather hurt). Only cast when such a new target exists.
++     */
++    private static final boolean DBG = Boolean.getBoolean("sisko.redirectDbg");
++
++    private static AiAbilityDecision no(final String why) {
++        if (DBG) {
++            System.out.println("REDIRECT no " + why);
++        }
++        return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++    }
++
++    private AiAbilityDecision redirect(final Player ai, final SpellAbility sa) {
++        final Game game = ai.getGame();
++        if (game.getStack().isEmpty()) {
++            return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++        }
++        if (DBG) {
++            System.out.println("REDIRECT top=" + game.getStack().peekAbility());
++        }
++        final SpellAbility top = game.getStack().peekAbility();
++        if (top == null || top.getActivatingPlayer() == null || !top.getActivatingPlayer().isOpponentOf(ai)
++                || !top.usesTargeting() || top.getTargets().size() != 1 || top.getApi() == null) {
++            return no("not an opponent's single-target ability");
++        }
++        final GameObject cur = top.getTargets().getFirstTargetedCard() != null ? top.getTargets().getFirstTargetedCard() : top.getTargets().getFirstTargetedPlayer();
++        final boolean hitsUs = cur == ai || (cur instanceof Card c && c.getController() == ai);
++        final boolean harmful = top.isCurse() || HARMFUL.contains(top.getApi())
++                || (top.getApi() == ApiType.Pump && top.getParamOrDefault("NumDef", "").startsWith("-"));
++        if (!hitsUs || !harmful || (top.getApi() == ApiType.ChangeZone && "Hand".equals(top.getParam("Destination"))
++                && cur instanceof Card cc && cc.isToken())) {
++            return no("hitsUs=" + hitsUs + " harmful=" + harmful + " api=" + top.getApi());
++        }
++        GameObject best = null;
++        int bestValue = 0;
++        try {
++            for (final GameEntity o : top.getTargetRestrictions().getAllCandidates(top, true)) {
++                int v = 0;
++                if (o instanceof Player p && p.isOpponentOf(ai)) {
++                    v = 150 + Math.max(0, 40 - p.getLife()) * 5;   // a player: better the closer they are to dying
++                } else if (o instanceof Card c && c.getController() != null && c.getController().isOpponentOf(ai)) {
++                    v = c.isCreature() ? ComputerUtilCard.evaluateCreature(c) : ComputerUtilCard.evaluatePermanentList(new forge.game.card.CardCollection(c));
++                }
++                if (v > bestValue && top.canTarget(o)) {
++                    bestValue = v;
++                    best = o;
++                }
++            }
++        } catch (final RuntimeException e) {
++            return no("candidates: " + e);
++        }
++        if (best == null || !sa.canTargetSpellAbility(top)) {
++            return no("best=" + best + " canTarget=" + sa.canTargetSpellAbility(top));
++        }
++        if (DBG) {
++            System.out.println("REDIRECT yes -> " + best);
++        }
++        sa.resetTargets();
++        sa.getTargets().add(top);
++        REDIRECT.put(ai, best);
++        return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++    }
++
+ 
+     /*
+      * (non-Javadoc)
+@@ -34,6 +119,13 @@ public class ChangeTargetsAi extends SpellAbilityAi {
+         if ("Self".equals(sa.getParam("DefinedMagnet"))) {
+             return doSpellMagnet(sa, topSa, ai);
+         }
++        if ("Redirect".equals(sa.getParam("AILogic"))) {
++            try {
++                return redirect(ai, sa);
++            } catch (final RuntimeException e) {
++                return no("exception " + e);
++            }
++        }
+ 
+         // The AI can't otherwise play this ability, but should at least not
+         // miss mandatory activations (e.g. triggers).
 diff --git a/forge-ai/src/main/java/forge/ai/ability/ChooseGenericAi.java b/forge-ai/src/main/java/forge/ai/ability/ChooseGenericAi.java
-index b2bdc38f..cbc9b77f 100644
+index b2bdc38f..f694da3d 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/ChooseGenericAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/ChooseGenericAi.java
-@@ -106,8 +106,21 @@ public class ChooseGenericAi extends SpellAbilityAi {
+@@ -31,7 +31,7 @@ public class ChooseGenericAi extends SpellAbilityAi {
+                     return true;
+                 }
+             }
+-        } else if ("Always".equals(aiLogic)) {
++        } else if ("Always".equals(aiLogic) || "LandOrNonland".equals(aiLogic)) {
+             return true;
+         }
+         return false;
+@@ -87,6 +87,21 @@ public class ChooseGenericAi extends SpellAbilityAi {
+         final String logic = sa.getParam("AILogic");
+         if (logic == null) {
+             return spells.get(0);
++        } else if ("LandOrNonland".equals(logic)) {
++            // local testing patch (Abundant Harvest): a land while short on them (under 5 in play and none in hand),
++            // otherwise a spell. The options are the "land" and "nonland" dig, in the script's order.
++            boolean landInHand = false;
++            for (final Card c : player.getCardsIn(ZoneType.Hand)) {
++                landInHand |= c.isLand();
++            }
++            final boolean shortOnLands = player.getLandsInPlay().size() < 5 && !landInHand;
++            for (final SpellAbility sp : spells) {
++                final String d = sp.getDescription();
++                if (d != null && shortOnLands == d.trim().startsWith("Land")) {
++                    return sp;
++                }
++            }
++            return spells.get(shortOnLands ? 0 : spells.size() - 1);
+         } else if ("Random".equals(logic)) {
+             return Aggregates.random(spells);
+         } else if ("Phasing".equals(logic)) { // Teferi's Realm : keep aggressive
+@@ -106,8 +121,21 @@ public class ChooseGenericAi extends SpellAbilityAi {
              }
              return spells.get(0);
          } else if ("Khans".equals(logic) || "Dragons".equals(logic)) { // Fate Reforged sieges
@@ -25,3 +338,108 @@ index b2bdc38f..cbc9b77f 100644
                      return sp;
                  }
              }
+diff --git a/forge-ai/src/main/java/forge/ai/ability/CounterAi.java b/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
+index 0da82c2b..db88dae9 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
+@@ -86,6 +86,22 @@ public class CounterAi extends SpellAbilityAi {
+             } else {
+                 return new AiAbilityDecision(0, AiPlayDecision.TargetingFailed);
+             }
++        } else if ("CounterAllOpp".equals(sa.getParam("AILogic"))) {
++            // local testing patch (Glen Elendra's Answer): counter everything the opponents have on the stack, when
++            // that is worth a card: a spell of mana value 3 or more, or two or more of their spells and abilities
++            int items = 0, bigSpells = 0;
++            for (final forge.game.spellability.SpellAbilityStackInstance si : game.getStack()) {
++                final SpellAbility s0 = si.getSpellAbility();
++                if (s0 == null || s0.getActivatingPlayer() == null || !s0.getActivatingPlayer().isOpponentOf(ai)) {
++                    continue;
++                }
++                items++;
++                if (s0.isSpell() && s0.getHostCard() != null && s0.getHostCard().getCMC() >= 3) {
++                    bigSpells++;
++                }
++            }
++            return bigSpells > 0 || items >= 2 ? new AiAbilityDecision(100, AiPlayDecision.WillPlay)
++                    : new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+         } else {
+             // This spell doesn't target. Must be a "Counter All" or "Counter trigger" type of ability.
+             return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+diff --git a/forge-ai/src/main/java/forge/ai/ability/DestroyAllAi.java b/forge-ai/src/main/java/forge/ai/ability/DestroyAllAi.java
+index 6dc9a8c7..fdcb6591 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/DestroyAllAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/DestroyAllAi.java
+@@ -33,6 +33,11 @@ public class DestroyAllAi extends SpellAbilityAi {
+ 
+     @Override
+     public AiAbilityDecision chkDrawback(Player aiPlayer, SpellAbility sa) {
++        // local testing patch (Maelstrom Pulse): a sub-ability that only destroys the other permanents sharing the
++        // targeted one's name is a clean-up of the main effect, not a board wipe to weigh on its own
++        if (sa.getParamOrDefault("ValidCards", "").contains("sharesNameWith Targeted")) {
++            return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++        }
+         return doMassRemovalLogic(aiPlayer, sa);
+     }
+ 
+diff --git a/forge-gui/res/cardsfolder/a/abundant_harvest.txt b/forge-gui/res/cardsfolder/a/abundant_harvest.txt
+index 7b248856..3109b991 100644
+--- a/forge-gui/res/cardsfolder/a/abundant_harvest.txt
++++ b/forge-gui/res/cardsfolder/a/abundant_harvest.txt
+@@ -1,7 +1,7 @@
+ Name:Abundant Harvest
+ ManaCost:G
+ Types:Sorcery
+-A:SP$ GenericChoice | Choices$ DigLand,DigNonland | SpellDescription$ Choose land or nonland. Reveal cards from the top of your library until you reveal a card of the chosen kind. Put that card into your hand and the rest on the bottom of your library in a random order.
++A:SP$ GenericChoice | Choices$ DigLand,DigNonland | AILogic$ LandOrNonland | SpellDescription$ Choose land or nonland. Reveal cards from the top of your library until you reveal a card of the chosen kind. Put that card into your hand and the rest on the bottom of your library in a random order.
+ SVar:DigLand:DB$ DigUntil | Valid$ Card.Land | ValidDescription$ land | FoundDestination$ Hand | RevealedDestination$ Library | RevealedLibraryPosition$ -1 | RevealRandomOrder$ True | SpellDescription$ Land
+ SVar:DigNonland:DB$ DigUntil | Valid$ Card.nonLand | ValidDescription$ nonland | FoundDestination$ Hand | RevealedDestination$ Library | RevealedLibraryPosition$ -1 | RevealRandomOrder$ True | SpellDescription$ Nonland
+ AI:RemoveDeck:All
+diff --git a/forge-gui/res/cardsfolder/d/deflecting_swat.txt b/forge-gui/res/cardsfolder/d/deflecting_swat.txt
+index 68de13b3..4e326582 100644
+--- a/forge-gui/res/cardsfolder/d/deflecting_swat.txt
++++ b/forge-gui/res/cardsfolder/d/deflecting_swat.txt
+@@ -2,5 +2,5 @@ Name:Deflecting Swat
+ ManaCost:2 R
+ Types:Instant
+ S:Mode$ AlternativeCost | ValidSA$ Spell | ValidCard$ Card.Self | ValidPlayer$ You | Cost$ 0 | EffectZone$ All | IsPresent$ Card.IsCommander+YouCtrl | Description$ If you control a commander, you may cast this spell without paying its mana cost.
+-A:SP$ ChangeTargets | TargetType$ Spell,Activated,Triggered | Optional$ True | ValidTgts$ Card,Emblem | TgtPrompt$ Select target spell or ability | SpellDescription$ You may choose new targets for target spell or ability.
++A:SP$ ChangeTargets | TargetType$ Spell,Activated,Triggered | Optional$ True | ValidTgts$ Card,Emblem | TgtPrompt$ Select target spell or ability | AILogic$ Redirect | SpellDescription$ You may choose new targets for target spell or ability.
+ Oracle:If you control a commander, you may cast this spell without paying its mana cost.\nYou may choose new targets for target spell or ability.
+diff --git a/forge-gui/res/cardsfolder/g/glen_elendras_answer.txt b/forge-gui/res/cardsfolder/g/glen_elendras_answer.txt
+index e37abc97..2e919dcf 100644
+--- a/forge-gui/res/cardsfolder/g/glen_elendras_answer.txt
++++ b/forge-gui/res/cardsfolder/g/glen_elendras_answer.txt
+@@ -2,7 +2,7 @@ Name:Glen Elendra's Answer
+ ManaCost:2 U U
+ Types:Instant
+ R:Event$ Counter | ValidCard$ Card.Self | ValidSA$ Spell | Layer$ CantHappen | Description$ This spell can't be countered.
+-A:SP$ Counter | Defined$ ValidStack Spell.OppCtrl,Activated.OppCtrl,Triggered.OppCtrl | RememberCounteredSA$ True | SubAbility$ DBToken | SpellDescription$ Counter all spells your opponents control and all abilities your opponents control. Create a 1/1 blue and black Faerie creature token with flying for each spell and ability countered this way.
++A:SP$ Counter | Defined$ ValidStack Spell.OppCtrl,Activated.OppCtrl,Triggered.OppCtrl | RememberCounteredSA$ True | AILogic$ CounterAllOpp | SubAbility$ DBToken | SpellDescription$ Counter all spells your opponents control and all abilities your opponents control. Create a 1/1 blue and black Faerie creature token with flying for each spell and ability countered this way.
+ SVar:DBToken:DB$ Token | TokenAmount$ X | TokenScript$ ub_1_1_faerie_flying | SubAbility$ DBCleanup
+ SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+ SVar:X:Count$RememberedSize
+diff --git a/forge-gui/res/cardsfolder/m/maelstrom_pulse.txt b/forge-gui/res/cardsfolder/m/maelstrom_pulse.txt
+index 70250879..fa2c3a63 100644
+--- a/forge-gui/res/cardsfolder/m/maelstrom_pulse.txt
++++ b/forge-gui/res/cardsfolder/m/maelstrom_pulse.txt
+@@ -1,6 +1,6 @@
+ Name:Maelstrom Pulse
+ ManaCost:1 B G
+ Types:Sorcery
+-A:SP$ TargetOnly | ValidTgts$ Permanent.nonLand | TgtPrompt$ Select target nonland permanent | SubAbility$ DestroyAll | SpellDescription$ Destroy target nonland permanent and all other permanents with the same name as that permanent.
+-SVar:DestroyAll:DB$ DestroyAll | ValidCards$ TargetedCard.Self,Permanent.NotDefinedTargeted+sharesNameWith Targeted
++A:SP$ Destroy | ValidTgts$ Permanent.nonLand | AITgts$ Permanent.OppCtrl | TgtPrompt$ Select target nonland permanent | SubAbility$ DestroyAll | SpellDescription$ Destroy target nonland permanent and all other permanents with the same name as that permanent.
++SVar:DestroyAll:DB$ DestroyAll | ValidCards$ Permanent.NotDefinedTargeted+sharesNameWith Targeted
+ Oracle:Destroy target nonland permanent and all other permanents with the same name as that permanent.
+diff --git a/forge-gui/res/cardsfolder/m/moonlit_meditation.txt b/forge-gui/res/cardsfolder/m/moonlit_meditation.txt
+index 6aceb764..5dbc1bca 100644
+--- a/forge-gui/res/cardsfolder/m/moonlit_meditation.txt
++++ b/forge-gui/res/cardsfolder/m/moonlit_meditation.txt
+@@ -2,6 +2,7 @@ Name:Moonlit Meditation
+ ManaCost:2 U
+ Types:Enchantment Aura
+ K:Enchant:Creature.YouCtrl,Artifact.YouCtrl:artifact or creature you control
++SVar:AttachAIPick:CopyBest
+ DeckHints:Type$Creature|Artifact
+ R:Event$ CreateToken | ActiveZones$ Battlefield | CheckSVar$ X | SVarCompare$ EQ0 | ValidPlayer$ You | Optional$ True | Layer$ Copy | ReplaceWith$ DBCopy | Description$ The first time you would create one or more tokens each turn, you may instead create that many tokens that are copies of enchanted permanent.
+ SVar:DBCopy:DB$ ReplaceToken | Type$ ReplaceToken | ValidChoices$ Card.EnchantedBy | TokenScript$ Chosen

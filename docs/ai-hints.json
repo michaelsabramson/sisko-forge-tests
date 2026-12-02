@@ -164,6 +164,26 @@
   "Toxic Deluge": {
    "hint": "Judged by the AI like any card (Forge's 'AI plays poorly' flag no longer drops it).",
    "since": "2026-12-02"
+  },
+  "Glen Elendra's Answer": {
+   "hint": "Cast when opponents have a spell of mana value 3+ or two or more spells/abilities on the stack.",
+   "since": "2026-12-02"
+  },
+  "Deflecting Swat": {
+   "hint": "Redirects an opponent's single-target removal or damage aimed at you or your permanents to their best target.",
+   "since": "2026-12-02"
+  },
+  "Moonlit Meditation": {
+   "hint": "Enchants your most valuable creature or artifact.",
+   "since": "2026-12-02"
+  },
+  "Abundant Harvest": {
+   "hint": "Picks land while short on lands (under 5 in play, none in hand), otherwise nonland.",
+   "since": "2026-12-02"
+  },
+  "Maelstrom Pulse": {
+   "hint": "Cast as ordinary removal aimed at opponents' permanents.",
+   "since": "2026-12-02"
   }
  }
 }
