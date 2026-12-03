@@ -363,14 +363,6 @@
  ],
  "*|Default+mc": [
   [
-   10003,
-   428668077
-  ],
-  [
-   9651,
-   414149280
-  ],
-  [
    14307,
    835868691
   ],
@@ -385,6 +377,14 @@
   [
    16452,
    638590562
+  ],
+  [
+   1893,
+   104681538
+  ],
+  [
+   1890,
+   104299466
   ]
  ],
  "SiskoFinal|Atraxa,Prossh,UrDragon,Edgar,Meren|Hard+mc": [
@@ -509,10 +509,6 @@
  ],
  "SiskoFinal|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3|Default+mc": [
   [
-   5850,
-   303933174
-  ],
-  [
    6032,
    323604065
   ],
@@ -531,6 +527,10 @@
   [
    16452,
    843137155
+  ],
+  [
+   1893,
+   104681538
   ]
  ],
  "Chatterfang|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3|Default+mc": [
@@ -1177,6 +1177,12 @@
   [
    16452,
    638590562
+  ]
+ ],
+ "SiskoFinal__DeepSpace9__for__Counterspell|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3|Default+mc": [
+  [
+   1890,
+   104299466
   ]
  ]
 }
