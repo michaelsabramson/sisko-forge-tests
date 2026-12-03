@@ -1,3 +1,72 @@
+diff --git a/forge-ai/src/main/java/forge/ai/ComboShortcut.java b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
+index 0d52766a..d407a9dc 100644
+--- a/forge-ai/src/main/java/forge/ai/ComboShortcut.java
++++ b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
+@@ -247,6 +247,22 @@ public final class ComboShortcut {
+                 composed++;
+             }
+         }
++        // Testing (draft): engines with no payoff on the list still loop for a big finite amount of what they make
++        // (mana, cards, life), tried after every real win. -Dsisko.bareEngines=true
++        if (BARE) {
++            for (Combo engine : engines) {
++                final List<String> useful = new ArrayList<>();
++                for (String cls : engine.kind.substring(7).split(",")) {
++                    if (("mana".equals(cls) || "draw".equals(cls) || "library".equals(cls) || "life".equals(cls)) && !useful.contains(cls)) {
++                        useful.add(cls);
++                    }
++                }
++                if (!useful.isEmpty()) {
++                    mine.add(new Combo(engine.id + "+bare", "Engine: " + String.join(", ", useful), engine.mana, engine.pieces,
++                            engine.hate, engine.description, engine.reqs, "bare:" + String.join(",", useful)));
++                }
++            }
++        }
+         byPlayer.put(key, mine);
+         System.out.println("COMBOLIST " + p.getName() + " | " + (mine.size() - composed) + " combos, " + composed + " engine + payoff");
+         return mine;
+@@ -800,6 +816,30 @@ public final class ComboShortcut {
+         return null;
+     }
+ 
++    static final boolean BARE = Boolean.getBoolean("sisko.bareEngines");
++    static final int BARE_MANA = Integer.getInteger("sisko.bareMana", 20), BARE_DRAW = Integer.getInteger("sisko.bareDraw", 30),
++            BARE_LIFE = Integer.getInteger("sisko.bareLife", 1000);
++
++    /** A loop with no payoff, played as a big finite number of iterations: mana of each color for this phase, cards, life. */
++    private static void bareResult(final Player me, final Card host, final String[] classes) {
++        for (String cls : classes) {
++            switch (cls) {
++                case "mana" -> {
++                    final List<forge.game.mana.Mana> pool = new ArrayList<>();
++                    for (byte color : forge.card.MagicColor.WUBRGC) {
++                        for (int i = 0; i < BARE_MANA; i++) {
++                            pool.add(new forge.game.mana.Mana(color, host, null, me));
++                        }
++                    }
++                    me.getManaPool().addMana(pool);
++                }
++                case "draw", "library" -> me.drawCards(Math.max(0, Math.min(BARE_DRAW, me.getCardsIn(ZoneType.Library).size() - 3)));
++                case "life" -> me.gainLife(BARE_LIFE, host, null);
++                default -> { }
++            }
++        }
++    }
++
+     private static SpellAbility ability(final Card host, final Player ai, final Combo combo) {
+         final Cost cost = new Cost(costString(combo.mana), true);
+         final SpellAbility sa = new ComboAbility(host, cost, combo) {
+@@ -821,6 +861,10 @@ public final class ComboShortcut {
+                 }
+                 System.out.println("COMBO " + me.getName() + " | " + pieces + " | " + combo.result + " | turn "
+                         + me.getGame().getPhaseHandler().getTurn());
++                if (combo.kind.startsWith("bare:")) {
++                    bareResult(me, getHostCard(), combo.kind.substring(5).split(","));
++                    return;
++                }
+                 Player strongest = null;
+                 for (Player o : me.getOpponents()) {
+                     if (!o.hasLost() && (strongest == null || o.getLife() > strongest.getLife())) {
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 index fcd88b1a..bf7503ec 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
