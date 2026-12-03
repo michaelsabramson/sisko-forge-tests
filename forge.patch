@@ -1491,10 +1491,10 @@ index 00000000..e24bad99
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/SmartCombat.java b/forge-ai/src/main/java/forge/ai/SmartCombat.java
 new file mode 100644
-index 00000000..799d43d3
+index 00000000..68c98309
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/SmartCombat.java
-@@ -0,0 +1,704 @@
+@@ -0,0 +1,724 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -1611,6 +1611,26 @@ index 00000000..799d43d3
 +                    }
 +                }
 +            } catch (Throwable x) { /* an ability we can't read: no bonus */ }
++        }
++        // other creatures' attack triggers that pump or grow this one (battle cry; Edgar Markov's +1/+1 on each Vampire),
++        // counted when that creature can attack this turn too (an approximation: the plan isn't known yet)
++        for (Card o : me.getCreaturesInPlay()) {
++            if (o == c || o.isTapped() || o.isSick()) continue;
++            for (forge.game.trigger.Trigger tr : o.getTriggers()) {
++                try {
++                    if (tr.getMode() != forge.game.trigger.TriggerType.Attacks || !"Card.Self".equals(tr.getParam("ValidCard")) || tr.hasParam("Alone")
++                            || tr.hasParam("IsPresent") || tr.hasParam("CheckSVar")) continue;
++                    for (forge.game.spellability.SpellAbility sa = tr.ensureAbility(); sa != null; sa = sa.getSubAbility()) {
++                        boolean pump = sa.getApi() == forge.game.ability.ApiType.PumpAll;
++                        boolean grow = sa.getApi() == forge.game.ability.ApiType.PutCounterAll && "P1P1".equals(sa.getParam("CounterType"));
++                        if (!pump && !grow || !sa.hasParam("ValidCards")) continue;
++                        String v = sa.getParam("ValidCards").replace("+attacking", "").replace(".attacking", "").replace("attacking+", "");
++                        if (!c.isValid(v.split(","), me, o, sa)) continue;
++                        if (pump) { p += num(sa.getParamOrDefault("NumAtt", "0")); t += num(sa.getParamOrDefault("NumDef", "0")); }
++                        else { int n = num(sa.getParamOrDefault("CounterNum", "1")); p += n; t += n; }
++                    }
++                } catch (Throwable x) { /* unreadable: no bonus */ }
++            }
 +        }
 +        return p == 0 && t == 0 && kw == null ? NONE : new Bonus(p, t, kw == null ? java.util.Collections.emptySet() : kw);
 +    }
@@ -2426,6 +2446,66 @@ index 3bdee0c4..d4fc8bed 100644
              return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
          }
  
+diff --git a/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java b/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java
+index e84d70da..213c5cfe 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java
+@@ -25,6 +25,40 @@ public class PumpAllAi extends PumpAiBase {
+     /* (non-Javadoc)
+      * @see forge.card.abilityfactory.SpellAiLogic#canPlayAI(forge.game.player.Player, java.util.Map, forge.card.spellability.SpellAbility)
+      */
++    private static AiAbilityDecision wipeForLife(final Player ai, final SpellAbility sa, final Card source) {
++        final String valid = sa.getParamOrDefault("ValidCards", "Creature");
++        final CardCollection all = CardLists.getValidCards(ai.getGame().getCardsIn(ZoneType.Battlefield), valid, ai, source, sa);
++        final int life = ai.getLife();
++        final int maxX = Math.min(life - 10, 1 + all.stream().mapToInt(Card::getNetToughness).max().orElse(0));
++        int bestX = 0;
++        int bestNet = 0;
++        for (int x = 1; x <= maxX; x++) {
++            int theirs = 0, ours = 0;
++            for (final Card c : all) {
++                if (c.getNetToughness() > x) {
++                    continue;
++                }
++                final int v = ComputerUtilCard.evaluateCreature(c);
++                if (c.getController() == ai) {
++                    ours += v;
++                } else {
++                    theirs += v;
++                }
++            }
++            final int net = theirs - ours - 8 * x;   // a point of life is worth a little
++            if (net > bestNet) {
++                bestNet = net;
++                bestX = x;
++            }
++        }
++        // worth a card: at least two decent opposing creatures' worth, and well ahead of what the AI loses
++        if (bestX == 0 || bestNet < 300) {
++            return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++        }
++        sa.setXManaCostPaid(bestX);
++        return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++    }
++
+     @Override
+     protected AiAbilityDecision checkApiLogic(final Player ai, final SpellAbility sa) {
+         final Card source = sa.getHostCard();
+@@ -47,6 +81,14 @@ public class PumpAllAi extends PumpAiBase {
+             }
+         }
+         
++        // local testing patch: a mass -X/-X with X paid in life (Toxic Deluge). Without a curse flag the AI read it as a
++        // pump, and X was never chosen (so it evaluated -0/-0 and never cast it). Pick the X that kills the most value
++        // across all opponents for the least of the AI's own, paying at most what keeps it out of danger.
++        if (!sa.usesTargeting() && sa.getParamOrDefault("NumDef", "").startsWith("-X") && "Count$xPaid".equals(sa.getSVar("X"))
++                && abCost != null && abCost.getCostParts().stream().anyMatch(cp -> cp instanceof forge.game.cost.CostPayLife)) {
++            return wipeForLife(ai, sa, source);
++        }
++
+         final Player opp = ai.getStrongestOpponent();
+ 
+         if (sa.usesTargeting()) {
 diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
 index 90e80e71..87e32aa7 100644
 --- a/forge-game/src/main/java/forge/game/Game.java
