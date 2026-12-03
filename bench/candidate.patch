@@ -1,5 +1,5 @@
 diff --git a/forge-ai/src/main/java/forge/ai/ComboShortcut.java b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
-index 0d52766a..f4eac226 100644
+index 0d52766a..f86bdcba 100644
 --- a/forge-ai/src/main/java/forge/ai/ComboShortcut.java
 +++ b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
 @@ -247,6 +247,22 @@ public final class ComboShortcut {
@@ -30,7 +30,7 @@ index 0d52766a..f4eac226 100644
      }
  
 +    static final boolean BARE = Boolean.getBoolean("sisko.bareEngines");
-+    static final int BARE_MANA = Integer.getInteger("sisko.bareMana", 20), BARE_DRAW = Integer.getInteger("sisko.bareDraw", 30),
++    static final int BARE_MANA = Integer.getInteger("sisko.bareMana", 50), BARE_DRAW = Integer.getInteger("sisko.bareDraw", 30),
 +            BARE_LIFE = Integer.getInteger("sisko.bareLife", 1000);
 +
 +    /** A loop with no payoff, played as a big finite number of iterations: mana of each color for this phase, cards, life. */
@@ -50,7 +50,7 @@ index 0d52766a..f4eac226 100644
 +                    // with mana to cast them, a big draw; without, only up to a full hand (the rest would be discarded at
 +                    // cleanup). Thassa's Oracle style wins are composed separately as engine + payoff.
 +                    final boolean mana = java.util.Arrays.asList(classes).contains("mana");
-+                    final int want = mana ? BARE_DRAW : Math.min(BARE_DRAW, Math.max(0, me.getMaxHandSize() - me.getCardsIn(ZoneType.Hand).size()));
++                    final int want = mana ? Integer.MAX_VALUE : Math.min(BARE_DRAW, Math.max(0, me.getMaxHandSize() - me.getCardsIn(ZoneType.Hand).size()));
 +                    me.drawCards(Math.max(0, Math.min(want, me.getCardsIn(ZoneType.Library).size() - 3)));
 +                }
 +                case "life" -> me.gainLife(BARE_LIFE, host, null);
