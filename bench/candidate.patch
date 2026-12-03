@@ -1,91 +1,167 @@
-diff --git a/forge-ai/src/main/java/forge/ai/SmartCombat.java b/forge-ai/src/main/java/forge/ai/SmartCombat.java
-index 799d43d3..68c98309 100644
---- a/forge-ai/src/main/java/forge/ai/SmartCombat.java
-+++ b/forge-ai/src/main/java/forge/ai/SmartCombat.java
-@@ -115,6 +115,26 @@ public final class SmartCombat {
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
+index fcd88b1a..bf7503ec 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
+@@ -397,6 +397,12 @@ public class ComputerUtil {
                  }
-             } catch (Throwable x) { /* an ability we can't read: no bonus */ }
-         }
-+        // other creatures' attack triggers that pump or grow this one (battle cry; Edgar Markov's +1/+1 on each Vampire),
-+        // counted when that creature can attack this turn too (an approximation: the plan isn't known yet)
-+        for (Card o : me.getCreaturesInPlay()) {
-+            if (o == c || o.isTapped() || o.isSick()) continue;
-+            for (forge.game.trigger.Trigger tr : o.getTriggers()) {
-+                try {
-+                    if (tr.getMode() != forge.game.trigger.TriggerType.Attacks || !"Card.Self".equals(tr.getParam("ValidCard")) || tr.hasParam("Alone")
-+                            || tr.hasParam("IsPresent") || tr.hasParam("CheckSVar")) continue;
-+                    for (forge.game.spellability.SpellAbility sa = tr.ensureAbility(); sa != null; sa = sa.getSubAbility()) {
-+                        boolean pump = sa.getApi() == forge.game.ability.ApiType.PumpAll;
-+                        boolean grow = sa.getApi() == forge.game.ability.ApiType.PutCounterAll && "P1P1".equals(sa.getParam("CounterType"));
-+                        if (!pump && !grow || !sa.hasParam("ValidCards")) continue;
-+                        String v = sa.getParam("ValidCards").replace("+attacking", "").replace(".attacking", "").replace("attacking+", "");
-+                        if (!c.isValid(v.split(","), me, o, sa)) continue;
-+                        if (pump) { p += num(sa.getParamOrDefault("NumAtt", "0")); t += num(sa.getParamOrDefault("NumDef", "0")); }
-+                        else { int n = num(sa.getParamOrDefault("CounterNum", "1")); p += n; t += n; }
-+                    }
-+                } catch (Throwable x) { /* unreadable: no bonus */ }
-+            }
-+        }
-         return p == 0 && t == 0 && kw == null ? NONE : new Bonus(p, t, kw == null ? java.util.Collections.emptySet() : kw);
-     }
+             }
  
-diff --git a/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java b/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java
-index e84d70da..213c5cfe 100644
---- a/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java
-+++ b/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java
-@@ -25,6 +25,40 @@ public class PumpAllAi extends PumpAiBase {
-     /* (non-Javadoc)
-      * @see forge.card.abilityfactory.SpellAiLogic#canPlayAI(forge.game.player.Player, java.util.Map, forge.card.spellability.SpellAbility)
-      */
-+    private static AiAbilityDecision wipeForLife(final Player ai, final SpellAbility sa, final Card source) {
-+        final String valid = sa.getParamOrDefault("ValidCards", "Creature");
-+        final CardCollection all = CardLists.getValidCards(ai.getGame().getCardsIn(ZoneType.Battlefield), valid, ai, source, sa);
-+        final int life = ai.getLife();
-+        final int maxX = Math.min(life - 10, 1 + all.stream().mapToInt(Card::getNetToughness).max().orElse(0));
-+        int bestX = 0;
-+        int bestNet = 0;
-+        for (int x = 1; x <= maxX; x++) {
-+            int theirs = 0, ours = 0;
-+            for (final Card c : all) {
-+                if (c.getNetToughness() > x) {
-+                    continue;
-+                }
-+                final int v = ComputerUtilCard.evaluateCreature(c);
-+                if (c.getController() == ai) {
-+                    ours += v;
-+                } else {
-+                    theirs += v;
-+                }
++            // Testing (draft): creatures worth more dead (aristocrats, Meren) - see ValueSac
++            final Card valueFodder = ValueSac.fodder(ai, typeList, sa);
++            if (valueFodder != null) {
++                return valueFodder;
 +            }
-+            final int net = theirs - ours - 8 * x;   // a point of life is worth a little
-+            if (net > bestNet) {
-+                bestNet = net;
-+                bestX = x;
++
+             if (AiProfileUtil.getBoolProperty(ai, AiProps.SACRIFICE_DEFAULT_PREF_ENABLE)) {
+                 // TODO combine these into a Valid check
+                 int minCMC = AiProfileUtil.getIntProperty(ai, AiProps.SACRIFICE_DEFAULT_PREF_MIN_CMC);
+@@ -635,6 +641,9 @@ public class ComputerUtil {
+             Card prefCard = count == 0 ? SacInResponse.forcedFodder(ai, typeList) : null; // the doomed creature (SacInResponse)
+             if (prefCard == null) {
+                 prefCard = getCardPreference(ai, source, "SacCost", typeList, ability);
++                if (prefCard != null && !prefCard.isToken() && !prefCard.hasSVar("SacMe") && prefCard == ValueSac.fodder(ai, typeList, ability)) {
++                    ValueSac.used(ai);
++                }
+             }
+             if (prefCard == null && ability.isManaAbility()) {
+                 // paying for mana: give up what the AI would miss least (a token, a creature that comes back)
+diff --git a/forge-ai/src/main/java/forge/ai/ValueSac.java b/forge-ai/src/main/java/forge/ai/ValueSac.java
+new file mode 100644
+index 00000000..7e4dd3b1
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/ValueSac.java
+@@ -0,0 +1,134 @@
++package forge.ai;
++
++import java.util.List;
++import java.util.Map;
++import java.util.WeakHashMap;
++
++import forge.game.card.Card;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.trigger.Trigger;
++import forge.game.trigger.TriggerType;
++import forge.game.zone.ZoneType;
++
++/**
++ * local testing patch (draft, not shipped): sacrifice creatures for value. Forge's AI only feeds a sacrifice cost
++ * with tokens, SacMe cards or doomed creatures, so outlets like Viscera Seer, Phyrexian Altar, Yawgmoth and Warren
++ * Soultrader sit unused, and aristocrats decks (Meren of Clan Nel Toth gains experience when another creature dies)
++ * never run. This lets a creature be fodder when giving it up is cheap:
++ *   - it has its own dies trigger, persist or undying, or an ETB that a recursion engine can repeat, and is low value; or
++ *   - we control a death payoff (a "whenever another creature you control dies" trigger) and it is low value.
++ * At most one such sacrifice per player per turn (outlets like a scry would otherwise eat the whole board), and never
++ * the commander or the payoff itself. -Dsisko.valueSac=true turns it on.
++ */
++public final class ValueSac {
++    private ValueSac() { }
++
++    static final boolean ENABLED = "true".equals(System.getProperty("sisko.valueSac"));
++    static final boolean LOG = "true".equals(System.getProperty("sisko.valueSacLog"));
++    private static final int LOW = 160, OWN_VALUE = 200;
++
++    /** turn number of the last value sacrifice, per player */
++    private static final Map<Player, Integer> USED = new WeakHashMap<>();
++
++    /** The creature to give up for this sacrifice cost, or null. */
++    public static Card fodder(final Player ai, final List<Card> options, final SpellAbility sa) {
++        if (!ENABLED || options.isEmpty()) {
++            return null;
++        }
++        final int turn = ai.getGame().getPhaseHandler().getTurn();
++        if (Integer.valueOf(turn).equals(USED.get(ai))) {
++            return null;
++        }
++        final boolean payoff = hasDeathPayoff(ai);
++        final boolean recursion = hasRecursion(ai);
++        Card best = null;
++        int bestScore = Integer.MAX_VALUE;
++        for (final Card c : options) {
++            if (!c.isCreature() || c.isCommander() || c.getController() != ai || (sa != null && c == sa.getHostCard())) {
++                continue;
++            }
++            if (payoff && isDeathPayoff(c)) {
++                continue;
++            }
++            final int v = ComputerUtilCard.evaluateCreature(c);
++            final boolean own = ComputerUtilCard.hasActiveUndyingOrPersist(c) || hasDiesTrigger(c) || (recursion && hasEtbTrigger(c));
++            final boolean ok = c.isToken() ? v <= OWN_VALUE : own ? v <= OWN_VALUE : payoff && v <= LOW;
++            if (!ok) {
++                continue;
++            }
++            final int score = v - (own ? 60 : 0);   // prefer creatures that give something back
++            if (score < bestScore) {
++                bestScore = score;
++                best = c;
 +            }
 +        }
-+        // worth a card: at least two decent opposing creatures' worth, and well ahead of what the AI loses
-+        if (bestX == 0 || bestNet < 300) {
-+            return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++        if (LOG && best != null) {
++            System.out.println("VALUESAC " + best.getName() + " for " + (sa == null ? "?" : sa.getHostCard().getName()) + " payoff=" + payoff + " recursion=" + recursion);
 +        }
-+        sa.setXManaCostPaid(bestX);
-+        return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++        return best;
 +    }
 +
-     @Override
-     protected AiAbilityDecision checkApiLogic(final Player ai, final SpellAbility sa) {
-         final Card source = sa.getHostCard();
-@@ -47,6 +81,14 @@ public class PumpAllAi extends PumpAiBase {
-             }
-         }
-         
-+        // local testing patch: a mass -X/-X with X paid in life (Toxic Deluge). Without a curse flag the AI read it as a
-+        // pump, and X was never chosen (so it evaluated -0/-0 and never cast it). Pick the X that kills the most value
-+        // across all opponents for the least of the AI's own, paying at most what keeps it out of danger.
-+        if (!sa.usesTargeting() && sa.getParamOrDefault("NumDef", "").startsWith("-X") && "Count$xPaid".equals(sa.getSVar("X"))
-+                && abCost != null && abCost.getCostParts().stream().anyMatch(cp -> cp instanceof forge.game.cost.CostPayLife)) {
-+            return wipeForLife(ai, sa, source);
-+        }
++    /** The cost was paid with a value sacrifice: none more this turn. */
++    public static void used(final Player ai) {
++        USED.put(ai, ai.getGame().getPhaseHandler().getTurn());
++    }
 +
-         final Player opp = ai.getStrongestOpponent();
- 
-         if (sa.usesTargeting()) {
++    static boolean hasDeathPayoff(final Player ai) {
++        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
++            if (isDeathPayoff(c)) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    /** "Whenever another creature (you control) dies" (Meren, Blood Artist, Zulaport Cutthroat, Pitiless Plunderer...). */
++    static boolean isDeathPayoff(final Card c) {
++        for (final Trigger t : c.getTriggers()) {
++            if (t.getMode() == TriggerType.ChangesZone && "Battlefield".equals(t.getParam("Origin")) && "Graveyard".equals(t.getParam("Destination"))) {
++                final String v = t.getParamOrDefault("ValidCard", "");
++                if (v.startsWith("Creature") && !v.contains("OppCtrl")) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++
++    static boolean hasDiesTrigger(final Card c) {
++        for (final Trigger t : c.getTriggers()) {
++            if (t.getMode() == TriggerType.ChangesZone && "Battlefield".equals(t.getParam("Origin")) && "Graveyard".equals(t.getParam("Destination"))
++                    && "Card.Self".equals(t.getParam("ValidCard"))) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    static boolean hasEtbTrigger(final Card c) {
++        for (final Trigger t : c.getTriggers()) {
++            if (t.getMode() == TriggerType.ChangesZone && "Battlefield".equals(t.getParam("Destination")) && "Card.Self".equals(t.getParam("ValidCard"))) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    /** A repeatable way to bring creatures back: a permanent we control that returns creature cards from our graveyard (Meren). */
++    static boolean hasRecursion(final Player ai) {
++        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
++            for (final Trigger t : c.getTriggers()) {
++                try {
++                    final SpellAbility a = t.ensureAbility();
++                    if (a != null && a.getApi() == forge.game.ability.ApiType.ChangeZone && "Graveyard".equals(a.getParam("Origin"))
++                            && ("Battlefield".equals(a.getParam("Destination")) || "Hand".equals(a.getParam("Destination")))
++                            && a.getParamOrDefault("ValidTgts", a.getParamOrDefault("ChangeType", "")).contains("Creature")) {
++                        return true;
++                    }
++                } catch (Throwable x) { /* unreadable */ }
++            }
++        }
++        return false;
++    }
++}
