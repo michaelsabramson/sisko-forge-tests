@@ -1370,6 +1370,31 @@
   ],
   "wins": 1306.8333333333333
  },
+ "0808562c58a949bf1586": {
+  "card": "",
+  "deck": "RafiqoftheMany_B3",
+  "games": 4064,
+  "pace": {
+   "games": 4064,
+   "stalls": 17,
+   "won": [
+    47,
+    188,
+    436,
+    611,
+    742,
+    812,
+    845,
+    860,
+    870,
+    876
+   ]
+  },
+  "runs": [
+   "par_games_toxic_deluge_battle_cry_the_bracket_3_pool_against_itself_played_to_th:47004095051"
+  ],
+  "wins": 885.0
+ },
  "081109334be650452437": {
   "card": "",
   "deck": "NorinB3__pkg_d9c7f6e7",
@@ -6664,6 +6689,31 @@
   ],
   "wins": 1075.9166666666672
  },
+ "3712595e1b9daa759d7a": {
+  "card": "",
+  "deck": "Edgar",
+  "games": 3475,
+  "pace": {
+   "games": 3475,
+   "stalls": 17,
+   "won": [
+    77,
+    289,
+    619,
+    909,
+    1091,
+    1209,
+    1262,
+    1285,
+    1300,
+    1306
+   ]
+  },
+  "runs": [
+   "par_games_toxic_deluge_battle_cry_the_bracket_3_pool_against_itself_played_to_th:47004095051"
+  ],
+  "wins": 1313.8333333333333
+ },
  "371d3b48ef245723af07": {
   "card": "",
   "deck": "NorinB3",
@@ -7931,6 +7981,31 @@
    "pilot_test_siskofinal_lookahead_search_off_vs_on:45339577859:side"
   ],
   "wins": 6887
+ },
+ "3c51bd16d7a1b3925eda": {
+  "card": "",
+  "deck": "Tatyova_B3",
+  "games": 2186,
+  "pace": {
+   "games": 2186,
+   "stalls": 37,
+   "won": [
+    13,
+    75,
+    226,
+    359,
+    438,
+    485,
+    500,
+    514,
+    520,
+    523
+   ]
+  },
+  "runs": [
+   "par_games_toxic_deluge_battle_cry_the_bracket_3_pool_against_itself_played_to_th:47004095051"
+  ],
+  "wins": 537.5833333333333
  },
  "3c85fcb629d1978f55e4": {
   "card": "",
@@ -11752,6 +11827,31 @@
    "ranking_of_kw_najeela_1123_4:46410428914"
   ],
   "wins": 3961.083333333335
+ },
+ "51397df717e953ed83d9": {
+  "card": "",
+  "deck": "Krenko_B3",
+  "games": 3315,
+  "pace": {
+   "games": 3315,
+   "stalls": 23,
+   "won": [
+    131,
+    296,
+    478,
+    616,
+    704,
+    751,
+    769,
+    780,
+    782,
+    784
+   ]
+  },
+  "runs": [
+   "par_games_toxic_deluge_battle_cry_the_bracket_3_pool_against_itself_played_to_th:47004095051"
+  ],
+  "wins": 790.0833333333335
  },
  "519ca4a5d39be9ecf60a": {
   "card": "Seven of Nine, Unassimilated",
@@ -21191,6 +21291,31 @@
   ],
   "wins": 1385.1666666666663
  },
+ "966047498fedc3379534": {
+  "card": "",
+  "deck": "Meren",
+  "games": 3437,
+  "pace": {
+   "games": 3437,
+   "stalls": 19,
+   "won": [
+    3,
+    21,
+    83,
+    191,
+    314,
+    408,
+    490,
+    545,
+    565,
+    580
+   ]
+  },
+  "runs": [
+   "par_games_toxic_deluge_battle_cry_the_bracket_3_pool_against_itself_played_to_th:47004095051"
+  ],
+  "wins": 608.9166666666666
+ },
  "96708206d04cc622ec16": {
   "card": "",
   "deck": "Krenko_B3",
@@ -24802,6 +24927,31 @@
   ],
   "wins": 1764.8333333333326
  },
+ "a68a9791601c89935efa": {
+  "card": "",
+  "deck": "TuvasatheSunlit_B3",
+  "games": 3033,
+  "pace": {
+   "games": 3033,
+   "stalls": 16,
+   "won": [
+    17,
+    124,
+    328,
+    598,
+    793,
+    889,
+    946,
+    971,
+    987,
+    994
+   ]
+  },
+  "runs": [
+   "par_games_toxic_deluge_battle_cry_the_bracket_3_pool_against_itself_played_to_th:47004095051"
+  ],
+  "wins": 1001.8333333333334
+ },
  "a72d3c0e877c52951b62": {
   "card": "Damping Sphere",
   "deck": "NorinB3__DampingSphere__for__Pandemonium",
@@ -26120,6 +26270,31 @@
    "ranking_of_kess_11:46871634701"
   ],
   "wins": 863.5000000000002
+ },
+ "b033068ea64a34475ad5": {
+  "card": "",
+  "deck": "Talrand_B3",
+  "games": 2856,
+  "pace": {
+   "games": 2856,
+   "stalls": 21,
+   "won": [
+    0,
+    10,
+    38,
+    111,
+    208,
+    283,
+    333,
+    356,
+    369,
+    376
+   ]
+  },
+  "runs": [
+   "par_games_toxic_deluge_battle_cry_the_bracket_3_pool_against_itself_played_to_th:47004095051"
+  ],
+  "wins": 389.74999999999994
  },
  "b056bf769fa9125be7c8": {
   "card": "@audit",
@@ -29994,6 +30169,31 @@
    "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end_2:46286701472"
   ],
   "wins": 431.9166666666667
+ },
+ "cc881e2211d47d8bf4d2": {
+  "card": "",
+  "deck": "UrDragon",
+  "games": 3650,
+  "pace": {
+   "games": 3650,
+   "stalls": 15,
+   "won": [
+    70,
+    293,
+    643,
+    897,
+    1030,
+    1098,
+    1127,
+    1144,
+    1147,
+    1149
+   ]
+  },
+  "runs": [
+   "par_games_toxic_deluge_battle_cry_the_bracket_3_pool_against_itself_played_to_th:47004095051"
+  ],
+  "wins": 1152.3333333333333
  },
  "cd189edee36a8423f388": {
   "card": "",
@@ -35638,6 +35838,56 @@
    "ranking_of_siskofinal_4:46030645840"
   ],
   "wins": 2717.666666666667
+ },
+ "ec3caf542e81af285637": {
+  "card": "",
+  "deck": "Kykar_B3",
+  "games": 3255,
+  "pace": {
+   "games": 3255,
+   "stalls": 12,
+   "won": [
+    4,
+    40,
+    135,
+    254,
+    369,
+    421,
+    453,
+    465,
+    470,
+    473
+   ]
+  },
+  "runs": [
+   "par_games_toxic_deluge_battle_cry_the_bracket_3_pool_against_itself_played_to_th:47004095051"
+  ],
+  "wins": 477.83333333333326
+ },
+ "ece1c838acb1ca805b9a": {
+  "card": "",
+  "deck": "Prossh",
+  "games": 3284,
+  "pace": {
+   "games": 3284,
+   "stalls": 18,
+   "won": [
+    134,
+    344,
+    614,
+    842,
+    973,
+    1043,
+    1080,
+    1094,
+    1101,
+    1102
+   ]
+  },
+  "runs": [
+   "par_games_toxic_deluge_battle_cry_the_bracket_3_pool_against_itself_played_to_th:47004095051"
+  ],
+  "wins": 1107.5833333333335
  },
  "ed4afda0ac9cb593cf69": {
   "card": "@audit",
