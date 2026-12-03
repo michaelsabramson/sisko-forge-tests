@@ -1,13 +1,13 @@
 {
-  "name": "ranking_of_kw_najeela_1123_6",
-  "title": "Ranking of KW-Najeela-1123",
+  "name": "ranking_of_willy",
+  "title": "Ranking of Willy",
   "arms": [
     {
-      "deck": "KW-Najeela-1123",
+      "deck": "Willy",
       "card": "@audit",
-      "label": "Audit of KW-Najeela-1123",
+      "label": "Audit of Willy",
       "mc": "on",
-      "key": "df1dad7e1c1161722196",
+      "key": "52138dda6cfdc16ec6b3",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 16423,
@@ -16,11 +16,11 @@
   ],
   "compare": [],
   "band": 0,
-  "minutes": 49,
+  "minutes": 53,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261203-004007-audit-kw-najeela-1123.json",
-  "started": "2026-12-03T05:56:49Z",
+  "queued_from": "20261203T061146-audit-willy.json",
+  "started": "2026-12-03T06:42:03Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -425,14 +425,14 @@
     0
   ],
   "gpm": [
-    1.28
+    1.181
   ],
   "quota": [
     43
   ],
   "earlystop": true,
   "target_ci": 2.0,
-  "checkpoint": 7,
+  "checkpoint": 8,
   "first": [
     12
   ],
@@ -444,5 +444,5 @@
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 187601200
+  "seedbase": 187610400
 }
