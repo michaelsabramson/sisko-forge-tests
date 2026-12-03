@@ -1,5 +1,5 @@
 diff --git a/forge-ai/src/main/java/forge/ai/ComboShortcut.java b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
-index 0d52766a..d407a9dc 100644
+index 0d52766a..f4eac226 100644
 --- a/forge-ai/src/main/java/forge/ai/ComboShortcut.java
 +++ b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
 @@ -247,6 +247,22 @@ public final class ComboShortcut {
@@ -25,7 +25,7 @@ index 0d52766a..d407a9dc 100644
          byPlayer.put(key, mine);
          System.out.println("COMBOLIST " + p.getName() + " | " + (mine.size() - composed) + " combos, " + composed + " engine + payoff");
          return mine;
-@@ -800,6 +816,30 @@ public final class ComboShortcut {
+@@ -800,6 +816,36 @@ public final class ComboShortcut {
          return null;
      }
  
@@ -46,7 +46,13 @@ index 0d52766a..d407a9dc 100644
 +                    }
 +                    me.getManaPool().addMana(pool);
 +                }
-+                case "draw", "library" -> me.drawCards(Math.max(0, Math.min(BARE_DRAW, me.getCardsIn(ZoneType.Library).size() - 3)));
++                case "draw", "library" -> {
++                    // with mana to cast them, a big draw; without, only up to a full hand (the rest would be discarded at
++                    // cleanup). Thassa's Oracle style wins are composed separately as engine + payoff.
++                    final boolean mana = java.util.Arrays.asList(classes).contains("mana");
++                    final int want = mana ? BARE_DRAW : Math.min(BARE_DRAW, Math.max(0, me.getMaxHandSize() - me.getCardsIn(ZoneType.Hand).size()));
++                    me.drawCards(Math.max(0, Math.min(want, me.getCardsIn(ZoneType.Library).size() - 3)));
++                }
 +                case "life" -> me.gainLife(BARE_LIFE, host, null);
 +                default -> { }
 +            }
@@ -56,7 +62,7 @@ index 0d52766a..d407a9dc 100644
      private static SpellAbility ability(final Card host, final Player ai, final Combo combo) {
          final Cost cost = new Cost(costString(combo.mana), true);
          final SpellAbility sa = new ComboAbility(host, cost, combo) {
-@@ -821,6 +861,10 @@ public final class ComboShortcut {
+@@ -821,6 +867,10 @@ public final class ComboShortcut {
                  }
                  System.out.println("COMBO " + me.getName() + " | " + pieces + " | " + combo.result + " | turn "
                          + me.getGame().getPhaseHandler().getTurn());
