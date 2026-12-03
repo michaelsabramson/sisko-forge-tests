@@ -1,0 +1,28 @@
+{
+  "mode": "swap",
+  "base": "SiskoFinal",
+  "slots": [
+    {
+      "out": "Counterspell",
+      "ins": [
+        "Deep Space 9"
+      ]
+    }
+  ],
+  "name": "Deep Space 9 for Counterspell",
+  "precision": 2.5,
+  "shards": 38,
+  "opponents": [
+    "Edgar",
+    "UrDragon",
+    "Prossh",
+    "Meren",
+    "Talrand_B3",
+    "Krenko_B3",
+    "RafiqoftheMany_B3",
+    "TuvasatheSunlit_B3",
+    "Tatyova_B3",
+    "Kykar_B3"
+  ],
+  "submitted": "2026-12-03T15:21:44.126Z"
+}
