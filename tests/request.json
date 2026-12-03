@@ -1,5 +1,5 @@
 {
-  "name": "deep_space_9_for_counterspell",
+  "name": "deep_space_9_for_counterspell_2",
   "title": "Deep Space 9 for Counterspell",
   "arms": [
     {
@@ -7,9 +7,9 @@
       "card": "Counterspell",
       "mc": "on",
       "key": "b7b746192c23519963df",
-      "prior_games": 0,
-      "prior_wins": 0,
-      "target_new": 1892,
+      "prior_games": 1893,
+      "prior_wins": 531.9166666666666,
+      "target_new": 29787,
       "cached": false
     },
     {
@@ -25,9 +25,9 @@
       },
       "mc": "on",
       "key": "399eba658a26c1851835",
-      "prior_games": 0,
-      "prior_wins": 0,
-      "target_new": 1892,
+      "prior_games": 1890,
+      "prior_wins": 553.8333333333334,
+      "target_new": 30593,
       "cached": false
     }
   ],
@@ -38,11 +38,11 @@
     ]
   ],
   "band": 0,
-  "minutes": 15,
+  "minutes": 170,
   "shards": 96,
   "mode": "swap",
-  "queued_from": "20261203T152144-deep-space-9-for-counterspell.json",
-  "started": "2026-12-03T15:21:56Z",
+  "queued_from": "20261203T154507-deep-space-9-for-counterspell.json",
+  "started": "2026-12-03T15:45:17Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -59,7 +59,7 @@
   "round_cap": 0,
   "main_shards": 38,
   "helper": "magic-the-science/sisko-forge-helper",
-  "precision": 2.5,
+  "precision": 0.7,
   "procs": [
     0,
     1,
@@ -439,36 +439,36 @@
     1,
     0,
     1,
-    0,
     1,
-    0,
     1,
-    0,
+    1,
+    1,
+    1,
     1
   ],
   "gpm": [
-    1.152,
-    1.248
+    1.149,
+    1.087
   ],
   "quota": [
-    10,
-    10
+    158,
+    157
   ],
   "earlystop": true,
-  "checkpoint": 5,
+  "checkpoint": 10,
   "first": [
-    2,
-    2
+    47,
+    47
   ],
   "batch": [
-    6,
-    6
+    46,
+    44
   ],
   "batches": [
-    252,
-    252
+    455,
+    487
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 187714200
+  "seedbase": 187719000
 }
