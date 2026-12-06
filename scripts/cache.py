@@ -40,10 +40,6 @@ def engine_sig():
             parts.append(open(extra, "rb").read())
         except FileNotFoundError:
             pass
-    # tutor targets come from each deck's card values (TutorValues): a snapshot, refreshed on purpose, part of the engine
-    import glob as _g
-    for vf in sorted(_g.glob("decks/values/*.json")):
-        parts.append(vf.encode() + b"=" + open(vf, "rb").read())
     return _h(b"\0".join(parts) + RUNNER_VERSION.encode() + SETTINGS.encode())[:16]
 
 
@@ -83,12 +79,31 @@ def card_patch_sig(decks):
     return ""
 
 
+# Tutor targets come from each deck's card values (decks/values/<deck>.json, TutorValues): like the card-scoped patch,
+# a deck's values only enter the cache key of games it plays in, so adding values for a new deck leaves every other
+# deck's cached games valid.
+VALUES_DIR = "decks/values"
+
+
+def values_sig(decks):
+    """'' when no deck at the table has card values; else a hash of the values files of the decks that do"""
+    parts = []
+    for d in sorted(set(decks)):
+        p = os.path.join(VALUES_DIR, f"{d}.json")
+        if os.path.exists(p):
+            parts.append(d.encode() + b"=" + open(p, "rb").read())
+    return _h(b"\0".join(parts))[:12] if parts else ""
+
+
 def full_key(arm, opponents, band, engine=None, profile=None, opp_profile=None, mc=None, opp_mc=None, game_timeout=None):
     """arm_key plus Forge's lookahead switches and the game time limit (kept out of arm_key so older keys stay valid)."""
     k = arm_key(arm, opponents, band, engine, profile, opp_profile)
     cp = card_patch_sig([arm["deck"], *opponents])
     if cp:
         k = _h((k + "|cards=" + cp).encode())[:20]
+    vs = values_sig([arm["deck"], *opponents])
+    if vs:
+        k = _h((k + "|values=" + vs).encode())[:20]
     if (mc and mc != "off") or (opp_mc and opp_mc != "off"):
         k = _h((k + "|mc=" + (mc or "off") + "|opp_mc=" + (opp_mc or "off")).encode())[:20]
     if game_timeout and str(game_timeout) != "120":   # "360", or "900r15" with a round cap
