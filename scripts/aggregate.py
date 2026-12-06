@@ -17,10 +17,15 @@ early_g = {}                   # tail Rank: card -> [games dealt it early, wins,
 forced_g = {}                  # adaptive Rank: card -> [games where the plan forced it into the opening hand, wins]
 partally = {"games": 0, "seats": 0, "won": [0] * 10}   # opponents' wins by round (for the pool's par line)
 cutoffs = {"opp": {}, "alive": {}, "me_alive": 0, "n": 0, "life": [], "why": {}, "opp_why": {}, "ms": []}   # round-cap draws: who/what was left
+gamerecs = []                  # audit: [seed, game number, won, cards seen] per game (cache/games/, for slot-test replays)
 paced = []                     # audit: (won, round, stall) per game, for the speed curve (scripts/pace.py)
 import pace
 for f in glob.glob('out/**/arm*_*.log', recursive=True):
     i = int(re.match(r'arm(\d+)_', os.path.basename(f)).group(1)); me = arms[i]['deck']; top = None; fc = None; ec = None; anyset = None
+    # Rank games are kept one by one (seed, game number, result, cards seen) so slot tests can replay them: a batch's seed
+    # is the request's seedbase + its shard number (+100000 per relaunch), as scripts/shard.sh sets it
+    _sm = re.match(r'arm\d+_(\d+)(?:r(\d+))?\.log$', os.path.basename(f))
+    gseed = (int(req.get('seedbase', 7000)) + int(_sm.group(1)) + 100000 * int(_sm.group(2) or 0)) if _sm else None
     pod = []
     for l in open(f, errors='ignore'):
         if l.startswith('POD '): pod = [x.strip() for x in l[4:].strip().strip('[]').split(',')]
@@ -98,6 +103,9 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
                 for c in top: e = sd[0].setdefault(c, [0, 0]); e[0] += 1; e[1] += won
             if top is not None:
                 for c in (anyset if anyset is not None and arms[i]['card'] == '@audit' else top): e = seen.setdefault(c, [0, 0]); e[0] += 1; e[1] += won
+            if arms[i]['card'] == '@audit' and i == 0 and anyset is not None and gseed is not None:
+                gm = re.match(r'G(\d+) ', l)
+                if gm: gamerecs.append([gseed, int(gm.group(1)) - 1, round(won, 4), sorted(anyset)])   # the log counts games from 1
                 if arms[i]['card'] == '@audit': tops.append((topl, won))
             top = None; fc = None; ec = None; anyset = None
 # totals include games reused from the cache (recorded in the request when the run was dispatched)
@@ -374,6 +382,18 @@ else:
 
 # add this run's new games to the cache (final aggregation only, never for early reads)
 if not PEEK:
+    if gamerecs and arms and arms[0].get('key'):
+        import gzip
+        os.makedirs('cache/games', exist_ok=True); gp = f"cache/games/{arms[0]['key']}.json.gz"
+        try: gold = json.load(gzip.open(gp, 'rt'))
+        except Exception: gold = {"deck": arms[0]['deck'], "cards": [], "games": []}
+        names = gold["cards"]; ix = {n: k for k, n in enumerate(names)}
+        def _ix(n):
+            if n not in ix: ix[n] = len(names); names.append(n)
+            return ix[n]
+        for sd_, g_, w_, cs_ in gamerecs:
+            gold["games"].append([sd_, g_, w_, [_ix(n) for n in cs_]])
+        with gzip.open(gp, 'wt') as fh: json.dump(gold, fh, separators=(',', ':'))
     c = cache.load(); changed = False
     for i, a in enumerate(arms):
         if not a.get('key') or new[i][1] == 0: continue
