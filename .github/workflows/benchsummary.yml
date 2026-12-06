@@ -32,3 +32,4 @@ jobs:
           echo "### no-payoff engines (candidate)"; grep -h "^COMBO " $C 2>/dev/null | awk -F' [|] ' '$3 ~ /^Engine/ {print $2 " | " $3}' | sort | uniq -c | sort -rn | head -20
           echo "### combo shortcuts (current)"; grep -h "^COMBO " out/*/b0_*.log 2>/dev/null | awk -F' [|] ' '{print ($3 ~ /^Engine/ ? "engine" : "win")}' | sort | uniq -c
           echo "### combo failures (candidate)"; grep -h "^COMBOFAIL tokens" $C 2>/dev/null | sort | uniq -c | head
+          echo "### tutor picks from card values (candidate)"; grep -h "^TUTORPICK" $C 2>/dev/null | awk -F' [|] ' '{print $1 " | " $2 " | " $3 " | " $4}' | sed 's/^TUTORPICK //' | sort | uniq -c | sort -rn | head -40
