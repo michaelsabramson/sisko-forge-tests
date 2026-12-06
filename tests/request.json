@@ -1,13 +1,13 @@
 {
-  "name": "ranking_of_kess_14",
-  "title": "Ranking of Kess",
+  "name": "ranking_of_chatterfang_9",
+  "title": "Ranking of Chatterfang",
   "arms": [
     {
-      "deck": "Kess",
+      "deck": "Chatterfang",
       "card": "@audit",
-      "label": "Audit of Kess",
+      "label": "Audit of Chatterfang",
       "mc": "on",
-      "key": "97b5a661e01d24e7af69",
+      "key": "6644d1728c7e7f9e48da",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 16423,
@@ -16,11 +16,11 @@
   ],
   "compare": [],
   "band": 0,
-  "minutes": 47,
+  "minutes": 60,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261206-182004-audit-kess.json",
-  "started": "2026-12-06T21:18:00Z",
+  "queued_from": "20261206-182005-audit-chatterfang.json",
+  "started": "2026-12-06T21:48:31Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -425,14 +425,14 @@
     0
   ],
   "gpm": [
-    1.338
+    1.041
   ],
   "quota": [
     43
   ],
   "earlystop": true,
   "target_ci": 2.0,
-  "checkpoint": 7,
+  "checkpoint": 9,
   "first": [
     12
   ],
@@ -444,5 +444,5 @@
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 188649600
+  "seedbase": 188655600
 }
