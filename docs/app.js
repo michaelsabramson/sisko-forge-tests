@@ -105,7 +105,7 @@ async function sfLoad(names) {
       const j = await r.json();
       for (const c of j.data || []) {
         const face = c.card_faces ? c.card_faces[0] : null;
-        const info = { type: (c.type_line || '').split(' // ')[0], text: c.oracle_text || face?.oracle_text || '', produces: (c.produced_mana || []).length > 0, cmc: c.cmc || 0, ci: c.color_identity || [], mana: c.mana_cost || face?.mana_cost || '', img: c.image_uris?.normal || face?.image_uris?.normal || '', art: c.image_uris?.art_crop || face?.image_uris?.art_crop || '' };
+        const info = { type: (c.type_line || '').split(' // ')[0], text: c.oracle_text || face?.oracle_text || '', produces: (c.produced_mana || []).length > 0, cmc: c.cmc || 0, ci: c.color_identity || [], mana: c.mana_cost || face?.mana_cost || '', img: c.image_uris?.normal || face?.image_uris?.normal || '', art: c.image_uris?.art_crop || face?.image_uris?.art_crop || '', artist: c.artist || face?.artist || '' };
         S.sf[c.name] = info; S.sf[c.name.split(' // ')[0]] = info;
         if (face) S.sf[face.name] = info;
       }
@@ -554,7 +554,12 @@ async function viewHome(v) {
   await sfLoad(decks.filter(Boolean).flatMap(d => d.commander));
   prim.forEach((n, k) => {
     const el = $(`.dcard[data-name="${CSS.escape(n)}"]`); if (!el) return; const d = decks[k];
-    const art = d && S.sf[d.commander[0]]?.art; if (art) $('.art', el).style.backgroundImage = `url("${art}")`;
+    const cm = d && S.sf[d.commander[0]];
+    if (cm?.art) {
+      // Scryfall's art crops must credit the artist (Scryfall image guidelines)
+      const a_ = $('.art', el); a_.style.backgroundImage = `url("${cm.art}")`;
+      if (cm.artist) a_.innerHTML = `<span class="artcredit">Art: ${esc(cm.artist)}</span>`;
+    }
     const rows = testsFor(n);
     // highlight only a current upgrade: latest result per matchup, not measured on an older engine, early reads excluded
     const engineDate = Object.values(S.hints || {}).map(h => h.since).sort().pop() || '';
