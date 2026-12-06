@@ -306,11 +306,11 @@ jobs:
       - name: Tally results
         run: |
           # stopped early? (an early read found the answer settled and left the ref refs/stop/<run>)
-          git ls-remote origin "refs/stop/${{ github.run_id }}" | grep -q . && export STOPPED=1
+          git ls-remote origin "refs/stop/${{ github.run_id }}" "refs/stopat/${{ github.run_id }}/*" | grep -q . && export STOPPED=1
           python3 scripts/aggregate.py
       - name: Commit results
         run: |
-          git ls-remote origin "refs/stop/${{ github.run_id }}" | grep -q . && export STOPPED=1
+          git ls-remote origin "refs/stop/${{ github.run_id }}" "refs/stopat/${{ github.run_id }}/*" | grep -q . && export STOPPED=1
           scripts/commitresults.sh ${{ github.ref_name }}
       - name: Mark the run over for the helper runners
         if: always()

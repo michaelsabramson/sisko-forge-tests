@@ -15,5 +15,5 @@ jobs:
         with: { fetch-depth: 1 }
       - run: |
           # delete over git, 200 refs per push (one push instead of hundreds of API calls)
-          git ls-remote origin "refs/batches/${{ inputs.run }}/*" "refs/stop/${{ inputs.run }}" "refs/done/${{ inputs.run }}" \
+          git ls-remote origin "refs/batches/${{ inputs.run }}/*" "refs/stop/${{ inputs.run }}" "refs/stopat/${{ inputs.run }}/*" "refs/done/${{ inputs.run }}" \
             | awk '{print $2}' | xargs -r -n 200 git push -q origin --delete || true

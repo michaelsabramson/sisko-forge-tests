@@ -191,6 +191,21 @@ if req.get('mode') == 'audit':
         audit["median_ci"] = med_ci
         if PEEK and med_ci <= float(req['target_ci']) and new[0][1] >= 0.25 * arms[0].get('target_new', 0):
             open('stop.flag', 'w').write('1'); print(f"precision reached (typical card ±{med_ci:.2f}): asking the runners to stop")
+        elif PEEK and new[0][1] > 0 and req.get('started'):
+            # Projected stop (2026-12-06): early reads come every 5-10 minutes and take a few more to run, and in that time
+            # a wide run plays thousands of games past the target (Norin 12: target ±2.0, stopped at ±1.62 = ~50% more
+            # games than needed). A range shrinks with the square root of the games, so project when the target will be
+            # reached at this run's pace and tell the runners that time (stopat.txt -> refs/stopat/<run>/<read>_<time>);
+            # the next read refines it. Never before a quarter of the planned games, plus 5% margin.
+            import calendar
+            now_ = time.time(); t0 = calendar.timegm(time.strptime(req['started'], '%Y-%m-%dT%H:%M:%SZ'))
+            rate = new[0][1] / max(60.0, now_ - t0)                       # this run's new games per second so far
+            need = 1.05 * N * ((med_ci / float(req['target_ci'])) ** 2 - 1)  # more games until the typical card is in range
+            need = max(need, 0.25 * arms[0].get('target_new', 0) - new[0][1])
+            eta = now_ + need / rate
+            if eta - now_ <= 30 * 60:   # only once it's close: early projections are rough, and each read replaces the last
+                open('stopat.txt', 'w').write(str(int(eta)))
+                print(f"precision ±{float(req['target_ci']):.1f} projected in {(eta - now_) / 60:.0f} min (typical card ±{med_ci:.2f} now)")
         if STOPPED:
             t[0] += f"\nStopped once the typical card's range reached ±{med_ci:.1f} points (target ±{float(req['target_ci']):.1f}), after {N:,} games.\n"
 

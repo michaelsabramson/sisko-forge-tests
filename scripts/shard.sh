@@ -24,7 +24,11 @@ if [ "$(jq -r '.earlystop // false' $REQ)" = "true" ] && [ -n "${GITHUB_RUN_ID:-
   # early stop: an early read marks the run settled with the ref refs/stop/<run>; poll it over plain git (public repo,
   # outside the API's hourly limit) and tell the game processes to start no new games
   ( sleep 120; while [ ! -f out/shard.done ]; do
-      git ls-remote "https://github.com/${MAIN_REPO:-$GITHUB_REPOSITORY}" "refs/stop/${MAIN_RUN:-$GITHUB_RUN_ID}" 2>/dev/null | grep -q . && { touch out/STOP; echo "$(date -u +%T) stop seen" >> out/claims.log; break; }
+      refs=$(git ls-remote "https://github.com/${MAIN_REPO:-$GITHUB_REPOSITORY}" "refs/stop/${MAIN_RUN:-$GITHUB_RUN_ID}" "refs/stopat/${MAIN_RUN:-$GITHUB_RUN_ID}/*" 2>/dev/null)
+      echo "$refs" | grep -q "refs/stop/" && { touch out/STOP; echo "$(date -u +%T) stop seen" >> out/claims.log; break; }
+      # projected stop: the latest early read's estimate of when the answer is settled (refs/stopat/<run>/<read>_<time>)
+      at=$(echo "$refs" | grep -o "refs/stopat/[^ ]*" | sed 's|.*/||' | sort -t_ -k1,1n | tail -1 | cut -d_ -f2)
+      [ -n "$at" ] && [ "$(date +%s)" -ge "$at" ] && { touch out/STOP; echo "$(date -u +%T) projected stop reached" >> out/claims.log; break; }
       sleep 60
     done ) &
 fi
