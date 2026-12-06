@@ -1,13 +1,13 @@
 {
-  "name": "ranking_of_ironman_9",
-  "title": "Ranking of Ironman",
+  "name": "ranking_of_kess_14",
+  "title": "Ranking of Kess",
   "arms": [
     {
-      "deck": "Ironman",
+      "deck": "Kess",
       "card": "@audit",
-      "label": "Audit of Ironman",
+      "label": "Audit of Kess",
       "mc": "on",
-      "key": "3adcddcc6e8ff6cb524d",
+      "key": "97b5a661e01d24e7af69",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 16423,
@@ -16,11 +16,11 @@
   ],
   "compare": [],
   "band": 0,
-  "minutes": 44,
+  "minutes": 47,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261206-182003-audit-ironman.json",
-  "started": "2026-12-06T20:46:09Z",
+  "queued_from": "20261206-182004-audit-kess.json",
+  "started": "2026-12-06T21:18:00Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -425,14 +425,14 @@
     0
   ],
   "gpm": [
-    1.446
+    1.338
   ],
   "quota": [
     43
   ],
   "earlystop": true,
   "target_ci": 2.0,
-  "checkpoint": 6,
+  "checkpoint": 7,
   "first": [
     12
   ],
@@ -444,5 +444,5 @@
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 188643200
+  "seedbase": 188649600
 }
