@@ -1,0 +1,30 @@
+# par_games_value_sacrifices_engines_tutors_the_bracket_3_pool_against_itself_play
+
+Swapped card forced into opening hand (band 0). Same opponents for every list.
+
+| List | Card | Games | Wins | Win rate | Reused |
+|---|---|---|---|---|---|
+| Edgar |  | 3746 | 1404.2499999999998 | 37.5% | 0 |
+| UrDragon |  | 3959 | 1272.8333333333333 | 32.2% | 0 |
+| Prossh |  | 3678 | 1307.25 | 35.5% | 0 |
+| Meren |  | 3645 | 634.5 | 17.4% | 0 |
+| Talrand_B3 |  | 3050 | 407.66666666666674 | 13.4% | 0 |
+| Krenko_B3 |  | 3496 | 866.4166666666667 | 24.8% | 0 |
+| RafiqoftheMany_B3 |  | 4170 | 852.4166666666667 | 20.4% | 0 |
+| TuvasatheSunlit_B3 |  | 3029 | 974.25 | 32.2% | 0 |
+| Tatyova_B3 |  | 2404 | 599.5833333333333 | 24.9% | 0 |
+| Kykar_B3 |  | 3112 | 477.75 | 15.4% | 0 |
+
+Gaps (95% interval):
+
+- **UrDragon vs Edgar: -5.3 ± 2.1 points**
+- **Prossh vs Edgar: -1.9 ± 2.2 points**
+- **Meren vs Edgar: -20.1 ± 2.0 points**
+- **Talrand_B3 vs Edgar: -24.1 ± 2.0 points**
+- **Krenko_B3 vs Edgar: -12.7 ± 2.1 points**
+- **RafiqoftheMany_B3 vs Edgar: -17.0 ± 2.0 points**
+- **TuvasatheSunlit_B3 vs Edgar: -5.3 ± 2.3 points**
+- **Tatyova_B3 vs Edgar: -12.5 ± 2.3 points**
+- **Kykar_B3 vs Edgar: -22.1 ± 2.0 points**
+
+<!-- data {"name": "par_games_value_sacrifices_engines_tutors_the_bracket_3_pool_against_itself_play", "title": "Par games (value sacrifices, engines, tutors): the bracket 3 pool against itself, played to the end", "mode": "ladder", "run_id": "47683855455", "finished": "2026-12-06T19:16:19Z", "arms": [{"pace": {"rounds": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "won": [2.22, 8.73, 18.55, 26.45, 32.09, 34.52, 35.96, 36.84, 37.05, 37.19], "games": 3746, "stalls": 0.6}, "deck": "Edgar", "card": "", "games": 3746, "wins": 1404.2499999999998, "run_games": 3746, "run_stalls": 22, "run_clean_wins": 1398, "reused": 0}, {"pace": {"rounds": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "won": [1.82, 8.28, 17.63, 24.3, 28.72, 30.71, 31.6, 31.93, 32.08, 32.13], "games": 3959, "stalls": 0.5}, "deck": "UrDragon", "card": "", "games": 3959, "wins": 1272.8333333333333, "run_games": 3959, "run_stalls": 18, "run_clean_wins": 1272, "reused": 0}, {"pace": {"rounds": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "won": [3.53, 10.63, 19.85, 27.35, 31.54, 33.55, 34.58, 35.1, 35.32, 35.37], "games": 3678, "stalls": 0.4}, "deck": "Prossh", "card": "", "games": 3678, "wins": 1307.25, "run_games": 3678, "run_stalls": 15, "run_clean_wins": 1303, "reused": 0}, {"pace": {"rounds": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "won": [0.05, 0.63, 2.52, 5.65, 9.16, 11.91, 14.18, 15.58, 16.63, 16.95], "games": 3645, "stalls": 0.6}, "deck": "Meren", "card": "", "games": 3645, "wins": 634.5, "run_games": 3645, "run_stalls": 22, "run_clean_wins": 631, "reused": 0}, {"pace": {"rounds": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "won": [0.0, 0.13, 1.38, 4.13, 7.28, 10.0, 11.51, 12.2, 12.69, 12.98], "games": 3050, "stalls": 0.5}, "deck": "Talrand_B3", "card": "", "games": 3050, "wins": 407.66666666666674, "run_games": 3050, "run_stalls": 16, "run_clean_wins": 404, "reused": 0}, {"pace": {"rounds": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "won": [4.15, 9.01, 15.19, 19.77, 22.37, 23.66, 24.14, 24.49, 24.54, 24.66], "games": 3496, "stalls": 0.5}, "deck": "Krenko_B3", "card": "", "games": 3496, "wins": 866.4166666666667, "run_games": 3496, "run_stalls": 17, "run_clean_wins": 862, "reused": 0}, {"pace": {"rounds": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "won": [1.2, 4.96, 10.26, 14.75, 17.65, 18.97, 19.64, 20.05, 20.17, 20.31], "games": 4170, "stalls": 0.4}, "deck": "RafiqoftheMany_B3", "card": "", "games": 4170, "wins": 852.4166666666667, "run_games": 4170, "run_stalls": 17, "run_clean_wins": 849, "reused": 0}, {"pace": {"rounds": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "won": [0.69, 4.39, 12.12, 20.63, 25.75, 28.29, 30.17, 31.1, 31.56, 31.73], "games": 3029, "stalls": 0.6}, "deck": "TuvasatheSunlit_B3", "card": "", "games": 3029, "wins": 974.25, "run_games": 3029, "run_stalls": 19, "run_clean_wins": 970, "reused": 0}, {"pace": {"rounds": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "won": [1.04, 3.49, 9.03, 15.56, 20.22, 22.67, 23.96, 24.29, 24.42, 24.42], "games": 2404, "stalls": 1.2}, "deck": "Tatyova_B3", "card": "", "games": 2404, "wins": 599.5833333333333, "run_games": 2404, "run_stalls": 28, "run_clean_wins": 588, "reused": 0}, {"pace": {"rounds": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "won": [0.16, 1.12, 4.02, 8.35, 11.09, 13.14, 14.27, 14.72, 15.07, 15.17], "games": 3112, "stalls": 0.5}, "deck": "Kykar_B3", "card": "", "games": 3112, "wins": 477.75, "run_games": 3112, "run_stalls": 17, "run_clean_wins": 475, "reused": 0}], "batching": null, "hidden": true, "compare": [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [0, 8], [0, 9]], "opponents": null, "cutoffs": {"n": 191, "alive": {"4": 43, "2": 76, "0": 2, "3": 70}, "me_alive": 126, "median_life": 35, "opp": {"Edgar": [10362, 50], "RafiqoftheMany_B3": [10239, 55], "Krenko_B3": [10093, 45], "Meren": [10031, 55], "Kykar_B3": [10503, 43], "TuvasatheSunlit_B3": [10261, 48], "Talrand_B3": [10493, 60], "Prossh": [10395, 43], "UrDragon": [9887, 38], "Tatyova_B3": [10603, 136]}, "why": {"other": 105, "time": 84, "loop": 2}, "opp_why": {"Tatyova_B3": {"other": 84, "time": 52}, "Edgar": {"other": 26, "time": 23, "loop": 1}, "Prossh": {"other": 26, "time": 17}, "Kykar_B3": {"time": 14, "loop": 1, "other": 28}, "Krenko_B3": {"time": 21, "loop": 1, "other": 23}, "UrDragon": {"time": 16, "loop": 1, "other": 21}, "RafiqoftheMany_B3": {"other": 34, "time": 21}, "Meren": {"other": 31, "time": 23, "loop": 1}, "TuvasatheSunlit_B3": {"other": 18, "time": 30}, "Talrand_B3": {"other": 24, "time": 35, "loop": 1}}, "game_seconds": {"50": 22, "75": 38, "90": 70, "95": 106, "98": 199, "99": 364}}, "par_tally": {"games": 34289, "seats": 102867, "won": [1558, 5265, 11216, 16911, 20777, 23008, 24203, 24820, 25080, 25218], "opponents": [], "round_cap": 0, "decks": ["Edgar", "Krenko_B3", "Kykar_B3", "Meren", "Prossh", "RafiqoftheMany_B3", "Talrand_B3", "Tatyova_B3", "TuvasatheSunlit_B3", "UrDragon"], "mode": "ladder", "game_timeout": 900}, "speed": 1.534} -->

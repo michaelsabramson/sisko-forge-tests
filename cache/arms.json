@@ -3195,6 +3195,31 @@
   ],
   "wins": 1196
  },
+ "144657a886be35ea2e1a": {
+  "card": "",
+  "deck": "Meren",
+  "games": 3645,
+  "pace": {
+   "games": 3645,
+   "stalls": 22,
+   "won": [
+    2,
+    23,
+    92,
+    206,
+    334,
+    434,
+    517,
+    568,
+    606,
+    618
+   ]
+  },
+  "runs": [
+   "par_games_value_sacrifices_engines_tutors_the_bracket_3_pool_against_itself_play:47683855455"
+  ],
+  "wins": 634.5
+ },
  "154bd4be03dc5c078c5a": {
   "card": "Riku of Many Paths",
   "deck": "SiskoFinal__RikuOfManyPaths__for__PactOfNegation",
@@ -5959,6 +5984,31 @@
    "tail_check_of_ironman_lookahead:45488510483"
   ],
   "wins": 326
+ },
+ "2d578073014c4dd88647": {
+  "card": "",
+  "deck": "Tatyova_B3",
+  "games": 2404,
+  "pace": {
+   "games": 2404,
+   "stalls": 28,
+   "won": [
+    25,
+    84,
+    217,
+    374,
+    486,
+    545,
+    576,
+    584,
+    587,
+    587
+   ]
+  },
+  "runs": [
+   "par_games_value_sacrifices_engines_tutors_the_bracket_3_pool_against_itself_play:47683855455"
+  ],
+  "wins": 599.5833333333333
  },
  "2d7eea9ce67c9c93fd9a": {
   "card": "",
@@ -15505,6 +15555,31 @@
   ],
   "wins": 1822.1666666666658
  },
+ "6079ab8972b0fe462781": {
+  "card": "",
+  "deck": "Talrand_B3",
+  "games": 3050,
+  "pace": {
+   "games": 3050,
+   "stalls": 16,
+   "won": [
+    0,
+    4,
+    42,
+    126,
+    222,
+    305,
+    351,
+    372,
+    387,
+    396
+   ]
+  },
+  "runs": [
+   "par_games_value_sacrifices_engines_tutors_the_bracket_3_pool_against_itself_play:47683855455"
+  ],
+  "wins": 407.66666666666674
+ },
  "609e52ca5fd40d73bf05": {
   "card": "",
   "deck": "Prossh",
@@ -21143,6 +21218,31 @@
   ],
   "wins": 30
  },
+ "808c85038bdc9f46010b": {
+  "card": "",
+  "deck": "Kykar_B3",
+  "games": 3112,
+  "pace": {
+   "games": 3112,
+   "stalls": 17,
+   "won": [
+    5,
+    35,
+    125,
+    260,
+    345,
+    409,
+    444,
+    458,
+    469,
+    472
+   ]
+  },
+  "runs": [
+   "par_games_value_sacrifices_engines_tutors_the_bracket_3_pool_against_itself_play:47683855455"
+  ],
+  "wins": 477.75
+ },
  "8170b90ddd75b2062e31": {
   "card": "Manamorphose",
   "deck": "SiskoFinal",
@@ -26600,6 +26700,31 @@
   ],
   "wins": 1323.416666666667
  },
+ "9ddc9d885e0311719bb9": {
+  "card": "",
+  "deck": "Prossh",
+  "games": 3678,
+  "pace": {
+   "games": 3678,
+   "stalls": 15,
+   "won": [
+    130,
+    391,
+    730,
+    1006,
+    1160,
+    1234,
+    1272,
+    1291,
+    1299,
+    1301
+   ]
+  },
+  "runs": [
+   "par_games_value_sacrifices_engines_tutors_the_bracket_3_pool_against_itself_play:47683855455"
+  ],
+  "wins": 1307.25
+ },
  "9e7501e3c62cec7dbbf5": {
   "card": "",
   "deck": "NorinB3__pkg_714331f0",
@@ -31643,6 +31768,31 @@
   ],
   "wins": 113.25
  },
+ "b90449ed8a8b96e2e370": {
+  "card": "",
+  "deck": "RafiqoftheMany_B3",
+  "games": 4170,
+  "pace": {
+   "games": 4170,
+   "stalls": 17,
+   "won": [
+    50,
+    207,
+    428,
+    615,
+    736,
+    791,
+    819,
+    836,
+    841,
+    847
+   ]
+  },
+  "runs": [
+   "par_games_value_sacrifices_engines_tutors_the_bracket_3_pool_against_itself_play:47683855455"
+  ],
+  "wins": 852.4166666666667
+ },
  "b90a0db4dd3dfa8ea485": {
   "card": "@audit",
   "cards": {
@@ -33794,6 +33944,31 @@
   ],
   "wins": 1145.4999999999998
  },
+ "c30584a4ecc4537728cd": {
+  "card": "",
+  "deck": "Krenko_B3",
+  "games": 3496,
+  "pace": {
+   "games": 3496,
+   "stalls": 17,
+   "won": [
+    145,
+    315,
+    531,
+    691,
+    782,
+    827,
+    844,
+    856,
+    858,
+    862
+   ]
+  },
+  "runs": [
+   "par_games_value_sacrifices_engines_tutors_the_bracket_3_pool_against_itself_play:47683855455"
+  ],
+  "wins": 866.4166666666667
+ },
  "c307548f9a7b93410555": {
   "card": "",
   "deck": "NorinB3__pkg_87f03ab6",
@@ -33812,6 +33987,31 @@
    "par_games_the_bracket_3_pool_against_itself_played_to_the_end:46077260987"
   ],
   "wins": 206.5
+ },
+ "c5029d1f2f6ae509be02": {
+  "card": "",
+  "deck": "UrDragon",
+  "games": 3959,
+  "pace": {
+   "games": 3959,
+   "stalls": 18,
+   "won": [
+    72,
+    328,
+    698,
+    962,
+    1137,
+    1216,
+    1251,
+    1264,
+    1270,
+    1272
+   ]
+  },
+  "runs": [
+   "par_games_value_sacrifices_engines_tutors_the_bracket_3_pool_against_itself_play:47683855455"
+  ],
+  "wins": 1272.8333333333333
  },
  "c592163c9320271f6089": {
   "card": "@usage",
@@ -41687,6 +41887,31 @@
   ],
   "wins": 932.8333333333334
  },
+ "f300f0c2d2aea5b452fc": {
+  "card": "",
+  "deck": "Edgar",
+  "games": 3746,
+  "pace": {
+   "games": 3746,
+   "stalls": 22,
+   "won": [
+    83,
+    327,
+    695,
+    991,
+    1202,
+    1293,
+    1347,
+    1380,
+    1388,
+    1393
+   ]
+  },
+  "runs": [
+   "par_games_value_sacrifices_engines_tutors_the_bracket_3_pool_against_itself_play:47683855455"
+  ],
+  "wins": 1404.2499999999998
+ },
  "f3c6b2bfb6f94cf0a808": {
   "card": "",
   "deck": "Kykar_B3",
@@ -43333,6 +43558,31 @@
    "card_usage_in_necrobloom:45457018806"
   ],
   "wins": 458
+ },
+ "f716a519ae1942e89e34": {
+  "card": "",
+  "deck": "TuvasatheSunlit_B3",
+  "games": 3029,
+  "pace": {
+   "games": 3029,
+   "stalls": 19,
+   "won": [
+    21,
+    133,
+    367,
+    625,
+    780,
+    857,
+    914,
+    942,
+    956,
+    961
+   ]
+  },
+  "runs": [
+   "par_games_value_sacrifices_engines_tutors_the_bracket_3_pool_against_itself_play:47683855455"
+  ],
+  "wins": 974.25
  },
  "f88375c0c117ae3acd61": {
   "card": "@audit",
