@@ -145,7 +145,7 @@ index 0d52766a..2bf16be8 100644
                  for (Player o : me.getOpponents()) {
                      if (!o.hasLost() && (strongest == null || o.getLife() > strongest.getLife())) {
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
-index fcd88b1a..bf7503ec 100644
+index fcd88b1a..23e8c626 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 @@ -397,6 +397,12 @@ public class ComputerUtil {
@@ -161,12 +161,13 @@ index fcd88b1a..bf7503ec 100644
              if (AiProfileUtil.getBoolProperty(ai, AiProps.SACRIFICE_DEFAULT_PREF_ENABLE)) {
                  // TODO combine these into a Valid check
                  int minCMC = AiProfileUtil.getIntProperty(ai, AiProps.SACRIFICE_DEFAULT_PREF_MIN_CMC);
-@@ -635,6 +641,9 @@ public class ComputerUtil {
+@@ -635,6 +641,10 @@ public class ComputerUtil {
              Card prefCard = count == 0 ? SacInResponse.forcedFodder(ai, typeList) : null; // the doomed creature (SacInResponse)
              if (prefCard == null) {
                  prefCard = getCardPreference(ai, source, "SacCost", typeList, ability);
 +                if (prefCard != null && !prefCard.isToken() && !prefCard.hasSVar("SacMe") && prefCard == ValueSac.fodder(ai, typeList, ability)) {
 +                    ValueSac.used(ai);
++                    ValueSac.logPaid(ai, prefCard, source, "outlet");
 +                }
              }
              if (prefCard == null && ability.isManaAbility()) {
@@ -189,10 +190,10 @@ index e24bad99..668a925a 100644
          if (!ENABLED) {
 diff --git a/forge-ai/src/main/java/forge/ai/ValueSac.java b/forge-ai/src/main/java/forge/ai/ValueSac.java
 new file mode 100644
-index 00000000..fea3a60f
+index 00000000..5fbdf7a6
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ValueSac.java
-@@ -0,0 +1,202 @@
+@@ -0,0 +1,208 @@
 +package forge.ai;
 +
 +import java.util.List;
@@ -220,7 +221,7 @@ index 00000000..fea3a60f
 +    private ValueSac() { }
 +
 +    static final boolean ENABLED = "true".equals(System.getProperty("sisko.valueSac"));
-+    static final boolean LOG = "true".equals(System.getProperty("sisko.valueSacLog"));
++    static final boolean LOG = System.getProperty("sisko.valueSacLog") != null, LOG_CHECKS = "all".equals(System.getProperty("sisko.valueSacLog"));
 +    private static final int LOW = 160, OWN_VALUE = 200;
 +
 +    /** turn number of the last value sacrifice, per player */
@@ -258,8 +259,8 @@ index 00000000..fea3a60f
 +                best = c;
 +            }
 +        }
-+        if (LOG && best != null) {
-+            System.out.println("VALUESAC " + best.getName() + " for " + (sa == null ? "?" : sa.getHostCard().getName()) + " payoff=" + payoff + " recursion=" + recursion);
++        if (LOG_CHECKS && best != null) {
++            System.out.println("VALUESACCHECK " + best.getName() + " for " + (sa == null ? "?" : sa.getHostCard().getName()) + " payoff=" + payoff + " recursion=" + recursion);
 +        }
 +        return best;
 +    }
@@ -267,6 +268,14 @@ index 00000000..fea3a60f
 +    /** The cost was paid with a value sacrifice: none more this turn. */
 +    public static void used(final Player ai) {
 +        USED.put(ai, ai.getGame().getPhaseHandler().getTurn());
++    }
++
++    /** Log a value sacrifice that is actually being paid: deck, creature, outlet, turn. */
++    static void logPaid(final Player ai, final Card victim, final Card outlet, final String how) {
++        if (LOG) {
++            System.out.println("VALUESACPAID " + how + " | " + ai.getName() + " | " + victim.getName() + (victim.isToken() ? " (token)" : "")
++                    + " | " + (outlet == null ? "?" : outlet.getName()) + " | turn " + ai.getGame().getPhaseHandler().getTurn());
++        }
 +    }
 +
 +    static boolean hasDeathPayoff(final Player ai) {
@@ -383,9 +392,7 @@ index 00000000..fea3a60f
 +                    }
 +                    SacInResponse.force(ai, victim);
 +                    used(ai);
-+                    if (LOG) {
-+                        System.out.println("VALUESAC-MAIN2 " + victim.getName() + " to " + src.getName());
-+                    }
++                    logPaid(ai, victim, src, "main2");
 +                    return sa;
 +                } catch (final RuntimeException e) {
 +                    sa.resetTargets();
