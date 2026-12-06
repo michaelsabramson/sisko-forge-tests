@@ -8,7 +8,7 @@ Every run draws fresh seeds (request.seedbase), so cached and new games are inde
 import hashlib, json, os, re
 
 CACHE = "cache/arms.json"
-SETTINGS = "timeout=120;hand=7;pod=4;fixed=1"   # bump if shard.sh game settings change
+SETTINGS = "timeout=120;hand=7;pod=4;fixed=1;valueSac;bareEngines;tutorValues"   # bump if shard.sh game settings change
 
 
 def _h(b):
@@ -40,6 +40,10 @@ def engine_sig():
             parts.append(open(extra, "rb").read())
         except FileNotFoundError:
             pass
+    # tutor targets come from each deck's card values (TutorValues): a snapshot, refreshed on purpose, part of the engine
+    import glob as _g
+    for vf in sorted(_g.glob("decks/values/*.json")):
+        parts.append(vf.encode() + b"=" + open(vf, "rb").read())
     return _h(b"\0".join(parts) + RUNNER_VERSION.encode() + SETTINGS.encode())[:16]
 
 
