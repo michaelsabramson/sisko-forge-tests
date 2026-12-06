@@ -22,3 +22,11 @@ jobs:
           echo "### redirect decisions (candidate)"; grep -h "^REDIRECT" out/*/b2_*.log out/*/b3_*.log 2>/dev/null | sed -E 's/^REDIRECT top=.*/REDIRECT considered (stack non-empty)/; s/ -> .*//; s/(api=[A-Za-z]+).*/\1/' | sort | uniq -c | sort -rn | head -30
           echo "### abilities offered (candidate)"; grep -h "^SALIST" out/*/b2_*.log out/*/b3_*.log 2>/dev/null | sed -E 's/ zone=[^ ]+//' | sort | uniq -c | sort -rn | head -12
           echo "### hold reasons with tags (candidate)"; grep -h "^AIDBGSUM" out/*/b2_*.log out/*/b3_*.log 2>/dev/null | grep -E "Moonlit|Profane|Deflecting|Maelstrom|Abundant|Glen" | sort | head -40
+          C="out/*/b2_*.log out/*/b3_*.log"
+          echo "### value sacrifices (candidate)"; grep -h "^VALUESAC" $C 2>/dev/null | sed -E 's/ payoff=.*//' | sort | uniq -c | sort -rn | head -40
+          echo "### value sacrifices: totals"; grep -h "^VALUESAC" $C 2>/dev/null | cut -d' ' -f1 | sort | uniq -c
+          echo "### value sacrifices: by outlet"; grep -h "^VALUESAC" $C 2>/dev/null | sed -E 's/.* (for|to) //; s/ payoff=.*//' | sort | uniq -c | sort -rn | head -15
+          echo "### combo shortcuts (candidate): kind"; grep -h "^COMBO " $C 2>/dev/null | awk -F' [|] ' '{print ($3 ~ /^Engine/ ? "no-payoff engine: " $3 : "win")}' | sort | uniq -c | sort -rn | head -12
+          echo "### no-payoff engines (candidate)"; grep -h "^COMBO " $C 2>/dev/null | awk -F' [|] ' '$3 ~ /^Engine/ {print $2 " | " $3}' | sort | uniq -c | sort -rn | head -20
+          echo "### combo shortcuts (current)"; grep -h "^COMBO " out/*/b0_*.log 2>/dev/null | awk -F' [|] ' '{print ($3 ~ /^Engine/ ? "engine" : "win")}' | sort | uniq -c
+          echo "### combo failures (candidate)"; grep -h "^COMBOFAIL tokens" $C 2>/dev/null | sort | uniq -c | head
