@@ -189,7 +189,7 @@ index e24bad99..668a925a 100644
          if (!ENABLED) {
 diff --git a/forge-ai/src/main/java/forge/ai/ValueSac.java b/forge-ai/src/main/java/forge/ai/ValueSac.java
 new file mode 100644
-index 00000000..1ce04c8e
+index 00000000..fea3a60f
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ValueSac.java
 @@ -0,0 +1,202 @@
@@ -372,7 +372,7 @@ index 00000000..1ce04c8e
 +                    if (sa.usesTargeting()) {
 +                        if (!((PlayerControllerAi) ai.getController()).getAi().doTrigger(sa, true) || !sa.isTargetNumberValid()
 +                                || sa.getTargets().getTargetCards().stream().anyMatch(t -> t.getController() == ai || t == victim)
-+                                || sa.getTargets().getTargetPlayers().contains(ai)) {
++                                || com.google.common.collect.Iterables.contains(sa.getTargets().getTargetPlayers(), ai)) {
 +                            sa.resetTargets();
 +                            continue;
 +                        }
