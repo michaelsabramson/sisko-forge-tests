@@ -683,3 +683,35 @@ index 00000000..76c908f3
 +        return false;
 +    }
 +}
+diff --git a/forge-game/src/main/java/forge/game/Match.java b/forge-game/src/main/java/forge/game/Match.java
+index d60456f4..daf5fc69 100644
+--- a/forge-game/src/main/java/forge/game/Match.java
++++ b/forge-game/src/main/java/forge/game/Match.java
+@@ -219,8 +219,26 @@ public class Match {
+         // iteration makes zone preparation a pure function of (deck, seed).
+         List<Entry<PaperCard, Integer>> ordered = Lists.newArrayList(section);
+         ordered.sort(Entry.comparingByKey());
++        // local testing patch: slot-test replays (-Dsisko.slotSwap=Deck|Old card|New card): the new card takes the old
++        // card's place in the deck's sorted order and card ids, so the seeded shuffle puts it exactly where the old card
++        // would have been and every other card of the game is where it was
++        String[] slotSwap = null;
++        final String ss = System.getProperty("sisko.slotSwap");
++        if (ss != null && zoneType == ZoneType.Library) {
++            final String[] p = ss.split("\\|");
++            if (p.length == 3 && p[0].equals(player.getName())) {
++                slotSwap = p;
++            }
++        }
+         for (final Entry<PaperCard, Integer> stackOfCards : ordered) {
+-            final PaperCard cp = stackOfCards.getKey();
++            PaperCard cp = stackOfCards.getKey();
++            if (slotSwap != null && cp.getName().equals(slotSwap[1])) {
++                final PaperCard in = forge.StaticData.instance().getCommonCards().getCard(slotSwap[2]);
++                if (in == null) {
++                    throw new RuntimeException("slot swap: no card named " + slotSwap[2]);
++                }
++                cp = in;
++            }
+             for (int i = 0; i < stackOfCards.getValue(); i++) {
+                 final Card card = Card.fromPaperCard(cp, player);
+ 
