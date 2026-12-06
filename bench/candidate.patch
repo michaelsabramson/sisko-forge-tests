@@ -440,10 +440,10 @@ index 40a5ec37..4ff6c122 100644
          for (final Card c : pool) {
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/TutorValues.java b/forge-ai/src/main/java/forge/ai/simulation/TutorValues.java
 new file mode 100644
-index 00000000..0549c507
+index 00000000..76c908f3
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/simulation/TutorValues.java
-@@ -0,0 +1,228 @@
+@@ -0,0 +1,239 @@
 +package forge.ai.simulation;
 +
 +import java.nio.file.Files;
@@ -614,6 +614,17 @@ index 00000000..0549c507
 +
 +    /** The card to tutor for, or null for no opinion. */
 +    public static Card pick(final Player ai, final Iterable<Card> pool) {
++        // a land search (fetch lands, Cultivate...) keeps the normal colour-based choice
++        boolean allLands = true;
++        for (final Card c : pool) {
++            if (!c.isLand()) {
++                allLands = false;
++                break;
++            }
++        }
++        if (allLands) {
++            return null;
++        }
 +        final Map<String, Double> v = values(ai);
 +        final Card removal = removalPick(ai, pool, v);
 +        if (removal != null) {
