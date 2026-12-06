@@ -1,13 +1,13 @@
 {
-  "name": "ranking_of_chatterfang_9",
-  "title": "Ranking of Chatterfang",
+  "name": "ranking_of_necrobloom_10",
+  "title": "Ranking of Necrobloom",
   "arms": [
     {
-      "deck": "Chatterfang",
+      "deck": "Necrobloom",
       "card": "@audit",
-      "label": "Audit of Chatterfang",
+      "label": "Audit of Necrobloom",
       "mc": "on",
-      "key": "6644d1728c7e7f9e48da",
+      "key": "d9bce5146c0aae8249d5",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 16423,
@@ -16,11 +16,11 @@
   ],
   "compare": [],
   "band": 0,
-  "minutes": 60,
+  "minutes": 75,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261206-182005-audit-chatterfang.json",
-  "started": "2026-12-06T21:48:31Z",
+  "queued_from": "20261206-182006-audit-necrobloom.json",
+  "started": "2026-12-06T22:36:29Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -425,24 +425,24 @@
     0
   ],
   "gpm": [
-    1.041
+    0.825
   ],
   "quota": [
     43
   ],
   "earlystop": true,
   "target_ci": 2.0,
-  "checkpoint": 9,
+  "checkpoint": 10,
   "first": [
     12
   ],
   "batch": [
-    42
+    34
   ],
   "batches": [
-    282
+    348
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 188655600
+  "seedbase": 188665200
 }
