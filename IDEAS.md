@@ -105,3 +105,10 @@ everything that passes as one engine update with one par rebuild and one round o
 - Needs: a "play these game numbers" mode in the runner, the replay set per card from the Rank's SEEN log, and the
   aggregator combining replays with the untouched games. Replaces dealt slot tests.
 - Note: merging main into a branch carries tests/request.json and re-runs it there; clear it when merging.
+
+## Card-value database for priors (started 2026-12-06)
+- Every finished Rank appends its card values to cache/priors.jsonl (scripts/priors.py): card, deck, commander, centred
+  value, interval, games, land flag, engine version, pool, bracket. Backfilled from the 8 Ranks of 2026-12-03.
+- Not used for scoring yet. Once ~25-30 decks are ranked, test it by predicting each deck's card values from the other
+  decks only; use it as a card-specific prior only if it explains a useful share. Lands are kept out of the prior.
+- Ranking the 10 pool decks once would more than double the data (and gives them tutor values).

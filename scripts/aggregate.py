@@ -382,6 +382,15 @@ else:
 
 # add this run's new games to the cache (final aggregation only, never for early reads)
 if not PEEK:
+    if audit and audit.get("cards") and req.get('mode') == 'audit':
+        try:
+            import priors, landcurve
+            priors.record(req['base'], audit["cards"], res[0][1], f"{req['name']}:{os.environ.get('GITHUB_RUN_ID', 'local')}",
+                          time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), cache.engine_sig(),
+                          req.get('opponents') or cache.DEFAULT_OPP, str(req.get('bracket', 3)),
+                          landcurve.land_names([r["card"] for r in audit["cards"]]))
+        except Exception as e_:
+            print("priors: not recorded:", e_)
     if gamerecs and arms and arms[0].get('key'):
         import gzip
         os.makedirs('cache/games', exist_ok=True); gp = f"cache/games/{arms[0]['key']}.json.gz"
