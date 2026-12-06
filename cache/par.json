@@ -42,20 +42,20 @@
    14
   ],
   "par": [
-   1.52,
-   5.04,
-   10.81,
-   16.22,
-   20.11,
-   22.33,
+   1.51,
+   5.12,
+   10.9,
+   16.44,
+   20.2,
+   22.37,
    23.53,
    24.13,
-   24.42,
-   24.58
+   24.38,
+   24.52
   ],
-  "games": 32555,
-  "final": 25.23,
-  "from": "pool-only full games: par_games_toxic_deluge_battle_cry_the_bracket_3_pool_against_itself_played_to_th",
+  "games": 34289,
+  "final": 25.52,
+  "from": "pool-only full games: par_games_value_sacrifices_engines_tutors_the_bracket_3_pool_against_itself_play",
   "note": "average seat's share of games won by the end of each round at a table of pool decks; games cut off unfinished count as no winner; final = share won once every game has ended"
  }
 }
