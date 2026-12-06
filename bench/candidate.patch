@@ -1,3 +1,427 @@
+diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
+index 5e6eaf95..3736b0b3 100644
+--- a/forge-ai/src/main/java/forge/ai/AiController.java
++++ b/forge-ai/src/main/java/forge/ai/AiController.java
+@@ -1967,6 +1967,12 @@ public class AiController {
+             return singleSpellAbilityList(wipe);
+         }
+ 
++        // local testing patch (draft): with a death payoff out, one value sacrifice in main 2, before end-step triggers (ValueSac)
++        final SpellAbility valueSac = ValueSac.proactive(player);
++        if (valueSac != null) {
++            return singleSpellAbilityList(valueSac);
++        }
++
+         // local testing patch: a known game-winning combo that is assembled goes on the stack (ComboShortcut)
+         final SpellAbility combo = ComboShortcut.live(player);
+         if (combo != null) {
+diff --git a/forge-ai/src/main/java/forge/ai/ComboShortcut.java b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
+index 0d52766a..90da077c 100644
+--- a/forge-ai/src/main/java/forge/ai/ComboShortcut.java
++++ b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
+@@ -247,6 +247,26 @@ public final class ComboShortcut {
+                 composed++;
+             }
+         }
++        // Testing (draft): engines with no payoff on the list still loop for a big finite amount of what they make
++        // (mana, cards, life), tried after every real win. -Dsisko.bareEngines=true
++        if (BARE) {
++            for (Combo engine : engines) {
++                final List<String> useful = new ArrayList<>();
++                for (String cls : engine.kind.substring(7).split(",")) {
++                    if (("mana".equals(cls) || "draw".equals(cls) || "library".equals(cls) || "life".equals(cls)) && !useful.contains(cls)) {
++                        useful.add(cls);
++                    }
++                }
++                // a loop that makes creature tokens: a capped army (it can't attack until next turn, so a wipe still answers it)
++                if (engine.result.toLowerCase().contains("creature tokens") && !useful.contains("tokens")) {
++                    useful.add("tokens");
++                }
++                if (!useful.isEmpty()) {
++                    mine.add(new Combo(engine.id + "+bare", "Engine: " + String.join(", ", useful), engine.mana, engine.pieces,
++                            engine.hate, engine.description, engine.reqs, "bare:" + String.join(",", useful)));
++                }
++            }
++        }
+         byPlayer.put(key, mine);
+         System.out.println("COMBOLIST " + p.getName() + " | " + (mine.size() - composed) + " combos, " + composed + " engine + payoff");
+         return mine;
+@@ -681,6 +701,11 @@ public final class ComboShortcut {
+         return false;
+     }
+ 
++    /** Opponents' combo pieces in play, one piece or none from assembled (empty when the shortcut is off). */
++    public static List<Card> comboThreats(final Player ai) {
++        return enabled() ? threatenedPieces(ai) : new ArrayList<>();
++    }
++
+     /** Pieces in play of opponents' combos that are one piece (or none) away from being assembled. */
+     private static List<Card> threatenedPieces(final Player ai) {
+         final List<Card> out = new ArrayList<>();
+@@ -800,6 +825,86 @@ public final class ComboShortcut {
+         return null;
+     }
+ 
++    static final boolean BARE = Boolean.getBoolean("sisko.bareEngines");
++    static final int BARE_TOKENS = Integer.getInteger("sisko.bareTokens", 30);
++
++    /** The creature token one of the combo's pieces makes (its TokenScript), or null. */
++    private static String tokenScript(final Player me, final Combo combo) {
++        for (Piece piece : combo.pieces) {
++            final Card c = find(me, piece);
++            if (c == null) {
++                continue;
++            }
++            final List<SpellAbility> abilities = new ArrayList<>(c.getSpellAbilities());
++            for (forge.game.trigger.Trigger t : c.getTriggers()) {
++                try {
++                    if (t.ensureAbility() != null) {
++                        abilities.add(t.ensureAbility());
++                    }
++                } catch (RuntimeException e) {
++                    // unreadable trigger
++                }
++            }
++            for (SpellAbility a : abilities) {
++                for (SpellAbility x = a; x != null; x = x.getSubAbility()) {
++                    if (x.getApi() == forge.game.ability.ApiType.Token && x.hasParam("TokenScript")) {
++                        final String sc = x.getParam("TokenScript").split(",")[0];
++                        try {
++                            final Card proto = forge.game.card.token.TokenInfo.getProtoType(sc, x, me, false);
++                            if (proto != null && proto.isCreature()) {
++                                return sc;
++                            }
++                        } catch (RuntimeException e) {
++                            // not a script we can read
++                        }
++                    }
++                }
++            }
++        }
++        return null;
++    }
++    static final int BARE_MANA = Integer.getInteger("sisko.bareMana", 50), BARE_DRAW = Integer.getInteger("sisko.bareDraw", 30),
++            BARE_LIFE = Integer.getInteger("sisko.bareLife", 1000);
++
++    /** A loop with no payoff, played as a big finite number of iterations: mana of each color for this phase, cards, life. */
++    private static void bareResult(final Player me, final Card host, final String[] classes, final Combo combo) {
++        for (String cls : classes) {
++            switch (cls) {
++                case "mana" -> {
++                    final List<forge.game.mana.Mana> pool = new ArrayList<>();
++                    for (byte color : forge.card.MagicColor.WUBRGC) {
++                        for (int i = 0; i < BARE_MANA; i++) {
++                            pool.add(new forge.game.mana.Mana(color, host, null, me));
++                        }
++                    }
++                    me.getManaPool().addMana(pool);
++                }
++                case "draw", "library" -> {
++                    // with mana to cast them, a big draw; without, only up to a full hand (the rest would be discarded at
++                    // cleanup). Thassa's Oracle style wins are composed separately as engine + payoff.
++                    final boolean mana = java.util.Arrays.asList(classes).contains("mana");
++                    final int want = mana ? Integer.MAX_VALUE : Math.min(BARE_DRAW, Math.max(0, me.getMaxHandSize() - me.getCardsIn(ZoneType.Hand).size()));
++                    me.drawCards(Math.max(0, Math.min(want, me.getCardsIn(ZoneType.Library).size() - 3)));
++                }
++                case "life" -> me.gainLife(BARE_LIFE, host, null);
++                case "tokens" -> {
++                    final String script = tokenScript(me, combo);
++                    if (script != null) {
++                        try {
++                            final SpellAbility make = forge.game.ability.AbilityFactory.getAbility(
++                                    "DB$ Token | TokenAmount$ " + BARE_TOKENS + " | TokenScript$ " + script + " | TokenOwner$ You", host);
++                            make.setActivatingPlayer(me);
++                            forge.game.ability.AbilityUtils.resolve(make);
++                        } catch (RuntimeException e) {
++                            System.out.println("COMBOFAIL tokens " + script + " " + e);
++                        }
++                    }
++                }
++                default -> { }
++            }
++        }
++    }
++
+     private static SpellAbility ability(final Card host, final Player ai, final Combo combo) {
+         final Cost cost = new Cost(costString(combo.mana), true);
+         final SpellAbility sa = new ComboAbility(host, cost, combo) {
+@@ -821,6 +926,10 @@ public final class ComboShortcut {
+                 }
+                 System.out.println("COMBO " + me.getName() + " | " + pieces + " | " + combo.result + " | turn "
+                         + me.getGame().getPhaseHandler().getTurn());
++                if (combo.kind.startsWith("bare:")) {
++                    bareResult(me, getHostCard(), combo.kind.substring(5).split(","), combo);
++                    return;
++                }
+                 Player strongest = null;
+                 for (Player o : me.getOpponents()) {
+                     if (!o.hasLost() && (strongest == null || o.getLife() > strongest.getLife())) {
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
+index fcd88b1a..23e8c626 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
+@@ -397,6 +397,12 @@ public class ComputerUtil {
+                 }
+             }
+ 
++            // Testing (draft): creatures worth more dead (aristocrats, Meren) - see ValueSac
++            final Card valueFodder = ValueSac.fodder(ai, typeList, sa);
++            if (valueFodder != null) {
++                return valueFodder;
++            }
++
+             if (AiProfileUtil.getBoolProperty(ai, AiProps.SACRIFICE_DEFAULT_PREF_ENABLE)) {
+                 // TODO combine these into a Valid check
+                 int minCMC = AiProfileUtil.getIntProperty(ai, AiProps.SACRIFICE_DEFAULT_PREF_MIN_CMC);
+@@ -635,6 +641,10 @@ public class ComputerUtil {
+             Card prefCard = count == 0 ? SacInResponse.forcedFodder(ai, typeList) : null; // the doomed creature (SacInResponse)
+             if (prefCard == null) {
+                 prefCard = getCardPreference(ai, source, "SacCost", typeList, ability);
++                if (prefCard != null && !prefCard.isToken() && !prefCard.hasSVar("SacMe") && prefCard == ValueSac.fodder(ai, typeList, ability)) {
++                    ValueSac.used(ai);
++                    ValueSac.logPaid(ai, prefCard, source, "outlet");
++                }
+             }
+             if (prefCard == null && ability.isManaAbility()) {
+                 // paying for mana: give up what the AI would miss least (a token, a creature that comes back)
+diff --git a/forge-ai/src/main/java/forge/ai/SacInResponse.java b/forge-ai/src/main/java/forge/ai/SacInResponse.java
+index e24bad99..668a925a 100644
+--- a/forge-ai/src/main/java/forge/ai/SacInResponse.java
++++ b/forge-ai/src/main/java/forge/ai/SacInResponse.java
+@@ -37,6 +37,11 @@ public final class SacInResponse {
+         return c != null && options.contains(c) ? c : null;
+     }
+ 
++    /** The next sacrifice payment of this player takes this creature (used by ValueSac). */
++    static void force(final Player ai, final Card c) {
++        FORCED.put(ai, c);
++    }
++
+     public static SpellAbility choose(final Player ai) {
+         FORCED.remove(ai); // a choice that was never paid for does not carry over
+         if (!ENABLED) {
+diff --git a/forge-ai/src/main/java/forge/ai/ValueSac.java b/forge-ai/src/main/java/forge/ai/ValueSac.java
+new file mode 100644
+index 00000000..01a43095
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/ValueSac.java
+@@ -0,0 +1,216 @@
++package forge.ai;
++
++import java.util.List;
++import java.util.Map;
++import java.util.WeakHashMap;
++
++import forge.game.card.Card;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.trigger.Trigger;
++import forge.game.trigger.TriggerType;
++import forge.game.zone.ZoneType;
++
++/**
++ * local testing patch (draft, not shipped): sacrifice creatures for value. Forge's AI only feeds a sacrifice cost
++ * with tokens, SacMe cards or doomed creatures, so outlets like Viscera Seer, Phyrexian Altar, Yawgmoth and Warren
++ * Soultrader sit unused, and aristocrats decks (Meren of Clan Nel Toth gains experience when another creature dies)
++ * never run. This lets a creature be fodder when giving it up is cheap:
++ *   - it has its own dies trigger, persist or undying, or an ETB that a recursion engine can repeat, and is low value; or
++ *   - we control a death payoff (a "whenever another creature you control dies" trigger) and it is low value.
++ * At most one such sacrifice per player per turn (outlets like a scry would otherwise eat the whole board), and never
++ * the commander or the payoff itself. -Dsisko.valueSac=true turns it on.
++ */
++public final class ValueSac {
++    private ValueSac() { }
++
++    static final boolean ENABLED = "true".equals(System.getProperty("sisko.valueSac"));
++    static final boolean LOG = System.getProperty("sisko.valueSacLog") != null, LOG_CHECKS = "all".equals(System.getProperty("sisko.valueSacLog"));
++    private static final int LOW = 160, OWN_VALUE = 200;
++
++    /** turn number of the last value sacrifice, per player */
++    private static final Map<Player, Integer> USED = new WeakHashMap<>();
++
++    /** The creature to give up for this sacrifice cost, or null. */
++    public static Card fodder(final Player ai, final List<Card> options, final SpellAbility sa) {
++        if (!ENABLED || options.isEmpty()) {
++            return null;
++        }
++        final int turn = ai.getGame().getPhaseHandler().getTurn();
++        if (Integer.valueOf(turn).equals(USED.get(ai))) {
++            return null;
++        }
++        final boolean payoff = hasDeathPayoff(ai);
++        final boolean recursion = hasRecursion(ai);
++        Card best = null;
++        int bestScore = Integer.MAX_VALUE;
++        for (final Card c : options) {
++            if (!c.isCreature() || c.isCommander() || c.getController() != ai || (sa != null && c == sa.getHostCard())) {
++                continue;
++            }
++            if (payoff && isDeathPayoff(c)) {
++                continue;
++            }
++            final int v = ComputerUtilCard.evaluateCreature(c);
++            final boolean own = ComputerUtilCard.hasActiveUndyingOrPersist(c) || hasDiesTrigger(c) || (recursion && hasEtbTrigger(c));
++            final boolean ok = c.isToken() ? v <= OWN_VALUE : own ? v <= OWN_VALUE : payoff && v <= LOW;
++            if (!ok) {
++                continue;
++            }
++            final int score = v - (own ? 60 : 0);   // prefer creatures that give something back
++            if (score < bestScore) {
++                bestScore = score;
++                best = c;
++            }
++        }
++        if (LOG_CHECKS && best != null) {
++            System.out.println("VALUESACCHECK " + best.getName() + " for " + (sa == null ? "?" : sa.getHostCard().getName()) + " payoff=" + payoff + " recursion=" + recursion);
++        }
++        return best;
++    }
++
++    /** The cost was paid with a value sacrifice: none more this turn. */
++    public static void used(final Player ai) {
++        USED.put(ai, ai.getGame().getPhaseHandler().getTurn());
++    }
++
++    /** Log a value sacrifice that is actually being paid: deck, creature, outlet, turn. */
++    static void logPaid(final Player ai, final Card victim, final Card outlet, final String how) {
++        if (LOG) {
++            System.out.println("VALUESACPAID " + how + " | " + ai.getName() + " | " + victim.getName() + (victim.isToken() ? " (token)" : "")
++                    + " | " + (outlet == null ? "?" : outlet.getName()) + " | turn " + ai.getGame().getPhaseHandler().getTurn());
++        }
++    }
++
++    static boolean hasDeathPayoff(final Player ai) {
++        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
++            if (isDeathPayoff(c)) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    /** "Whenever another creature (you control) dies" (Meren, Blood Artist, Zulaport Cutthroat, Pitiless Plunderer...). */
++    static boolean isDeathPayoff(final Card c) {
++        for (final Trigger t : c.getTriggers()) {
++            if (t.getMode() == TriggerType.ChangesZone && "Battlefield".equals(t.getParam("Origin")) && "Graveyard".equals(t.getParam("Destination"))) {
++                final String v = t.getParamOrDefault("ValidCard", "");
++                // "another creature (you control)" in any position: Meren "Creature.Other+YouCtrl", Blood Artist
++                // "Card.Self,Creature.Other"
++                boolean any = false;
++                for (final String part : v.split(",")) {
++                    if (part.startsWith("Creature") && !part.contains("OppCtrl")) {
++                        any = true;
++                    }
++                }
++                if (any) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++
++    static boolean hasDiesTrigger(final Card c) {
++        for (final Trigger t : c.getTriggers()) {
++            if (t.getMode() == TriggerType.ChangesZone && "Battlefield".equals(t.getParam("Origin")) && "Graveyard".equals(t.getParam("Destination"))
++                    && "Card.Self".equals(t.getParam("ValidCard"))) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    static boolean hasEtbTrigger(final Card c) {
++        for (final Trigger t : c.getTriggers()) {
++            if (t.getMode() == TriggerType.ChangesZone && "Battlefield".equals(t.getParam("Destination")) && "Card.Self".equals(t.getParam("ValidCard"))) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    /** A repeatable way to bring creatures back: a permanent we control that returns creature cards from our graveyard (Meren). */
++    static boolean hasRecursion(final Player ai) {
++        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
++            for (final Trigger t : c.getTriggers()) {
++                try {
++                    final SpellAbility a = t.ensureAbility();
++                    if (a != null && a.getApi() == forge.game.ability.ApiType.ChangeZone && "Graveyard".equals(a.getParam("Origin"))
++                            && ("Battlefield".equals(a.getParam("Destination")) || "Hand".equals(a.getParam("Destination")))
++                            && a.getParamOrDefault("ValidTgts", a.getParamOrDefault("ChangeType", "")).contains("Creature")) {
++                        return true;
++                    }
++                } catch (Throwable x) { /* unreadable */ }
++            }
++        }
++        return false;
++    }
++
++    /**
++     * Second main phase of our own turn, a death payoff on the board (Meren gains experience, Blood Artist drains): use a
++     * sacrifice outlet once on value fodder now, so the death counts before end-step triggers (Meren returns a creature
++     * whose mana value is at most her experience). Mana abilities are left out (the mana would float away), and so are
++     * outlets that would aim at our own things.
++     */
++    public static SpellAbility proactive(final Player ai) {
++        if (!ENABLED) {
++            return null;
++        }
++        final forge.game.Game game = ai.getGame();
++        final forge.game.phase.PhaseHandler ph = game.getPhaseHandler();
++        if (!ph.isPlayerTurn(ai) || ph.getPhase() != forge.game.phase.PhaseType.MAIN2 || !game.getStack().isEmpty() || !hasDeathPayoff(ai)) {
++            return null;
++        }
++        for (final Card src : ai.getCardsIn(ZoneType.Battlefield)) {
++            for (final SpellAbility sa : src.getSpellAbilities()) {
++                if (!sa.isActivatedAbility() || sa.isManaAbility() || sa.getPayCosts() == null) {
++                    continue;
++                }
++                forge.game.cost.CostSacrifice sac = null;
++                for (final forge.game.cost.CostPart part : sa.getPayCosts().getCostParts()) {
++                    if (part instanceof forge.game.cost.CostSacrifice cs) {
++                        sac = cs;
++                    }
++                }
++                if (sac == null || sac.payCostFromSource() || sa.getPayCosts().getTotalMana().getCMC() > 2) {
++                    continue;
++                }
++                try {
++                    sa.setActivatingPlayer(ai);
++                    final List<Card> options = new java.util.ArrayList<>();
++                    for (final Card c : ai.getCreaturesInPlay()) {
++                        if (c.isValid(sac.getType().split(";"), ai, src, sa)) {
++                            options.add(c);
++                        }
++                    }
++                    final Card victim = fodder(ai, options, sa);
++                    if (victim == null || !sa.canPlay()) {
++                        continue;
++                    }
++                    sa.resetTargets();
++                    if (sa.usesTargeting()) {
++                        if (!((PlayerControllerAi) ai.getController()).getAi().doTrigger(sa, true) || !sa.isTargetNumberValid()
++                                || sa.getTargets().getTargetCards().stream().anyMatch(t -> t.getController() == ai || t == victim)
++                                || com.google.common.collect.Iterables.contains(sa.getTargets().getTargetPlayers(), ai)) {
++                            sa.resetTargets();
++                            continue;
++                        }
++                    }
++                    if (!ComputerUtilCost.canPayCost(sa, ai, false)) {
++                        sa.resetTargets();
++                        continue;
++                    }
++                    SacInResponse.force(ai, victim);
++                    used(ai);
++                    logPaid(ai, victim, src, "main2");
++                    return sa;
++                } catch (final RuntimeException e) {
++                    sa.resetTargets();
++                }
++            }
++        }
++        return null;
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/DeckPlan.java b/forge-ai/src/main/java/forge/ai/simulation/DeckPlan.java
 index 40a5ec37..4ff6c122 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/DeckPlan.java
@@ -16,10 +440,10 @@ index 40a5ec37..4ff6c122 100644
          for (final Card c : pool) {
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/TutorValues.java b/forge-ai/src/main/java/forge/ai/simulation/TutorValues.java
 new file mode 100644
-index 00000000..42052aee
+index 00000000..0549c507
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/simulation/TutorValues.java
-@@ -0,0 +1,107 @@
+@@ -0,0 +1,228 @@
 +package forge.ai.simulation;
 +
 +import java.nio.file.Files;
@@ -71,9 +495,130 @@ index 00000000..42052aee
 +        return c.isLand() || !c.isCreature() && c.getCMC() <= 3 && !c.getManaAbilities().isEmpty();
 +    }
 +
++    private static final boolean REMOVAL = DIR != null && !"off".equals(System.getProperty("sisko.tutorRemoval"));
++
++    /**
++     * What we would want to remove: a piece of an opponent's combo one card from done, else the opponents' biggest
++     * threat (a planeswalker, or a creature that evaluates like a big bomb). Combo pieces first.
++     */
++    static java.util.List<Card> threats(final Player ai) {
++        final java.util.List<Card> out = new java.util.ArrayList<>(forge.ai.ComboShortcut.comboThreats(ai));
++        Card big = null;
++        int bigV = 0;
++        for (final Player o : ai.getOpponents()) {
++            if (o.hasLost()) {
++                continue;
++            }
++            for (final Card c : o.getCardsIn(ZoneType.Battlefield)) {
++                final int val = c.isPlaneswalker() ? 320 : c.isCreature() ? forge.ai.ComputerUtilCard.evaluateCreature(c) : 0;
++                if (val >= 300 && val > bigV) {
++                    bigV = val;
++                    big = c;
++                }
++            }
++        }
++        if (big != null && !out.contains(big)) {
++            out.add(big);
++        }
++        return out;
++    }
++
++    /** Can this card, cast or entering, destroy, exile, bounce or burn away this threat? */
++    static boolean answers(final Player ai, final Card card, final Card threat) {
++        final java.util.List<forge.game.spellability.SpellAbility> abilities = new java.util.ArrayList<>();
++        for (final forge.game.spellability.SpellAbility sa : card.getSpellAbilities()) {
++            if (sa.isSpell()) {
++                abilities.add(sa);
++            }
++        }
++        if (card.isCreature()) {
++            for (final forge.game.trigger.Trigger t : card.getTriggers()) {
++                try {
++                    if (t.getMode() == forge.game.trigger.TriggerType.ChangesZone && "Battlefield".equals(t.getParam("Destination"))
++                            && "Card.Self".equals(t.getParam("ValidCard")) && t.ensureAbility() != null) {
++                        abilities.add(t.ensureAbility());
++                    }
++                } catch (RuntimeException e) {
++                    // unreadable
++                }
++            }
++        }
++        for (final forge.game.spellability.SpellAbility top : abilities) {
++            for (forge.game.spellability.SpellAbility sa = top; sa != null; sa = sa.getSubAbility()) {
++                try {
++                    final forge.game.ability.ApiType api = sa.getApi();
++                    if (api == null) {
++                        continue;
++                    }
++                    final boolean removes = api == forge.game.ability.ApiType.Destroy
++                            || api == forge.game.ability.ApiType.ChangeZone && "Battlefield".equals(sa.getParam("Origin"))
++                                    && !"Battlefield".equals(sa.getParam("Destination"))
++                            || api == forge.game.ability.ApiType.DealDamage && threat.isCreature()
++                                    && forge.game.ability.AbilityUtils.calculateAmount(card, sa.getParamOrDefault("NumDmg", "0"), sa) >= threat.getNetToughness();
++                    if (!removes || !sa.usesTargeting()) {
++                        continue;
++                    }
++                    sa.setActivatingPlayer(ai);
++                    if (sa.canTarget(threat)) {
++                        return true;
++                    }
++                } catch (RuntimeException e) {
++                    // can't tell: not an answer
++                }
++            }
++        }
++        return false;
++    }
++
++    /** A removal spell to fetch when a threat is out and nothing in hand answers it. */
++    static Card removalPick(final Player ai, final Iterable<Card> pool, final Map<String, Double> v) {
++        if (!REMOVAL) {
++            return null;
++        }
++        final java.util.List<Card> threats = threats(ai);
++        if (threats.isEmpty()) {
++            return null;
++        }
++        for (final Card threat : threats) {
++            boolean covered = false;
++            for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
++                if (answers(ai, c, threat)) {
++                    covered = true;
++                    break;
++                }
++            }
++            if (covered) {
++                continue;
++            }
++            Card best = null;
++            double bestV = -1e9;
++            for (final Card c : pool) {
++                if (answers(ai, c, threat)) {
++                    final double cv = v == null ? 0 : v.getOrDefault(c.getName(), 0.0);
++                    if (best == null || cv > bestV) {
++                        best = c;
++                        bestV = cv;
++                    }
++                }
++            }
++            if (best != null) {
++                if (LOG) {
++                    System.out.println("TUTORPICK " + ai.getName() + " | " + best.getName() + " | removal for " + threat.getName()
++                            + " | turn " + ai.getGame().getPhaseHandler().getTurn());
++                }
++                return best;
++            }
++        }
++        return null;
++    }
++
 +    /** The card to tutor for, or null for no opinion. */
 +    public static Card pick(final Player ai, final Iterable<Card> pool) {
 +        final Map<String, Double> v = values(ai);
++        final Card removal = removalPick(ai, pool, v);
++        if (removal != null) {
++            return removal;
++        }
 +        if (v == null) {
 +            return null;
 +        }
