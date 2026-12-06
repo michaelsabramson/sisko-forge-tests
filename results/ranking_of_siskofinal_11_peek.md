@@ -4,114 +4,114 @@ Swapped card forced into opening hand (band 0). Same opponents for every list.
 
 | List | Card | Games | Wins | Win rate | Reused |
 |---|---|---|---|---|---|
-| SiskoFinal | Audit of SiskoFinal | 6588 | 2082.5 | 31.6% | 0 |
+| SiskoFinal | Audit of SiskoFinal | 10564 | 3331.166666666667 | 31.5% | 0 |
 
 Gaps (95% interval):
 
 
-Deck audit: 6,588 games, 31.6% wins. Each card's change in win rate when it was seen at any point in the game (kept opening hand, drawn, tutored, cast or put into play), vs games where it never was, shown against the deck's average card (weakest first):
+Deck audit: 10,564 games, 31.5% wins. Each card's change in win rate when it was seen at any point in the game (kept opening hand, drawn, tutored, cast or put into play), vs games where it never was, shown against the deck's average card (weakest first):
 
 | Card | Games seen | Win rate seen | Change | ± |
 |---|---|---|---|---|
-| An Offer You Can't Refuse | 1503 | 33.1% | -10.1 | 2.7 |
-| Boros Charm | 1132 | 33.3% | -10.0 | 3.0 |
-| Marsh Flats | 1361 | 33.7% | -9.5 | 2.8 |
-| City of Brass | 1365 | 33.7% | -9.4 | 2.8 |
-| Consider the Prime Directive | 1109 | 33.8% | -9.4 | 3.0 |
-| Counterspell | 1258 | 33.8% | -9.3 | 2.9 |
-| Make It So | 1129 | 34.0% | -9.1 | 3.0 |
-| Flooded Strand | 1306 | 34.2% | -8.8 | 2.9 |
-| Verdant Catacombs | 1423 | 34.3% | -8.6 | 2.8 |
-| Polluted Delta | 1329 | 34.6% | -8.3 | 2.9 |
-| Arid Mesa | 1299 | 34.7% | -8.2 | 2.9 |
-| Godless Shrine | 2486 | 34.1% | -8.0 | 2.3 |
-| Sacred Foundry | 2369 | 34.3% | -7.9 | 2.4 |
-| Fierce Guardianship | 1225 | 35.1% | -7.8 | 2.9 |
-| Scrubland | 2445 | 34.5% | -7.5 | 2.3 |
-| Steam Vents | 2118 | 34.8% | -7.4 | 2.4 |
-| Ni'Var Science Academy | 1355 | 35.8% | -6.8 | 2.8 |
-| Mana Confluence | 1353 | 36.1% | -6.4 | 2.9 |
-| Bloodstained Mire | 1363 | 36.1% | -6.4 | 2.8 |
-| Blood Crypt | 1695 | 35.9% | -6.2 | 2.6 |
-| Misty Rainforest | 1372 | 37.0% | -5.2 | 2.8 |
-| Savannah | 2498 | 36.0% | -5.0 | 2.3 |
-| Scalding Tarn | 1416 | 37.1% | -5.0 | 2.8 |
-| Overgrown Tomb | 1580 | 37.4% | -4.4 | 2.7 |
-| Tundra | 2951 | 35.9% | -4.3 | 2.3 |
-| Test of Priorities | 1250 | 37.8% | -4.3 | 3.0 |
-| Windswept Heath | 1385 | 37.8% | -4.2 | 2.8 |
-| Test of Loyalty | 1167 | 38.0% | -4.2 | 3.0 |
-| Underground Sea | 2182 | 37.0% | -3.9 | 2.4 |
-| Plateau | 2351 | 36.8% | -3.9 | 2.4 |
-| Temple of Power | 317 | 39.4% | -3.8 | 5.5 |
-| The Unicomplex | 1339 | 38.3% | -3.6 | 2.9 |
-| Q Continuum | 1343 | 38.4% | -3.5 | 2.9 |
-| Federation Outpost | 1390 | 38.4% | -3.5 | 2.8 |
-| Volcanic Island | 2144 | 37.8% | -2.8 | 2.5 |
-| Wooded Foothills | 1355 | 39.0% | -2.7 | 2.9 |
-| Command Tower | 1379 | 39.1% | -2.6 | 2.9 |
-| Smuggler's Surprise | 1166 | 39.4% | -2.6 | 3.1 |
-| Badlands | 1700 | 38.9% | -2.2 | 2.6 |
-| Tropical Island | 2282 | 38.2% | -2.0 | 2.4 |
-| Bayou | 1661 | 39.3% | -1.8 | 2.7 |
-| Esper Charm | 1433 | 39.8% | -1.6 | 2.8 |
-| Quark's Bar | 1373 | 39.9% | -1.5 | 2.9 |
-| Taiga | 1647 | 39.8% | -1.1 | 2.7 |
-| Llanowar Elves | 1662 | 40.1% | -0.7 | 2.7 |
-| Island | 2368 | 39.1% | -0.4 | 2.4 |
-| Path to Exile | 1656 | 40.4% | -0.3 | 2.7 |
-| Fatal Push | 1670 | 40.4% | -0.3 | 2.7 |
-| Prismari Command | 1394 | 41.3% | +0.3 | 2.9 |
-| Diabolic Intent | 1630 | 41.0% | +0.4 | 2.7 |
-| Sylvan Library | 1627 | 41.2% | +0.7 | 2.7 |
-| Command Decision | 1513 | 41.6% | +1.0 | 2.8 |
-| Assassin's Trophy | 1756 | 41.2% | +1.0 | 2.6 |
-| Panharmonicon | 1417 | 41.9% | +1.1 | 2.9 |
-| Plains | 2281 | 40.2% | +1.1 | 2.4 |
-| Forest | 2047 | 40.9% | +1.5 | 2.5 |
-| Collective Defiance | 1488 | 42.1% | +1.5 | 2.8 |
-| Rapid Hybridization | 1709 | 41.7% | +1.5 | 2.7 |
-| Pyroblast | 1505 | 42.3% | +1.8 | 2.8 |
-| Test of Conviction | 1627 | 42.1% | +1.9 | 2.7 |
-| Abrade | 1649 | 42.4% | +2.4 | 2.7 |
-| Manamorphose | 1632 | 42.5% | +2.5 | 2.7 |
-| Swords to Plowshares | 1680 | 42.5% | +2.6 | 2.7 |
-| Farseek | 1592 | 42.8% | +2.7 | 2.7 |
-| Deadly Rollick | 1579 | 42.9% | +2.9 | 2.7 |
-| Outlaws' Merriment | 1439 | 43.9% | +3.7 | 2.8 |
-| Ertai Resurrected | 1526 | 43.7% | +3.7 | 2.8 |
-| Retreat to Hagra | 1590 | 43.6% | +3.8 | 2.7 |
-| Parallel Lives | 1491 | 44.0% | +3.9 | 2.8 |
-| Abzan Charm | 1530 | 43.9% | +4.0 | 2.8 |
-| Utopia Sprawl | 1652 | 43.6% | +4.0 | 2.7 |
-| Heartless Act | 1631 | 43.7% | +4.1 | 2.7 |
-| Impossible Choice | 1481 | 44.1% | +4.1 | 2.8 |
-| Roaming Throne | 1510 | 44.4% | +4.6 | 2.8 |
-| Collective Effort | 1584 | 44.3% | +4.6 | 2.7 |
-| Birds of Paradise | 1677 | 44.1% | +4.7 | 2.7 |
-| Resistance Is Futile | 1635 | 44.4% | +5.0 | 2.7 |
-| Rhystic Study | 1545 | 44.7% | +5.0 | 2.8 |
-| Riku of Many Paths | 1574 | 44.7% | +5.2 | 2.8 |
-| Noble Hierarch | 1699 | 44.4% | +5.2 | 2.7 |
-| Cultivate | 1462 | 45.3% | +5.6 | 2.8 |
-| Esper Sentinel | 1640 | 44.9% | +5.7 | 2.7 |
-| Academy Instructor | 1551 | 45.3% | +5.8 | 2.8 |
-| Black Market Connections | 1487 | 45.5% | +5.9 | 2.8 |
-| Jeska's Will | 1545 | 45.5% | +6.1 | 2.8 |
-| Elim Garak, Simple Tailor | 1566 | 45.5% | +6.2 | 2.8 |
-| Molten Gatekeeper | 1553 | 45.7% | +6.3 | 2.8 |
-| Elesh Norn, Mother of Machines | 1353 | 46.3% | +6.5 | 2.9 |
-| Bloom Tender | 1670 | 45.9% | +7.1 | 2.7 |
-| Captain James T. Kirk | 1514 | 46.4% | +7.2 | 2.8 |
-| Ojer Axonil, Deepest Might | 1556 | 46.4% | +7.3 | 2.8 |
-| Warleader's Call | 1538 | 46.5% | +7.4 | 2.8 |
-| Sol Ring | 1665 | 46.2% | +7.5 | 2.7 |
-| Corpse Knight | 1676 | 46.3% | +7.7 | 2.7 |
-| Impact Tremors | 1693 | 46.7% | +8.2 | 2.7 |
-| Witty Roastmaster | 1639 | 47.7% | +9.4 | 2.7 |
-| Purphoros, God of the Forge | 1471 | 48.4% | +9.6 | 2.8 |
-| Norin the Wary | 1753 | 47.5% | +9.7 | 2.6 |
-| Agate Instigator | 1710 | 47.8% | +9.8 | 2.7 |
-| Gala Greeters | 1929 | 50.8% | +15.0 | 2.5 |
+| Counterspell | 1995 | 32.9% | -10.1 | 2.3 |
+| An Offer You Can't Refuse | 2378 | 32.9% | -10.0 | 2.1 |
+| Boros Charm | 1830 | 33.8% | -9.0 | 2.4 |
+| Temple of Power | 504 | 34.4% | -8.8 | 4.2 |
+| Polluted Delta | 2160 | 34.0% | -8.7 | 2.2 |
+| Arid Mesa | 2107 | 34.1% | -8.6 | 2.2 |
+| Sacred Foundry | 3807 | 33.7% | -8.4 | 1.9 |
+| Marsh Flats | 2178 | 34.3% | -8.3 | 2.2 |
+| Make It So | 1843 | 34.5% | -8.2 | 2.4 |
+| Godless Shrine | 3968 | 34.0% | -7.8 | 1.8 |
+| Consider the Prime Directive | 1798 | 35.1% | -7.5 | 2.4 |
+| Verdant Catacombs | 2272 | 34.9% | -7.5 | 2.2 |
+| Fierce Guardianship | 1955 | 35.1% | -7.5 | 2.3 |
+| Flooded Strand | 2112 | 35.1% | -7.4 | 2.3 |
+| City of Brass | 2183 | 35.1% | -7.2 | 2.2 |
+| Scrubland | 3942 | 34.5% | -7.1 | 1.9 |
+| Bloodstained Mire | 2201 | 35.9% | -6.3 | 2.2 |
+| Steam Vents | 3411 | 35.2% | -6.3 | 1.9 |
+| Ni'Var Science Academy | 2209 | 36.1% | -6.1 | 2.2 |
+| Mana Confluence | 2196 | 36.2% | -5.9 | 2.2 |
+| Tundra | 4738 | 35.0% | -5.4 | 1.8 |
+| Windswept Heath | 2202 | 36.6% | -5.4 | 2.2 |
+| Scalding Tarn | 2284 | 36.6% | -5.4 | 2.2 |
+| Misty Rainforest | 2186 | 36.8% | -5.2 | 2.2 |
+| Overgrown Tomb | 2570 | 36.6% | -5.1 | 2.1 |
+| Savannah | 4042 | 35.8% | -4.9 | 1.8 |
+| Blood Crypt | 2672 | 36.9% | -4.6 | 2.1 |
+| Plateau | 3807 | 36.4% | -4.2 | 1.9 |
+| Q Continuum | 2195 | 37.6% | -4.2 | 2.2 |
+| Wooded Foothills | 2210 | 37.7% | -4.0 | 2.2 |
+| The Unicomplex | 2158 | 38.0% | -3.7 | 2.3 |
+| Smuggler's Surprise | 1871 | 38.3% | -3.6 | 2.4 |
+| Volcanic Island | 3433 | 37.2% | -3.4 | 1.9 |
+| Test of Priorities | 2020 | 38.4% | -3.3 | 2.3 |
+| Test of Loyalty | 1895 | 38.7% | -3.0 | 2.4 |
+| Federation Outpost | 2278 | 38.8% | -2.6 | 2.2 |
+| Underground Sea | 3564 | 37.6% | -2.6 | 1.9 |
+| Tropical Island | 3619 | 37.8% | -2.2 | 1.9 |
+| Badlands | 2680 | 38.7% | -2.1 | 2.1 |
+| Quark's Bar | 2203 | 39.3% | -2.0 | 2.3 |
+| Bayou | 2663 | 38.9% | -1.9 | 2.1 |
+| Command Tower | 2211 | 39.4% | -1.8 | 2.3 |
+| Esper Charm | 2358 | 39.6% | -1.5 | 2.2 |
+| Fatal Push | 2718 | 39.6% | -0.9 | 2.1 |
+| Path to Exile | 2659 | 40.0% | -0.5 | 2.1 |
+| Command Decision | 2405 | 40.3% | -0.4 | 2.2 |
+| Taiga | 2636 | 40.1% | -0.4 | 2.1 |
+| Island | 3830 | 39.0% | -0.1 | 1.9 |
+| Sylvan Library | 2628 | 40.5% | +0.1 | 2.1 |
+| Panharmonicon | 2336 | 40.9% | +0.3 | 2.2 |
+| Forest | 3324 | 39.9% | +0.4 | 2.0 |
+| Plains | 3699 | 39.5% | +0.5 | 1.9 |
+| Assassin's Trophy | 2843 | 40.5% | +0.5 | 2.1 |
+| Prismari Command | 2257 | 41.3% | +0.7 | 2.2 |
+| Llanowar Elves | 2668 | 41.1% | +1.1 | 2.1 |
+| Collective Defiance | 2377 | 41.7% | +1.3 | 2.2 |
+| Rapid Hybridization | 2739 | 41.5% | +1.7 | 2.1 |
+| Diabolic Intent | 2657 | 41.7% | +1.8 | 2.1 |
+| Farseek | 2574 | 41.9% | +2.0 | 2.1 |
+| Test of Conviction | 2622 | 42.2% | +2.4 | 2.1 |
+| Manamorphose | 2618 | 42.3% | +2.5 | 2.1 |
+| Swords to Plowshares | 2653 | 42.3% | +2.6 | 2.1 |
+| Abrade | 2638 | 42.6% | +2.9 | 2.1 |
+| Pyroblast | 2420 | 43.0% | +3.0 | 2.2 |
+| Outlaws' Merriment | 2345 | 43.2% | +3.2 | 2.2 |
+| Impossible Choice | 2408 | 43.1% | +3.2 | 2.2 |
+| Abzan Charm | 2433 | 43.1% | +3.3 | 2.2 |
+| Roaming Throne | 2381 | 43.3% | +3.3 | 2.2 |
+| Ertai Resurrected | 2403 | 43.2% | +3.4 | 2.2 |
+| Parallel Lives | 2388 | 43.3% | +3.4 | 2.2 |
+| Heartless Act | 2639 | 43.1% | +3.6 | 2.1 |
+| Deadly Rollick | 2536 | 43.3% | +3.7 | 2.2 |
+| Birds of Paradise | 2662 | 43.2% | +3.9 | 2.1 |
+| Rhystic Study | 2516 | 44.0% | +4.5 | 2.2 |
+| Cultivate | 2403 | 44.2% | +4.6 | 2.2 |
+| Retreat to Hagra | 2546 | 44.0% | +4.6 | 2.2 |
+| Utopia Sprawl | 2667 | 43.9% | +4.7 | 2.1 |
+| Noble Hierarch | 2655 | 44.0% | +4.8 | 2.1 |
+| Collective Effort | 2523 | 44.4% | +5.2 | 2.2 |
+| Elesh Norn, Mother of Machines | 2217 | 45.1% | +5.4 | 2.3 |
+| Resistance Is Futile | 2599 | 44.6% | +5.5 | 2.1 |
+| Riku of Many Paths | 2557 | 44.8% | +5.8 | 2.2 |
+| Jeska's Will | 2454 | 45.0% | +5.8 | 2.2 |
+| Esper Sentinel | 2644 | 45.0% | +6.1 | 2.1 |
+| Academy Instructor | 2503 | 45.2% | +6.2 | 2.2 |
+| Elim Garak, Simple Tailor | 2521 | 45.4% | +6.4 | 2.2 |
+| Molten Gatekeeper | 2500 | 45.6% | +6.6 | 2.2 |
+| Captain James T. Kirk | 2455 | 45.7% | +6.7 | 2.2 |
+| Black Market Connections | 2414 | 45.8% | +6.7 | 2.2 |
+| Corpse Knight | 2723 | 45.3% | +6.8 | 2.1 |
+| Sol Ring | 2710 | 45.4% | +6.9 | 2.1 |
+| Ojer Axonil, Deepest Might | 2512 | 45.8% | +6.9 | 2.2 |
+| Impact Tremors | 2750 | 45.8% | +7.5 | 2.1 |
+| Bloom Tender | 2687 | 46.1% | +7.8 | 2.1 |
+| Warleader's Call | 2465 | 46.9% | +8.3 | 2.2 |
+| Witty Roastmaster | 2516 | 47.2% | +8.8 | 2.2 |
+| Agate Instigator | 2723 | 47.1% | +9.2 | 2.1 |
+| Purphoros, God of the Forge | 2381 | 48.1% | +9.6 | 2.2 |
+| Norin the Wary | 2767 | 47.7% | +10.1 | 2.1 |
+| Gala Greeters | 3128 | 50.8% | +15.6 | 2.0 |
 
-<!-- data {"name": "ranking_of_siskofinal_11", "title": "Ranking of SiskoFinal", "mode": "audit", "run_id": "47696414048", "finished": "2026-12-06T20:15:03Z", "arms": [{"deck": "SiskoFinal", "card": "@audit", "games": 6588, "wins": 2082.5, "run_games": 6588, "run_stalls": 1, "run_clean_wins": 2082, "reused": 0, "mc": "on", "label": "Audit of SiskoFinal"}], "batching": {"runners": 92, "claimed": 111, "retries": 0, "unclaimed": 0}, "compare": [], "opponents": ["Edgar", "UrDragon", "Prossh", "Meren", "Talrand_B3", "Krenko_B3", "RafiqoftheMany_B3", "TuvasatheSunlit_B3", "Tatyova_B3", "Kykar_B3"], "cutoffs": {"n": 1, "alive": {"2": 1}, "me_alive": 1, "median_life": 28, "opp": {"Meren": [1997, 0], "Prossh": [1949, 0], "RafiqoftheMany_B3": [2005, 0], "UrDragon": [2029, 1], "TuvasatheSunlit_B3": [1994, 0], "Edgar": [1998, 0], "Tatyova_B3": [1850, 1], "Kykar_B3": [2009, 1], "Talrand_B3": [2036, 0], "Krenko_B3": [1897, 0]}, "why": {"other": 1}, "opp_why": {"Kykar_B3": {"other": 1}, "UrDragon": {"other": 1}, "Tatyova_B3": {"other": 1}}, "game_seconds": {"50": 39, "75": 60, "90": 94, "95": 125, "98": 178, "99": 230}}, "par_tally": {"games": 6588, "seats": 19764, "won": [187, 538, 1042, 1415, 1658, 1796, 1877, 1910, 1923, 1927], "opponents": ["Edgar", "Krenko_B3", "Kykar_B3", "Meren", "Prossh", "RafiqoftheMany_B3", "Talrand_B3", "Tatyova_B3", "TuvasatheSunlit_B3", "UrDragon"], "round_cap": 0, "decks": ["SiskoFinal"], "mode": "audit", "game_timeout": 900}, "speed": 1.165, "audit": {"deck": "SiskoFinal", "cards": [{"card": "An Offer You Can't Refuse", "seen": 1503, "wins": 498, "diff": -10.06, "ci": 2.7}, {"card": "Boros Charm", "seen": 1132, "wins": 377, "diff": -9.99, "ci": 3.01}, {"card": "Marsh Flats", "seen": 1361, "wins": 458, "diff": -9.46, "ci": 2.81}, {"card": "City of Brass", "seen": 1365, "wins": 459.5, "diff": -9.44, "ci": 2.8}, {"card": "Consider the Prime Directive", "seen": 1109, "wins": 375, "diff": -9.38, "ci": 3.04}, {"card": "Counterspell", "seen": 1258, "wins": 425, "diff": -9.34, "ci": 2.89}, {"card": "Make It So", "seen": 1129, "wins": 384, "diff": -9.13, "ci": 3.02}, {"card": "Flooded Strand", "seen": 1306, "wins": 447, "diff": -8.77, "ci": 2.86}, {"card": "Verdant Catacombs", "seen": 1423, "wins": 488, "diff": -8.61, "ci": 2.77}, {"card": "Polluted Delta", "seen": 1329, "wins": 459.5, "diff": -8.32, "ci": 2.85}, {"card": "Arid Mesa", "seen": 1299, "wins": 451, "diff": -8.16, "ci": 2.87}, {"card": "Godless Shrine", "seen": 2486, "wins": 848, "diff": -8.01, "ci": 2.33}, {"card": "Sacred Foundry", "seen": 2369, "wins": 811.5, "diff": -7.9, "ci": 2.36}, {"card": "Fierce Guardianship", "seen": 1225, "wins": 429.5, "diff": -7.79, "ci": 2.94}, {"card": "Scrubland", "seen": 2445, "wins": 843, "diff": -7.47, "ci": 2.34}, {"card": "Steam Vents", "seen": 2118, "wins": 736.5, "diff": -7.37, "ci": 2.43}, {"card": "Ni'Var Science Academy", "seen": 1355, "wins": 485, "diff": -6.76, "ci": 2.84}, {"card": "Mana Confluence", "seen": 1353, "wins": 488, "diff": -6.42, "ci": 2.85}, {"card": "Bloodstained Mire", "seen": 1363, "wins": 492, "diff": -6.37, "ci": 2.84}, {"card": "Blood Crypt", "seen": 1695, "wins": 609, "diff": -6.22, "ci": 2.62}, {"card": "Misty Rainforest", "seen": 1372, "wins": 508, "diff": -5.19, "ci": 2.84}, {"card": "Savannah", "seen": 2498, "wins": 899, "diff": -4.98, "ci": 2.34}, {"card": "Scalding Tarn", "seen": 1416, "wins": 526, "diff": -4.98, "ci": 2.81}, {"card": "Overgrown Tomb", "seen": 1580, "wins": 591.5, "diff": -4.37, "ci": 2.7}, {"card": "Tundra", "seen": 2951, "wins": 1058, "diff": -4.35, "ci": 2.27}, {"card": "Test of Priorities", "seen": 1250, "wins": 473, "diff": -4.34, "ci": 2.96}, {"card": "Windswept Heath", "seen": 1385, "wins": 523, "diff": -4.24, "ci": 2.84}, {"card": "Test of Loyalty", "seen": 1167, "wins": 444, "diff": -4.21, "ci": 3.04}, {"card": "Underground Sea", "seen": 2182, "wins": 808, "diff": -3.93, "ci": 2.43}, {"card": "Plateau", "seen": 2351, "wins": 866, "diff": -3.91, "ci": 2.38}, {"card": "Temple of Power", "seen": 317, "wins": 125, "diff": -3.81, "ci": 5.5}, {"card": "The Unicomplex", "seen": 1339, "wins": 513, "diff": -3.62, "ci": 2.88}, {"card": "Q Continuum", "seen": 1343, "wins": 516, "diff": -3.48, "ci": 2.88}, {"card": "Federation Outpost", "seen": 1390, "wins": 533.5, "diff": -3.45, "ci": 2.84}, {"card": "Volcanic Island", "seen": 2144, "wins": 811, "diff": -2.82, "ci": 2.45}, {"card": "Wooded Foothills", "seen": 1355, "wins": 529, "diff": -2.68, "ci": 2.88}, {"card": "Command Tower", "seen": 1379, "wins": 539, "diff": -2.58, "ci": 2.86}, {"card": "Smuggler's Surprise", "seen": 1166, "wins": 459.5, "diff": -2.56, "ci": 3.06}, {"card": "Badlands", "seen": 1700, "wins": 661.5, "diff": -2.19, "ci": 2.64}, {"card": "Tropical Island", "seen": 2282, "wins": 871.5, "diff": -1.96, "ci": 2.4}, {"card": "Bayou", "seen": 1661, "wins": 652.5, "diff": -1.77, "ci": 2.67}, {"card": "Esper Charm", "seen": 1433, "wins": 570.5, "diff": -1.55, "ci": 2.82}, {"card": "Quark's Bar", "seen": 1373, "wins": 548, "diff": -1.54, "ci": 2.87}, {"card": "Taiga", "seen": 1647, "wins": 655.5, "diff": -1.11, "ci": 2.68}, {"card": "Llanowar Elves", "seen": 1662, "wins": 666.5, "diff": -0.67, "ci": 2.67}, {"card": "Island", "seen": 2368, "wins": 925.5, "diff": -0.36, "ci": 2.38}, {"card": "Path to Exile", "seen": 1656, "wins": 668.5, "diff": -0.33, "ci": 2.68}, {"card": "Fatal Push", "seen": 1670, "wins": 674, "diff": -0.31, "ci": 2.67}, {"card": "Prismari Command", "seen": 1394, "wins": 576, "diff": 0.29, "ci": 2.86}, {"card": "Diabolic Intent", "seen": 1630, "wins": 668, "diff": 0.42, "ci": 2.7}, {"card": "Sylvan Library", "seen": 1627, "wins": 670, "diff": 0.68, "ci": 2.7}, {"card": "Command Decision", "seen": 1513, "wins": 630, "diff": 0.99, "ci": 2.78}, {"card": "Assassin's Trophy", "seen": 1756, "wins": 723, "diff": 1.01, "ci": 2.63}, {"card": "Panharmonicon", "seen": 1417, "wins": 594, "diff": 1.1, "ci": 2.85}, {"card": "Plains", "seen": 2281, "wins": 917.5, "diff": 1.14, "ci": 2.41}, {"card": "Forest", "seen": 2047, "wins": 838, "diff": 1.5, "ci": 2.49}, {"card": "Collective Defiance", "seen": 1488, "wins": 626.5, "diff": 1.52, "ci": 2.8}, {"card": "Rapid Hybridization", "seen": 1709, "wins": 712, "diff": 1.54, "ci": 2.66}, {"card": "Pyroblast", "seen": 1505, "wins": 636, "diff": 1.77, "ci": 2.79}, {"card": "Test of Conviction", "seen": 1627, "wins": 685, "diff": 1.9, "ci": 2.71}, {"card": "Abrade", "seen": 1649, "wins": 700, "diff": 2.43, "ci": 2.69}, {"card": "Manamorphose", "seen": 1632, "wins": 694, "diff": 2.48, "ci": 2.7}, {"card": "Swords to Plowshares", "seen": 1680, "wins": 714, "diff": 2.59, "ci": 2.68}, {"card": "Farseek", "seen": 1592, "wins": 681, "diff": 2.69, "ci": 2.73}, {"card": "Deadly Rollick", "seen": 1579, "wins": 678, "diff": 2.87, "ci": 2.74}, {"card": "Outlaws' Merriment", "seen": 1439, "wins": 632, "diff": 3.72, "ci": 2.84}, {"card": "Ertai Resurrected", "seen": 1526, "wins": 667, "diff": 3.72, "ci": 2.78}, {"card": "Retreat to Hagra", "seen": 1590, "wins": 694, "diff": 3.84, "ci": 2.74}, {"card": "Parallel Lives", "seen": 1491, "wins": 655.5, "diff": 3.94, "ci": 2.8}, {"card": "Abzan Charm", "seen": 1530, "wins": 672, "diff": 4.01, "ci": 2.78}, {"card": "Utopia Sprawl", "seen": 1652, "wins": 721, "diff": 4.03, "ci": 2.7}, {"card": "Heartless Act", "seen": 1631, "wins": 713, "diff": 4.06, "ci": 2.71}, {"card": "Impossible Choice", "seen": 1481, "wins": 653, "diff": 4.07, "ci": 2.81}, {"card": "Roaming Throne", "seen": 1510, "wins": 670.5, "diff": 4.57, "ci": 2.79}, {"card": "Collective Effort", "seen": 1584, "wins": 701, "diff": 4.62, "ci": 2.74}, {"card": "Birds of Paradise", "seen": 1677, "wins": 739, "diff": 4.68, "ci": 2.68}, {"card": "Resistance Is Futile", "seen": 1635, "wins": 726, "diff": 4.99, "ci": 2.71}, {"card": "Rhystic Study", "seen": 1545, "wins": 690, "diff": 5.02, "ci": 2.77}, {"card": "Riku of Many Paths", "seen": 1574, "wins": 703.5, "diff": 5.16, "ci": 2.75}, {"card": "Noble Hierarch", "seen": 1699, "wins": 754, "diff": 5.18, "ci": 2.67}, {"card": "Cultivate", "seen": 1462, "wins": 662.5, "diff": 5.58, "ci": 2.83}, {"card": "Esper Sentinel", "seen": 1640, "wins": 736.5, "diff": 5.68, "ci": 2.71}, {"card": "Academy Instructor", "seen": 1551, "wins": 702, "diff": 5.82, "ci": 2.77}, {"card": "Black Market Connections", "seen": 1487, "wins": 676, "diff": 5.86, "ci": 2.81}, {"card": "Jeska's Will", "seen": 1545, "wins": 703, "diff": 6.12, "ci": 2.77}, {"card": "Elim Garak, Simple Tailor", "seen": 1566, "wins": 712, "diff": 6.15, "ci": 2.76}, {"card": "Molten Gatekeeper", "seen": 1553, "wins": 709, "diff": 6.34, "ci": 2.77}, {"card": "Elesh Norn, Mother of Machines", "seen": 1353, "wins": 627, "diff": 6.51, "ci": 2.92}, {"card": "Bloom Tender", "seen": 1670, "wins": 766.5, "diff": 7.11, "ci": 2.69}, {"card": "Captain James T. Kirk", "seen": 1514, "wins": 703, "diff": 7.22, "ci": 2.79}, {"card": "Ojer Axonil, Deepest Might", "seen": 1556, "wins": 722, "diff": 7.33, "ci": 2.77}, {"card": "Warleader's Call", "seen": 1538, "wins": 715, "diff": 7.38, "ci": 2.78}, {"card": "Sol Ring", "seen": 1665, "wins": 769, "diff": 7.48, "ci": 2.69}, {"card": "Corpse Knight", "seen": 1676, "wins": 776, "diff": 7.67, "ci": 2.69}, {"card": "Impact Tremors", "seen": 1693, "wins": 790, "diff": 8.23, "ci": 2.68}, {"card": "Witty Roastmaster", "seen": 1639, "wins": 782, "diff": 9.4, "ci": 2.71}, {"card": "Purphoros, God of the Forge", "seen": 1471, "wins": 711.5, "diff": 9.55, "ci": 2.83}, {"card": "Norin the Wary", "seen": 1753, "wins": 833, "diff": 9.65, "ci": 2.64}, {"card": "Agate Instigator", "seen": 1710, "wins": 817.5, "diff": 9.84, "ci": 2.67}, {"card": "Gala Greeters", "seen": 1929, "wins": 979, "diff": 15.04, "ci": 2.54}], "chunk": null, "partial": false, "lands": {"curve": [["0-3", 1552, 400.5], [4, 2281, 717], [5, 1864, 665], ["6-8", 891, 300]], "value": 2.23, "ci": 1.05, "mean": 4.31, "games": 6588}, "pace": {"rounds": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "won": [0.52, 4.96, 14.15, 22.4, 27.46, 29.89, 30.72, 31.25, 31.48, 31.53], "games": 6588, "stalls": 0.0}, "median_ci": 2.77, "scoring": "any"}} -->
+<!-- data {"name": "ranking_of_siskofinal_11", "title": "Ranking of SiskoFinal", "mode": "audit", "run_id": "47697438621", "finished": "2026-12-06T20:24:38Z", "arms": [{"deck": "SiskoFinal", "card": "@audit", "games": 10564, "wins": 3331.166666666667, "run_games": 10564, "run_stalls": 16, "run_clean_wins": 3326, "reused": 0, "mc": "on", "label": "Audit of SiskoFinal"}], "batching": {"runners": 96, "claimed": 200, "retries": 0, "unclaimed": 0}, "compare": [], "opponents": ["Edgar", "UrDragon", "Prossh", "Meren", "Talrand_B3", "Krenko_B3", "RafiqoftheMany_B3", "TuvasatheSunlit_B3", "Tatyova_B3", "Kykar_B3"], "cutoffs": {"n": 16, "alive": {"3": 8, "4": 6, "2": 2}, "me_alive": 16, "median_life": 33, "opp": {"Meren": [3175, 5], "Prossh": [3112, 2], "RafiqoftheMany_B3": [3202, 3], "UrDragon": [3270, 3], "TuvasatheSunlit_B3": [3183, 6], "Edgar": [3207, 1], "Tatyova_B3": [3070, 15], "Kykar_B3": [3216, 5], "Talrand_B3": [3192, 5], "Krenko_B3": [3065, 3]}, "why": {"other": 12, "time": 4}, "opp_why": {"TuvasatheSunlit_B3": {"other": 4, "time": 2}, "Tatyova_B3": {"other": 12, "time": 3}, "Krenko_B3": {"other": 2, "time": 1}, "UrDragon": {"other": 3}, "RafiqoftheMany_B3": {"other": 2, "time": 1}, "Talrand_B3": {"other": 4, "time": 1}, "Meren": {"time": 2, "other": 3}, "Kykar_B3": {"other": 3, "time": 2}, "Edgar": {"other": 1}, "Prossh": {"other": 2}}, "game_seconds": {"50": 37, "75": 56, "90": 89, "95": 123, "98": 184, "99": 261}}, "par_tally": {"games": 10564, "seats": 31692, "won": [289, 832, 1608, 2247, 2648, 2861, 2982, 3036, 3056, 3065], "opponents": ["Edgar", "Krenko_B3", "Kykar_B3", "Meren", "Prossh", "RafiqoftheMany_B3", "Talrand_B3", "Tatyova_B3", "TuvasatheSunlit_B3", "UrDragon"], "round_cap": 0, "decks": ["SiskoFinal"], "mode": "audit", "game_timeout": 900}, "speed": 1.194, "audit": {"deck": "SiskoFinal", "cards": [{"card": "Counterspell", "seen": 1995, "wins": 657.3333333333334, "diff": -10.05, "ci": 2.28}, {"card": "An Offer You Can't Refuse", "seen": 2378, "wins": 782.9166666666666, "diff": -10.01, "ci": 2.14}, {"card": "Boros Charm", "seen": 1830, "wins": 619.0833333333333, "diff": -9.02, "ci": 2.38}, {"card": "Temple of Power", "seen": 504, "wins": 173.58333333333334, "diff": -8.75, "ci": 4.25}, {"card": "Polluted Delta", "seen": 2160, "wins": 734.25, "diff": -8.71, "ci": 2.23}, {"card": "Arid Mesa", "seen": 2107, "wins": 718.8333333333334, "diff": -8.57, "ci": 2.25}, {"card": "Sacred Foundry", "seen": 3807, "wins": 1282.5, "diff": -8.43, "ci": 1.86}, {"card": "Marsh Flats", "seen": 2178, "wins": 746.6666666666666, "diff": -8.34, "ci": 2.22}, {"card": "Make It So", "seen": 1843, "wins": 635.6666666666667, "diff": -8.22, "ci": 2.38}, {"card": "Godless Shrine", "seen": 3968, "wins": 1349.9999999999998, "diff": -7.81, "ci": 1.84}, {"card": "Consider the Prime Directive", "seen": 1798, "wins": 630.5833333333333, "diff": -7.54, "ci": 2.41}, {"card": "Verdant Catacombs", "seen": 2272, "wins": 793.0833333333334, "diff": -7.5, "ci": 2.2}, {"card": "Fierce Guardianship", "seen": 1955, "wins": 685.8333333333333, "diff": -7.45, "ci": 2.33}, {"card": "Flooded Strand", "seen": 2112, "wins": 740.5833333333333, "diff": -7.39, "ci": 2.26}, {"card": "City of Brass", "seen": 2183, "wins": 767.1666666666666, "diff": -7.25, "ci": 2.23}, {"card": "Scrubland", "seen": 3942, "wins": 1359.3333333333335, "diff": -7.09, "ci": 1.85}, {"card": "Bloodstained Mire", "seen": 2201, "wins": 789.5833333333334, "diff": -6.32, "ci": 2.23}, {"card": "Steam Vents", "seen": 3411, "wins": 1202.25, "diff": -6.32, "ci": 1.92}, {"card": "Ni'Var Science Academy", "seen": 2209, "wins": 796.9166666666667, "diff": -6.06, "ci": 2.23}, {"card": "Mana Confluence", "seen": 2196, "wins": 795.8333333333334, "diff": -5.86, "ci": 2.24}, {"card": "Tundra", "seen": 4738, "wins": 1660.6666666666667, "diff": -5.42, "ci": 1.79}, {"card": "Windswept Heath", "seen": 2202, "wins": 805.6666666666666, "diff": -5.41, "ci": 2.24}, {"card": "Scalding Tarn", "seen": 2284, "wins": 835.1666666666666, "diff": -5.38, "ci": 2.21}, {"card": "Misty Rainforest", "seen": 2186, "wins": 804, "diff": -5.18, "ci": 2.25}, {"card": "Overgrown Tomb", "seen": 2570, "wins": 940.5833333333334, "diff": -5.11, "ci": 2.12}, {"card": "Savannah", "seen": 4042, "wins": 1447.1666666666667, "diff": -4.88, "ci": 1.84}, {"card": "Blood Crypt", "seen": 2672, "wins": 986.1666666666667, "diff": -4.61, "ci": 2.09}, {"card": "Plateau", "seen": 3807, "wins": 1386.1666666666665, "diff": -4.17, "ci": 1.87}, {"card": "Q Continuum", "seen": 2195, "wins": 825.0, "diff": -4.16, "ci": 2.25}, {"card": "Wooded Foothills", "seen": 2210, "wins": 833.8333333333334, "diff": -3.96, "ci": 2.25}, {"card": "The Unicomplex", "seen": 2158, "wins": 820.3333333333333, "diff": -3.66, "ci": 2.27}, {"card": "Smuggler's Surprise", "seen": 1871, "wins": 716.3333333333333, "diff": -3.59, "ci": 2.4}, {"card": "Volcanic Island", "seen": 3433, "wins": 1276.4166666666667, "diff": -3.43, "ci": 1.93}, {"card": "Test of Priorities", "seen": 2020, "wins": 775.3333333333333, "diff": -3.33, "ci": 2.33}, {"card": "Test of Loyalty", "seen": 1895, "wins": 733.6666666666666, "diff": -3.05, "ci": 2.4}, {"card": "Federation Outpost", "seen": 2278, "wins": 882.75, "diff": -2.6, "ci": 2.23}, {"card": "Underground Sea", "seen": 3564, "wins": 1341.4166666666665, "diff": -2.59, "ci": 1.91}, {"card": "Tropical Island", "seen": 3619, "wins": 1368.5833333333333, "diff": -2.24, "ci": 1.9}, {"card": "Badlands", "seen": 2680, "wins": 1038.1666666666667, "diff": -2.15, "ci": 2.1}, {"card": "Quark's Bar", "seen": 2203, "wins": 866.1666666666667, "diff": -1.96, "ci": 2.26}, {"card": "Bayou", "seen": 2663, "wins": 1036.1666666666665, "diff": -1.94, "ci": 2.11}, {"card": "Command Tower", "seen": 2211, "wins": 871.8333333333333, "diff": -1.81, "ci": 2.26}, {"card": "Esper Charm", "seen": 2358, "wins": 932.8333333333334, "diff": -1.47, "ci": 2.21}, {"card": "Fatal Push", "seen": 2718, "wins": 1077.5, "diff": -0.88, "ci": 2.09}, {"card": "Path to Exile", "seen": 2659, "wins": 1064.0833333333335, "diff": -0.46, "ci": 2.11}, {"card": "Command Decision", "seen": 2405, "wins": 969.3333333333334, "diff": -0.44, "ci": 2.19}, {"card": "Taiga", "seen": 2636, "wins": 1057.0833333333335, "diff": -0.38, "ci": 2.12}, {"card": "Island", "seen": 3830, "wins": 1492.9166666666665, "diff": -0.12, "ci": 1.88}, {"card": "Sylvan Library", "seen": 2628, "wins": 1063.5833333333335, "diff": 0.1, "ci": 2.12}, {"card": "Panharmonicon", "seen": 2336, "wins": 956.4166666666667, "diff": 0.28, "ci": 2.22}, {"card": "Forest", "seen": 3324, "wins": 1326.1666666666667, "diff": 0.4, "ci": 1.96}, {"card": "Plains", "seen": 3699, "wins": 1461.9999999999998, "diff": 0.5, "ci": 1.9}, {"card": "Assassin's Trophy", "seen": 2843, "wins": 1152.1666666666667, "diff": 0.5, "ci": 2.07}, {"card": "Prismari Command", "seen": 2257, "wins": 933.0833333333334, "diff": 0.67, "ci": 2.25}, {"card": "Llanowar Elves", "seen": 2668, "wins": 1097.8333333333333, "diff": 1.06, "ci": 2.12}, {"card": "Collective Defiance", "seen": 2377, "wins": 990.5833333333333, "diff": 1.28, "ci": 2.21}, {"card": "Rapid Hybridization", "seen": 2739, "wins": 1137.25, "diff": 1.68, "ci": 2.1}, {"card": "Diabolic Intent", "seen": 2657, "wins": 1107.25, "diff": 1.75, "ci": 2.12}, {"card": "Farseek", "seen": 2574, "wins": 1079.5833333333335, "diff": 1.96, "ci": 2.15}, {"card": "Test of Conviction", "seen": 2622, "wins": 1106.0, "diff": 2.36, "ci": 2.13}, {"card": "Manamorphose", "seen": 2618, "wins": 1106.5833333333335, "diff": 2.47, "ci": 2.13}, {"card": "Swords to Plowshares", "seen": 2653, "wins": 1123.3333333333335, "diff": 2.63, "ci": 2.12}, {"card": "Abrade", "seen": 2638, "wins": 1123.0, "diff": 2.91, "ci": 2.13}, {"card": "Pyroblast", "seen": 2420, "wins": 1039.75, "diff": 3.03, "ci": 2.2}, {"card": "Outlaws' Merriment", "seen": 2345, "wins": 1012.5833333333334, "diff": 3.17, "ci": 2.23}, {"card": "Impossible Choice", "seen": 2408, "wins": 1038.8333333333335, "diff": 3.23, "ci": 2.21}, {"card": "Abzan Charm", "seen": 2433, "wins": 1049.8333333333333, "diff": 3.29, "ci": 2.2}, {"card": "Roaming Throne", "seen": 2381, "wins": 1030.0833333333333, "diff": 3.34, "ci": 2.22}, {"card": "Ertai Resurrected", "seen": 2403, "wins": 1039.25, "diff": 3.36, "ci": 2.21}, {"card": "Parallel Lives", "seen": 2388, "wins": 1034.5, "diff": 3.43, "ci": 2.21}, {"card": "Heartless Act", "seen": 2639, "wins": 1136.8333333333335, "diff": 3.59, "ci": 2.13}, {"card": "Deadly Rollick", "seen": 2536, "wins": 1098.5, "diff": 3.71, "ci": 2.16}, {"card": "Birds of Paradise", "seen": 2662, "wins": 1151.1666666666667, "diff": 3.86, "ci": 2.12}, {"card": "Rhystic Study", "seen": 2516, "wins": 1105.8333333333335, "diff": 4.5, "ci": 2.17}, {"card": "Cultivate", "seen": 2403, "wins": 1061.9166666666667, "diff": 4.59, "ci": 2.21}, {"card": "Retreat to Hagra", "seen": 2546, "wins": 1119.8333333333333, "diff": 4.6, "ci": 2.16}, {"card": "Utopia Sprawl", "seen": 2667, "wins": 1170.8333333333333, "diff": 4.74, "ci": 2.12}, {"card": "Noble Hierarch", "seen": 2655, "wins": 1167.6666666666665, "diff": 4.82, "ci": 2.13}, {"card": "Collective Effort", "seen": 2523, "wins": 1121.1666666666667, "diff": 5.15, "ci": 2.17}, {"card": "Elesh Norn, Mother of Machines", "seen": 2217, "wins": 999.9166666666667, "diff": 5.37, "ci": 2.28}, {"card": "Resistance Is Futile", "seen": 2599, "wins": 1157.9166666666667, "diff": 5.47, "ci": 2.15}, {"card": "Riku of Many Paths", "seen": 2557, "wins": 1146.6666666666665, "diff": 5.76, "ci": 2.16}, {"card": "Jeska's Will", "seen": 2454, "wins": 1105.0, "diff": 5.78, "ci": 2.2}, {"card": "Esper Sentinel", "seen": 2644, "wins": 1188.5, "diff": 6.1, "ci": 2.13}, {"card": "Academy Instructor", "seen": 2503, "wins": 1132.1666666666665, "diff": 6.15, "ci": 2.18}, {"card": "Elim Garak, Simple Tailor", "seen": 2521, "wins": 1144.3333333333335, "diff": 6.4, "ci": 2.17}, {"card": "Molten Gatekeeper", "seen": 2500, "wins": 1139.0, "diff": 6.58, "ci": 2.18}, {"card": "Captain James T. Kirk", "seen": 2455, "wins": 1121.9166666666665, "diff": 6.65, "ci": 2.2}, {"card": "Black Market Connections", "seen": 2414, "wins": 1105.3333333333333, "diff": 6.68, "ci": 2.21}, {"card": "Corpse Knight", "seen": 2723, "wins": 1234.4166666666665, "diff": 6.79, "ci": 2.11}, {"card": "Sol Ring", "seen": 2710, "wins": 1231.3333333333335, "diff": 6.9, "ci": 2.11}, {"card": "Ojer Axonil, Deepest Might", "seen": 2512, "wins": 1150.8333333333333, "diff": 6.94, "ci": 2.18}, {"card": "Impact Tremors", "seen": 2750, "wins": 1260.8333333333333, "diff": 7.55, "ci": 2.1}, {"card": "Bloom Tender", "seen": 2687, "wins": 1239.0833333333335, "diff": 7.75, "ci": 2.12}, {"card": "Warleader's Call", "seen": 2465, "wins": 1156.9166666666667, "diff": 8.29, "ci": 2.19}, {"card": "Witty Roastmaster", "seen": 2516, "wins": 1187.6666666666667, "diff": 8.77, "ci": 2.18}, {"card": "Agate Instigator", "seen": 2723, "wins": 1283.0833333333335, "diff": 9.2, "ci": 2.11}, {"card": "Purphoros, God of the Forge", "seen": 2381, "wins": 1145.3333333333335, "diff": 9.59, "ci": 2.22}, {"card": "Norin the Wary", "seen": 2767, "wins": 1320.3333333333335, "diff": 10.13, "ci": 2.1}, {"card": "Gala Greeters", "seen": 3128, "wins": 1588.5, "diff": 15.55, "ci": 2.0}], "chunk": null, "partial": false, "lands": {"curve": [["0-2", 373, 51.25], [3, 2086, 568.1666666666667], [4, 3716, 1177.5833333333335], [5, 2940, 1020.1666666666667], ["6-8", 1449, 514]], "value": 2.63, "ci": 0.81, "mean": 4.31, "games": 10564}, "pace": {"rounds": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "won": [0.59, 5.01, 14.0, 22.25, 27.15, 29.68, 30.6, 31.16, 31.39, 31.44], "games": 10564, "stalls": 0.2}, "median_ci": 2.18, "scoring": "any"}} -->
