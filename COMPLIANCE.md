@@ -34,3 +34,19 @@ permission (the policy names game mechanics, which a rules engine is, as needing
 ## GitHub Actions
 - GitHub's terms allow Actions only "to develop and test your application(s)". Our own testing is fine; simulations
   run for other users must run on our own hardware, never on Actions.
+
+## Intended distribution model (agreed 2026-12-06)
+- Open tool, private database ("open core"):
+  - Anyone can download and run the full tool for free: the modified Forge engine, the game runner and the
+    frequentist Rank/test pipeline. It is distributed under GPL-3.0 with full source (the runner is built on Forge's
+    code, so it is GPL too). Our own scripts and the app may also stay GPL so any bundle is under one licence.
+  - The card-value database (cache/priors.jsonl and what grows from it) is data, not code, and stays private on our
+    servers. The site uses it for priors: instant prior-based estimates and faster Ranks.
+- The database stays free to use on the site (rate-limited free tier), never paywalled: paying only buys capacity and
+  speed (our compute, priority, higher limits), never access to the data or a feature. That keeps us on the "free to
+  access" side of the Fan Content Policy.
+- Rate-limit the free tier enough to stop bulk scraping of estimates; the raw database never leaves our servers.
+- Growth: the downloadable tool offers an opt-in "share my results" upload into the database. Accept a shared Rank
+  only with a matching engine version, flag implausible values, and weight contributions by games played, so one bad or
+  malicious upload can't skew a commander's prior.
+- Expect a support load from the download (Java, RAM, hours per Rank); most users will use the site.
