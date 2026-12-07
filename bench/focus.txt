@@ -1,2 +1,2 @@
-old AI|Ad Nauseam fix|fix again|old AI again
-Ad Nauseam
+old timing|end-step timing|timing + mana held|old timing again
+Dig Through Time
