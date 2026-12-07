@@ -1,0 +1,29 @@
+name: staples
+# Commander staple list for the AI audit: the most-played commander-legal cards by Scryfall's edhrec_rank, from
+# Scryfall's bulk "oracle cards" file (bulk files are Scryfall's recommended way to get card data). Writes decks/staples.json.
+on:
+  workflow_dispatch:
+    inputs:
+      top: { description: 'how many cards (by popularity)', default: '1500' }
+permissions:
+  contents: write
+jobs:
+  staples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch Scryfall oracle cards and keep the most-played
+        run: |
+          UA="User-Agent: sisko-forge-tests/1.0 (deck-testing hobby project)"
+          url=$(curl -fsS -H "$UA" -H "Accept: application/json" https://api.scryfall.com/bulk-data/oracle-cards | jq -r .download_uri)
+          curl -fsS -H "$UA" "$url" -o /tmp/oracle.json
+          jq --argjson n ${{ inputs.top }} '[ .[] | select(.legalities.commander == "legal" and .edhrec_rank != null)
+              | {name, rank: .edhrec_rank, type: .type_line, cmc, ci: (.color_identity | join("")),
+                 gc: (.game_changer // false), land: (.type_line | test("Land")), layout} ]
+              | sort_by(.rank) | .[:$n]' /tmp/oracle.json > decks/staples.json
+          jq length decks/staples.json; jq -r '.[:10][] | "\(.rank) \(.name)"' decks/staples.json
+      - name: Commit
+        run: |
+          git config user.name "swaptest-bot"; git config user.email "actions@users.noreply.github.com"
+          git add decks/staples.json && git commit -qm "Staple list for the AI audit (Scryfall edhrec_rank)" || exit 0
+          git pull -q --rebase origin main && git push -q origin HEAD:main
