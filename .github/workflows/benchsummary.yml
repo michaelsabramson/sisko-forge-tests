@@ -66,4 +66,5 @@ jobs:
           echo "### end-step instants (EotHold): when cast, per process"; for b in b1 b2; do echo "$b:"; grep -h "^EOTCAST" out/*/${b}_*.log 2>/dev/null | cut -f3,4,5 | sed -E 's/(own turn|their turn) [A-Z_0-9]+/\1/' | sort | uniq -c; done
           echo "### mana held for them (b2)"; grep -h "^EOTHOLD" out/*/b2_*.log 2>/dev/null | cut -f3 | sort | uniq -c
           echo "### never-used staples (fixed pilot b1): board protection, Nykthos, channel"; grep -hE "^(PROTECTALL|NYKTHOS|CHANNEL)" out/*/b1_*.log 2>/dev/null | cut -f1,3,4 | sed -E 's/\(([0-9]+) of ours threatened\)/(N threatened)/; s/devotion [0-9]+/devotion/; s/\t(Destroy|ChangeZone|Mill|Token)$/\t\1/' | sort | uniq -c | sort -rn | head -30
+          echo "### Nykthos checks (b1): devotion / mana / biggest spell in hand"; grep -h "^NYKCHECK" out/*/b1_*.log 2>/dev/null | cut -f3,4,5 | sort | uniq -c | sort -rn | head -40
           echo "### tutor picks (candidate), most common"; grep -h "^TUTORPICK" $C 2>/dev/null | awk -F' [|] ' '{print $1 " | " $2 " | " $3}' | sed 's/^TUTORPICK //; s/ for .*//' | sort | uniq -c | sort -rn | head -40

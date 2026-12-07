@@ -523,10 +523,10 @@ index 9ab4006d..5d4a7ca4 100644
                  return false;
 diff --git a/forge-ai/src/main/java/forge/ai/ProtectAll.java b/forge-ai/src/main/java/forge/ai/ProtectAll.java
 new file mode 100644
-index 00000000..5837a0db
+index 00000000..fc7ba25d
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ProtectAll.java
-@@ -0,0 +1,159 @@
+@@ -0,0 +1,169 @@
 +package forge.ai;
 +
 +import forge.card.mana.ManaCostShard;
@@ -623,6 +623,7 @@ index 00000000..5837a0db
 +    // ---- Nykthos ----------------------------------------------------------------------------------------------------
 +
 +    private static final Map<Player, Integer> NYK_TURN = new WeakHashMap<>();
++    private static final Map<Player, Integer> NYK_DIAG = new WeakHashMap<>();
 +
 +    static int devotion(final Player ai, final int colorMask) {
 +        int d = 0;
@@ -649,6 +650,15 @@ index 00000000..5837a0db
 +        int best = 0;
 +        for (final byte color : forge.card.MagicColor.WUBRG) {
 +            best = Math.max(best, devotion(ai, color));
++        }
++        final boolean diag = Boolean.getBoolean("sisko.cardLog") && !Integer.valueOf(ph.getTurn()).equals(NYK_DIAG.get(ai))
++                && ai.getCardsIn(ZoneType.Battlefield).anyMatch(c -> c.getName().startsWith("Nykthos"));
++        if (diag) {
++            NYK_DIAG.put(ai, ph.getTurn());
++            int maxHand = 0;
++            for (final Card c : ai.getCardsIn(ZoneType.Hand)) if (!c.isLand()) maxHand = Math.max(maxHand, c.getCMC());
++            System.out.println("NYKCHECK\t" + ai.getName() + "\tdevotion " + best + "\tmana " + (ComputerUtilMana.getAvailableManaEstimate(ai, false)
++                    + ai.getManaPool().totalMana()) + "\tbiggest in hand " + maxHand + "\tturn " + ph.getTurn());
 +        }
 +        if (best < 4) {
 +            return null;   // costs {2} and the land's own {C}: needs devotion 4+ to gain anything
