@@ -349,7 +349,7 @@ index 213c5cfe..9a57fdc2 100644
          final List<GameObject> objects = ComputerUtil.predictThreatenedObjects(sa.getActivatingPlayer(), sa, true);
          for (final Card c : comp) {
 diff --git a/forge-ai/src/main/java/forge/ai/ability/RepeatAi.java b/forge-ai/src/main/java/forge/ai/ability/RepeatAi.java
-index 1002736b..8b92c8d4 100644
+index 1002736b..8551fc63 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/RepeatAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/RepeatAi.java
 @@ -1,5 +1,7 @@
@@ -360,12 +360,34 @@ index 1002736b..8b92c8d4 100644
  
  import forge.ai.*;
  import forge.game.card.Card;
-@@ -43,10 +45,65 @@ public class RepeatAi extends SpellAbilityAi {
+@@ -18,6 +20,21 @@ public class RepeatAi extends SpellAbilityAi {
+ 
+     @Override
+     protected AiAbilityDecision canPlay(Player ai, SpellAbility sa) {
++        // local testing patch (-Dsisko.adNauseam): cast Ad Nauseam-style spells at the end step of the opponent right
++        // before us, so the life paid is exposed as briefly as possible and the cards are used on our own turn.
++        // With game-ending mana left after casting it (20+), any time is fine: dig for the win now.
++        if (forge.ai.FixSeats.on("sisko.adNauseam", ai) && sa.isSpell() && paysLifePerCard(sa)) {
++            final int manaAfter = forge.ai.ComputerUtilMana.getAvailableManaEstimate(ai, false) + ai.getManaPool().totalMana()
++                    - sa.getPayCosts().getTotalMana().getCMC();
++            final boolean eot = ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN) && ai.getGame().getPhaseHandler().isPlayerNextTurn(ai);
++            if (manaAfter < 20 && !eot) {
++                return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++            }
++            if (!keepDigging(ai, sa, false) && manaAfter < 20) {
++                return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);   // already too low on life for even one card's worth
++            }
++            return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++        }
+         final Player opp = AiAttackController.choosePreferredDefenderPlayer(ai);
+         String logic = sa.getParamOrDefault("AILogic", "");
+ 
+@@ -43,10 +60,98 @@ public class RepeatAi extends SpellAbilityAi {
      
      @Override
      public boolean confirmAction(Player player, SpellAbility sa, PlayerActionConfirmMode mode, String message, Map<String, Object> params) {
 +        if (forge.ai.FixSeats.on("sisko.adNauseam", player) && paysLifePerCard(sa)) {
-+            return keepDigging(player, sa);
++            return keepDigging(player, sa, true);
 +        }
        //TODO add logic to have computer make better choice (ArsenalNut)
          return false;
@@ -387,7 +409,39 @@ index 1002736b..8b92c8d4 100644
 +        return dig && life;
 +    }
 +
-+    static boolean keepDigging(final Player ai, final SpellAbility sa) {
++    /**
++     * Damage the table could deal us before our next turn: each opponent's creatures that can attack next turn, minus
++     * what our untapped creatures could block (one attacker each; trample still gets the excess through; flyers and
++     * other evasion only by a blocker that can block them), summed over opponents since each gets a turn; plus 2 per
++     * opponent for burn and drain we can't see (their hands stay hidden).
++     */
++    static int lethalRange(final Player ai) {
++        final java.util.List<Card> blockers = new java.util.ArrayList<>();
++        for (final Card c : ai.getCreaturesInPlay()) if (c.isUntapped()) blockers.add(c);
++        int total = 0;
++        for (final Player o : ai.getOpponents()) {
++            final java.util.List<Card> atk = new java.util.ArrayList<>();
++            for (final Card c : o.getCreaturesInPlay()) if (forge.ai.ComputerUtilCombat.canAttackNextTurn(c, ai)) atk.add(c);
++            atk.sort((a, b) -> Integer.compare(forge.ai.ComputerUtilCombat.damageIfUnblocked(b, ai, null, false),
++                    forge.ai.ComputerUtilCombat.damageIfUnblocked(a, ai, null, false)));
++            final java.util.List<Card> free = new java.util.ArrayList<>(blockers);
++            for (final Card a : atk) {
++                final int dmg = forge.ai.ComputerUtilCombat.damageIfUnblocked(a, ai, null, false);
++                Card blk = null;
++                for (final Card b : free) if (forge.game.combat.CombatUtil.canBlock(a, b)) { blk = b; break; }
++                if (blk == null) {
++                    total += dmg;
++                } else {
++                    free.remove(blk);
++                    if (a.hasKeyword(forge.game.keyword.Keyword.TRAMPLE)) total += Math.max(0, dmg - blk.getNetToughness());
++                }
++            }
++            total += 2;
++        }
++        return total;
++    }
++
++    static boolean keepDigging(final Player ai, final SpellAbility sa, final boolean log) {
 +        final forge.game.card.CardCollectionView lib = ai.getCardsIn(forge.game.zone.ZoneType.Library);
 +        if (lib.size() <= 2) {
 +            return false;
@@ -397,28 +451,29 @@ index 1002736b..8b92c8d4 100644
 +        final double avg = sum / lib.size();
 +        final int life = ai.getLife();
 +        final int hand = ai.getCardsIn(forge.game.zone.ZoneType.Hand).size();
-+        int threat = 0;   // the most any one opponent's creatures could swing for
 +        int oppBoard = 0;
 +        for (final Player o : ai.getOpponents()) {
-+            int pow = 0;
-+            for (final Card c : o.getCreaturesInPlay()) pow += Math.max(0, c.getNetCombatDamage());
-+            threat = Math.max(threat, pow);
 +            oppBoard = Math.max(oppBoard, forge.ai.ComputerUtilCard.evaluateCreatureList(o.getCreaturesInPlay()));
 +        }
++        final int threat = lethalRange(ai);
 +        final int myBoard = forge.ai.ComputerUtilCard.evaluateCreatureList(ai.getCreaturesInPlay());
 +        final int mana = forge.ai.ComputerUtilMana.getAvailableManaEstimate(ai, false) + ai.getManaPool().totalMana();
 +        final String why; final int floor; final int stopHand;
-+        if (mana >= 20) {
-+            why = "endgame mana"; floor = 2; stopHand = 99;
++        if (mana >= 50) {           // effectively infinite: dig for the win, just never die to a reveal
++            why = "endgame mana"; floor = 1; stopHand = 99;
++        } else if (mana >= 20) {    // a lot of mana, but not unlimited: dig deep yet stay out of half the lethal range
++            why = "big mana"; floor = Math.max(2, threat / 2); stopHand = 99;
 +        } else if (oppBoard > 0 && myBoard * 5 < oppBoard * 2 && life <= 30) {
-+            why = "far behind"; floor = Math.max(4, threat / 2 + 2); stopHand = 12;
++            // far behind: gamble for answers, but going below what the table can deal next round is suicide anyway
++            why = "far behind"; floor = Math.max(4, threat); stopHand = 12;
 +        } else {
-+            why = "refill"; floor = Math.max(12, threat + 6); stopHand = 7;
++            why = "refill"; floor = Math.max(12, threat + 4); stopHand = 7;
 +        }
-+        final boolean go = hand < stopHand && life - (why.equals("endgame mana") ? max : avg) >= floor;
-+        if (Boolean.getBoolean("sisko.cardLog")) {
++        // never let a single reveal kill us (the most expensive card left), and expect the average card to keep us above the floor
++        final boolean go = hand < stopHand && life - max >= 1 && life - avg >= floor;
++        if (log && Boolean.getBoolean("sisko.cardLog")) {
 +            System.out.println("ADNAUSEAM\t" + ai.getName() + "\t" + why + "\t" + go + "\tlife " + life + "\thand " + hand
-+                    + "\tfloor " + floor + "\tturn " + ai.getGame().getPhaseHandler().getTurn());
++                    + "\tfloor " + floor + "\tthreat " + threat + "\tturn " + ai.getGame().getPhaseHandler().getTurn());
 +        }
 +        return go;
 +    }
