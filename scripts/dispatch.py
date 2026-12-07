@@ -109,10 +109,35 @@ def plan_games(arms, compare, precision):
     return [max(0, t - a["prior_games"]) for t, a in zip(total, arms)]
 
 
+def seen_share(deck):
+    """How often this deck's typical card is seen (in hand, drawn, put into play or cast), from its latest Rank: the median
+    card's games seen / games played. 0.15 for a deck never ranked (2026-12 Ranks: 0.14-0.18)."""
+    import glob, re as _re, statistics
+    best = None
+    for f in glob.glob("results/ranking_of_*.md"):
+        if f.endswith("_peek.md"):
+            continue
+        try:
+            d = json.loads(_re.search(r"<!-- data (\{.*\}) -->", open(f).read(), _re.S).group(1))
+        except Exception:
+            continue
+        a = d.get("audit") or {}
+        if a.get("deck") != deck or a.get("scoring") != "any" or not a.get("cards"):
+            continue
+        if best is None or d.get("finished", "") > best.get("finished", ""):
+            best = d
+    if not best:
+        return 0.15
+    g = best["arms"][0]["games"]
+    return min(0.3, max(0.10, statistics.median(c["seen"] for c in best["audit"]["cards"] if c.get("seen")) / max(1, g)))
+
+
 def audit_games(arm, precision):
-    """Total games so each card's gap (seen early vs not) has a 95% range of +/- precision points.
-    A card is in the kept hand + next 3 draws in about 10% of games."""
-    p = _p(arm); share = 0.10
+    """Total games so each card's gap (seen vs not) has a 95% range of +/- precision points, for the deck's typical
+    card: sized from how often its cards are seen in its latest Rank (2026-12-06: was a flat 10%, the old "first 10
+    cards" worst case, which planned ~60% more games than an any-time Rank needs; the early reads' projected stop
+    trims the rest)."""
+    p = _p(arm); share = seen_share(arm["deck"])
     total = math.ceil(p * (1 - p) * (1 + share / (1 - share)) / (share * (precision / 196.0) ** 2))
     return [max(0, total - arm["prior_games"])]
 
