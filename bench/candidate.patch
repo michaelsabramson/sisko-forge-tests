@@ -220,7 +220,7 @@ index 59ff5f67..7b0e30c6 100644
  
 diff --git a/forge-ai/src/main/java/forge/ai/EotHold.java b/forge-ai/src/main/java/forge/ai/EotHold.java
 new file mode 100644
-index 00000000..7dbe5c58
+index 00000000..1f8aa2f2
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/EotHold.java
 @@ -0,0 +1,158 @@
@@ -340,8 +340,8 @@ index 00000000..7dbe5c58
 +
 +    /** On our turn, once: hold mana for the best card-getting instant in hand, if there's mana to spare for the rest. */
 +    public static void reserve(final Player ai, final AiController aic) {
-+        if (!on(ai) || !ai.getGame().getPhaseHandler().isPlayerTurn(ai)) {
-+            return;
++        if (!on(ai) || Boolean.getBoolean("sisko.eotNoHold") || !ai.getGame().getPhaseHandler().isPlayerTurn(ai)) {
++            return;   // -Dsisko.eotNoHold: timing only, no mana held (for comparing the two)
 +        }
 +        final int turn = ai.getGame().getPhaseHandler().getTurn();
 +        if (Integer.valueOf(turn).equals(RESERVED_TURN.get(ai))) {
