@@ -36,6 +36,8 @@ jobs:
           echo "### removal tutoring (candidate)"; grep -h "^TUTORPICK" $C 2>/dev/null | grep "removal for" | awk -F' [|] ' '{print $1 " | " $2 " | " $3}' | sed 's/^TUTORPICK //' | sort | uniq -c | sort -rn | head -30
           echo "### Skullclamp-style equips that kill our own creature (b2 only)"; grep -h "^CLAMP" out/*/b2_*.log 2>/dev/null | cut -f2,3 | sort | uniq -c | sort -rn | head -20
           echo "### Skullclamp victims (b2)"; grep -h "^CLAMP" out/*/b2_*.log 2>/dev/null | cut -f4 | sort | uniq -c | sort -rn | head -15
+          echo "### protection spells cast, fixed candidate only (b2)"; grep -h "^PROTECT" out/*/b2_*.log 2>/dev/null | cut -f3,4 | sort | uniq -c | sort -rn | head -25
+          echo "### wipes resolving while a protection spell sat in hand, b2 vs b3"; for b in b2 b3; do echo "$b: $(grep -h "^WIPEHELD" out/*/${b}_*.log 2>/dev/null | grep -vc "untapped lands [01]$")"; done
           echo "### protection spells cast (Heroic Intervention etc.)"; grep -h "^PROTECT" $C 2>/dev/null | cut -f3,4 | sed -E 's/\(([0-9]+) of ours/(\1 of ours/' | sort | uniq -c | sort -rn | head -30
           echo "### wipes resolving while a protection spell sat in hand"; grep -h "^WIPEHELD" $C 2>/dev/null | cut -f3,4,5 | sort | uniq -c | sort -rn | head -20
           echo "### Sylvan Library decisions"; grep -h "^SYLVAN" $C 2>/dev/null | cut -f2,4 | sort | uniq -c
