@@ -17,7 +17,8 @@ jobs:
           UA="User-Agent: sisko-forge-tests/1.0 (deck-testing hobby project)"
           curl -sS -H "$UA" -H "Accept: application/json" https://api.scryfall.com/bulk-data -o /tmp/bulk.json -w "bulk-data HTTP %{http_code}\n"
           head -c 300 /tmp/bulk.json; echo
-          url=$(jq -r '.data[] | select(.type == "oracle_cards") | .download_uri' /tmp/bulk.json)
+          jq -c '.data[] | select(.type == "oracle_cards")' /tmp/bulk.json | head -c 1500; echo
+          url=$(jq -r '.data[] | select(.type == "oracle_cards") | (.download_uri // .download_url // .file_uri // empty)' /tmp/bulk.json)
           [ -n "$url" ] && [ "$url" != null ] || { echo "no oracle_cards entry"; exit 1; }
           curl -fsS -H "$UA" "$url" -o /tmp/oracle.json
           jq --argjson n ${{ inputs.top }} '[ .[] | select(.legalities.commander == "legal" and .edhrec_rank != null)
