@@ -1,2 +1,2 @@
 old timing|end-step timing|timing + mana held|old timing again
-Dig Through Time
+Vampiric Tutor
