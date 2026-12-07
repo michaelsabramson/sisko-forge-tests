@@ -15,7 +15,7 @@ jobs:
       - name: Fetch Scryfall oracle cards and keep the most-played
         run: |
           UA="User-Agent: sisko-forge-tests/1.0 (deck-testing hobby project)"
-          url=$(curl -fsS -H "$UA" -H "Accept: application/json" https://api.scryfall.com/bulk-data/oracle-cards | jq -r .download_uri)
+          url=$(curl -fsS -H "$UA" -H "Accept: application/json" https://api.scryfall.com/bulk-data | jq -r '.data[] | select(.type == "oracle_cards") | .download_uri')
           curl -fsS -H "$UA" "$url" -o /tmp/oracle.json
           jq --argjson n ${{ inputs.top }} '[ .[] | select(.legalities.commander == "legal" and .edhrec_rank != null)
               | {name, rank: .edhrec_rank, type: .type_line, cmc, ci: (.color_identity | join("")),
