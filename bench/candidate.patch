@@ -577,7 +577,7 @@ index 213c5cfe..9a57fdc2 100644
          final List<GameObject> objects = ComputerUtil.predictThreatenedObjects(sa.getActivatingPlayer(), sa, true);
          for (final Card c : comp) {
 diff --git a/forge-ai/src/main/java/forge/ai/ability/RepeatAi.java b/forge-ai/src/main/java/forge/ai/ability/RepeatAi.java
-index 1002736b..6896f8d7 100644
+index 1002736b..4fe31d31 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/RepeatAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/RepeatAi.java
 @@ -1,5 +1,7 @@
@@ -619,7 +619,7 @@ index 1002736b..6896f8d7 100644
          final Player opp = AiAttackController.choosePreferredDefenderPlayer(ai);
          String logic = sa.getParamOrDefault("AILogic", "");
  
-@@ -43,10 +69,98 @@ public class RepeatAi extends SpellAbilityAi {
+@@ -43,10 +69,106 @@ public class RepeatAi extends SpellAbilityAi {
      
      @Override
      public boolean confirmAction(Player player, SpellAbility sa, PlayerActionConfirmMode mode, String message, Map<String, Object> params) {
@@ -696,6 +696,14 @@ index 1002736b..6896f8d7 100644
 +        final int myBoard = forge.ai.ComputerUtilCard.evaluateCreatureList(ai.getCreaturesInPlay());
 +        final int mana = forge.ai.ComputerUtilMana.getAvailableManaEstimate(ai, false) + ai.getManaPool().totalMana();
 +        final String why; final int floor; final int stopHand;
++        if (life >= 100) {          // effectively unlimited life (an infinite-life combo): take the library, leave 3 to draw
++            final boolean go = lib.size() > 3;
++            if (log && Boolean.getBoolean("sisko.cardLog")) {
++                System.out.println("ADNAUSEAM\t" + ai.getName() + "\tunlimited life\t" + go + "\tlife " + life + "\thand " + hand
++                        + "\tlibrary " + lib.size() + "\tturn " + ai.getGame().getPhaseHandler().getTurn());
++            }
++            return go;
++        }
 +        if (mana >= 50) {           // effectively infinite: dig for the win, just never die to a reveal
 +            why = "endgame mana"; floor = 1; stopHand = 99;
 +        } else if (mana >= 20) {    // a lot of mana, but not unlimited: dig deep yet stay out of half the lethal range
