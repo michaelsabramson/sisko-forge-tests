@@ -49,4 +49,6 @@ jobs:
           # the cards under test (bench/focus.txt: first line labels "b0|b1|b2|b3", then one card per line)
           L=$(head -1 bench/focus.txt); mapfile -t CARDS < <(tail -n +2 bench/focus.txt)
           B0=$(echo "$L" | cut -d'|' -f1) B1=$(echo "$L" | cut -d'|' -f2) B2=$(echo "$L" | cut -d'|' -f3) B3=$(echo "$L" | cut -d'|' -f4) python3 bench/cardseen.py out "${CARDS[@]}" | tee -a $GITHUB_STEP_SUMMARY || true
+          echo "### Ad Nauseam: keep digging? (situation, decision), and life when it stopped"; grep -h "^ADNAUSEAM" out/*/b1_*.log 2>/dev/null | cut -f3,4 | sort | uniq -c
+          grep -h "^ADNAUSEAM" out/*/b1_*.log 2>/dev/null | awk -F'\t' '$4=="false"{split($5,a," "); print $3 ": stopped at life " int(a[2]/5)*5 "s"}' | sort | uniq -c | sort -k2 | head -30
           echo "### tutor picks (candidate), most common"; grep -h "^TUTORPICK" $C 2>/dev/null | awk -F' [|] ' '{print $1 " | " $2 " | " $3}' | sed 's/^TUTORPICK //; s/ for .*//' | sort | uniq -c | sort -rn | head -40
