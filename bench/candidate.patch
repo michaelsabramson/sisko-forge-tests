@@ -1,9 +1,9 @@
 diff --git a/forge-ai/src/main/java/forge/ai/Clamp.java b/forge-ai/src/main/java/forge/ai/Clamp.java
 new file mode 100644
-index 00000000..9080a530
+index 00000000..baac4808
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/Clamp.java
-@@ -0,0 +1,82 @@
+@@ -0,0 +1,93 @@
 +package forge.ai;
 +
 +import forge.game.card.Card;
@@ -40,7 +40,8 @@ index 00000000..9080a530
 +        final List<Card> mine = CardLists.filter(CardUtil.getValidCardsToTarget(sa), c -> c.isCreature()
 +                && c.getController().equals(ai) && c != attachSource.getAttachedTo() && !c.isCommander()
 +                && c.getNetToughness() <= minus && !c.hasKeyword(forge.game.keyword.Keyword.INDESTRUCTIBLE)
-+                && (c.isToken() || ComputerUtilCard.evaluateCreature(c) <= 160));
++                && (c.isToken() || ComputerUtilCard.evaluateCreature(c) <= 160)
++                && !ValueSac.isDeathPayoff(c) && !isSacOutlet(c));
 +        if (mine.isEmpty()) {
 +            return null;
 +        }
@@ -50,6 +51,16 @@ index 00000000..9080a530
 +        System.out.println("CLAMP\t" + ai.getName() + "\t" + attachSource.getName() + "\t" + c.getName()
 +                + (c.isToken() ? " (token)" : "") + "\tturn " + ai.getGame().getPhaseHandler().getTurn());
 +        return c;
++    }
++
++    /** A free sacrifice outlet (Viscera Seer, Carrion Feeder): worth more alive than two cards. */
++    static boolean isSacOutlet(final Card c) {
++        for (final SpellAbility a : c.getSpellAbilities()) {
++            if (a.isActivatedAbility() && a.getPayCosts() != null && a.getPayCosts().hasSpecificCostType(forge.game.cost.CostSacrifice.class)) {
++                return true;
++            }
++        }
++        return false;
 +    }
 +
 +    /** "Whenever equipped/enchanted creature dies, ..." on the attachment itself. */
@@ -87,7 +98,7 @@ index 00000000..9080a530
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
-index 9ab4006d..48ea02e5 100644
+index 9ab4006d..443a117d 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 +++ b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 @@ -513,6 +513,10 @@ public class PlayerControllerAi extends PlayerController {
@@ -101,7 +112,7 @@ index 9ab4006d..48ea02e5 100644
          if (storeChoices) {
              sa.resetTargets();
              sa.setTargets(tc);
-@@ -1468,6 +1472,15 @@ public class PlayerControllerAi extends PlayerController {
+@@ -1468,6 +1472,26 @@ public class PlayerControllerAi extends PlayerController {
  
      @Override
      public boolean payCostToPreventEffect(Cost cost, SpellAbility sa, boolean alreadyPaid, FCollectionView<Player> allPayers) {
@@ -114,6 +125,17 @@ index 9ab4006d..48ea02e5 100644
 +    }
 +
 +    private boolean payCostToPreventEffect0(Cost cost, SpellAbility sa, boolean alreadyPaid, FCollectionView<Player> allPayers) {
++        // local testing patch (-Dsisko.lifeKeep): "pay N life or put this card back" (Sylvan Library): Forge never pays.
++        // Pay while life stays comfortable (24+ after paying), keeping the card.
++        if (Boolean.getBoolean("sisko.lifeKeep") && sa.getApi() == forge.game.ability.ApiType.ChangeZone
++                && "Hand".equals(sa.getParam("Origin")) && "Library".equals(sa.getParam("Destination"))
++                && cost.getCostParts().size() == 1 && cost.getCostParts().get(0) instanceof forge.game.cost.CostPayLife) {
++            final int n = cost.getCostParts().get(0).getAbilityAmount(sa);
++            if (player.getLife() - n >= 24 && player.canPayLife(n, true, sa)) {
++                return new CostPayment(cost, sa).payComputerCosts(new AiCostDecision(player, sa, true));
++            }
++            return false;
++        }
          if (SpellApiToAi.Converter.get(sa).willPayUnlessCost(player, sa, cost, alreadyPaid, allPayers)) {
              if (!ComputerUtilCost.canPayCost(cost, sa, player, true)) {
                  return false;
@@ -137,11 +159,33 @@ index de166f9a..356857d2 100644
          if (!mandatory && !attachSource.isAttachment()) {
              return null;
 diff --git a/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java b/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java
-index 213c5cfe..e012cc18 100644
+index 213c5cfe..00eb5dd4 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java
-@@ -167,11 +167,18 @@ public class PumpAllAi extends PumpAiBase {
+@@ -165,13 +165,40 @@ public class PumpAllAi extends PumpAiBase {
+             return result ? new AiAbilityDecision(100, AiPlayDecision.WillPlay) : new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+         } // end Curse
  
++        // local testing patch (-Dsisko.protHold): protection-only spells (Heroic Intervention, Boros Charm's
++        // indestructible mode) are held for a real threat: a spell that would take out several of our permanents or a
++        // key one (the commander, a big creature). Never cast with nothing to answer.
++        if (Boolean.getBoolean("sisko.protHold") && !sa.isCurse() && power == 0 && defense == 0 && !keywords.isEmpty()
++                && keywords.stream().allMatch(k -> k.equals("Hexproof") || k.equals("Indestructible") || k.equals("Shroud")
++                        || k.startsWith("Protection"))) {
++            if (game.getStack().isEmpty()) {
++                return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++            }
++            final List<GameObject> threatened = ComputerUtil.predictThreatenedObjects(ai, sa, true);
++            final List<Card> ours = CardLists.filter(comp, threatened::contains);
++            final boolean worth = ours.size() >= 2 || ours.stream().anyMatch(c -> c.isCommander()
++                    || (c.isCreature() && ComputerUtilCard.evaluateCreature(c) >= 250));
++            if (worth) {
++                protLog(ai, sa, "in response to " + game.getStack().peekAbility().getHostCard().getName()
++                        + " (" + ours.size() + " of ours threatened)");
++            }
++            return worth ? new AiAbilityDecision(100, AiPlayDecision.WillPlay) : new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++        }
++
          if (!game.getStack().isEmpty()) {
              boolean result = pumpAgainstRemoval(ai, sa, comp);
 +            if (result) {
@@ -159,7 +203,7 @@ index 213c5cfe..e012cc18 100644
          if (!result && sa.isSpell() && sa.getHostCard().hasKeyword(Keyword.CASCADE)
                  && (!(ai.getController() instanceof PlayerControllerAi)
                  || ((PlayerControllerAi) ai.getController()).getAi().deckPlan(ai).combos.mayCascadeForTheFreeSpell(ai))) {
-@@ -202,6 +209,14 @@ public class PumpAllAi extends PumpAiBase {
+@@ -202,6 +229,14 @@ public class PumpAllAi extends PumpAiBase {
          return decision;
      }
  
