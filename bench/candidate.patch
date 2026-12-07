@@ -13,10 +13,10 @@ index 3736b0b3..a4ec5c81 100644
              // in addition to engine some AI api can also switch host
 diff --git a/forge-ai/src/main/java/forge/ai/Clamp.java b/forge-ai/src/main/java/forge/ai/Clamp.java
 new file mode 100644
-index 00000000..5c7cc60c
+index 00000000..0631162c
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/Clamp.java
-@@ -0,0 +1,109 @@
+@@ -0,0 +1,120 @@
 +package forge.ai;
 +
 +import forge.game.card.Card;
@@ -40,11 +40,21 @@ index 00000000..5c7cc60c
 +    private Clamp() { }
 +
 +    public static final boolean ON = Boolean.getBoolean("sisko.clamp");
++    private static final java.util.Map<Player, Integer> LAST = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 +
 +    /** The creature to kill with this attachment for its death payoff, or null to use the normal logic. */
 +    public static Card pick(final Player ai, final SpellAbility sa, final Card attachSource) {
 +        if (!FixSeats.on("sisko.clamp", ai) || attachSource == null || !hasDeathPayoff(attachSource)) {
 +            return null;
++        }
++        // careful mode (-Dsisko.clampCareful): only when short of cards (2 or fewer in hand), at most once per turn, and
++        // only with 4+ creatures out, so a token army (Najeela's Warriors) isn't eaten for cards
++        if (Boolean.getBoolean("sisko.clampCareful")) {
++            final int turn = ai.getGame().getPhaseHandler().getTurn();
++            if (ai.getCardsIn(forge.game.zone.ZoneType.Hand).size() > 2 || Integer.valueOf(turn).equals(LAST.get(ai))
++                    || ai.getCreaturesInPlay().size() < 4) {
++                return null;
++            }
 +        }
 +        final int minus = toughnessPenalty(attachSource);
 +        if (minus <= 0) {
@@ -61,6 +71,7 @@ index 00000000..5c7cc60c
 +        mine.sort((a, b) -> a.isToken() != b.isToken() ? (a.isToken() ? -1 : 1)
 +                : Integer.compare(ComputerUtilCard.evaluateCreature(a), ComputerUtilCard.evaluateCreature(b)));
 +        final Card c = mine.get(0);
++        LAST.put(ai, ai.getGame().getPhaseHandler().getTurn());
 +        System.out.println("CLAMP\t" + ai.getName() + "\t" + attachSource.getName() + "\t" + c.getName()
 +                + (c.isToken() ? " (token)" : "") + "\tturn " + ai.getGame().getPhaseHandler().getTurn());
 +        return c;
@@ -179,7 +190,7 @@ index 00000000..b21b7749
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
-index 9ab4006d..f43672dc 100644
+index 9ab4006d..5d4a7ca4 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 +++ b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 @@ -466,7 +466,17 @@ public class PlayerControllerAi extends PlayerController {
@@ -213,7 +224,7 @@ index 9ab4006d..f43672dc 100644
          if (storeChoices) {
              sa.resetTargets();
              sa.setTargets(tc);
-@@ -1468,6 +1483,27 @@ public class PlayerControllerAi extends PlayerController {
+@@ -1468,6 +1483,34 @@ public class PlayerControllerAi extends PlayerController {
  
      @Override
      public boolean payCostToPreventEffect(Cost cost, SpellAbility sa, boolean alreadyPaid, FCollectionView<Player> allPayers) {
@@ -226,6 +237,8 @@ index 9ab4006d..f43672dc 100644
 +        return paid;
 +    }
 +
++    private static final java.util.Map<Player, Integer> KEPT_TURN = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
++
 +    private boolean payCostToPreventEffect0(Cost cost, SpellAbility sa, boolean alreadyPaid, FCollectionView<Player> allPayers) {
 +        // local testing patch (-Dsisko.lifeKeep): "pay N life or put this card back" (Sylvan Library): Forge never pays.
 +        // Pay while life stays comfortable (24+ after paying), keeping the card.
@@ -233,7 +246,12 @@ index 9ab4006d..f43672dc 100644
 +                && "Hand".equals(sa.getParam("Origin")) && "Library".equals(sa.getParam("Destination"))
 +                && cost.getCostParts().size() == 1 && cost.getCostParts().get(0) instanceof forge.game.cost.CostPayLife) {
 +            final int n = cost.getCostParts().get(0).getAbilityAmount(sa);
-+            if (player.getLife() - n >= 24 && player.canPayLife(n, true, sa)) {
++            // careful options: -Dsisko.lifeKeepFloor=N (life left after paying, default 24), -Dsisko.lifeKeepOnce (one card per turn)
++            final int floor = Integer.getInteger("sisko.lifeKeepFloor", 24);
++            final int turn = getGame().getPhaseHandler().getTurn();
++            final boolean once = Boolean.getBoolean("sisko.lifeKeepOnce") && Integer.valueOf(turn).equals(KEPT_TURN.get(player));
++            if (!once && player.getLife() - n >= floor && player.canPayLife(n, true, sa)) {
++                KEPT_TURN.put(player, turn);
 +                return new CostPayment(cost, sa).payComputerCosts(new AiCostDecision(player, sa, true));
 +            }
 +            return false;
@@ -261,10 +279,10 @@ index de166f9a..356857d2 100644
          if (!mandatory && !attachSource.isAttachment()) {
              return null;
 diff --git a/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java b/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java
-index 213c5cfe..ffda3cab 100644
+index 213c5cfe..9a57fdc2 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java
-@@ -165,13 +165,40 @@ public class PumpAllAi extends PumpAiBase {
+@@ -165,13 +165,50 @@ public class PumpAllAi extends PumpAiBase {
              return result ? new AiAbilityDecision(100, AiPlayDecision.WillPlay) : new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
          } // end Curse
  
@@ -275,6 +293,16 @@ index 213c5cfe..ffda3cab 100644
 +                && keywords.stream().allMatch(k -> k.equals("Hexproof") || k.equals("Indestructible") || k.equals("Shroud")
 +                        || k.startsWith("Protection"))) {
 +            if (game.getStack().isEmpty()) {
++                // -Dsisko.protCombat: also save two or more of our creatures that would die in this combat (after blocks)
++                if (Boolean.getBoolean("sisko.protCombat") && combat != null
++                        && game.getPhaseHandler().is(PhaseType.COMBAT_DECLARE_BLOCKERS)) {
++                    final List<Card> dying = CardLists.filter(comp, c -> c.isCreature() && (combat.isAttacking(c) || combat.isBlocking(c)));
++                    final int n = CardLists.count(dying, c -> ComputerUtilCombat.combatantWouldBeDestroyed(ai, c, combat));
++                    if (n >= 2) {
++                        protLog(ai, sa, "combat, " + n + " of ours would die");
++                        return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++                    }
++                }
 +                return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
 +            }
 +            final List<GameObject> threatened = ComputerUtil.predictThreatenedObjects(ai, sa, true);
@@ -305,7 +333,7 @@ index 213c5cfe..ffda3cab 100644
          if (!result && sa.isSpell() && sa.getHostCard().hasKeyword(Keyword.CASCADE)
                  && (!(ai.getController() instanceof PlayerControllerAi)
                  || ((PlayerControllerAi) ai.getController()).getAi().deckPlan(ai).combos.mayCascadeForTheFreeSpell(ai))) {
-@@ -202,6 +229,14 @@ public class PumpAllAi extends PumpAiBase {
+@@ -202,6 +239,14 @@ public class PumpAllAi extends PumpAiBase {
          return decision;
      }
  

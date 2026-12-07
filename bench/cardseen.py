@@ -1,6 +1,6 @@
 """Win rate of the tested deck in games where a given card was seen, per bench process, plus a paired comparison of the
 fixed candidate (b2) against the unfixed one (b3) on the same seeded games. Usage: cardseen.py out Card1 Card2 ..."""
-import glob, re, sys, collections, math
+import glob, os, re, sys, collections, math
 pat = re.compile(r'^G(\d+) winner=(\S+)')
 root, cards = sys.argv[1], sys.argv[2:]
 
@@ -20,7 +20,7 @@ def games(f):
     return out
 
 per = {b: collections.defaultdict(lambda: [0, 0]) for b in range(4)}   # (deck, card) -> [seen games, wins]
-pair = collections.defaultdict(lambda: [0, 0, 0, 0])   # (deck, card) -> [paired games seen in both, b2 wins, b3 wins, games with different results]
+pair = collections.defaultdict(lambda: [0, 0, 0, 0])   # (b, deck, card) -> [paired games, wins b, wins b0, games whose results differ]
 for f0 in sorted(glob.glob(f'{root}/**/b0_*.log', recursive=True)):
     runs = {b: games(f0.replace('b0_', f'b{b}_')) for b in range(4)}
     for b, gs in runs.items():
@@ -28,14 +28,16 @@ for f0 in sorted(glob.glob(f'{root}/**/b0_*.log', recursive=True)):
             for c in cards:
                 if c in seen:
                     per[b][(deck, c)][0] += 1; per[b][(deck, c)][1] += won
-    for g in set(runs[2]) & set(runs[3]):
-        d2, w2, s2 = runs[2][g]; d3, w3, s3 = runs[3][g]
-        for c in cards:
-            if c in s2 and c in s3:
-                pair[(d2, c)][0] += 1; pair[(d2, c)][1] += w2; pair[(d2, c)][2] += w3; pair[(d2, c)][3] += w2 != w3
+    for b in (1, 2, 3):
+        for g in set(runs[0]) & set(runs[b]):
+            d0, w0, s0 = runs[0][g]; db, wb, sb = runs[b][g]
+            for c in cards:
+                if c in s0 and c in sb:
+                    k = pair[(b, d0, c)]; k[0] += 1; k[1] += wb; k[2] += w0; k[3] += wb != w0
 
-print("### Tested deck's win rate in games where the card was seen (b0/b1 current, b2 fixed pilot, b3 unfixed candidate)")
-print("| Deck | Card | current | current again | fixed pilot | unfixed |")
+label = {0: os.environ.get('B0', 'b0'), 1: os.environ.get('B1', 'b1'), 2: os.environ.get('B2', 'b2'), 3: os.environ.get('B3', 'b3')}
+print("### Tested deck's win rate in games where the card was seen")
+print("| Deck | Card | " + " | ".join(label[b] for b in range(4)) + " |")
 print("|---|---|---|---|---|---|")
 for key in sorted({k for b in per for k in per[b]}):
     cells = []
@@ -44,16 +46,10 @@ for key in sorted({k for b in per for k in per[b]}):
         cells.append(f"{100*w/n:.1f}% of {n}" if n else "-")
     print(f"| {key[0]} | {key[1]} | " + " | ".join(cells) + " |")
 print()
-print("### Paired: same seeded game, card seen by both; fixed pilot (b2) minus unfixed (b3)")
-print("| Deck | Card | games | fixed won | unfixed won | difference | ± (95%) |")
-print("|---|---|---|---|---|---|---|")
-tot = [0, 0, 0, 0]
-for key, (n, a, b, disc) in sorted(pair.items()):
-    tot[0] += n; tot[1] += a; tot[2] += b; tot[3] += disc
-    d = (a - b) / n if n else 0
-    # paired difference: its variance comes from the games whose results differ (discordant pairs)
-    se = math.sqrt(max(disc - (a - b) ** 2 / n, 1)) / n if n else 0
-    print(f"| {key[0]} | {key[1]} | {n} | {a} | {b} | {100*d:+.1f} | {196*se:.1f} |")
-n, a, b, disc = tot
-if n:
-    print(f"| all | all | {n} | {a} | {b} | {100*(a-b)/n:+.1f} | {196*math.sqrt(max(disc-(a-b)**2/n,1))/n:.1f} |")
+print(f"### Paired against {label[0]}: same seeded game, card seen in both")
+print("| Version | Deck | Card | games | its wins | " + label[0] + " wins | games that differ | difference | ± (95%) |")
+print("|---|---|---|---|---|---|---|---|---|")
+for (b, deck, c), (n, a, z, disc) in sorted(pair.items()):
+    d = (a - z) / n if n else 0
+    se = math.sqrt(max(disc - (a - z) ** 2 / n, 1)) / n if n else 0
+    print(f"| {label[b]} | {deck} | {c} | {n} | {a} | {z} | {disc} | {100*d:+.1f} | {196*se:.1f} |")
