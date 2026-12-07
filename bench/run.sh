@@ -29,7 +29,10 @@ for b in 0 1 2 3; do
   # -Daidbg=@ in the options: log the AI's cast decision for every card of the tested deck each time it considers one
   # (Forge's AIDBG lines), folded into counts per card, decision and phase (AIDBGSUM lines) so the log stays small
   X=${X//-Daidbg=@/-Daidbg=$D}
-  ( timeout ${MIN}m $JAVA -Xmx3g -Xms3g -XX:+UseParallelGC -XX:-DontCompileHugeMethods -Dsisko.breakLoops=true $JX -Dsisko.mc=off -Dsisko.oppMc=off $X -Daudit=$D \
+  # split the options like a shell would, honouring quotes, so a value with spaces stays one option:
+  # "-Dsisko.slotSwap=Kess|Sol Ring|Arcane Signet" (xargs parses quotes; nothing is executed)
+  XA=(); [ -n "$X" ] && mapfile -t XA < <(printf '%s' "$X" | xargs -n1 printf '%s\n')
+  ( timeout ${MIN}m $JAVA -Xmx3g -Xms3g -XX:+UseParallelGC -XX:-DontCompileHugeMethods -Dsisko.breakLoops=true $JX -Dsisko.mc=off -Dsisko.oppMc=off "${XA[@]}" -Daudit=$D \
     -Dstart=0 -cp "$CP" Run $RES 1000 $SD 900 nolog $(dk $D) $OPP 2> out/b${b}_$S.err \
     | awk '/^ *AIDBG /{ sub(/^ *AIDBG /,""); split($0,a," :: "); split(a[2],d," phase="); n[a[1]"|"d[1]"|"d[2]]++; next } { print; fflush() }
            END { for (k in n) print "AIDBGSUM " k "|" n[k] }' > out/b${b}_$S.log ) &
