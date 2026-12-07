@@ -348,6 +348,84 @@ index 213c5cfe..9a57fdc2 100644
      boolean pumpAgainstRemoval(Player ai, SpellAbility sa, List<Card> comp) {
          final List<GameObject> objects = ComputerUtil.predictThreatenedObjects(sa.getActivatingPlayer(), sa, true);
          for (final Card c : comp) {
+diff --git a/forge-ai/src/main/java/forge/ai/ability/RepeatAi.java b/forge-ai/src/main/java/forge/ai/ability/RepeatAi.java
+index 1002736b..8b92c8d4 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/RepeatAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/RepeatAi.java
+@@ -1,5 +1,7 @@
+ package forge.ai.ability;
+ 
++import forge.game.ability.ApiType;
++
+ 
+ import forge.ai.*;
+ import forge.game.card.Card;
+@@ -43,10 +45,65 @@ public class RepeatAi extends SpellAbilityAi {
+     
+     @Override
+     public boolean confirmAction(Player player, SpellAbility sa, PlayerActionConfirmMode mode, String message, Map<String, Object> params) {
++        if (forge.ai.FixSeats.on("sisko.adNauseam", player) && paysLifePerCard(sa)) {
++            return keepDigging(player, sa);
++        }
+       //TODO add logic to have computer make better choice (ArsenalNut)
+         return false;
+     }
+ 
++    // local testing patch (-Dsisko.adNauseam): "put the top card in your hand, lose life equal to its mana value, repeat
++    // any number of times" (Ad Nauseam). Forge always stopped after one card. Three situations, as a player would see them:
++    //  - game-ending mana (20+ available): dig deep for the win, down to a few life
++    //  - far behind on board: gamble deeper (a low floor) for the cards that could turn it around
++    //  - otherwise a refill: stop at a full grip, or before life drops near what opponents' boards threaten
++    // The expected cost of a card is the average mana value left in the library (the deck list is known to its owner).
++    static boolean paysLifePerCard(final SpellAbility sa) {
++        final SpellAbility rep = sa.getAdditionalAbility("RepeatSubAbility");
++        boolean dig = false, life = false;
++        for (SpellAbility s = rep; s != null; s = s.getSubAbility()) {
++            if (s.getApi() == ApiType.Dig || s.getApi() == ApiType.Draw) dig = true;
++            if (s.getApi() == ApiType.LoseLife) life = true;
++        }
++        return dig && life;
++    }
++
++    static boolean keepDigging(final Player ai, final SpellAbility sa) {
++        final forge.game.card.CardCollectionView lib = ai.getCardsIn(forge.game.zone.ZoneType.Library);
++        if (lib.size() <= 2) {
++            return false;
++        }
++        double sum = 0; int max = 0;
++        for (final Card c : lib) { sum += c.getCMC(); max = Math.max(max, c.getCMC()); }
++        final double avg = sum / lib.size();
++        final int life = ai.getLife();
++        final int hand = ai.getCardsIn(forge.game.zone.ZoneType.Hand).size();
++        int threat = 0;   // the most any one opponent's creatures could swing for
++        int oppBoard = 0;
++        for (final Player o : ai.getOpponents()) {
++            int pow = 0;
++            for (final Card c : o.getCreaturesInPlay()) pow += Math.max(0, c.getNetCombatDamage());
++            threat = Math.max(threat, pow);
++            oppBoard = Math.max(oppBoard, forge.ai.ComputerUtilCard.evaluateCreatureList(o.getCreaturesInPlay()));
++        }
++        final int myBoard = forge.ai.ComputerUtilCard.evaluateCreatureList(ai.getCreaturesInPlay());
++        final int mana = forge.ai.ComputerUtilMana.getAvailableManaEstimate(ai, false) + ai.getManaPool().totalMana();
++        final String why; final int floor; final int stopHand;
++        if (mana >= 20) {
++            why = "endgame mana"; floor = 2; stopHand = 99;
++        } else if (oppBoard > 0 && myBoard * 5 < oppBoard * 2 && life <= 30) {
++            why = "far behind"; floor = Math.max(4, threat / 2 + 2); stopHand = 12;
++        } else {
++            why = "refill"; floor = Math.max(12, threat + 6); stopHand = 7;
++        }
++        final boolean go = hand < stopHand && life - (why.equals("endgame mana") ? max : avg) >= floor;
++        if (Boolean.getBoolean("sisko.cardLog")) {
++            System.out.println("ADNAUSEAM\t" + ai.getName() + "\t" + why + "\t" + go + "\tlife " + life + "\thand " + hand
++                    + "\tfloor " + floor + "\tturn " + ai.getGame().getPhaseHandler().getTurn());
++        }
++        return go;
++    }
++
+     @Override
+     protected AiAbilityDecision doTriggerNoCost(Player ai, SpellAbility sa, boolean mandatory) {
+         String logic = sa.getParamOrDefault("AILogic", "");
 diff --git a/forge-game/src/main/java/forge/game/ability/effects/DestroyAllEffect.java b/forge-game/src/main/java/forge/game/ability/effects/DestroyAllEffect.java
 index 81e60125..4ff12691 100644
 --- a/forge-game/src/main/java/forge/game/ability/effects/DestroyAllEffect.java
