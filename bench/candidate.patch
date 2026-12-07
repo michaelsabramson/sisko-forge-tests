@@ -1,9 +1,9 @@
 diff --git a/forge-ai/src/main/java/forge/ai/Clamp.java b/forge-ai/src/main/java/forge/ai/Clamp.java
 new file mode 100644
-index 00000000..baac4808
+index 00000000..b9bcfe00
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/Clamp.java
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,109 @@
 +package forge.ai;
 +
 +import forge.game.card.Card;
@@ -41,7 +41,7 @@ index 00000000..baac4808
 +                && c.getController().equals(ai) && c != attachSource.getAttachedTo() && !c.isCommander()
 +                && c.getNetToughness() <= minus && !c.hasKeyword(forge.game.keyword.Keyword.INDESTRUCTIBLE)
 +                && (c.isToken() || ComputerUtilCard.evaluateCreature(c) <= 160)
-+                && !ValueSac.isDeathPayoff(c) && !isSacOutlet(c));
++                && !ValueSac.isDeathPayoff(c) && !isSacOutlet(c) && (c.isToken() || !isEngine(c)));
 +        if (mine.isEmpty()) {
 +            return null;
 +        }
@@ -57,6 +57,22 @@ index 00000000..baac4808
 +    static boolean isSacOutlet(final Card c) {
 +        for (final SpellAbility a : c.getSpellAbilities()) {
 +            if (a.isActivatedAbility() && a.getPayCosts() != null && a.getPayCosts().hasSpecificCostType(forge.game.cost.CostSacrifice.class)) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    /** A small creature that does something while alive (Third Path Iconoclast): keep it. Dies triggers are fine. */
++    static boolean isEngine(final Card c) {
++        if (!c.getStaticAbilities().isEmpty()) {
++            return true;
++        }
++        for (final Trigger t : c.getTriggers()) {
++            final boolean dies = t.getMode() == TriggerType.ChangesZone && "Battlefield".equals(t.getParam("Origin"))
++                    && "Graveyard".equals(t.getParam("Destination"));
++            final boolean etb = t.getMode() == TriggerType.ChangesZone && "Battlefield".equals(t.getParam("Destination"));
++            if (!dies && !etb) {
 +                return true;
 +            }
 +        }
