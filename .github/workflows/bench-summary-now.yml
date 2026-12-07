@@ -1,0 +1,17 @@
+name: bench-summary-now
+# Start a bench summary by hand (the bench branch's bench-summary workflow), for when its push trigger doesn't fire.
+on:
+  workflow_dispatch:
+    inputs:
+      run: { description: 'engine-bench run id', required: true }
+      focus: { description: 'labels "b0|b1|b2|b3" ;; card ;; card', default: '' }
+permissions:
+  contents: read
+  actions: read
+jobs:
+  summary:
+    uses: michaelsabramson/sisko-forge-tests/.github/workflows/benchsummary.yml@sac-diag
+    with:
+      run: ${{ inputs.run }}
+      focus: ${{ inputs.focus }}
+    secrets: inherit
