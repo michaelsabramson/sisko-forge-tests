@@ -81,7 +81,15 @@ jobs:
         with: { name: bench-build }
       - run: tar xzf bench.tgz
       - if: ${{ inputs.mode != 'profile' }}
-        run: BENCH_MODE="${{ inputs.mode }}" BENCH_DECKS="${{ inputs.decks }}" FLAG0="${{ inputs.flag0 }}" FLAG1="${{ inputs.flag1 }}" CAND_FLAGS="${{ inputs.cand_flags }}" bench/run.sh ${{ matrix.s }} ${{ inputs.minutes }} "${{ inputs.flag3 }}"
+        # inputs go through env, not pasted into the command, so quotes inside them (a slot swap's card names) survive
+        env:
+          BENCH_MODE: ${{ inputs.mode }}
+          BENCH_DECKS: ${{ inputs.decks }}
+          FLAG0: ${{ inputs.flag0 }}
+          FLAG1: ${{ inputs.flag1 }}
+          CAND_FLAGS: ${{ inputs.cand_flags }}
+          FLAG3: ${{ inputs.flag3 }}
+        run: bench/run.sh ${{ matrix.s }} ${{ inputs.minutes }} "$FLAG3"
       - if: ${{ inputs.mode == 'profile' }}
         run: bench/profile.sh ${{ matrix.s }} ${{ inputs.minutes }}
       - uses: actions/upload-artifact@v4
