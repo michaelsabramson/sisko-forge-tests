@@ -23,7 +23,11 @@ jobs:
           git show "$sha:tests/request.json" > tests/request.json
           jq -c '{name, mode}' tests/request.json
       - name: Tally and save
+        env:
+          BACKEND_TOKEN: ${{ secrets.BACKEND_TOKEN }}
         run: |
+          scripts/backend.sh clone
           git ls-remote origin "refs/stop/${{ inputs.run_id }}" "refs/stopat/${{ inputs.run_id }}/*" | grep -q . && export STOPPED=1
           python3 scripts/aggregate.py
           scripts/commitresults.sh main
+          scripts/backend.sh save

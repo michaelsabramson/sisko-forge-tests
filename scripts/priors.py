@@ -6,6 +6,11 @@ the other decks only (see IDEAS.md). Lands are stored but flagged: their value m
 import json, os, re
 
 PATH = "cache/priors.jsonl"
+BACKEND = "backend"   # private repo checkout (scripts/backend.sh): when present, each run gets its own file there instead
+
+
+def safe(run):
+    return re.sub(r'[^A-Za-z0-9_.-]+', '_', run)
 
 
 def commander(deck):
@@ -24,11 +29,13 @@ def commander(deck):
 
 def record(deck, rows, games, run, finished, engine, opponents, bracket="3", lands=None):
     """Append one Rank's card values. Replaces any rows already stored for the same run (re-aggregation)."""
-    old = []
-    if os.path.exists(PATH):
+    old, path = [], PATH
+    if os.path.isdir(f"{BACKEND}/.git"):
+        os.makedirs(f"{BACKEND}/priors", exist_ok=True); path = f"{BACKEND}/priors/{safe(run)}.jsonl"   # one file per run: no merge conflicts
+    elif os.path.exists(PATH):
         old = [l for l in open(PATH) if json.loads(l).get("run") != run]
     cmd = commander(deck)
-    with open(PATH, "w") as fh:
+    with open(path, "w") as fh:
         fh.writelines(old)
         for r in rows:
             fh.write(json.dumps({"card": r["card"], "deck": deck, "commander": cmd, "value": r["diff"], "ci": r.get("ci"),

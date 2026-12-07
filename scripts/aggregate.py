@@ -410,9 +410,15 @@ if not PEEK:
             print("priors: not recorded:", e_)
     if gamerecs and arms and arms[0].get('key'):
         import gzip
-        os.makedirs('cache/games', exist_ok=True); gp = f"cache/games/{arms[0]['key']}.json.gz"
-        try: gold = json.load(gzip.open(gp, 'rt'))
-        except Exception: gold = {"deck": arms[0]['deck'], "cards": [], "games": []}
+        if os.path.isdir('backend/.git'):   # private repo (scripts/backend.sh): one file per run, so reruns overwrite and runs never conflict
+            import priors as _pr
+            gd = f"backend/games/{arms[0]['key']}"; os.makedirs(gd, exist_ok=True)
+            gp = f"{gd}/{_pr.safe(req['name'] + ':' + os.environ.get('GITHUB_RUN_ID', 'local'))}.json.gz"
+            gold = {"deck": arms[0]['deck'], "cards": [], "games": []}
+        else:
+            os.makedirs('cache/games', exist_ok=True); gp = f"cache/games/{arms[0]['key']}.json.gz"
+            try: gold = json.load(gzip.open(gp, 'rt'))
+            except Exception: gold = {"deck": arms[0]['deck'], "cards": [], "games": []}
         names = gold["cards"]; ix = {n: k for k, n in enumerate(names)}
         def _ix(n):
             if n not in ix: ix[n] = len(names); names.append(n)

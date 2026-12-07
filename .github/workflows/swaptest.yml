@@ -304,7 +304,10 @@ jobs:
           run-id: ${{ steps.helper.outputs.id }}
           github-token: ${{ env.HELPER_CLEAN }}
       - name: Tally results
+        env:
+          BACKEND_TOKEN: ${{ secrets.BACKEND_TOKEN }}
         run: |
+          scripts/backend.sh clone
           # stopped early? (an early read found the answer settled and left the ref refs/stop/<run>)
           git ls-remote origin "refs/stop/${{ github.run_id }}" "refs/stopat/${{ github.run_id }}/*" | grep -q . && export STOPPED=1
           python3 scripts/aggregate.py
@@ -312,6 +315,10 @@ jobs:
         run: |
           git ls-remote origin "refs/stop/${{ github.run_id }}" "refs/stopat/${{ github.run_id }}/*" | grep -q . && export STOPPED=1
           scripts/commitresults.sh ${{ github.ref_name }}
+      - name: Save card data to the private backend
+        env:
+          BACKEND_TOKEN: ${{ secrets.BACKEND_TOKEN }}
+        run: scripts/backend.sh save
       - name: Mark the run over for the helper runners
         if: always()
         env:
