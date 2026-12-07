@@ -1,3 +1,16 @@
+diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
+index 3736b0b3..a4ec5c81 100644
+--- a/forge-ai/src/main/java/forge/ai/AiController.java
++++ b/forge-ai/src/main/java/forge/ai/AiController.java
+@@ -1044,7 +1044,7 @@ public class AiController {
+             WHY.remove();
+             AiPlayDecision dd = canPlayAndPayForFace(sa);
+             if (System.getProperty("aidbg") != null && host.getController() != null && host.getController().getName().equals(System.getProperty("aidbg")))
+-                System.out.println("    AIDBG " + host.getName() + " :: " + dd + (WHY.get() != null && Boolean.getBoolean("sisko.whyTag") ? "@" + WHY.get() : "") + " phase=" + game.getPhaseHandler().getPhase());
++                System.out.println("    AIDBG " + host.getName() + (sa.isSpell() ? "" : " {" + (sa.getApi() == null ? "?" : sa.getApi()) + "}") + " :: " + dd + (WHY.get() != null && Boolean.getBoolean("sisko.whyTag") ? "@" + WHY.get() : "") + " phase=" + game.getPhaseHandler().getPhase());
+             return dd;
+         } finally {
+             // in addition to engine some AI api can also switch host
 diff --git a/forge-ai/src/main/java/forge/ai/Clamp.java b/forge-ai/src/main/java/forge/ai/Clamp.java
 new file mode 100644
 index 00000000..5c7cc60c
@@ -113,6 +126,23 @@ index 00000000..5c7cc60c
 +        return -t;
 +    }
 +}
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
+index 23e8c626..c460069e 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
+@@ -81,6 +81,12 @@ import java.util.stream.Collectors;
+ public class ComputerUtil {
+ 
+     public static boolean handlePlayingSpellAbility(final Player ai, SpellAbility sa, Consumer<SpellAbility> chooseTargets) {
++        // local testing patch (staple audit, -Daidbg=<deck>): what the audited deck actually played, when
++        if (sa.getHostCard() != null && ai.getName().equals(System.getProperty("aidbg"))) {
++            System.out.println("PLAYED\t" + sa.getHostCard().getName() + "\t" + (sa.isSpell() ? "spell" : "ability {" + sa.getApi() + "}")
++                    + "\t" + ai.getGame().getPhaseHandler().getPhase() + "\t" + (ai.getGame().getPhaseHandler().isPlayerTurn(ai) ? "own turn" : "their turn")
++                    + "\t" + (ai.getGame().getStack().isEmpty() ? "stack empty" : "in response"));
++        }
+         final Card source = sa.getHostCard();
+         final Game game = source.getGame();
+         RunawayLoop.note(ai, sa);
 diff --git a/forge-ai/src/main/java/forge/ai/FixSeats.java b/forge-ai/src/main/java/forge/ai/FixSeats.java
 new file mode 100644
 index 00000000..b21b7749
@@ -149,13 +179,33 @@ index 00000000..b21b7749
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
-index 9ab4006d..c9276c94 100644
+index 9ab4006d..f43672dc 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 +++ b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
-@@ -513,6 +513,10 @@ public class PlayerControllerAi extends PlayerController {
+@@ -466,7 +466,17 @@ public class PlayerControllerAi extends PlayerController {
+ 
+     @Override
+     public boolean confirmAction(SpellAbility sa, PlayerActionConfirmMode mode, String message, List<String> options, Card cardToShow, Map<String, Object> params) {
+-        return getAi().confirmAction(sa, mode, message, params);
++        final boolean r = getAi().confirmAction(sa, mode, message, params);
++        decideLog("may", sa, mode == null ? "" : mode.toString(), r);
++        return r;
++    }
++
++    // local testing patch (staple audit, with -Daidbg=<deck>): every yes/no choice the audited deck's AI makes, by card
++    void decideLog(final String kind, final SpellAbility sa, final String what, final boolean r) {
++        if (sa != null && sa.getHostCard() != null && player.getName().equals(System.getProperty("aidbg"))) {
++            System.out.println("DECIDE\t" + kind + "\t" + sa.getHostCard().getName() + "\t" + what + "\t" + r
++                    + "\t" + getGame().getPhaseHandler().getPhase());
++        }
+     }
+ 
+     @Override
+@@ -513,6 +523,11 @@ public class PlayerControllerAi extends PlayerController {
          if (!brains.doTrigger(sa, false)) {
              ret = false;
          }
++        decideLog("optional trigger", sa, sa.getApi() == null ? "" : sa.getApi().toString(), ret);
 +        if (Boolean.getBoolean("sisko.cardLog") && "Sylvan Library".equals(sa.getHostCard().getName())) {
 +            System.out.println("SYLVAN\tdraw two more\t" + player.getName() + "\t" + ret + "\tlife " + player.getLife()
 +                    + "\tturn " + getGame().getPhaseHandler().getTurn());
@@ -163,11 +213,12 @@ index 9ab4006d..c9276c94 100644
          if (storeChoices) {
              sa.resetTargets();
              sa.setTargets(tc);
-@@ -1468,6 +1472,26 @@ public class PlayerControllerAi extends PlayerController {
+@@ -1468,6 +1483,27 @@ public class PlayerControllerAi extends PlayerController {
  
      @Override
      public boolean payCostToPreventEffect(Cost cost, SpellAbility sa, boolean alreadyPaid, FCollectionView<Player> allPayers) {
 +        final boolean paid = payCostToPreventEffect0(cost, sa, alreadyPaid, allPayers);
++        decideLog("pay to prevent", sa, cost.toSimpleString(), paid);
 +        if (Boolean.getBoolean("sisko.cardLog") && "Sylvan Library".equals(sa.getHostCard().getName())) {
 +            System.out.println("SYLVAN\tpay 4 life to keep\t" + player.getName() + "\t" + paid + "\tlife " + player.getLife()
 +                    + "\tturn " + getGame().getPhaseHandler().getTurn());

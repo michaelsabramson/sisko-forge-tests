@@ -1,0 +1,24 @@
+name: gauntlet-report
+# Builds the staple gauntlet report from a finished bench run's logs and commits it to this branch
+# (results/staple-gauntlet.md/.json). Triggered by pushing a run id to bench/gauntlet-run.txt.
+on:
+  push:
+    paths: [bench/gauntlet-run.txt]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: rid
+        run: echo "id=$(head -1 bench/gauntlet-run.txt | tr -dc 0-9)" >> $GITHUB_OUTPUT
+      - uses: actions/download-artifact@v4
+        with: { path: out, pattern: bench-out-*, run-id: '${{ steps.rid.outputs.id }}', github-token: '${{ secrets.GITHUB_TOKEN }}' }
+      - run: python3 bench/staplegauntlet.py out | tee -a $GITHUB_STEP_SUMMARY
+      - run: |
+          git config user.name "swaptest-bot"; git config user.email "actions@users.noreply.github.com"
+          git add results/staple-gauntlet.md results/staple-gauntlet.json
+          git commit -qm "Staple gauntlet report for run ${{ steps.rid.outputs.id }}" || exit 0
+          git pull -q --rebase origin ${{ github.ref_name }} && git push -q origin HEAD:${{ github.ref_name }}
