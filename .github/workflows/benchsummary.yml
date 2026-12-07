@@ -52,4 +52,6 @@ jobs:
           echo "### Ad Nauseam: keep digging? (situation, decision), and life when it stopped"; grep -h "^ADNAUSEAM" out/*/b1_*.log 2>/dev/null | cut -f3,4 | sort | uniq -c
           grep -h "^ADNAUSEAM" out/*/b1_*.log 2>/dev/null | awk -F'\t' '$4=="false"{split($5,a," "); print $3 ": stopped at life " int(a[2]/5)*5 "s"}' | sort | uniq -c | sort -k2 | head -30
           echo "### Ad Nauseam casts (fixed pilot): when"; grep -h "^ADNAUSEAMCAST" out/*/b1_*.log 2>/dev/null | cut -f3 | sed 's/big mana [0-9]*/big mana/' | sort | uniq -c
+          echo "### end-step instants (EotHold): when cast, per process"; for b in b1 b2; do echo "$b:"; grep -h "^EOTCAST" out/*/${b}_*.log 2>/dev/null | cut -f3,4,5 | sed -E 's/(own turn|their turn) [A-Z_0-9]+/\1/' | sort | uniq -c; done
+          echo "### mana held for them (b2)"; grep -h "^EOTHOLD" out/*/b2_*.log 2>/dev/null | cut -f3 | sort | uniq -c
           echo "### tutor picks (candidate), most common"; grep -h "^TUTORPICK" $C 2>/dev/null | awk -F' [|] ' '{print $1 " | " $2 " | " $3}' | sed 's/^TUTORPICK //; s/ for .*//' | sort | uniq -c | sort -rn | head -40

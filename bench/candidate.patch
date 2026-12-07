@@ -1,8 +1,30 @@
+diff --git a/forge-ai/src/main/java/forge/ai/AiCardMemory.java b/forge-ai/src/main/java/forge/ai/AiCardMemory.java
+index ea08de6a..a5ee8044 100644
+--- a/forge-ai/src/main/java/forge/ai/AiCardMemory.java
++++ b/forge-ai/src/main/java/forge/ai/AiCardMemory.java
+@@ -55,6 +55,7 @@ public class AiCardMemory {
+         HELD_MANA_SOURCES_FOR_MAIN2, // These mana sources will not be used before Main 2
+         HELD_MANA_SOURCES_FOR_DECLBLK, // These mana sources will not be used before Combat - Declare Blockers
+         HELD_MANA_SOURCES_FOR_ENEMY_DECLBLK, // These mana sources will not be used before the opponent's Combat - Declare Blockers
++        HELD_MANA_SOURCES_FOR_EOT, // local testing patch (EotHold): held for an instant tutor / draw spell at the end step before our turn
+         HELD_MANA_SOURCES_FOR_NEXT_SPELL, // These mana sources will not be used until the next time the AI chooses a spell to cast
+         ATTACHED_THIS_TURN, // These equipments were attached to something already this turn
+         ANIMATED_THIS_TURN, // These cards had their AF Animate effect activated this turn
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index 3736b0b3..a4ec5c81 100644
+index 3736b0b3..25d63725 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
-@@ -1044,7 +1044,7 @@ public class AiController {
+@@ -949,6 +949,9 @@ public class AiController {
+                     // TODO bail if profile chance 0 anyway
+                     memSet = AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_MAIN2;
+                     break;
++                case END_OF_TURN:   // local testing patch (EotHold)
++                    memSet = AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_EOT;
++                    break;
+                 case COMBAT_DECLARE_BLOCKERS:
+                     memSet = enemy ? AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_ENEMY_DECLBLK
+                             : AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_DECLBLK;
+@@ -1044,7 +1047,7 @@ public class AiController {
              WHY.remove();
              AiPlayDecision dd = canPlayAndPayForFace(sa);
              if (System.getProperty("aidbg") != null && host.getController() != null && host.getController().getName().equals(System.getProperty("aidbg")))
@@ -11,6 +33,27 @@ index 3736b0b3..a4ec5c81 100644
              return dd;
          } finally {
              // in addition to engine some AI api can also switch host
+@@ -1123,6 +1126,11 @@ public class AiController {
+     public static final ThreadLocal<String> WHY = new ThreadLocal<>();
+ 
+     public AiPlayDecision canPlaySa(SpellAbility sa) {
++        final AiPlayDecision eot = EotHold.timing(player, sa);   // local testing patch: instant tutors/draw wait for the end step before our turn
++        if (eot != null) {
++            WHY.set("eotHold");
++            return eot;
++        }
+         if (hasFailedToCast(sa)) {
+             WHY.set("failedToCastThisTurn");
+             return AiPlayDecision.CantPlayAi; // it could not be put on the stack earlier this turn
+@@ -1967,6 +1975,8 @@ public class AiController {
+             return singleSpellAbilityList(wipe);
+         }
+ 
++        EotHold.reserve(player, this);   // local testing patch: hold mana for an instant tutor / draw spell at the end step
++
+         // local testing patch (draft): with a death payoff out, one value sacrifice in main 2, before end-step triggers (ValueSac)
+         final SpellAbility valueSac = ValueSac.proactive(player);
+         if (valueSac != null) {
 diff --git a/forge-ai/src/main/java/forge/ai/Clamp.java b/forge-ai/src/main/java/forge/ai/Clamp.java
 new file mode 100644
 index 00000000..0631162c
@@ -138,13 +181,19 @@ index 00000000..0631162c
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
-index 23e8c626..c460069e 100644
+index 23e8c626..416e781a 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
-@@ -81,6 +81,12 @@ import java.util.stream.Collectors;
+@@ -81,6 +81,18 @@ import java.util.stream.Collectors;
  public class ComputerUtil {
  
      public static boolean handlePlayingSpellAbility(final Player ai, SpellAbility sa, Consumer<SpellAbility> chooseTargets) {
++        if (Boolean.getBoolean("sisko.cardLog") && EotHold.on(ai) && EotHold.isEotInstant(sa)) {
++            final forge.game.phase.PhaseHandler ph = ai.getGame().getPhaseHandler();
++            System.out.println("EOTCAST\t" + ai.getName() + "\t" + sa.getHostCard().getName() + "\t"
++                    + (ph.isPlayerTurn(ai) ? "own turn " + ph.getPhase() : (ph.is(forge.game.phase.PhaseType.END_OF_TURN) && ph.isPlayerNextTurn(ai)
++                    ? "end step before our turn" : "their turn " + ph.getPhase())) + "\t" + (ai.getGame().getStack().isEmpty() ? "" : "in response"));
++        }
 +        // local testing patch (staple audit, -Daidbg=<deck>): what the audited deck actually played, when
 +        if (sa.getHostCard() != null && ai.getName().equals(System.getProperty("aidbg"))) {
 +            System.out.println("PLAYED\t" + sa.getHostCard().getName() + "\t" + (sa.isSpell() ? "spell" : "ability {" + sa.getApi() + "}")
@@ -154,6 +203,185 @@ index 23e8c626..c460069e 100644
          final Card source = sa.getHostCard();
          final Game game = source.getGame();
          RunawayLoop.note(ai, sa);
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilMana.java b/forge-ai/src/main/java/forge/ai/ComputerUtilMana.java
+index 59ff5f67..7b0e30c6 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtilMana.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtilMana.java
+@@ -1456,6 +1456,10 @@ public class ComputerUtilMana {
+             return true;
+         }
+ 
++        if (EotHold.held(ai, sourceCard)) {   // local testing patch: kept for the end-step instant
++            return true;
++        }
++
+         PhaseType curPhase = ai.getGame().getPhaseHandler().getPhase();
+         AiController aic = ((PlayerControllerAi)ai.getController()).getAi();
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/EotHold.java b/forge-ai/src/main/java/forge/ai/EotHold.java
+new file mode 100644
+index 00000000..7dbe5c58
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/EotHold.java
+@@ -0,0 +1,158 @@
++package forge.ai;
++
++import forge.game.ability.ApiType;
++import forge.game.card.Card;
++import forge.game.card.CardCollectionView;
++import forge.game.card.CardLists;
++import forge.game.phase.PhaseHandler;
++import forge.game.phase.PhaseType;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.zone.ZoneType;
++
++import java.util.EnumSet;
++import java.util.Map;
++import java.util.Set;
++import java.util.WeakHashMap;
++
++/**
++ * local testing patch (-Dsisko.eotHold): instant tutors and instant card draw (Vampiric Tutor, Dig Through Time,
++ * Ad Nauseam...) the way players use them.
++ *  - Timing: cast at the end step of the opponent right before our turn. On our own turn only when the mana left after
++ *    it still pays for the card it finds (so it can be cast now); a tutor that puts the card on top always waits.
++ *  - Mana: on our turn, when there's mana to spare, hold the sources it needs so other spells don't tap them; the hold
++ *    lifts at that end step, and whenever something is on the stack (an imminent threat to answer).
++ */
++public final class EotHold {
++    private EotHold() { }
++
++    private static final Set<ApiType> FLOW = EnumSet.of(ApiType.ChangeZone, ApiType.Dig, ApiType.DigUntil, ApiType.Draw,
++            ApiType.Repeat, ApiType.LoseLife, ApiType.Discard, ApiType.Shuffle, ApiType.Cleanup, ApiType.Reveal,
++            ApiType.Token, ApiType.Scry, ApiType.RearrangeTopOfLibrary, ApiType.TwoPiles, ApiType.ChooseCard);
++    private static final Map<Player, Integer> RESERVED_TURN = new WeakHashMap<>();
++
++    public static boolean on(final Player ai) {
++        return FixSeats.on("sisko.eotHold", ai);
++    }
++
++    /** An instant whose only job is getting cards: tutors from the library, draw, dig. Not answers (counters, removal). */
++    public static boolean isEotInstant(final SpellAbility sa) {
++        final Card c = sa.getHostCard();
++        if (c == null || !sa.isSpell() || !c.isInstant()) {
++            return false;
++        }
++        boolean gets = false;
++        for (SpellAbility s = sa; s != null; s = s.getSubAbility()) {
++            final ApiType api = s.getApi();
++            if (api == null || !FLOW.contains(api)) {
++                return false;
++            }
++            if (api == ApiType.ChangeZone && !s.getParamOrDefault("Origin", "").contains("Library")) {
++                return false;   // bounce, reanimation: answers or plays, not card flow
++            }
++            if (api == ApiType.ChangeZone || api == ApiType.Dig || api == ApiType.DigUntil || api == ApiType.Draw
++                    || api == ApiType.Repeat || api == ApiType.TwoPiles) {
++                gets = true;
++            }
++        }
++        return gets;
++    }
++
++    static boolean endStepBeforeUs(final Player ai) {
++        final PhaseHandler ph = ai.getGame().getPhaseHandler();
++        return ph.is(PhaseType.END_OF_TURN) && ph.isPlayerNextTurn(ai);
++    }
++
++    static int manaNow(final Player ai) {
++        return ComputerUtilMana.getAvailableManaEstimate(ai, false) + ai.getManaPool().totalMana();
++    }
++
++    /** What the card it finds probably costs: a tutor's likely pick (to hand), else the library's average mana value. */
++    static int nextCardCost(final Player ai, final SpellAbility sa) {
++        final CardCollectionView lib = ai.getCardsIn(ZoneType.Library);
++        if (lib.isEmpty()) {
++            return 0;
++        }
++        for (SpellAbility s = sa; s != null; s = s.getSubAbility()) {
++            if (s.getApi() == ApiType.ChangeZone && s.getParamOrDefault("Origin", "").contains("Library")) {
++                if (!"Hand".equals(s.getParam("Destination"))) {
++                    return Integer.MAX_VALUE;   // on top of the library: it arrives next turn whatever we do
++                }
++                final String type = s.getParamOrDefault("ChangeType", "Card");
++                final CardCollectionView pool = CardLists.getValidCards(lib, type.split(","), ai, sa.getHostCard(), sa);
++                final Card pick = forge.ai.simulation.TutorValues.pick(ai, pool);
++                if (pick != null) {
++                    return pick.getCMC();
++                }
++                int best = 0;
++                for (final Card c : pool) best = Math.max(best, c.getCMC());
++                return best;
++            }
++        }
++        double sum = 0; int n = 0;
++        for (final Card c : lib) if (!c.isLand()) { sum += c.getCMC(); n++; }
++        return n == 0 ? 0 : (int) Math.round(sum / n);
++    }
++
++    /** null: no opinion; otherwise the timing decision for this card-getting instant. */
++    public static AiPlayDecision timing(final Player ai, final SpellAbility sa) {
++        if (!on(ai) || !isEotInstant(sa)) {
++            return null;
++        }
++        if (endStepBeforeUs(ai)) {
++            return null;   // the moment it's held for: the card's own logic decides
++        }
++        final PhaseHandler ph = ai.getGame().getPhaseHandler();
++        if (ph.isPlayerTurn(ai) && ph.getPhase().isMain()) {
++            final int after = manaNow(ai) - sa.getPayCosts().getTotalMana().getCMC();
++            if (after >= nextCardCost(ai, sa)) {
++                return null;   // we can cast what it finds right away: fine now
++            }
++        }
++        return AiPlayDecision.AnotherTime;   // later in the round: the end step before our turn
++    }
++
++    /** On our turn, once: hold mana for the best card-getting instant in hand, if there's mana to spare for the rest. */
++    public static void reserve(final Player ai, final AiController aic) {
++        if (!on(ai) || !ai.getGame().getPhaseHandler().isPlayerTurn(ai)) {
++            return;
++        }
++        final int turn = ai.getGame().getPhaseHandler().getTurn();
++        if (Integer.valueOf(turn).equals(RESERVED_TURN.get(ai))) {
++            return;
++        }
++        RESERVED_TURN.put(ai, turn);
++        AiCardMemory.clearMemorySet(ai, AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_EOT);
++        SpellAbility best = null; int bestCost = 0;
++        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
++            for (final SpellAbility sa : c.getSpellAbilities()) {
++                if (!isEotInstant(sa)) continue;
++                final int cost = sa.getPayCosts().getTotalMana().getCMC();
++                if (best == null || cost > bestCost) { best = sa; bestCost = cost; }
++            }
++        }
++        if (best == null) {
++            return;
++        }
++        // spare mana: keep at least 2 for developing early; from turn 7 on the instant comes first
++        final int spare = manaNow(ai) - bestCost;
++        if (spare < (turn >= 7 ? 0 : 2)) {
++            return;
++        }
++        best.setActivatingPlayer(ai);
++        if (aic.reserveManaSources(best, PhaseType.END_OF_TURN, false) && Boolean.getBoolean("sisko.cardLog")) {
++            System.out.println("EOTHOLD\t" + ai.getName() + "\t" + best.getHostCard().getName() + "\tspare " + spare + "\tturn " + turn);
++        }
++    }
++
++    /** For ComputerUtilMana: is this source held for the end-step instant right now? */
++    public static boolean held(final Player ai, final Card source) {
++        if (!AiCardMemory.isRememberedCard(ai, source, AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_EOT)) {
++            return false;
++        }
++        if (endStepBeforeUs(ai)) {
++            return false;   // its moment: free to use (for that instant or anything else)
++        }
++        return ai.getGame().getStack().isEmpty();   // something on the stack: answering it may need the mana
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/FixSeats.java b/forge-ai/src/main/java/forge/ai/FixSeats.java
 new file mode 100644
 index 00000000..b21b7749
