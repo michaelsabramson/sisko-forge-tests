@@ -16,7 +16,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: enginebench
+  group: enginebench-${{ inputs.decks }}   # different deck sets may run side by side
   cancel-in-progress: false
 jobs:
   build:
@@ -64,7 +64,7 @@ jobs:
   play:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 200   # a play job runs "minutes" of games plus setup; must stay above the longest bench
     strategy:
       fail-fast: false
       matrix:
