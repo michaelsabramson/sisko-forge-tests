@@ -5,7 +5,8 @@ name: engine-bench
 on:
   workflow_dispatch:
     inputs:
-      runners: { description: 'runners', default: '16' }
+      runners: { description: 'runners on this account (~38 when nothing else runs)', default: '38' }
+      helper_runners: { description: 'extra runners on the helper org (~58 when nothing else runs; 0 = none)', default: '0' }
       minutes: { description: 'minutes of games per runner', default: '25' }
       flag3: { description: 'JVM flag tried on process 3', default: '' }
       decks: { description: 'tested decks (space-separated)', default: 'SiskoFinal Ironman NorinB3 Kess' }
@@ -13,10 +14,24 @@ on:
       flag1: { description: 'JVM options for process 1 (current engine)', default: '' }
       mode: { description: 'bench (A/B), profile (slow token-deck games) or combat (combat-decision diagnostics)', default: 'bench' }
       cand_flags: { description: 'JVM options for the candidate engine (process 2)', default: '-Dsisko.breakLoops=true' }
+  # the helper organization's bench-helper workflow calls this to play shards first..first+runners-1 on its runners
+  workflow_call:
+    inputs:
+      repo: { type: string, required: true }
+      ref: { type: string, required: true }
+      first: { type: number, required: true }
+      runners: { type: string, required: true }
+      minutes: { type: string, required: true }
+      decks: { type: string, required: true }
+      mode: { type: string, required: true }
+      flag0: { type: string, default: '' }
+      flag1: { type: string, default: '' }
+      cand_flags: { type: string, default: '' }
+      flag3: { type: string, default: '' }
 permissions:
   contents: read
 concurrency:
-  group: enginebench-${{ inputs.decks }}   # different deck sets may run side by side
+  group: enginebench-${{ github.repository }}-${{ inputs.decks }}   # different deck sets may run side by side
   cancel-in-progress: false
 jobs:
   build:
@@ -25,8 +40,9 @@ jobs:
       shards: ${{ steps.m.outputs.shards }}
     steps:
       - uses: actions/checkout@v4
+        with: { repository: "${{ inputs.repo || github.repository }}", ref: "${{ inputs.ref || github.sha }}" }
       - id: m
-        run: echo "shards=$(jq -nc "[range(0; ${{ inputs.runners }})]")" >> $GITHUB_OUTPUT
+        run: echo "shards=$(jq -nc "[range(${{ inputs.first || 0 }}; ${{ inputs.first || 0 }} + ${{ inputs.runners }})]")" >> $GITHUB_OUTPUT
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
       - uses: actions/cache@v4
@@ -71,6 +87,7 @@ jobs:
         s: ${{ fromJson(needs.build.outputs.shards) }}
     steps:
       - uses: actions/checkout@v4
+        with: { repository: "${{ inputs.repo || github.repository }}", ref: "${{ inputs.ref || github.sha }}" }
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -97,14 +114,34 @@ jobs:
           name: bench-out-${{ matrix.s }}
           path: out/
           retention-days: 3
+  helper:
+    # more runners: the helper organization plays shards runners..runners+helper_runners-1 of the same bench
+    if: ${{ !inputs.repo && inputs.helper_runners != '0' }}
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.HELPER_TOKEN }}
+          ARGS: ${{ toJson(inputs) }}
+        run: |
+          export GH_TOKEN=$(printf '%s' "$GH_TOKEN" | tr -d '[:space:]')
+          H=$(jq -r .repo helper.json 2>/dev/null || echo magic-the-science/sisko-forge-helper)
+          a=$(printf '%s' "$ARGS" | jq -c --arg r "${{ github.repository }}" --arg ref "${{ github.sha }}" \
+                '{repo: $r, ref: $ref, first: (.runners | tonumber), runners: .helper_runners, minutes, decks, mode, flag0, flag1, cand_flags, flag3}' | base64 -w0)
+          gh api -X POST "repos/$H/actions/workflows/bench-helper.yml/dispatches" -f ref=main \
+            -f "inputs[run]=${{ github.run_id }}" -f "inputs[args]=$a" || echo "::warning::helper runners could not be started"
   compare:
     needs: play
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && !inputs.repo }}   # not when the helper organization calls this
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { repository: "${{ inputs.repo || github.repository }}", ref: "${{ inputs.ref || github.sha }}" }
       - uses: actions/download-artifact@v4
         with: { pattern: bench-out-*, path: out }
+      - name: Add the helper organization's shards
+        env:
+          GH_TOKEN: ${{ secrets.HELPER_TOKEN }}
+        run: bench/helperlogs.sh ${{ github.run_id }} wait
       - if: ${{ inputs.mode == 'bench' }}
         run: |
           python3 bench/compare.py | tee -a $GITHUB_STEP_SUMMARY

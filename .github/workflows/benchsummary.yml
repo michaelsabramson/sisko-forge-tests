@@ -16,6 +16,10 @@ jobs:
         run: echo "id=$(head -1 bench/summary-run.txt | tr -dc 0-9)" >> $GITHUB_OUTPUT
       - uses: actions/download-artifact@v4
         with: { path: out, run-id: '${{ steps.rid.outputs.id }}', github-token: '${{ secrets.GITHUB_TOKEN }}' }
+      - name: Add the helper organization's shards
+        env:
+          GH_TOKEN: ${{ secrets.HELPER_TOKEN }}
+        run: bench/helperlogs.sh ${{ steps.rid.outputs.id }}
       - run: |
           python3 bench/sac.py out | tee -a $GITHUB_STEP_SUMMARY || true
           for b in b0 b2; do mkdir -p /tmp/$b; cp out/*/${b}_*.log /tmp/$b/ 2>/dev/null; echo "### $b"; python3 bench/why.py /tmp/$b | tee -a $GITHUB_STEP_SUMMARY || true; done

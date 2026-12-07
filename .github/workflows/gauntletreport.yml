@@ -16,6 +16,10 @@ jobs:
         run: echo "id=$(head -1 bench/gauntlet-run.txt | tr -dc 0-9)" >> $GITHUB_OUTPUT
       - uses: actions/download-artifact@v4
         with: { path: out, pattern: bench-out-*, run-id: '${{ steps.rid.outputs.id }}', github-token: '${{ secrets.GITHUB_TOKEN }}' }
+      - name: Add the helper organization's shards
+        env:
+          GH_TOKEN: ${{ secrets.HELPER_TOKEN }}
+        run: bench/helperlogs.sh ${{ steps.rid.outputs.id }}
       - run: python3 bench/staplegauntlet.py out | tee -a $GITHUB_STEP_SUMMARY
       - run: |
           git config user.name "swaptest-bot"; git config user.email "actions@users.noreply.github.com"
