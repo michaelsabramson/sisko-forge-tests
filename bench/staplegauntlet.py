@@ -52,7 +52,8 @@ for name, s in st.items():
     sp = played[name]['spell']; ab = played[name]['ability']
     if not s['land'] and held[name] >= 10 and cast[name] / held[name] < 0.35:
         flags.append(f"dead in hand: cast in {cast[name]}/{held[name]} games it was affordable")
-    abil = {k: v for k, v in evals.items() if k.startswith(name + ' {')}
+    # mana abilities are used through mana payment, never "played", so they can't be judged from these logs
+    abil = {k: v for k, v in evals.items() if k.startswith(name + ' {') and k not in (name + ' {Mana}', name + ' {ManaReflected}')}
     if abil and sum(sum(c.values()) for c in abil.values()) >= 20 and ab == 0:
         flags.append("ability never used: " + ", ".join(f"{k[len(name)+1:]} {dict(c.most_common(2))}" for k, c in abil.items()))
     for k in ('optional trigger', 'pay to prevent', 'may'):
