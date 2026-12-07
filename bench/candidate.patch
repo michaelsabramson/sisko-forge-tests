@@ -577,7 +577,7 @@ index 213c5cfe..9a57fdc2 100644
          final List<GameObject> objects = ComputerUtil.predictThreatenedObjects(sa.getActivatingPlayer(), sa, true);
          for (final Card c : comp) {
 diff --git a/forge-ai/src/main/java/forge/ai/ability/RepeatAi.java b/forge-ai/src/main/java/forge/ai/ability/RepeatAi.java
-index 1002736b..51f37f90 100644
+index 1002736b..6896f8d7 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/RepeatAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/RepeatAi.java
 @@ -1,5 +1,7 @@
@@ -588,7 +588,7 @@ index 1002736b..51f37f90 100644
  
  import forge.ai.*;
  import forge.game.card.Card;
-@@ -18,6 +20,25 @@ public class RepeatAi extends SpellAbilityAi {
+@@ -18,6 +20,30 @@ public class RepeatAi extends SpellAbilityAi {
  
      @Override
      protected AiAbilityDecision canPlay(Player ai, SpellAbility sa) {
@@ -599,7 +599,8 @@ index 1002736b..51f37f90 100644
 +            final int manaAfter = forge.ai.ComputerUtilMana.getAvailableManaEstimate(ai, false) + ai.getManaPool().totalMana()
 +                    - sa.getPayCosts().getTotalMana().getCMC();
 +            final boolean eot = ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN) && ai.getGame().getPhaseHandler().isPlayerNextTurn(ai);
-+            if (manaAfter < 20 && !eot) {
++            // -Dsisko.adNauseamAnyTime: no end-step rule, cast whenever the normal logic would (only the dig is changed)
++            if (manaAfter < 20 && !eot && !Boolean.getBoolean("sisko.adNauseamAnyTime")) {
 +                return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
 +            }
 +            if (!keepDigging(ai, sa, false) && manaAfter < 20) {
@@ -609,12 +610,16 @@ index 1002736b..51f37f90 100644
 +                System.out.println("ADNAUSEAMCAST\t" + ai.getName() + "\t" + (eot ? "end step before our turn" : "big mana " + manaAfter)
 +                        + "\tlife " + ai.getLife() + "\tturn " + ai.getGame().getPhaseHandler().getTurn());
 +            }
-+            return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++            if (Boolean.getBoolean("sisko.adNauseamAnyTime") && manaAfter < 20 && !eot) {
++                // fall through to the normal casting logic below (life is checked above: too low means no cast)
++            } else {
++                return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++            }
 +        }
          final Player opp = AiAttackController.choosePreferredDefenderPlayer(ai);
          String logic = sa.getParamOrDefault("AILogic", "");
  
-@@ -43,10 +64,98 @@ public class RepeatAi extends SpellAbilityAi {
+@@ -43,10 +69,98 @@ public class RepeatAi extends SpellAbilityAi {
      
      @Override
      public boolean confirmAction(Player player, SpellAbility sa, PlayerActionConfirmMode mode, String message, Map<String, Object> params) {
