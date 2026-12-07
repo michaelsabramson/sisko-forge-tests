@@ -34,6 +34,11 @@
       "name": "Chatterfang",
       "title": "Chatterfang",
       "bracket": 3
+    },
+    {
+      "name": "Willy",
+      "title": "Willy",
+      "bracket": 3
     }
   ],
   "pools": {
@@ -62,6 +67,16 @@
         "Kykar_B3"
       ]
     },
+    "4": {
+      "label": "Bracket 4 · EDHREC average decks of popular high-power commanders (5–10 Game Changers each)",
+      "decks": [
+        "B4Korvold",
+        "B4Yuriko",
+        "B4Najeela",
+        "B4Urza",
+        "B4Animar"
+      ]
+    },
     "3a": {
       "label": "Bracket 3 · previous 5-deck pool (tests until Nov 25, 2026; kept only to show older results)",
       "decks": [
@@ -72,16 +87,6 @@
         "Meren"
       ],
       "retired": true
-    },
-    "4": {
-      "label": "Bracket 4 · EDHREC average decks of popular high-power commanders (5–10 Game Changers each)",
-      "decks": [
-        "B4Korvold",
-        "B4Yuriko",
-        "B4Najeela",
-        "B4Urza",
-        "B4Animar"
-      ]
     }
   }
 }

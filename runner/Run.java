@@ -116,7 +116,7 @@ public class Run {
     int g0=Integer.getInteger("start",0); for(int g=g0; g<g0+n; g++){ if(poolFile!=null && !claimGame(poolFile,poolMax)) break; dmgHook[0]=null;
       // rotate seating so the first-player advantage is spread out
       Random gr=new Random(seed*100003L+g); MyRandom.setRandom(new Random(seed*7919L+g));
-      int fixedN=Integer.getInteger("fixed",1); List<Deck> pod=new ArrayList<>(ds.subList(0,fixedN)); List<Deck> pool=new ArrayList<>(ds.subList(fixedN,ds.size())); Collections.shuffle(pool,gr); pod.addAll(pool.subList(0,Math.min(Integer.getInteger("pod",4)-fixedN,pool.size())));
+      int fixedN=Integer.getInteger("fixed",1); List<Deck> pod=new ArrayList<>(ds.subList(0,fixedN)); List<Deck> pool=new ArrayList<>(ds.subList(fixedN,ds.size())); Collections.shuffle(pool,gr); pod.addAll(pool.subList(0,Math.min(4-fixedN,pool.size())));
       final Set<String> trackedNames=new HashSet<>(); for(Deck d:ds.subList(0,fixedN)) trackedNames.add(d.getName());
       List<RegisteredPlayer> pp=new ArrayList<>(); int k=pod.size();
       for(int j=0;j<k;j++){ Deck d=pod.get((j+g)%k); RegisteredPlayer rp=RegisteredPlayer.forCommander(d); LobbyPlayerAi lp=new LobbyPlayerAi(d.getName(),null); lp.setAiProfile(trackedNames.contains(d.getName()) ? System.getProperty("sisko.profile","Default") : System.getProperty("sisko.oppProfile","Default")); /* tested deck's AI settings; opponents' AI settings */ rp.setPlayer(lp); pp.add(rp);}
@@ -234,83 +234,17 @@ public class Run {
           if(e.from()!=null && e.to()!=null && e.from().zoneType()==forge.game.zone.ZoneType.Hand && e.to().zoneType()==forge.game.zone.ZoneType.Stack
              && e.card().getController()!=null && e.card().getController().getName().equals(auditDeck)){
             int[] r=use.computeIfAbsent(e.card().getName(),k->new int[]{ut[0],0,0,0,0}); if(r[2]==0){ r[2]=1; r[3]=ut[0]; } } } });
-      /* -Dsisko.sacLog=true: diagnostics only (no effect on play). When an opponent's spell or ability that destroys, exiles,
-         bounces or damages goes on the stack (targeted removal or a wipe), note each creature it threatens whose controller
-         has a sac outlet able to sacrifice it right now (a non-mana-ability with "sacrifice <type>" that fits the creature,
-         its source untapped if it taps, its mana payable). When the spell resolves, one SAC line per such creature: was it
-         sacrificed in response, or did it die/leave anyway. bench/sac.py summarises them. */
-      final Map<Integer,List<Object[]>> sacPend=new HashMap<>(); final Set<Integer> sacked=new HashSet<>();
-      if(Boolean.getBoolean("sisko.sacLog")) game.subscribeToEvents(new Object(){
-        String nm(String s){ return s.replace(' ','_').replace(",",""); }
-        List<String> outlets(Player p, forge.game.card.Card victim){
-          List<String> out=new ArrayList<>();
-          for(forge.game.card.Card c:p.getCardsIn(forge.game.zone.ZoneType.Battlefield)) for(var ab:c.getSpellAbilities()){
-            try{
-              if(!ab.isActivatedAbility() || ab.getPayCosts()==null) continue;
-              for(var part:ab.getPayCosts().getCostParts()) if(part instanceof forge.game.cost.CostSacrifice cs && !cs.payCostFromSource()){
-                if(!victim.isValid(cs.getType().split(";"), p, c, ab)) continue;
-                if(ab.getPayCosts().hasTapCost() && (c.isTapped() || (c.isCreature() && c.isSick()))) continue;
-                ab.setActivatingPlayer(p);
-                if(!ab.getRestrictions().canPlay(c, ab)) continue;
-                if(!forge.ai.ComputerUtilMana.canPayManaCost(ab, p, 0, false)) continue;
-                out.add(nm(c.getName())+"/"+(ab.isManaAbility()?"mana":ab.getApi()==null?"?":ab.getApi().name()));
-              } }catch(Throwable t){ } }
-          return out; }
-        void watch(forge.game.spellability.SpellAbility sa, forge.game.card.Card c, String kind){
-          Player p=c.getController(); if(p==null || p==sa.getActivatingPlayer() || !c.isCreature()) return;
-          List<String> o=outlets(p,c); if(o.isEmpty()) return;
-          sacPend.computeIfAbsent(sa.getId(),k->new ArrayList<>()).add(new Object[]{c, c.getGameTimestamp(), kind, String.join(",",o), p.getName(), game.getPhaseHandler().getTurn(), sa.getHostCard()==null?"?":sa.getHostCard().getName()}); }
-        @com.google.common.eventbus.Subscribe public void cast(forge.game.event.GameEventSpellAbilityCast e){
-          try{
-            var sa=game.getStack().peekAbility(); if(sa==null || sa.getActivatingPlayer()==null) return;
-            for(var s0=sa; s0!=null; s0=s0.getSubAbility()){
-              if(s0.getApi()==null) continue; String api=s0.getApi().name();
-              boolean kill=api.equals("Destroy")||api.equals("DealDamage")||api.equals("ChangeZone")||api.equals("Sacrifice");
-              boolean wipe=api.equals("DestroyAll")||api.equals("DamageAll")||api.equals("ChangeZoneAll")||api.equals("SacrificeAll");
-              if(kill && s0.getTargetRestrictions()!=null) for(var tc:s0.getAllTargetChoices()){ if(tc==null) continue; for(forge.game.card.Card c:tc.getTargetCards()) watch(sa,c,api); }
-              if(wipe) for(Player o:game.getPlayers()) if(o!=sa.getActivatingPlayer()) for(forge.game.card.Card c:o.getCreaturesInPlay()) watch(sa,c,api); }
-          }catch(Throwable t){ } }
-        @com.google.common.eventbus.Subscribe public void sac(forge.game.event.GameEventCardSacrificed e){ try{ sacked.add(e.card().getId()); }catch(Throwable t){ } }
-        @com.google.common.eventbus.Subscribe public void res(forge.game.event.GameEventSpellResolved e){
-          try{
-            var l=e.spell()==null?null:sacPend.remove(e.spell().getId()); if(l==null) return;
-            for(Object[] r:l){ forge.game.card.Card c=(forge.game.card.Card)r[0];
-              forge.game.card.Card now=game.getCardState(c); boolean still=now!=null && now.isInPlay() && now.getGameTimestamp()==(long)r[1];
-              String what=sacked.contains(c.getId())?"sacked":still?"onboard":"leftother";
-              System.out.println("SAC t="+r[5]+" p="+nm((String)r[4])+" card="+nm(c.getName())+" kind="+r[2]+" by="+nm((String)r[6])
-                +" result="+what+" outlets="+r[3]); }
-          }catch(Throwable t){ } } });
-      /* -Dsisko.equipLog=<card name>[;<card name>...]: diagnostics only. For each named Equipment: every attach (target, phase),
-         and at the beginning of its controller's combat whether it is attached and to what, with that player's untapped
-         lands as a proxy for spare mana; and each time one of its triggers resolves. bench/equip.py summarises. */
-      final String eqNames=System.getProperty("sisko.equipLog","");
-      if(!eqNames.isEmpty()) game.subscribeToEvents(new Object(){
-        final java.util.Set<String> names=new java.util.HashSet<>(java.util.Arrays.asList(eqNames.replace('_',' ').split(";")));   // underscores for spaces (JVM flags are split on spaces)
-        String nm(String s){ return s==null?"none":s.replace(' ','_').replace(",",""); }
-        @com.google.common.eventbus.Subscribe public void att(forge.game.event.GameEventCardAttachment e){
-          try{ if(e.equipment()==null || !names.contains(e.equipment().getName()) || e.newTarget()==null) return;
-            System.out.println("EQUIP card="+nm(e.equipment().getName())+" p="+nm(e.equipment().getController()==null?null:e.equipment().getController().getName())
-              +" t="+game.getPhaseHandler().getTurn()+" phase="+game.getPhaseHandler().getPhase()+" target="+nm(e.newTarget().toString().replaceAll(" \\(\\d+\\)$",""))); }catch(Throwable t){ } }
-        @com.google.common.eventbus.Subscribe public void ph(forge.game.event.GameEventTurnPhase e){
-          try{ if(e.phase()!=forge.game.phase.PhaseType.COMBAT_BEGIN) return;
-            Player p=game.getPhaseHandler().getPlayerTurn(); if(p==null) return;
-            for(forge.game.card.Card c:p.getCardsIn(forge.game.zone.ZoneType.Battlefield)) if(names.contains(c.getName())){
-              int untapped=0; for(forge.game.card.Card l:p.getCardsIn(forge.game.zone.ZoneType.Battlefield)) if(l.isLand() && !l.isTapped()) untapped++;
-              System.out.println("EQUIPCHK card="+nm(c.getName())+" p="+nm(p.getName())+" t="+game.getPhaseHandler().getTurn()+" on="+nm(c.isEquipping()?c.getEquipping().getName():null)+" untapped="+untapped); } }catch(Throwable t){ } }
-        @com.google.common.eventbus.Subscribe public void fire(forge.game.event.GameEventSpellResolved e){
-          try{ if(e.spell()==null || e.spell().getHostCard()==null || !names.contains(e.spell().getHostCard().getName())) return;
-            System.out.println("EQUIPFIRE card="+nm(e.spell().getHostCard().getName())+" t="+game.getPhaseHandler().getTurn()+" what="+nm(e.stackDescription()==null?"":e.stackDescription().length()>60?e.stackDescription().substring(0,60):e.stackDescription())); }catch(Throwable t){ } } });
       // Rank (-Daudit): every card of the audited deck it encountered, with the audited player's
       // own turn when it first did. Encountered = in the kept opening hand, put into hand later (drawn, tutored, returned),
       // put onto the battlefield from anywhere, or cast from anywhere (e.g. from exile). Milled or exiled-and-never-played
       // cards don't count, nor do tokens, the commander, or cards seen only in mulligan hands. "SEEN" line before the G line.
-      final Map<String,Integer> seenA=new LinkedHashMap<>(); final int[] seenT={0}; final boolean[] seenGo={false};
+      final Map<String,Integer> seenA=new LinkedHashMap<>(); final int[] seenT={0}; final boolean[] seenGo={false}; final List<String> keptHand=new ArrayList<>();   // the kept opening hand (after mulligans): "HAND" line
       if(auditDeck!=null) game.subscribeToEvents(new Object(){
         boolean mine(forge.game.card.Card c){ return c!=null && !c.isToken() && !c.isCommander() && !c.isFaceDown() && c.getName()!=null && !c.getName().isEmpty() && c.getOwner()!=null && c.getOwner().getName().equals(auditDeck); }
         @com.google.common.eventbus.Subscribe public void sTurn(forge.game.event.GameEventTurnBegan e){
           for(Player p:game.getRegisteredPlayers()) if(p.getName().equals(auditDeck)){
             if(e.turnOwner().toString().contains(p.getName())) seenT[0]++;
-            if(!seenGo[0]){ seenGo[0]=true; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Hand)) if(mine(c)) seenA.putIfAbsent(c.getName(),seenT[0]); } } }
+            if(!seenGo[0]){ seenGo[0]=true; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Hand)) if(mine(c)){ seenA.putIfAbsent(c.getName(),seenT[0]); keptHand.add(c.getName()); } } } }
         @com.google.common.eventbus.Subscribe public void sZone(forge.game.event.GameEventCardChangeZone e){
           if(!seenGo[0] || e.to()==null || e.card()==null) return;
           forge.game.card.Card c=game.findById(e.card().getId()); if(!mine(c)) return;
@@ -449,6 +383,7 @@ public class Run {
       wins.merge(res2,1,Integer::sum);
       StringBuilder life=new StringBuilder(); for(Player p:game.getRegisteredPlayers()) life.append(p.getName().replaceAll(" .*","")).append("=").append(p.getLife()).append(p.hasLost()?"x ":" ");
       if(!use.isEmpty()){ StringBuilder ub=new StringBuilder("USE"); for(var en:use.entrySet()){ int[] r=en.getValue(); ub.append("\t").append(en.getKey()).append("~").append(r[0]).append("~").append(r[1]).append("~").append(r[2]).append("~").append(r[3]).append("~").append(r[4]); } System.out.println(ub); }
+      if(!keptHand.isEmpty()){ System.out.println("HAND\t"+String.join("\t",keptHand)); }
       if(!seenA.isEmpty()){ StringBuilder sb=new StringBuilder("SEEN"); for(var en:seenA.entrySet()) sb.append("\t").append(en.getKey()).append("~").append(en.getValue()); System.out.println(sb); }
       System.out.println("POD "+pod.stream().map(Deck::getName).toList()); System.out.printf("G%d winner=%s turn=%d (round %.1f) %dms  %s%n", g+1, res2, turn, turn/(double)k, System.currentTimeMillis()-s, life);
       { int T=tick[0]+1; for(Player p:game.getRegisteredPlayers()) if(p.hasLost()) outAt.putIfAbsent(p.getName(),T);
