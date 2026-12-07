@@ -20,7 +20,7 @@ def games(f):
     return out
 
 per = {b: collections.defaultdict(lambda: [0, 0]) for b in range(4)}   # (deck, card) -> [seen games, wins]
-pair = collections.defaultdict(lambda: [0, 0, 0])   # (deck, card) -> [paired games seen in both, b2 wins, b3 wins]
+pair = collections.defaultdict(lambda: [0, 0, 0, 0])   # (deck, card) -> [paired games seen in both, b2 wins, b3 wins, games with different results]
 for f0 in sorted(glob.glob(f'{root}/**/b0_*.log', recursive=True)):
     runs = {b: games(f0.replace('b0_', f'b{b}_')) for b in range(4)}
     for b, gs in runs.items():
@@ -32,7 +32,7 @@ for f0 in sorted(glob.glob(f'{root}/**/b0_*.log', recursive=True)):
         d2, w2, s2 = runs[2][g]; d3, w3, s3 = runs[3][g]
         for c in cards:
             if c in s2 and c in s3:
-                pair[(d2, c)][0] += 1; pair[(d2, c)][1] += w2; pair[(d2, c)][2] += w3
+                pair[(d2, c)][0] += 1; pair[(d2, c)][1] += w2; pair[(d2, c)][2] += w3; pair[(d2, c)][3] += w2 != w3
 
 print("### Tested deck's win rate in games where the card was seen (b0/b1 current, b2 fixed pilot, b3 unfixed candidate)")
 print("| Deck | Card | current | current again | fixed pilot | unfixed |")
@@ -47,13 +47,13 @@ print()
 print("### Paired: same seeded game, card seen by both; fixed pilot (b2) minus unfixed (b3)")
 print("| Deck | Card | games | fixed won | unfixed won | difference | ± (95%) |")
 print("|---|---|---|---|---|---|---|")
-tot = [0, 0, 0]
-for key, (n, a, b) in sorted(pair.items()):
-    tot[0] += n; tot[1] += a; tot[2] += b
+tot = [0, 0, 0, 0]
+for key, (n, a, b, disc) in sorted(pair.items()):
+    tot[0] += n; tot[1] += a; tot[2] += b; tot[3] += disc
     d = (a - b) / n if n else 0
-    # discordant pairs drive the variance of a paired difference
-    se = math.sqrt(max(a + b - 2 * min(a, b), 1)) / n if n else 0
+    # paired difference: its variance comes from the games whose results differ (discordant pairs)
+    se = math.sqrt(max(disc - (a - b) ** 2 / n, 1)) / n if n else 0
     print(f"| {key[0]} | {key[1]} | {n} | {a} | {b} | {100*d:+.1f} | {196*se:.1f} |")
-n, a, b = tot
+n, a, b, disc = tot
 if n:
-    print(f"| all | all | {n} | {a} | {b} | {100*(a-b)/n:+.1f} | {196*math.sqrt(max(a+b-2*min(a,b),1))/n:.1f} |")
+    print(f"| all | all | {n} | {a} | {b} | {100*(a-b)/n:+.1f} | {196*math.sqrt(max(disc-(a-b)**2/n,1))/n:.1f} |")
