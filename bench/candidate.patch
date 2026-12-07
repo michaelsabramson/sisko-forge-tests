@@ -1,6 +1,6 @@
 diff --git a/forge-ai/src/main/java/forge/ai/Clamp.java b/forge-ai/src/main/java/forge/ai/Clamp.java
 new file mode 100644
-index 00000000..b9bcfe00
+index 00000000..5c7cc60c
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/Clamp.java
 @@ -0,0 +1,109 @@
@@ -30,7 +30,7 @@ index 00000000..b9bcfe00
 +
 +    /** The creature to kill with this attachment for its death payoff, or null to use the normal logic. */
 +    public static Card pick(final Player ai, final SpellAbility sa, final Card attachSource) {
-+        if (!ON || attachSource == null || !hasDeathPayoff(attachSource)) {
++        if (!FixSeats.on("sisko.clamp", ai) || attachSource == null || !hasDeathPayoff(attachSource)) {
 +            return null;
 +        }
 +        final int minus = toughnessPenalty(attachSource);
@@ -113,8 +113,43 @@ index 00000000..b9bcfe00
 +        return -t;
 +    }
 +}
+diff --git a/forge-ai/src/main/java/forge/ai/FixSeats.java b/forge-ai/src/main/java/forge/ai/FixSeats.java
+new file mode 100644
+index 00000000..b21b7749
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/FixSeats.java
+@@ -0,0 +1,29 @@
++package forge.ai;
++
++import forge.game.player.Player;
++
++/**
++ * local testing patch (-Dsisko.fixSeats=DeckA,DeckB): limit the experimental AI fixes (sisko.clamp, sisko.protHold,
++ * sisko.lifeKeep) to the named players, so a bench can pit one improved pilot against old-AI opponents.
++ * Without the property the fixes apply to every seat.
++ */
++public final class FixSeats {
++    private FixSeats() { }
++
++    private static final String SEATS = System.getProperty("sisko.fixSeats", "");
++
++    public static boolean on(final String flag, final Player p) {
++        if (!Boolean.getBoolean(flag)) {
++            return false;
++        }
++        if (SEATS.isEmpty() || p == null) {
++            return true;
++        }
++        for (final String s : SEATS.split(",")) {
++            if (s.trim().equals(p.getName())) {
++                return true;
++            }
++        }
++        return false;
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
-index 9ab4006d..443a117d 100644
+index 9ab4006d..c9276c94 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 +++ b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 @@ -513,6 +513,10 @@ public class PlayerControllerAi extends PlayerController {
@@ -143,7 +178,7 @@ index 9ab4006d..443a117d 100644
 +    private boolean payCostToPreventEffect0(Cost cost, SpellAbility sa, boolean alreadyPaid, FCollectionView<Player> allPayers) {
 +        // local testing patch (-Dsisko.lifeKeep): "pay N life or put this card back" (Sylvan Library): Forge never pays.
 +        // Pay while life stays comfortable (24+ after paying), keeping the card.
-+        if (Boolean.getBoolean("sisko.lifeKeep") && sa.getApi() == forge.game.ability.ApiType.ChangeZone
++        if (FixSeats.on("sisko.lifeKeep", player) && sa.getApi() == forge.game.ability.ApiType.ChangeZone
 +                && "Hand".equals(sa.getParam("Origin")) && "Library".equals(sa.getParam("Destination"))
 +                && cost.getCostParts().size() == 1 && cost.getCostParts().get(0) instanceof forge.game.cost.CostPayLife) {
 +            final int n = cost.getCostParts().get(0).getAbilityAmount(sa);
@@ -175,7 +210,7 @@ index de166f9a..356857d2 100644
          if (!mandatory && !attachSource.isAttachment()) {
              return null;
 diff --git a/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java b/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java
-index 213c5cfe..00eb5dd4 100644
+index 213c5cfe..ffda3cab 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java
 @@ -165,13 +165,40 @@ public class PumpAllAi extends PumpAiBase {
@@ -185,7 +220,7 @@ index 213c5cfe..00eb5dd4 100644
 +        // local testing patch (-Dsisko.protHold): protection-only spells (Heroic Intervention, Boros Charm's
 +        // indestructible mode) are held for a real threat: a spell that would take out several of our permanents or a
 +        // key one (the commander, a big creature). Never cast with nothing to answer.
-+        if (Boolean.getBoolean("sisko.protHold") && !sa.isCurse() && power == 0 && defense == 0 && !keywords.isEmpty()
++        if (forge.ai.FixSeats.on("sisko.protHold", ai) && !sa.isCurse() && power == 0 && defense == 0 && !keywords.isEmpty()
 +                && keywords.stream().allMatch(k -> k.equals("Hexproof") || k.equals("Indestructible") || k.equals("Shroud")
 +                        || k.startsWith("Protection"))) {
 +            if (game.getStack().isEmpty()) {

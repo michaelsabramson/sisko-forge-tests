@@ -42,4 +42,5 @@ jobs:
           echo "### wipes resolving while a protection spell sat in hand"; grep -h "^WIPEHELD" $C 2>/dev/null | cut -f3,4,5 | sort | uniq -c | sort -rn | head -20
           echo "### Sylvan Library decisions"; grep -h "^SYLVAN" $C 2>/dev/null | cut -f2,4 | sort | uniq -c
           echo "### Sylvan Library: paid life at what life total"; grep -h "^SYLVAN" $C 2>/dev/null | grep "pay 4" | awk -F'\t' '{split($5,a," "); b=int(a[2]/10)*10; print $4 " at life " b "s"}' | sort | uniq -c
+          python3 bench/cardseen.py out "Skullclamp" "Heroic Intervention" "Sylvan Library" | tee -a $GITHUB_STEP_SUMMARY || true
           echo "### tutor picks (candidate), most common"; grep -h "^TUTORPICK" $C 2>/dev/null | awk -F' [|] ' '{print $1 " | " $2 " | " $3}' | sed 's/^TUTORPICK //; s/ for .*//' | sort | uniq -c | sort -rn | head -40
