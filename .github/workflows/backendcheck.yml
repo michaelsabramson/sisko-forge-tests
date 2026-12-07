@@ -1,0 +1,18 @@
+name: backend-check
+# Checks that the BACKEND_TOKEN secret can read and write the private backend repo (writes checks/last.txt there).
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          BACKEND_TOKEN: ${{ secrets.BACKEND_TOKEN }}
+        run: |
+          [ -n "$BACKEND_TOKEN" ] || { echo "BACKEND_TOKEN secret is missing"; exit 1; }
+          scripts/backend.sh clone
+          [ -d backend/.git ] || exit 1
+          ls backend/priors | wc -l
+          mkdir -p backend/checks; date -u > backend/checks/last.txt
+          echo '{"name":"backend check"}' > tests/request.json
+          scripts/backend.sh save
