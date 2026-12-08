@@ -27,6 +27,19 @@ async function bget(path) {
   const r = await fetch('https://api.github.com/repos/magic-the-science/simulation-backend/contents/' + path, { headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github.raw+json' } });
   if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();
 }
+async function bgetText(path) {
+  const t = lsGet(BKEY); if (!t) throw new Error('no database token');
+  const r = await fetch('https://api.github.com/repos/magic-the-science/simulation-backend/contents/' + path, { headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github.raw+json' } });
+  if (!r.ok) throw new Error('HTTP ' + r.status); return r.text();
+}
+// sample decks: one database list per commander the database covers (combined/samples.json); they replace the
+// user's own decks in this app, are read from the private repo and can't be saved over
+async function loadSamples() {
+  if (S.samples !== undefined) return S.samples;
+  try { S.samples = lsGet(BKEY) ? await bget('combined/samples.json') : []; } catch (e) { S.samples = []; S.priorsErr = e.message; }
+  return S.samples;
+}
+const isSample = n => (S.samples || []).some(x => x.name === n);
 async function loadPriors() {   // the index of commanders with measured lists
   if (S.priors !== undefined) return S.priors;
   if (!lsGet(BKEY)) return (S.priors = null);
@@ -239,10 +252,11 @@ function parseText(txt) {
 }
 async function loadDeck(name) {
   if (S.decks[name]) return S.decks[name];
-  const d = parseDck(await raw(`decks/${name}.dck`));
+  const sm = (S.samples || []).find(x => x.name === name);
+  const d = parseDck(sm ? await bgetText(sm.path) : await raw(`decks/${name}.dck`));
   return (S.decks[name] = d);
 }
-function deckNames() { return S.tree.filter(p => /^decks\/[^/]+\.dck$/.test(p)).map(p => p.slice(6, -4)); }
+function deckNames() { return [...S.tree.filter(p => /^decks\/[^/]+\.dck$/.test(p)).map(p => p.slice(6, -4)), ...(S.samples || []).map(x => x.name)]; }
 function myDecks() { return deckNames().filter(n => !isGen(n) && !OPP_DEFAULT.includes(n) && !(S.lab ? poolDecks() : []).includes(n)).sort(); }
 
 /* ---------- autocomplete ---------- */
@@ -553,7 +567,7 @@ async function loadLab() {
   S.lab.decks = S.lab.decks.filter(d => deckNames().includes(d.name));
   if (!S.test.oppsTouched) S.test.opps = [...(POOLS()[3]?.decks || OPP_DEFAULT)];
 }
-const primary = () => S.lab.decks.map(d => d.name);
+const primary = () => (S.samples || []).map(x => x.name);   // Bayes app: the sample decks, not the user's own
 const POOLS = () => S.lab.pools || { 3: { label: 'Bracket 3', decks: OPP_DEFAULT } };
 // retired pools (lab.json "retired": true) only label older results; nothing new can be queued against them
 const ACTIVE_POOLS = () => Object.fromEntries(Object.entries(POOLS()).filter(([, p]) => !p.retired));
@@ -565,7 +579,7 @@ function poolOf(opps) {
   return 'custom';
 }
 const poolName = b => b === 'custom' ? 'custom opponents' : `bracket ${b}`;
-const deckTitle = n => S.lab.decks.find(d => d.name === n)?.title || n;
+const deckTitle = n => (S.samples || []).find(x => x.name === n)?.title || S.lab.decks.find(d => d.name === n)?.title || n;
 async function addToLab(name) {
   if (primary().includes(name)) return;
   S.lab.decks.push({ name, title: name, bracket: 3 });
@@ -598,8 +612,9 @@ function activeFor(name) {
 /* ---------- home: decks ---------- */
 async function viewHome(v) {
   const prim = primary();
-  const others = deckNames().filter(n => !prim.includes(n) && !poolDecks().includes(n)).sort();
-  v.innerHTML = `<div class="pagehead"><div><h1>Decks</h1><p class="muted">Pick a deck to see every card tested in it, edit the list, or start a test.</p></div>
+  const others = [];   // Bayes app: no personal decks or variants
+  if (!prim.length) { v.innerHTML = `<div class="pagehead"><div><h1>Sample decks</h1><p class="muted">One list per commander in the database.</p></div></div><div class="note">${lsGet(BKEY) ? `Couldn't load the sample decks${S.priorsErr ? ' (' + esc(S.priorsErr) + ')' : ''}. Check the database token (key button).` : 'Add a database token (key button, top right) to load the sample decks.'}</div>`; return; }
+  v.innerHTML = `<div class="pagehead"><div><h1>Sample decks</h1><p class="muted">One list for each commander in the database. Open a deck's Rank tab to see the Bayesian forecast from the commander's other lists.</p></div>
       <div class="row"><button class="primary" id="newDeck">+ New deck</button></div></div>
     <div class="deckgrid" id="dgrid">${prim.map(n => `<a class="dcard" href="#deck/${encodeURIComponent(n)}" data-name="${esc(n)}"><div class="art"></div><div class="body"><div class="res-title">${esc(deckTitle(n))}</div>${/bracket/i.test(deckTitle(n)) ? '' : `<div class="small muted">Bracket ${deckBracket(n)}</div>`}<div class="dmeta small muted"><span class="spin"></span></div></div></a>`).join('')}</div>
     <details class="more"><summary>Test variants and older lists (${others.length})</summary><div class="row" style="margin-top:10px">${others.map(n => `<a class="pill" href="#deck/${encodeURIComponent(n)}/list">${esc(n)}</a>`).join('')}</div></details>
@@ -649,7 +664,7 @@ async function viewDeck(v, name, sub = 'overview') {
     <div class="seg" style="margin-bottom:16px">${[['overview', 'Overview'], ['tests', 'Tests'], ['audit', 'Rank'], ['list', 'List']].map(([k, l]) => `<a href="#deck/${encodeURIComponent(name)}/${k}" class="${k === sub ? 'on' : ''}">${l}</a>`).join('')}</div>
     <section id="dbody"><div class="empty"><span class="spin"></span></div></section>`;
   if (!S.deck.d) S.deck.d = structuredClone(await loadDeck(name));
-  $('#dsub').innerHTML = `${esc(name)} · ${esc(S.deck.d.commander.join(' + ') || 'no commander')}${primary().includes(name) ? ` · <select id="dbr" class="sm" style="width:auto;padding:2px 6px;font-size:13px">${[2, 3, 4].map(b => `<option value="${b}" ${b === deckBracket(name) ? 'selected' : ''}>Bracket ${b}</option>`).join('')}</select>` : ''}`;
+  $('#dsub').innerHTML = `${esc(name)} · ${esc(S.deck.d.commander.join(' + ') || 'no commander')}${S.lab.decks.some(d => d.name === name) && !isSample(name) ? ` · <select id="dbr" class="sm" style="width:auto;padding:2px 6px;font-size:13px">${[2, 3, 4].map(b => `<option value="${b}" ${b === deckBracket(name) ? 'selected' : ''}>Bracket ${b}</option>`).join('')}</select>` : ''}`;
   $('#dbr') && ($('#dbr').onchange = async e => { if (needToken()) { e.target.value = deckBracket(name); return; } S.lab.decks.find(d => d.name === name).bracket = +e.target.value; try { await putFile('decks/lab.json', JSON.stringify(S.lab, null, 2) + '\n', `Deck Lab: ${name} is bracket ${e.target.value}`); toast('Saved. New tests default to that bracket\'s opponents.'); } catch (err) { toast(err.message, true); } });
   const body = $('#dbody');
   if (sub === 'list') { await loadCardMeta(); if (!S.results) await loadResults(); S.usageNow = usageFor(name); body.innerHTML = `<details class="info"><summary>ⓘ Tap a card for its AI status, test history and notes</summary><p class="small muted">Dots: <span class="sdot" style="background:var(--good)"></span>AI plays it normally <span class="sdot" style="background:var(--warn)"></span>often held or flagged <span class="sdot" style="background:var(--bad)"></span>AI rarely plays it <span class="sdot" style="background:var(--accent)"></span>hint added, not re-checked <span class="sdot" style="background:var(--line)"></span>not checked yet</p></details><div id="editor"></div>`; drawEditor(); const d = S.deck.d; await sfLoad([...d.commander, ...d.main.map(r => r.name)]); drawEditor(); }
@@ -867,6 +882,7 @@ function drawEditor() {
   }
 }
 async function saveDeck(as) {
+  if (isSample(S.deck?.name) && !as) { toast('Sample decks are read-only here. Use "Save a copy" to keep your own version.', true); return; }
   if (needToken()) return;
   let name = S.deck.name;
   if (as) { name = prompt('Save a copy as (letters, digits, dashes):', name + '-v2'); if (!name) return; }
@@ -1232,7 +1248,7 @@ function estimate(arms, precision) {
 }
 async function viewTest(v) {
   await loadCardMeta();   // also loads the measured game speed used by the time estimate
-  const T = S.test; const mine = [...primary(), ...myDecks().filter(n => !primary().includes(n))];
+  const T = S.test; const mine = [...primary()];   // Bayes app: sample decks only
   if (!T.base || !mine.includes(T.base)) T.base = primary()[0] || mine[0];
   if (!T.oppsTouched && POOLS()[deckBracket(T.base)]) T.opps = [...POOLS()[deckBracket(T.base)].decks];
   const base = T.base ? await loadDeck(T.base) : { main: [], commander: [] };
@@ -1506,7 +1522,7 @@ async function boot() {
     const v = $('#settings').returnValue;
     if (v === 'clear') { setToken(''); toast('Token removed from this browser.'); }
     if (v === 'save') {
-      const dt = $('#dbTokenIn').value.trim(); if (dt !== (lsGet(BKEY) || '')) { lsSet(BKEY, dt || null); S.priors = undefined; S.priorsErr = null; route(); }
+      const dt = $('#dbTokenIn').value.trim(); if (dt !== (lsGet(BKEY) || '')) { lsSet(BKEY, dt || null); S.priors = undefined; S.samples = undefined; S.priorsErr = null; await loadSamples(); route(); }
       const t = $('#tokenIn').value.trim(); if (!t) return;
       setToken(t);
       try { const r = await api(`/repos/${REPO}`); toast(r.permissions?.push ? 'Token works: you can save decks and queue tests.' : 'Token is read-only for this repo. Give it Contents and Actions write.', !r.permissions?.push); }
@@ -1520,6 +1536,7 @@ async function boot() {
   $('#view').innerHTML = '<div class="empty"><span class="spin"></span> Loading…</div>';
   try { await Promise.all([loadTree(), loadForge()]); await loadLab(); }
   catch (e) { $('#view').innerHTML = `<div class="note bad">Couldn't reach GitHub: ${esc(e.message)}</div>`; return; }
+  await loadSamples();
   route();
   // runs badge on load
   loadRuns().then(() => { const n = S.runs.runs.filter(r => r.status !== 'completed').length + S.runs.queue.length; const b = $('#runBadge'); b.hidden = !n; b.textContent = n; }).catch(() => {});
