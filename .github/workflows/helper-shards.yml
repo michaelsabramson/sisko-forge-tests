@@ -12,6 +12,7 @@ on:
       first: { type: number, required: true }
     secrets:
       MAIN_TOKEN: { required: true }
+      LOG_KEY: { required: false }
 jobs:
   build:
     runs-on: ubuntu-24.04   # pinned: the 2026-11-22 ubuntu-latest image breaks Forge's Maven build
@@ -57,6 +58,8 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 200
+    env:
+      LOG_KEY: ${{ secrets.LOG_KEY }}   # runner logs are uploaded encrypted (scripts/packout.sh)
     strategy:
       fail-fast: false
       matrix:
@@ -88,7 +91,7 @@ jobs:
         continue-on-error: true   # a progress save racing the final save must not fail the run
         with:
           name: out-${{ matrix.s }}
-          path: out/
+          path: upload/
           retention-days: 7
           overwrite: true
       - name: Checkpoint 2
@@ -99,7 +102,7 @@ jobs:
         continue-on-error: true   # a progress save racing the final save must not fail the run
         with:
           name: out-${{ matrix.s }}
-          path: out/
+          path: upload/
           retention-days: 7
           overwrite: true
       - name: Checkpoint 3
@@ -110,7 +113,7 @@ jobs:
         continue-on-error: true   # a progress save racing the final save must not fail the run
         with:
           name: out-${{ matrix.s }}
-          path: out/
+          path: upload/
           retention-days: 7
           overwrite: true
       - name: Checkpoint 4
@@ -121,7 +124,7 @@ jobs:
         continue-on-error: true   # a progress save racing the final save must not fail the run
         with:
           name: out-${{ matrix.s }}
-          path: out/
+          path: upload/
           retention-days: 7
           overwrite: true
       - name: Checkpoint 5
@@ -132,7 +135,7 @@ jobs:
         continue-on-error: true   # a progress save racing the final save must not fail the run
         with:
           name: out-${{ matrix.s }}
-          path: out/
+          path: upload/
           retention-days: 7
           overwrite: true
       - name: Checkpoint 6
@@ -143,7 +146,7 @@ jobs:
         continue-on-error: true   # a progress save racing the final save must not fail the run
         with:
           name: out-${{ matrix.s }}
-          path: out/
+          path: upload/
           retention-days: 7
           overwrite: true
       - name: Checkpoint 7
@@ -154,7 +157,7 @@ jobs:
         continue-on-error: true   # a progress save racing the final save must not fail the run
         with:
           name: out-${{ matrix.s }}
-          path: out/
+          path: upload/
           retention-days: 7
           overwrite: true
       - name: Checkpoint 8
@@ -165,7 +168,7 @@ jobs:
         continue-on-error: true   # a progress save racing the final save must not fail the run
         with:
           name: out-${{ matrix.s }}
-          path: out/
+          path: upload/
           retention-days: 7
           overwrite: true
       - name: Final
@@ -173,14 +176,14 @@ jobs:
         run: scripts/waitgames.sh 100000
       - name: Stop games (run cancelled)
         if: ${{ cancelled() }}
-        run: pkill -f "Run forge" || true; sleep 3
+        run: pkill -f "Run forge" || true; sleep 3; scripts/packout.sh
       - uses: actions/upload-artifact@v4
         id: final_upload
         if: always()
         continue-on-error: true   # GitHub sometimes answers 409 while replacing the previous save; retried below
         with:
           name: out-${{ matrix.s }}
-          path: out/
+          path: upload/
           retention-days: 7
           overwrite: true
       - name: Wait before retrying the final save
@@ -190,6 +193,6 @@ jobs:
         if: ${{ always() && steps.final_upload.outcome == 'failure' }}
         with:
           name: out-${{ matrix.s }}
-          path: out/
+          path: upload/
           retention-days: 7
           overwrite: true

@@ -22,6 +22,10 @@ jobs:
           else echo "SRC=${{ github.repository }}" >> $GITHUB_ENV; fi
       - uses: actions/download-artifact@v4
         with: { pattern: out-*, path: out, run-id: '${{ inputs.run_id }}', repository: '${{ env.SRC }}', github-token: '${{ env.TOK || github.token }}' }
+      - name: Open the encrypted runner logs
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: scripts/unpackout.sh
       - name: Extract
         run: |
           mkdir -p analysis

@@ -4,6 +4,8 @@ import cache
 
 PEEK = bool(os.environ.get("PEEK"))
 req = json.load(open('tests/request.json')); arms = req['arms']
+# private runs (the priors database): full results only in the private backend repo; the public repo gets a stub
+PRIV = bool(req.get('private') or req.get('record_all') or any(str(a.get('deck', '')).startswith('DB-') for a in arms))
 new = [[0, 0] for _ in arms]   # wins, games played in this run
 armpace = [[] for _ in arms]   # natural lists (nothing dealt early): (won, round, stall) per game, for each list's win curve
 stl = [[0, 0] for _ in arms]   # this run: games cut off at the time limit (stalls), clean wins (won with nobody else alive)
@@ -452,7 +454,18 @@ data = {"name": req['name'], "title": req.get('title'), "mode": req.get('mode', 
                       **({"targeted": audit["targeted"]} if audit.get("targeted") else {})}} if audit else {})}
 t.append("\n<!-- data " + json.dumps(data) + " -->")
 txt = "\n".join(t) + "\n"
-if all(res[i][1] for pr in pairs for i in pr):
+if all(res[i][1] for pr in pairs for i in pr) and PRIV:
+    if os.path.isdir('backend/.git'):
+        os.makedirs('backend/results', exist_ok=True)
+        open(f"backend/results/{req['name']}{'_peek' if PEEK else ''}.md", 'w').write(txt)
+    stub = {"name": req['name'], "title": req.get('title'), "mode": req.get('mode', 'swap'), "run_id": os.environ.get('GITHUB_RUN_ID'),
+            "finished": data.get('finished'), "private": True, "hidden": True,
+            "arms": [{"deck": a['deck'], "card": a['card'], "games": res[i][1]} for i, a in enumerate(arms)]}
+    os.makedirs('results', exist_ok=True)
+    open(f"results/{req['name']}.md", 'w').write(f"# {req['name']}\n\nPrivate database run: results are kept in the private backend.\n"
+                                                 f"\n<!-- data {json.dumps(stub)} -->\n")
+    print(f"private run: {sum(r[1] for r in res):,} games; full results in the backend only")
+elif all(res[i][1] for pr in pairs for i in pr):
     os.makedirs('results', exist_ok=True); open(f"results/{req['name']}.md", 'w').write(txt); print(txt)
 else:
     print("a compared list has no games (run cancelled early?): no result written")
@@ -516,11 +529,11 @@ if not PEEK:
         with gzip.open(gp, 'wt') as fh: json.dump(gold, fh, separators=(',', ':'))
     c = cache.load(); changed = False
     for i, a in enumerate(arms):
-        if not a.get('key') or new[i][1] == 0: continue
+        if not a.get('key') or new[i][1] == 0 or PRIV: continue   # private runs: nothing in the public cache
         e = c.setdefault(a['key'], {"deck": a['deck'], "card": a['card'], "games": 0, "wins": 0, "runs": []})
         e["games"] += new[i][1]; e["wins"] += new[i][0]
         e["runs"].append(f"{req['name']}:{os.environ.get('GITHUB_RUN_ID', 'local')}"); changed = True
-        if audit and i == 0:
+        if audit and i == 0 and not PRIV:   # private runs keep card tallies in the backend only
             e["cards"] = audit["tallies"]
             if audit.get("excl"): e["excl"] = audit["excl"]
             if audit.get("land_tallies"): e["lands"] = audit["land_tallies"]

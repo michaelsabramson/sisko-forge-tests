@@ -40,7 +40,9 @@ if { [ "$(jq -r '.mode // "swap"' $REQ)" = "audit" ] || [ "$(jq -r '.record_all 
       R="${MAIN_RUN:-$GITHUB_RUN_ID}"; U="https://github.com/${MAIN_REPO:-$GITHUB_REPOSITORY}"
       top=$(git ls-remote "$U" "refs/calib/$R/*" 2>/dev/null | awk '{print $2}' | sort -t/ -k4,4n | tail -1)
       if [ -n "$top" ] && [ "$top" != "$last" ] && git fetch -q --depth 1 "$U" "$top" 2>/dev/null; then
-        T=$(mktemp -d); git archive FETCH_HEAD values | tar -x -C "$T" && cp "$T"/values/*.json out/calib/values/ \
+        T=$(mktemp -d); git archive FETCH_HEAD | tar -x -C "$T"
+        [ -f "$T/values.enc" ] && mkdir -p "$T/values" && openssl enc -d -aes-256-cbc -pbkdf2 -pass env:LOG_KEY -in "$T/values.enc" | tar xzf - -C "$T/values"
+        cp "$T"/values/*.json out/calib/values/ \
           && last=$top && echo "$(date -u +%T) tutor values from $top" >> out/claims.log; rm -rf "$T"
       fi
       sleep 60

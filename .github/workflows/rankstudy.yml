@@ -19,6 +19,10 @@ jobs:
           path: out
           run-id: ${{ inputs.run_id }}
           github-token: ${{ github.token }}
+      - name: Open the encrypted runner logs
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: scripts/unpackout.sh
       - name: Find the helper runners' run
         id: helper
         env:
@@ -33,5 +37,9 @@ jobs:
           repository: ${{ steps.helper.outputs.repo }}
           run-id: ${{ steps.helper.outputs.id }}
           github-token: ${{ env.HELPER_CLEAN }}
+      - name: Open the encrypted runner logs
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: scripts/unpackout.sh
       - run: pip install -q numpy
       - run: python3 scripts/rankstudy.py out ${{ inputs.sizes }} | tee -a $GITHUB_STEP_SUMMARY

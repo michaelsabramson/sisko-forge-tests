@@ -195,6 +195,10 @@ jobs:
         run: cp tests/background.json tests/request.json
       - uses: actions/download-artifact@v4
         with: { pattern: out-*, path: out }
+      - name: Open the encrypted runner logs
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: scripts/unpackout.sh
       - name: Tally results
         env:
           BACKEND_TOKEN: ${{ secrets.BACKEND_TOKEN }}

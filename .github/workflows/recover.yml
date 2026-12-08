@@ -15,6 +15,10 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/download-artifact@v4
         with: { pattern: out-*, path: out, run-id: '${{ inputs.run_id }}', github-token: '${{ github.token }}' }
+      - name: Open the encrypted runner logs
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: scripts/unpackout.sh
       - name: Use that run's request
         env:
           GH_TOKEN: ${{ github.token }}

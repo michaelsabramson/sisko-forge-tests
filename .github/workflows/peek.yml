@@ -38,6 +38,14 @@ jobs:
           repository: ${{ steps.helper.outputs.repo }}
           run-id: ${{ steps.helper.outputs.id }}
           github-token: ${{ env.HELPER_CLEAN }}
+      - name: Open the encrypted runner logs
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: scripts/unpackout.sh
+      - name: Private backend (database runs keep their results there)
+        env:
+          BACKEND_TOKEN: ${{ secrets.BACKEND_TOKEN }}
+        run: scripts/backend.sh clone
       - run: python3 scripts/aggregate.py
         env:
           PEEK: '1'
@@ -61,11 +69,15 @@ jobs:
       - name: Calibrate the running games' tutors (first two early reads only)
         # the values settle instead of chasing themselves: a tutor's own picks change which cards get seen
         if: ${{ hashFiles('calib/*.json') != '' }}
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}   # the values are card values: published encrypted (shard.sh decrypts them)
         run: |
           R=${{ inputs.run_id }}
           n=$(git ls-remote origin "refs/calib/$R/*" | wc -l)
           [ "$n" -ge 2 ] && { echo "tutor values already calibrated twice"; exit 0; }
-          T=$(mktemp -d); mkdir -p $T/values; cp calib/*.json $T/values/
+          T=$(mktemp -d)
+          if [ -n "$LOG_KEY" ]; then tar czf - -C calib . | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:LOG_KEY -out $T/values.enc
+          else mkdir -p $T/values; cp calib/*.json $T/values/; fi
           git -C $T init -q && git -C $T add -A && git -C $T -c user.name=swaptest-bot -c user.email=actions@users.noreply.github.com commit -qm "tutor values, early read $((n + 1))"
           # the temporary repo borrows this checkout's credentials (actions/checkout keeps them in its own git config)
           git -C $T -c http.https://github.com/.extraheader="$(git config --get http.https://github.com/.extraheader)" \
@@ -82,3 +94,7 @@ jobs:
           git add results/ plans/ 2>/dev/null || git add results/
           git commit -m "Early read: $n" || exit 0
           git pull --rebase origin ${{ github.ref_name }} && git push origin HEAD:${{ github.ref_name }}
+      - name: Save private results to the backend
+        env:
+          BACKEND_TOKEN: ${{ secrets.BACKEND_TOKEN }}
+        run: scripts/backend.sh save || true
