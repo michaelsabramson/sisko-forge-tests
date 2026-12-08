@@ -7,6 +7,8 @@ KEY = os.environ.get("TOPDECK_KEY", "").strip()
 DAYS = int(os.environ.get("DAYS", "365"))
 ST = json.load(open("decks/staples.json"))
 gc = {s["name"].split(" // ")[0] for s in ST if s.get("gc")}
+if os.path.exists("decks/gamechangers.txt"):   # the full list (scripts: .github/workflows/gamechangers.yml)
+    gc |= {l.strip().split(" // ")[0] for l in open("decks/gamechangers.txt") if l.strip()}
 MV = {s["name"].split(" // ")[0]: s.get("cmc", 0) for s in ST}
 # bracket 3 limits besides Game Changers (Wizards' bracket rules): no mass land denial, no chained extra turns, no early
 # two-card infinite combos. Mass land denial per Wizards' list (approximate); extra-turn cards (chaining = 2 or more).

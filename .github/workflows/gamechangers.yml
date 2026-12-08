@@ -1,0 +1,23 @@
+name: gamechangers
+# The full Game Changers list from Scryfall (is:gamechanger) -> decks/gamechangers.txt, for the bracket 3 check
+# (decks/staples.json only covers the 1,500 most played cards)
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  gc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import json, time, urllib.request
+          u = "https://api.scryfall.com/cards/search?q=is%3Agamechanger&unique=cards"; names = []
+          while u:
+              j = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "sisko-forge-tests/1.0", "Accept": "application/json"})))
+              names += [c["name"] for c in j["data"]]; u = j.get("next_page"); time.sleep(0.2)
+          open("decks/gamechangers.txt", "w").write("\n".join(sorted(set(names))) + "\n"); print(len(names), "game changers")
+          PY
+          git config user.name "swaptest-bot"; git config user.email "actions@users.noreply.github.com"
+          git add decks/gamechangers.txt && git commit -qm "Game Changers list from Scryfall" || exit 0
+          git pull -q --rebase origin main && git push -q origin HEAD:main
