@@ -416,7 +416,7 @@ public class Run {
       for(String pl:seenP.keySet()){ var um=usedP.getOrDefault(pl,Map.of()); var am=actsP.getOrDefault(pl,Map.of()); if(um.isEmpty() && am.isEmpty()) continue;
         java.util.Set<String> ks=new java.util.LinkedHashSet<>(um.keySet()); ks.addAll(am.keySet());
         StringBuilder sb=new StringBuilder("USEP\t").append(pl);
-        for(String k:ks) sb.append("\t").append(k).append("~").append(um.containsKey(k)?String.valueOf(um.get(k)):"-").append("~").append(am.getOrDefault(k,0));
+        for(String ck:ks) sb.append("\t").append(ck).append("~").append(um.containsKey(ck)?String.valueOf(um.get(ck)):"-").append("~").append(am.getOrDefault(ck,0));
         System.out.println(sb); }
       System.out.println("POD "+pod.stream().map(Deck::getName).toList()); System.out.printf("G%d winner=%s turn=%d (round %.1f) %dms  %s%n", g+1, res2, turn, turn/(double)k, System.currentTimeMillis()-s, life);
       { int T=tick[0]+1; for(Player p:game.getRegisteredPlayers()) if(p.hasLost()) outAt.putIfAbsent(p.getName(),T);
