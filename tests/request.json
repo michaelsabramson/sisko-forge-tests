@@ -1884,8 +1884,8 @@
   "minutes": 120,
   "shards": 96,
   "mode": "ladder",
-  "queued_from": "20261208-160448-edhrec-topup.json",
-  "started": "2026-12-08T17:59:24Z",
+  "queued_from": "20261208-182900-edhrec-topup.json",
+  "started": "2026-12-08T18:26:29Z",
   "full": true,
   "hidden": true,
   "game_timeout": 900,
@@ -1925,5 +1925,5 @@
   "main_shards": 38,
   "helper": "magic-the-science/sisko-forge-helper",
   "allcached": false,
-  "seedbase": 189185800
+  "seedbase": 189191200
 }
