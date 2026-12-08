@@ -1,0 +1,48 @@
+name: replay-check
+# Slot tests by replaying a Rank's games (IDEAS.md): checks that replayed games reproduce the originals and how a slot
+# swap changes them (scripts/replaycheck.sh). One runner, its own queue: doesn't wait on or hold up tests.
+on:
+  workflow_dispatch:
+    inputs:
+      deck: { description: 'deck (decks/<name>.dck)', default: 'NorinB3' }
+      games: { description: 'original games per process (4 processes)', default: '20' }
+      swap: { description: 'optional slot swap "Old card|New card"', default: '' }
+permissions:
+  contents: read
+concurrency:
+  group: replaycheck
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ hashFiles('FORGE_COMMIT') }}
+          restore-keys: maven-
+      - name: Fetch Forge at pinned commit
+        run: |
+          git init forge && cd forge
+          git remote add origin https://github.com/Card-Forge/forge
+          GIT_LFS_SKIP_SMUDGE=1 git fetch --depth 1 origin $(cat ../FORGE_COMMIT)
+          git -c advice.detachedHead=false checkout FETCH_HEAD
+          git apply ../forge.patch
+          if [ -s ../forge.cards.patch ]; then git apply ../forge.cards.patch; fi
+      - name: Build engine
+        run: |
+          cd forge
+          mvn -B -q -Dmaven.wagon.http.retryHandler.count=3 -pl forge-ai -am package dependency:copy-dependencies -DoutputDirectory=$GITHUB_WORKSPACE/lib -DincludeScope=runtime -DskipTests -Dcheckstyle.skip=true -Dmaven.javadoc.skip=true
+          rm -f ../lib/forge-core-*.jar ../lib/forge-game-*.jar ../lib/forge-ai-*.jar
+          cp forge-core/target/forge-core-*.jar forge-game/target/forge-game-*.jar forge-ai/target/forge-ai-*.jar ../lib/
+      - name: Compile runner
+        run: mkdir -p runner-classes && javac -nowarn -cp "lib/*" -d runner-classes runner/Run.java
+      - name: Replay check
+        run: scripts/replaycheck.sh "${{ inputs.deck }}" "${{ inputs.games }}" "${{ inputs.swap }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: replaycheck, path: out/, retention-days: 3 }
