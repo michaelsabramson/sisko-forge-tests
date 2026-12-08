@@ -4,7 +4,7 @@ themselves, so only its open deck index is read here: one request per commander,
 bracket 3 lists (recently saved, usual land count, middle price, type mix closest to the bracket 3 median).
 Writes backend/edhrec/picks.json and picks.md (links), or edhrec/ when there is no backend checkout."""
 import json, os, statistics, sys, time, urllib.request
-N = int(os.environ.get("N", "10")); PER = int(os.environ.get("PER", "3")); POOL = int(os.environ.get("POOL", "40"))
+N = int(os.environ.get("N", "10")); PER = int(os.environ.get("PER", "3")); POOL = int(os.environ.get("POOL", "40")); SKIP = int(os.environ.get("SKIP", "0")); TAG = os.environ.get("TAG", "")
 UA = {"User-Agent": "sisko-forge-tests/1.0 (deck testing; low volume)"}
 def get(u):
     for t in range(3):
@@ -23,7 +23,7 @@ for name, slug in cands:
     if not j: continue
     b3 = int((j.get("bracket_counts") or {}).get("3", 0)); counts.append((b3, name, slug))
 counts.sort(reverse=True); picks = []
-for b3, name, slug in counts[:N]:
+for b3, name, slug in counts[SKIP:SKIP + N]:
     time.sleep(3); j = get(f"https://json.edhrec.com/pages/decks/{slug}/upgraded.json")
     rows = [r for r in (j or {}).get("table") or [] if r.get("bracket") == 3]
     recent = sorted(rows, key=lambda r: r.get("savedate", ""), reverse=True)[:400] or rows
@@ -37,9 +37,9 @@ for b3, name, slug in counts[:N]:
                              "price": r.get("price"), "land": r.get("land"), "tags": r.get("tags")} for r in chosen]})
     print(f"{name}: {b3} bracket 3 decks, picked {len(chosen)}")
 out = "backend/edhrec" if os.path.isdir("backend/.git") else "edhrec"; os.makedirs(out, exist_ok=True)
-json.dump(picks, open(f"{out}/picks.json", "w"), indent=1)
+json.dump(picks, open(f"{out}/picks{TAG}.json", "w"), indent=1)
 md = ["# EDHREC bracket 3 lists to copy\n", "Open each link, copy the decklist (or open the original on Moxfield/Archidekt: Export -> Text), paste it to Claude.\n"]
 for p in picks:
     md.append(f"\n## {p['commander']} ({p['bracket3_decks']:,} bracket 3 decks)\n")
     for k, l in enumerate(p["lists"], 1): md.append(f"{k}. {l['url']}  (saved {l['saved']}, ${l['price']}, {l['land']} lands)")
-open(f"{out}/picks.md", "w").write("\n".join(md) + "\n"); print("written", out)
+open(f"{out}/picks{TAG}.md", "w").write("\n".join(md) + "\n"); print("written", out)
