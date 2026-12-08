@@ -96,13 +96,13 @@ start_proc() {   # slot, arm, generation (0 = the run's first assignment; 1+ = a
   D=$(jq -r ".arms[$i].deck" $REQ); C=$(jq -r ".arms[$i].card" $REQ)
   PROF=$(jq -r ".arms[$i].profile // .profile // \"Default\"" $REQ); OPROF=$(jq -r ".opp_profile // \"Default\"" $REQ); MC=$(jq -r ".arms[$i].mc // .mc // \"off\"" $REQ); OMC=$(jq -r ".opp_mc // \"off\"" $REQ)
   AO=$OPP; [ -n "$(jq -r ".arms[$i].opponents // empty | length" $REQ)" ] && AO=$(dk $(jq -r ".arms[$i].opponents[]" $REQ))   # per-deck opponents (ladder)
-  # whole-pool ladder (opponents_all): pods from every deck but this one; each process gets a random 120 of them, so a
-  # 1,300-deck pool doesn't load every deck in every process (over hundreds of processes and refills it stays random)
-  [ "$(jq -r '.opponents_all // false' $REQ)" = "true" ] && AO=$(echo $OPP | tr ' ' '\n' | grep -v "/$D.dck$" | shuf -n 120 | tr '\n' ' ')
-  # fully random seats (initial database build): this process's 121 decks are a random draw from the whole pool and each
-  # game's four seats are drawn from them (Run -Dfixed=0); D is just the first of them (log names, tutor calibration)
+  # whole-pool ladder (opponents_all): every process draws its pods from every deck in the pool but this one, so every
+  # process samples the same field (a per-process subset would give each process its own slightly different pool)
+  [ "$(jq -r '.opponents_all // false' $REQ)" = "true" ] && AO=$(echo $OPP | tr ' ' '\n' | grep -v "/$D.dck$" | tr '\n' ' ')
+  # fully random seats (initial database build): each game's four seats are drawn at random from the WHOLE pool (Run
+  # -Dfixed=0); D is just the first deck of a shuffled list (log names, tutor calibration)
   RS=""; if [ "$(jq -r '.random_seats // false' $REQ)" = "true" ]; then
-    PICK=($(echo $OPP | tr ' ' '\n' | shuf -n 121)); D=$(basename ${PICK[0]} .dck); AO="${PICK[*]:1}"; RS="-Dfixed=0"; fi
+    PICK=($(echo $OPP | tr ' ' '\n' | shuf)); D=$(basename ${PICK[0]} .dck); AO="${PICK[*]:1}"; RS="-Dfixed=0"; fi
   AUD="-Daudit=$D"; [ "$(jq -r '.mode // "swap"' $REQ)" = "package" ] && AUD="";   # opening cards logged for the Rank (package games force a rotating card)
   { [ "$(jq -r '.record_all // false' $REQ)" = "true" ] || [ "$(jq -r '.feed_db // false' $REQ)" = "true" ]; } && AUD="$AUD -Dallseats=1"; AUD="$AUD $RS"   # every seat's kept hand + cards seen (database ladder)
   # speed variants ("jvm", comma-separated): gc1 = one GC thread per process, xms = start at full heap, j25 = Java 25 with

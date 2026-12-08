@@ -1,5 +1,5 @@
 """Initial database build: fully random 4-player pods over the whole pool (every EDH- and TD- deck), every seat recorded.
-Each process draws a random 121 decks and every game seats four of them at random (shard.sh random_seats, Run -Dfixed=0),
+Every game seats four decks drawn at random from the whole pool (shard.sh random_seats, Run -Dfixed=0),
 so no deck is favoured and coverage stays even however many runs finish. No per-run Ranks or stop rule: each deck's card
 values come from all its games across runs (scripts/combine_db.py). New decks after this join by top-up (queue_topup.py:
 the new deck in one seat, three random seats from the whole pool). Files go to queue/paused/; move into queue/ to start.
