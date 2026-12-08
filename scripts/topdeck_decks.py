@@ -4,6 +4,7 @@ other bracket 3 lists). Writes decks/ref/DB-<first name>.dck, credited to TopDec
 Needs TOPDECK_KEY. Usage: topdeck_decks.py "Commander A" "Commander B" ...   Data provided by TopDeck.gg."""
 import collections, json, os, re, sys, time
 sys.argv, wanted = sys.argv[:1], sys.argv[1:]
+ALL = wanted == ["ALL"]   # one-time pull: every commander with bracket 3 lists, written privately to backend/decks/TD-*.dck
 os.environ.setdefault("DAYS", "365")
 import topdeck_probe as tp   # API access, list parsing and the bracket 3 check (its report only runs as a script)
 
@@ -25,12 +26,40 @@ for k in range(0, int(os.environ["DAYS"]), 30):
             c, m = counts(row)
             if not c: continue
             key = " + ".join(sorted(c))
-            if key not in wanted or tp.bracket3(list(m) + list(c)): continue
+            if (not ALL and key not in wanted) or tp.bracket3(list(m) + list(c)): continue
             if sum(m.values()) + sum(c.values()) != 100: continue
             if len(m) < 55: continue   # placeholder lists (e.g. "99 Forest", 2026-12-08) would score as the most typical
             lists[key].append((t.get("TID"), c, m))
     time.sleep(13)
 
+if ALL:
+    # Forge names: split cards and Rooms, modal and adventure cards by both halves; lists with cards Forge lacks are skipped
+    forge = {l.split("\t")[0].strip() for l in open("docs/forge-cards.txt", encoding="utf-8") if not l.startswith("#")}
+    SPLIT = json.load(open("decks/split-names.json"))
+    def fx(n):
+        n = n.replace("\u2019", "'"); f = n.split(" // ")[0].strip()
+        return SPLIT.get(f, f) if f in forge else None
+    out = "backend/decks" if os.path.isdir("backend/.git") else "decks/private"; os.makedirs(out, exist_ok=True)
+    used, made, skipped = set(), 0, 0
+    for key, L in sorted(lists.items(), key=lambda kv: -len(kv[1])):
+        freq = collections.Counter(n for _, _, m in L for n in m)
+        for tid, c, m in sorted(L, key=lambda x: -sum(freq[n] for n in x[2]) / max(1, len(x[2]))):
+            cc = {fx(x): n for x, n in c.items()}; mm = {}
+            for x, n in m.items():
+                y = fx(x); mm[y] = mm.get(y, 0) + n
+            if None not in cc and None not in mm: break
+        else:
+            skipped += 1; print(f"{key}: every list has a card Forge lacks"); continue
+        short = re.sub(r"[^A-Za-z0-9]", "", key.split(",")[0].split(" ")[0]) or "X"
+        name = f"TD-{short}"; k = 2
+        while name in used: name = f"TD-{short}{k}"; k += 1
+        used.add(name)
+        lines = ["[metadata]", f"Name={name}",
+                 f"Description=Bracket 3 {key} list from a public TopDeck.gg event ({tid}); the most typical of {len(L)} such lists. Data provided by TopDeck.gg (https://topdeck.gg).",
+                 "[Commander]"] + [f"{n} {x}" for x, n in cc.items()] + ["[Main]"] + [f"{n} {x}" for x, n in sorted(mm.items())]
+        open(f"{out}/{name}.dck", "w").write("\n".join(lines) + "\n"); made += 1
+    json.dump({k: len(v) for k, v in lists.items()}, open(f"{out}/../topdeck-counts.json" if out.startswith("backend") else "topdeck-counts.json", "w"), indent=0)
+    print(f"one-time pull: {made} commanders written to {out}, {skipped} skipped (cards Forge lacks)"); sys.exit(0)
 os.makedirs("decks/ref", exist_ok=True)
 for key in wanted:
     L = lists.get(key, [])

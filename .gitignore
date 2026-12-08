@@ -3,3 +3,4 @@ __pycache__/
 backend/
 decks/ref/EDH-*.dck
 backend
+decks/ref/TD-*.dck
