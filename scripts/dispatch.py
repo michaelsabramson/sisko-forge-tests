@@ -391,6 +391,10 @@ def main():
                 # Rank: stop once the typical card's 95% range reaches the precision asked for (aggregate.py); the planned
                 # games (audit_games) are sized for a deck that sees only 10% of its cards, the worst case
                 req["earlystop"] = True; req["target_ci"] = req["precision"]
+            if r.get("record_all") and r.get("target_ci"):
+                # database ladders stop once every (focus) deck's typical card is within target_ci (aggregate.py): runners
+                # must watch for the stop ref (they didn't before 2026-12-08, so ladders ran their full time)
+                req["earlystop"] = True
             if req["earlystop"]:
                 # about five looks per run: every 5 minutes for short runs, every 10 for the longest
                 est = max(need[i] / (per[i] * measured_gpm(arms[i]["deck"], opps, speed_profile(arms[i], req))) for i in todo)
