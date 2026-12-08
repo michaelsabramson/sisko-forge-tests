@@ -424,6 +424,10 @@ def main():
         else:
             req["minutes"] = 0
     else:
+        if r.get("record_all") and r.get("target_ci"):
+            # database ladders are time-based (no precision): they still stop once every (focus) deck's typical card is
+            # within target_ci (aggregate.py). The earlier fix sat in the precision branch, which ladders never reach.
+            req["earlystop"] = True; req["checkpoint"] = 10
         est = procs_total / len(arms) * req["minutes"] * GPM
         for a in arms:
             a["cached"] = a["prior_games"] >= 0.9 * est
