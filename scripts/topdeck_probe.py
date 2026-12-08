@@ -67,6 +67,8 @@ def post(body):
             if e.code == 429:
                 time.sleep(20); continue
             print(f"HTTP {e.code}: {e.read()[:200]!r}"); return []
+        except (ValueError, OSError) as e:   # a response cut off mid-way (big months): try again
+            print(f"retrying after: {str(e)[:80]}"); time.sleep(20); continue
     return []
 
 def deck_cards(row):
