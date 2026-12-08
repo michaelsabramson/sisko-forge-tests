@@ -1,0 +1,14 @@
+name: markdone
+# Tell a run's helper runners it is over (refs/done/<run>), e.g. after cancelling it by hand
+on:
+  workflow_dispatch:
+    inputs:
+      run: { description: 'swap-test run id', required: true }
+permissions:
+  contents: write
+jobs:
+  done:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git push -q origin "HEAD:refs/done/${{ inputs.run }}" && echo "marked ${{ inputs.run }} done"
