@@ -16,6 +16,11 @@ views = []
 for cl in (top.get("container", {}).get("json_dict", {}).get("cardlists") or []):
     views += cl.get("cardviews") or []
 cands = [(v.get("name"), v.get("sanitized") or v.get("url", "").split("/")[-1]) for v in views][:POOL]
+# NAMES="A;B;C": these commanders instead of the most popular ones (e.g. gaps in the database's coverage)
+import re as _re
+if os.environ.get("NAMES"):
+    slug_ = lambda n: _re.sub(r"[^a-z0-9]+", "-", n.lower().replace("'", "").replace(",", "")).strip("-")
+    cands = [(n.strip(), slug_(n.strip())) for n in os.environ["NAMES"].split(";") if n.strip()]
 print(f"{len(cands)} popular commanders")
 counts = []
 for name, slug in cands:
