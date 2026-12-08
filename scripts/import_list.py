@@ -4,7 +4,7 @@ Accepts "1 Sol Ring", "1x Sol Ring", "1 Sol Ring (CMM) 400 *F*", section headers
 Maybeboard; side and maybe boards are dropped). Checks: every card in Forge, exactly 100 cards with the commander,
 bracket 3 rules (Game Changers, mass land denial, chained extra turns, early two-card combos). Writes the .dck into
 backend/decks/ (private) when it passes, else prints why not."""
-import os, re, sys
+import json, os, re, sys
 sys.argv, (src, cmdr, name, *rest) = sys.argv[:1], sys.argv[1:]
 sys.path.insert(0, "scripts")
 import topdeck_probe as tp   # bracket 3 rules (no network use on import)
@@ -12,11 +12,12 @@ forge = set()
 for l in open("docs/forge-cards.txt", encoding="utf-8"):
     if l.startswith("#"): continue
     forge.add(l.split("\t")[0].strip())
+SPLIT = json.load(open("decks/split-names.json")) if os.path.exists("decks/split-names.json") else {}   # face -> "A // B"
 def fix(n):
     n = n.strip().replace("’", "'")
-    if n in forge: return n
+    if n in forge: return SPLIT.get(n, n)
     f = n.split(" // ")[0].split(" / ")[0].strip()
-    return f if f in forge else None
+    return SPLIT.get(f, f) if f in forge else None   # Forge names split cards and Rooms by both halves
 sec, cards, cmd_seen, bad = "deck", {}, [], []
 for raw in open(src, encoding="utf-8"):
     l = raw.strip()
