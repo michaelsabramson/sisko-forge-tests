@@ -1,9 +1,0 @@
-name: keycheck
-# Says whether the LOG_KEY secret is set (never prints it)
-on: workflow_dispatch
-jobs:
-  k:
-    runs-on: ubuntu-latest
-    steps:
-      - env: { LOG_KEY: "${{ secrets.LOG_KEY }}" }
-        run: '[ -n "$LOG_KEY" ] && echo "LOG_KEY is set (${#LOG_KEY} characters)" || echo "LOG_KEY is NOT set"'
