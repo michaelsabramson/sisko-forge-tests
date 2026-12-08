@@ -4,7 +4,8 @@ other bracket 3 lists). Writes decks/ref/DB-<first name>.dck, credited to TopDec
 Needs TOPDECK_KEY. Usage: topdeck_decks.py "Commander A" "Commander B" ...   Data provided by TopDeck.gg."""
 import collections, json, os, re, sys, time
 sys.argv, wanted = sys.argv[:1], sys.argv[1:]
-ALL = wanted == ["ALL"]   # one-time pull: every commander with bracket 3 lists, written privately to backend/decks/TD-*.dck
+REPORT = wanted == ["MISSING"]   # report the card names Forge lacks for commanders the pull skipped; writes nothing
+ALL = wanted == ["ALL"] or REPORT   # one-time pull: every commander with bracket 3 lists, written privately to backend/decks/TD-*.dck
 os.environ.setdefault("DAYS", "365")
 import topdeck_probe as tp   # API access, list parsing and the bracket 3 check (its report only runs as a script)
 
@@ -49,7 +50,10 @@ if ALL:
                 y = fx(x); mm[y] = mm.get(y, 0) + n
             if None not in cc and None not in mm: break
         else:
-            skipped += 1; print(f"{key}: every list has a card Forge lacks"); continue
+            skipped += 1
+            bad = collections.Counter(x for _, c, m in L for x in list(c) + list(m) if fx(x) is None)
+            print(f"{key}: every list has a card Forge lacks: " + "; ".join(f"{x!r} x{n}" for x, n in bad.most_common(6))); continue
+        if REPORT: continue
         short = re.sub(r"[^A-Za-z0-9]", "", key.split(",")[0].split(" ")[0]) or "X"
         name = f"TD-{short}"; k = 2
         while name in used: name = f"TD-{short}{k}"; k += 1
@@ -57,7 +61,9 @@ if ALL:
         lines = ["[metadata]", f"Name={name}",
                  f"Description=Bracket 3 {key} list from a public TopDeck.gg event ({tid}); the most typical of {len(L)} such lists. Data provided by TopDeck.gg (https://topdeck.gg).",
                  "[Commander]"] + [f"{n} {x}" for x, n in cc.items()] + ["[Main]"] + [f"{n} {x}" for x, n in sorted(mm.items())]
+        if REPORT: continue
         open(f"{out}/{name}.dck", "w").write("\n".join(lines) + "\n"); made += 1
+    if REPORT: print(f"report only: {skipped} commanders skipped"); sys.exit(0)
     json.dump({k: len(v) for k, v in lists.items()}, open(f"{out}/../topdeck-counts.json" if out.startswith("backend") else "topdeck-counts.json", "w"), indent=0)
     print(f"one-time pull: {made} commanders written to {out}, {skipped} skipped (cards Forge lacks)"); sys.exit(0)
 os.makedirs("decks/ref", exist_ok=True)
