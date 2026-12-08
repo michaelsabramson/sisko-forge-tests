@@ -1,0 +1,46 @@
+"""Priors-database decks from TopDeck.gg: for each commander named on the command line, the most typical bracket 3
+list registered at a public event in the last year (the list whose cards appear most often across that commander's
+other bracket 3 lists). Writes decks/db/DB-<first name>.dck, credited to TopDeck.gg; no player names are kept.
+Needs TOPDECK_KEY. Usage: topdeck_decks.py "Commander A" "Commander B" ...   Data provided by TopDeck.gg."""
+import collections, json, os, re, sys, time
+sys.argv, wanted = sys.argv[:1], sys.argv[1:]
+os.environ.setdefault("DAYS", "365")
+import topdeck_probe as tp   # API access, list parsing and the bracket 3 check (its report only runs as a script)
+
+def counts(row):
+    obj = row.get("deckObj") or {}
+    out = {}
+    for sec in ("Commanders", "Mainboard"):
+        for name, v in (obj.get(sec) or {}).items():
+            n = v.get("count", 1) if isinstance(v, dict) else (v if isinstance(v, int) else 1)
+            out.setdefault(sec, {})[name] = int(n or 1)
+    return out.get("Commanders", {}), out.get("Mainboard", {})
+
+lists = collections.defaultdict(list)   # commander key -> [(event, commanders, mainboard)]
+now = int(time.time())
+for k in range(0, int(os.environ["DAYS"]), 30):
+    end = now - k * 86400
+    for t in tp.post({"game": "Magic: The Gathering", "format": "EDH", "start": end - 30 * 86400, "end": end, "columns": ["decklist"]}) or []:
+        for row in t.get("standings") or []:
+            c, m = counts(row)
+            if not c: continue
+            key = " + ".join(sorted(c))
+            if key not in wanted or tp.bracket3(list(m) + list(c)): continue
+            if sum(m.values()) + sum(c.values()) != 100: continue
+            lists[key].append((t.get("TID"), c, m))
+    time.sleep(13)
+
+os.makedirs("decks/db", exist_ok=True)
+for key in wanted:
+    L = lists.get(key, [])
+    if not L:
+        print(f"{key}: no bracket 3 lists found"); continue
+    freq = collections.Counter(n for _, _, m in L for n in m)
+    tid, c, m = max(L, key=lambda x: sum(freq[n] for n in x[2]) / max(1, len(x[2])))
+    short = re.sub(r"[^A-Za-z0-9]", "", key.split(",")[0].split(" ")[0])
+    name = f"DB-{short}"
+    lines = ["[metadata]", f"Name={name}",
+             f"Description=Bracket 3 {key} list from a public TopDeck.gg event ({tid}); the most typical of {len(L)} such lists. Data provided by TopDeck.gg (https://topdeck.gg).",
+             "[Commander]"] + [f"{n} {x}" for x, n in c.items()] + ["[Main]"] + [f"{n} {x}" for x, n in sorted(m.items())]
+    open(f"decks/db/{name}.dck", "w").write("\n".join(lines) + "\n")
+    print(f"{name}: {key}, typical of {len(L)} bracket 3 lists, {sum(m.values()) + sum(c.values())} cards")

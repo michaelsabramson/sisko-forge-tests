@@ -1,0 +1,25 @@
+name: topdeck-decks
+# Priors-database decks from TopDeck.gg (scripts/topdeck_decks.py): the most typical bracket 3 list per commander.
+# Data provided by TopDeck.gg.
+on:
+  workflow_dispatch:
+    inputs:
+      commanders: { description: 'commanders, separated by ;', required: true }
+permissions:
+  contents: write
+jobs:
+  decks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          TOPDECK_KEY: ${{ secrets.TOPDECK_KEY }}
+          LIST: ${{ inputs.commanders }}
+        run: |
+          IFS=';' read -ra C <<< "$LIST"; for i in "${!C[@]}"; do C[$i]=$(echo "${C[$i]}" | sed 's/^ *//; s/ *$//'); done
+          PYTHONPATH=scripts python3 scripts/topdeck_decks.py "${C[@]}" | tee -a $GITHUB_STEP_SUMMARY
+      - run: |
+          git config user.name "swaptest-bot"; git config user.email "actions@users.noreply.github.com"
+          git add decks/db && git commit -qm "Priors database decks from TopDeck.gg" || exit 0
+          git pull -q --rebase origin main && git push -q origin HEAD:main

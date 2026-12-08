@@ -3,7 +3,7 @@ Prints counts, decklist coverage, commander popularity and a Game Changer based 
 player names are printed or saved (the run log is public). Needs TOPDECK_KEY. Data provided by TopDeck.gg."""
 import collections, json, os, re, sys, time, urllib.request
 
-KEY = os.environ["TOPDECK_KEY"].strip()
+KEY = os.environ.get("TOPDECK_KEY", "").strip()
 DAYS = int(os.environ.get("DAYS", "365"))
 ST = json.load(open("decks/staples.json"))
 gc = {s["name"].split(" // ")[0] for s in ST if s.get("gc")}
@@ -78,7 +78,7 @@ def deck_cards(row):
     return cmd, main
 
 now = int(time.time())
-for fmt in ("Casual EDH", "EDH"):
+for fmt in (("Casual EDH", "EDH") if __name__ == "__main__" else ()):
     tours = players = lists = structured = links = 0
     sizes = collections.Counter(); cmdrs = collections.Counter(); gcs = collections.Counter()
     why = collections.Counter(); b3 = collections.Counter(); b3events = collections.defaultdict(set)
