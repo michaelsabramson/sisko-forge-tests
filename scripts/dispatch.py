@@ -328,6 +328,11 @@ def main():
         if r.get("tail_method"): req["tail_method"] = r["tail_method"]   # curve (default) | ci
     if False and r.get("adaptive") and r.get("mode") == "audit":   # retired 2026-12: one Rank (any-time scoring)   # off by default (2026-11-25): more games beat targeted ones
         req["adaptive"] = True   # one-job Rank: targeted games for its uncertain cards in the second half (aggregate.py)
+    if req["mode"] == "audit" and not r.get("no_feed_db"):
+        # every Ranking (either app) records every seat and saves its game records to the private database, so the user's
+        # own decks feed the priors too (aggregate.py writes backend/games/ladder; combine_db.py weights them like any run).
+        # Only Rankings: swap and package tests force a card into the opening hand, which would bias card values.
+        req["feed_db"] = True
     if r.get("record_all"):
         req["record_all"] = True   # every seat of every game recorded (runner -Dallseats; aggregate.py: per-deck Ranks, game records)
         if r.get("target_ci"): req["target_ci"] = float(r["target_ci"])

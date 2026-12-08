@@ -107,7 +107,7 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
                 new[i][1] += 1; new[i][0] += won
                 for c in (anyset if anyset is not None else top) - {fc}: e = seen.setdefault(c, [0, 0]); e[0] += 1; e[1] += won
                 top = None; fc = None; anyset = None; continue
-            if req.get('record_all') and pod:
+            if (req.get('record_all') or req.get('feed_db')) and pod:   # feed_db: Rankings add their games to the database
                 # every seat's share of the win: 1 for the winner; a game cut off unfinished is split by the players still in it
                 alive_ = [p_.split('=')[0] for p_ in l.split('ms', 1)[-1].split() if '=' in p_ and not p_.endswith('x')
                           and p_.split('=')[1].lstrip('-').isdigit() and int(p_.split('=')[1]) > 0]

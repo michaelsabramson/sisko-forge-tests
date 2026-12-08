@@ -100,7 +100,7 @@ start_proc() {   # slot, arm, generation (0 = the run's first assignment; 1+ = a
   # 1,300-deck pool doesn't load every deck in every process (over hundreds of processes and refills it stays random)
   [ "$(jq -r '.opponents_all // false' $REQ)" = "true" ] && AO=$(echo $OPP | tr ' ' '\n' | grep -v "/$D.dck$" | shuf -n 120 | tr '\n' ' ')
   AUD="-Daudit=$D"; [ "$(jq -r '.mode // "swap"' $REQ)" = "package" ] && AUD="";   # opening cards logged for the Rank (package games force a rotating card)
-  [ "$(jq -r '.record_all // false' $REQ)" = "true" ] && AUD="$AUD -Dallseats=1"   # every seat's kept hand + cards seen (database ladder)
+  { [ "$(jq -r '.record_all // false' $REQ)" = "true" ] || [ "$(jq -r '.feed_db // false' $REQ)" = "true" ]; } && AUD="$AUD -Dallseats=1"   # every seat's kept hand + cards seen (database ladder)
   # speed variants ("jvm", comma-separated): gc1 = one GC thread per process, xms = start at full heap, j25 = Java 25 with
   # compact object headers, nolog = skip game-log formatting (forge.patch), p3 = 3 game processes on this runner
   # default j25,xms (speed test 2026-11-26: about +6% each vs plain Java 21); "base" runs plain Java 21
