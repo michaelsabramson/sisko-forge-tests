@@ -11,7 +11,7 @@ index ea08de6a..a5ee8044 100644
          ATTACHED_THIS_TURN, // These equipments were attached to something already this turn
          ANIMATED_THIS_TURN, // These cards had their AF Animate effect activated this turn
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index 3736b0b3..6a2deeff 100644
+index 3736b0b3..a544680c 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -949,6 +949,9 @@ public class AiController {
@@ -24,33 +24,41 @@ index 3736b0b3..6a2deeff 100644
                  case COMBAT_DECLARE_BLOCKERS:
                      memSet = enemy ? AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_ENEMY_DECLBLK
                              : AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_DECLBLK;
-@@ -1044,7 +1047,7 @@ public class AiController {
-             WHY.remove();
-             AiPlayDecision dd = canPlayAndPayForFace(sa);
-             if (System.getProperty("aidbg") != null && host.getController() != null && host.getController().getName().equals(System.getProperty("aidbg")))
--                System.out.println("    AIDBG " + host.getName() + " :: " + dd + (WHY.get() != null && Boolean.getBoolean("sisko.whyTag") ? "@" + WHY.get() : "") + " phase=" + game.getPhaseHandler().getPhase());
-+                System.out.println("    AIDBG " + host.getName() + (sa.isSpell() ? "" : " {" + (sa.getApi() == null ? "?" : sa.getApi()) + "}") + " :: " + dd + (WHY.get() != null && Boolean.getBoolean("sisko.whyTag") ? "@" + WHY.get() : "") + " phase=" + game.getPhaseHandler().getPhase());
-             return dd;
-         } finally {
-             // in addition to engine some AI api can also switch host
-@@ -1123,6 +1126,16 @@ public class AiController {
-     public static final ThreadLocal<String> WHY = new ThreadLocal<>();
+@@ -1065,13 +1068,32 @@ public class AiController {
+             return AiPlayDecision.NeedsToPlayCriteriaNotMet;
+         }
  
-     public AiPlayDecision canPlaySa(SpellAbility sa) {
-+        final AiPlayDecision prot = ProtectAll.decide(player, sa);   // local testing patch: Teferi's Protection, Dawn's Truce
-+        if (prot != null) {
-+            WHY.set("protectAll");
-+            return prot;   // the API's own logic never casts these; cost is checked by the caller
++        // local testing patches: board protection (Teferi's Protection, Dawn's Truce) is never cast by the API's own logic;
++        // instant tutors/draw wait for the end step before our turn (EotHold). The cost is still checked below.
++        AiPlayDecision canPlay = ProtectAll.decide(player, sa);
++        if (canPlay == null) {
++            canPlay = EotHold.timing(player, sa);
++            if (canPlay != null && canPlay != AiPlayDecision.WillPlay) {
++                return canPlay;
++            }
++            canPlay = null;
 +        }
-+        final AiPlayDecision eot = EotHold.timing(player, sa);   // local testing patch: instant tutors/draw wait for the end step before our turn
-+        if (eot != null) {
-+            WHY.set("eotHold");
-+            return eot;
+         // this is the "heaviest" check, which also sets up targets, defines X, etc.
+-        AiPlayDecision canPlay = canPlaySa(sa);
++        if (canPlay == null) {
++            canPlay = canPlaySa(sa);
 +        }
-         if (hasFailedToCast(sa)) {
-             WHY.set("failedToCastThisTurn");
-             return AiPlayDecision.CantPlayAi; // it could not be put on the stack earlier this turn
-@@ -1967,6 +1980,12 @@ public class AiController {
+ 
+         if (canPlay != AiPlayDecision.WillPlay) {
+             return canPlay;
+         }
+ 
++        // local testing patch (-Dsisko.channel): a channelled land destroying a land (Boseiju) just hands its owner a
++        // basic: only artifacts and enchantments are worth the card
++        if (FixSeats.on("sisko.channel", player) && host.isLand() && host.isInZone(ZoneType.Hand) && sa.getApi() == ApiType.Destroy
++                && sa.getTargets().getTargetCards().anyMatch(Card::isLand)) {
++            return AiPlayDecision.CantPlayAi;
++        }
++
+         if (!ComputerUtilCost.canPayCost(sa, player, sa.isTrigger())) {
+             // for dependent costs with X, e.g. Repeal, which require a valid target to be specified before a decision can be made
+             // on whether the cost can be paid, this can only be checked late after canPlaySa has been run (or the AI will misplay)
+@@ -1967,6 +1989,12 @@ public class AiController {
              return singleSpellAbilityList(wipe);
          }
  
