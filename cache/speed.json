@@ -27,28 +27,28 @@
  ],
  "*": [
   [
-   2632,
-   107512459
+   4301,
+   93109734
   ],
   [
-   3445,
-   106945598
+   2845,
+   92851995
   ],
   [
-   3602,
-   107570721
+   3087,
+   92537450
   ],
   [
-   3651,
-   107419909
+   2816,
+   91921108
   ],
   [
-   3412,
-   107295040
+   3741,
+   92859864
   ],
   [
-   3844,
-   107369282
+   3935,
+   92758123
   ]
  ],
  "SiskoFinal__ShatteringSpree__for__PactOfNegation|Atraxa,Prossh,UrDragon,Edgar,Meren": [
@@ -1493,6 +1493,174 @@
   [
    3844,
    107369282
+  ]
+ ],
+ "EDH-Atraxa-1|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   4139,
+   100278342
+  ]
+ ],
+ "EDH-Atraxa-3|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   3843,
+   100224553
+  ]
+ ],
+ "EDH-Lathril-1|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   3474,
+   100190741
+  ]
+ ],
+ "EDH-Lathril-2|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   3046,
+   99834046
+  ]
+ ],
+ "EDH-Lathril-3|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   3259,
+   99495493
+  ]
+ ],
+ "EDH-Sephiroth-1|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   5020,
+   99983023
+  ]
+ ],
+ "EDH-Sephiroth-2|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   2391,
+   97268802
+  ]
+ ],
+ "EDH-Sephiroth-3|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   4630,
+   100111077
+  ]
+ ],
+ "EDH-Mothman-1|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   3082,
+   100250139
+  ]
+ ],
+ "EDH-Mothman-2|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   3487,
+   99237317
+  ]
+ ],
+ "EDH-Mothman-3|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   3586,
+   99562859
+  ]
+ ],
+ "EDH-Kaalia-1|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   4361,
+   99783318
+  ]
+ ],
+ "EDH-Kaalia-2|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   3921,
+   99608187
+  ]
+ ],
+ "EDH-Kaalia-3|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   3428,
+   99372254
+  ]
+ ],
+ "EDH-Frodo-1|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   2757,
+   99178240
+  ]
+ ],
+ "EDH-Frodo-2|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   2988,
+   99870249
+  ]
+ ],
+ "EDH-Frodo-3|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   2811,
+   100029492
+  ]
+ ],
+ "EDH-Azula-1|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   3655,
+   99083957
+  ]
+ ],
+ "EDH-Azula-2|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   3533,
+   98149127
+  ]
+ ],
+ "EDH-Azula-3|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   4020,
+   100144058
+  ]
+ ],
+ "EDH-Valgavoth-1|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   4320,
+   93164059
+  ]
+ ],
+ "EDH-Valgavoth-2|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   4554,
+   93215644
+  ]
+ ],
+ "EDH-Valgavoth-3|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   4301,
+   93109734
+  ]
+ ],
+ "EDH-Tidus-1|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   2845,
+   92851995
+  ]
+ ],
+ "EDH-Tidus-2|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   3087,
+   92537450
+  ]
+ ],
+ "EDH-Tidus-3|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   2816,
+   91921108
+  ]
+ ],
+ "EDH-Ureni-1|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   3741,
+   92859864
+  ]
+ ],
+ "EDH-Ureni-3|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   3935,
+   92758123
   ]
  ]
 }
