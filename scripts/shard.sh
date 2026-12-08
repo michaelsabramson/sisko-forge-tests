@@ -32,6 +32,20 @@ if [ "$(jq -r '.earlystop // false' $REQ)" = "true" ] && [ -n "${GITHUB_RUN_ID:-
       sleep 60
     done ) &
 fi
+if [ "$(jq -r '.mode // "swap"' $REQ)" = "audit" ] && [ -n "${GITHUB_RUN_ID:-}" ]; then
+  # mid-run tutor calibration: early reads publish the tested deck's card values as refs/calib/<run>/<n> (peek.yml);
+  # fetch the newest into out/calib/values, which the engine reads through -Dsisko.tutorValuesLive
+  mkdir -p out/calib/values
+  ( sleep 120; last=""; while [ ! -f out/shard.done ]; do
+      R="${MAIN_RUN:-$GITHUB_RUN_ID}"; U="https://github.com/${MAIN_REPO:-$GITHUB_REPOSITORY}"
+      top=$(git ls-remote "$U" "refs/calib/$R/*" 2>/dev/null | awk '{print $2}' | sort -t/ -k4,4n | tail -1)
+      if [ -n "$top" ] && [ "$top" != "$last" ] && git fetch -q --depth 1 "$U" "$top" 2>/dev/null; then
+        T=$(mktemp -d); git archive FETCH_HEAD values | tar -x -C "$T" && cp "$T"/values/*.json out/calib/values/ \
+          && last=$top && echo "$(date -u +%T) tutor values from $top" >> out/claims.log; rm -rf "$T"
+      fi
+      sleep 60
+    done ) &
+fi
 if [ -n "${MAIN_RUN:-}" ]; then
   # helper runners (another account): a cancelled or finished main run doesn't reach them, so check every 2 minutes and
   # quit when it's over (the main run's results no longer need these games). The main run leaves the ref
@@ -131,7 +145,7 @@ start_proc() {   # slot, arm, generation (0 = the run's first assignment; 1+ = a
   elif [ "$Q" -gt 0 ] 2>/dev/null; then
     POOL="-Dpool=out/pool_$i -DpoolMax=$((Q*M))"
   fi
-  timeout $TO $JAVA -Xmx3g -XX:+UseParallelGC -XX:-DontCompileHugeMethods -Dsisko.breakLoops=true -Dsisko.loopLimit=200 -Dsisko.comboShortcut=true -Dsisko.combos=decks/combos.txt.gz -Dsisko.payoffs=decks/payoffs.txt -Dsisko.runawayWipe=true -Dsisko.valueSac=true -Dsisko.bareEngines=true -Dsisko.tutorValues=decks/values -Dsisko.adNauseam=true -Dsisko.adNauseamAnyTime=true -Dsisko.protectAll=true -Dsisko.channel=true -Dsisko.concedePower=2 -Dsisko.concedeRatio=3 -Dsisko.smartCombat=all -Dsisko.attackMode=hybPR -Dsisko.lifeAware=true -Dsisko.doomed=false -Dsisko.alone=voltron -Dsisko.voltron=true $JX -Dsisko.profile=$PROF -Dsisko.oppProfile=$OPROF -Dsisko.mc=$MC -Dsisko.oppMc=$OMC -DroundCap=$RC $PLAN $FULL $AUD $POOL -Dstart=$((k*1000)) -DforceBand=$BAND ${SWAP:+"-Dsisko.slotSwap=$SWAP"} "-Dstrat=$D=$C" -cp "$CP" Run $RES 1000 $SEED $GT nolog $(dk $D) $AO > out/$LOGN.log 2>out/$LOGN.err &
+  timeout $TO $JAVA -Xmx3g -XX:+UseParallelGC -XX:-DontCompileHugeMethods -Dsisko.breakLoops=true -Dsisko.loopLimit=200 -Dsisko.comboShortcut=true -Dsisko.combos=decks/combos.txt.gz -Dsisko.payoffs=decks/payoffs.txt -Dsisko.runawayWipe=true -Dsisko.valueSac=true -Dsisko.bareEngines=true -Dsisko.tutorValues=decks/values -Dsisko.tutorValuesLive=out/calib/values -Dsisko.adNauseam=true -Dsisko.adNauseamAnyTime=true -Dsisko.protectAll=true -Dsisko.channel=true -Dsisko.concedePower=2 -Dsisko.concedeRatio=3 -Dsisko.smartCombat=all -Dsisko.attackMode=hybPR -Dsisko.lifeAware=true -Dsisko.doomed=false -Dsisko.alone=voltron -Dsisko.voltron=true $JX -Dsisko.profile=$PROF -Dsisko.oppProfile=$OPROF -Dsisko.mc=$MC -Dsisko.oppMc=$OMC -DroundCap=$RC $PLAN $FULL $AUD $POOL -Dstart=$((k*1000)) -DforceBand=$BAND ${SWAP:+"-Dsisko.slotSwap=$SWAP"} "-Dstrat=$D=$C" -cp "$CP" Run $RES 1000 $SEED $GT nolog $(dk $D) $AO > out/$LOGN.log 2>out/$LOGN.err &
   PID[$p]=$!
 }
 declare -a PID; END=$(( $(date +%s) + MIN*60 ))

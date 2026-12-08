@@ -58,6 +58,19 @@ jobs:
           sha=$(gh api repos/${{ github.repository }}/actions/runs/${{ inputs.run_id }} -q .head_sha)
           gh api -X POST repos/${{ github.repository }}/git/refs -f ref="refs/stopat/${{ inputs.run_id }}/$(date +%s)_$(cat stopat.txt)" -f sha="$sha" --silent || true
           rm -f stopat.txt
+      - name: Calibrate the running games' tutors (first two early reads only)
+        # the values settle instead of chasing themselves: a tutor's own picks change which cards get seen
+        if: ${{ hashFiles('calib/*.json') != '' }}
+        run: |
+          R=${{ inputs.run_id }}
+          n=$(git ls-remote origin "refs/calib/$R/*" | wc -l)
+          [ "$n" -ge 2 ] && { echo "tutor values already calibrated twice"; exit 0; }
+          T=$(mktemp -d); mkdir -p $T/values; cp calib/*.json $T/values/
+          git -C $T init -q && git -C $T add -A && git -C $T -c user.name=swaptest-bot -c user.email=actions@users.noreply.github.com commit -qm "tutor values, early read $((n + 1))"
+          # the temporary repo borrows this checkout's credentials (actions/checkout keeps them in its own git config)
+          git -C $T -c http.https://github.com/.extraheader="$(git config --get http.https://github.com/.extraheader)" \
+            push -q "$(git remote get-url origin)" HEAD:refs/calib/$R/$((n + 1)) && echo "tutor values $((n + 1)) published"
+          rm -rf calib
       - name: Commit peek
         run: |
           n=$(jq -r .name tests/request.json)

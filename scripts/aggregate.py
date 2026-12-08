@@ -183,6 +183,12 @@ if req.get('mode') == 'audit':
         for r in rows: r["diff"] = round(r["diff"] - mean, 2)
     rows.sort(key=lambda r: r["diff"])
     audit = {"cards": rows, "tallies": cards, "excl": excl}
+    # mid-run tutor calibration: an early read of a Rank hands the running games its card values so far
+    # (calib/<deck>.json -> peek.yml -> refs/calib/<run>/<n> -> shard.sh -> -Dsisko.tutorValuesLive); a new deck's tutors
+    # then pick by this deck's own values instead of the default choice. Cards need 30+ games seen either way (above).
+    if PEEK and rows and req.get('mode') == 'audit':
+        os.makedirs('calib', exist_ok=True)
+        json.dump({r["card"]: r["diff"] for r in rows}, open(f"calib/{arms[0]['deck']}.json", "w"), indent=0)
     # Rank sized by precision: stop once the typical card's 95% range is within the target (req target_ci), with at
     # least a quarter of the planned games in. The plan is sized for the slowest decks (a card seen in 10% of games);
     # decks that see more of their cards get there sooner. The early read leaves stop.flag (see slot tests above).

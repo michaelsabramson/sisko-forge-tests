@@ -3801,10 +3801,10 @@ index 40a5ec37..4ff6c122 100644
          for (final Card c : pool) {
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/TutorValues.java b/forge-ai/src/main/java/forge/ai/simulation/TutorValues.java
 new file mode 100644
-index 00000000..76c908f3
+index 00000000..1bace48d
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/simulation/TutorValues.java
-@@ -0,0 +1,239 @@
+@@ -0,0 +1,268 @@
 +package forge.ai.simulation;
 +
 +import java.nio.file.Files;
@@ -3834,9 +3834,38 @@ index 00000000..76c908f3
 +    private static final Map<String, Map<String, Double>> CACHE = new ConcurrentHashMap<>();
 +    private static final Pattern ENTRY = Pattern.compile("\"((?:[^\"\\\\]|\\\\.)*)\"\\s*:\\s*(-?[0-9.]+)");
 +
++    // mid-run calibration (-Dsisko.tutorValuesLive=DIR): an early read of the running Rank writes DIR/<deck>.json; it
++    // replaces the stored snapshot for that deck as soon as it appears or changes (a new deck has no snapshot at all)
++    private static final String LIVE = System.getProperty("sisko.tutorValuesLive");
++    private static final Map<String, Long> LIVE_MTIME = new ConcurrentHashMap<>();
++
 +    static Map<String, Double> values(final Player ai) {
 +        if (DIR == null) {
 +            return null;
++        }
++        if (LIVE != null) {
++            try {
++                final Path p = Path.of(LIVE, ai.getName() + ".json");
++                if (Files.exists(p)) {
++                    final long mt = Files.getLastModifiedTime(p).toMillis();
++                    if (!Long.valueOf(mt).equals(LIVE_MTIME.get(ai.getName()))) {
++                        final Map<String, Double> m = new HashMap<>();
++                        final Matcher x = ENTRY.matcher(Files.readString(p));
++                        while (x.find()) {
++                            m.put(x.group(1).replace("\\\"", "\""), Double.parseDouble(x.group(2)));
++                        }
++                        if (!m.isEmpty()) {
++                            CACHE.put(ai.getName(), m);
++                            LIVE_MTIME.put(ai.getName(), mt);
++                            if (LOG) {
++                                System.out.println("TUTORCALIB\t" + ai.getName() + "\t" + m.size() + " cards from the running Rank");
++                            }
++                        }
++                    }
++                }
++            } catch (Exception e) {
++                // half-written or unreadable: keep what we have
++            }
 +        }
 +        return CACHE.computeIfAbsent(ai.getName(), n -> {
 +            final Map<String, Double> m = new HashMap<>();
