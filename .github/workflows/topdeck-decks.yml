@@ -21,5 +21,5 @@ jobs:
           PYTHONPATH=scripts python3 scripts/topdeck_decks.py "${C[@]}" | tee -a $GITHUB_STEP_SUMMARY
       - run: |
           git config user.name "swaptest-bot"; git config user.email "actions@users.noreply.github.com"
-          git add decks/db && git commit -qm "Priors database decks from TopDeck.gg" || exit 0
+          git add decks/ref/DB-*.dck && git commit -qm "Priors database decks from TopDeck.gg" || exit 0
           git pull -q --rebase origin main && git push -q origin HEAD:main

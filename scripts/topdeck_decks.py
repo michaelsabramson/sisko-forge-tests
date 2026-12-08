@@ -1,6 +1,6 @@
 """Priors-database decks from TopDeck.gg: for each commander named on the command line, the most typical bracket 3
 list registered at a public event in the last year (the list whose cards appear most often across that commander's
-other bracket 3 lists). Writes decks/db/DB-<first name>.dck, credited to TopDeck.gg; no player names are kept.
+other bracket 3 lists). Writes decks/ref/DB-<first name>.dck, credited to TopDeck.gg; no player names are kept.
 Needs TOPDECK_KEY. Usage: topdeck_decks.py "Commander A" "Commander B" ...   Data provided by TopDeck.gg."""
 import collections, json, os, re, sys, time
 sys.argv, wanted = sys.argv[:1], sys.argv[1:]
@@ -30,7 +30,7 @@ for k in range(0, int(os.environ["DAYS"]), 30):
             lists[key].append((t.get("TID"), c, m))
     time.sleep(13)
 
-os.makedirs("decks/db", exist_ok=True)
+os.makedirs("decks/ref", exist_ok=True)
 for key in wanted:
     L = lists.get(key, [])
     if not L:
@@ -42,5 +42,5 @@ for key in wanted:
     lines = ["[metadata]", f"Name={name}",
              f"Description=Bracket 3 {key} list from a public TopDeck.gg event ({tid}); the most typical of {len(L)} such lists. Data provided by TopDeck.gg (https://topdeck.gg).",
              "[Commander]"] + [f"{n} {x}" for x, n in c.items()] + ["[Main]"] + [f"{n} {x}" for x, n in sorted(m.items())]
-    open(f"decks/db/{name}.dck", "w").write("\n".join(lines) + "\n")
+    open(f"decks/ref/{name}.dck", "w").write("\n".join(lines) + "\n")
     print(f"{name}: {key}, typical of {len(L)} bracket 3 lists, {sum(m.values()) + sum(c.values())} cards")

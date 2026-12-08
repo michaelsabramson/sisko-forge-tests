@@ -1,0 +1,21 @@
+{
+ "mode": "audit",
+ "base": "DB-Killian",
+ "name": "Ranking of DB-Killian",
+ "precision": 3.0,
+ "shards": 38,
+ "opponents": [
+  "Edgar",
+  "UrDragon",
+  "Prossh",
+  "Meren",
+  "Talrand_B3",
+  "Krenko_B3",
+  "RafiqoftheMany_B3",
+  "TuvasatheSunlit_B3",
+  "Tatyova_B3",
+  "Kykar_B3"
+ ],
+ "submitted": "2026-12-08T01:45:11+00:00",
+ "note": "priors database, first batch (TopDeck.gg list)"
+}
