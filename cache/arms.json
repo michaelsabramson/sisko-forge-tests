@@ -1429,6 +1429,31 @@
   ],
   "wins": 17
  },
+ "08ed1173b6848f77f8f5": {
+  "card": "",
+  "deck": "DB-Teval",
+  "games": 2230,
+  "pace": {
+   "games": 2230,
+   "stalls": 1,
+   "won": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  "runs": [
+   "database_batch_1_10_topdeck_bracket_3_decks_against_each_other_every_seat_record:47973771016"
+  ],
+  "wins": 1.25
+ },
  "0a17c24b5e1b58d5c7c7": {
   "card": "@audit",
   "cards": {
@@ -2241,6 +2266,31 @@
    "winter_orb_and_static_orb_and_tangle_wire_and_damping_sphere_and_trinisphere_and:46425309282"
   ],
   "wins": 187.33333333333334
+ },
+ "0eb36c29fc0822918786": {
+  "card": "",
+  "deck": "DB-Pantlaza",
+  "games": 2012,
+  "pace": {
+   "games": 2012,
+   "stalls": 2,
+   "won": [
+    0,
+    6,
+    56,
+    169,
+    337,
+    510,
+    635,
+    714,
+    763,
+    782
+   ]
+  },
+  "runs": [
+   "database_batch_1_10_topdeck_bracket_3_decks_against_each_other_every_seat_record:47973771016"
+  ],
+  "wins": 807.5
  },
  "0ed983b17bc9badccc5b": {
   "card": "",
@@ -3620,6 +3670,31 @@
    "chalice_of_the_void_and_shattering_spree_and_winter_orb_and_silent_arbiter_and_s:46473995338"
   ],
   "wins": 379.0
+ },
+ "1e357302dd4ef7dd019c": {
+  "card": "",
+  "deck": "DB-Terra",
+  "games": 1931,
+  "pace": {
+   "games": 1931,
+   "stalls": 0,
+   "won": [
+    0,
+    2,
+    20,
+    74,
+    176,
+    266,
+    331,
+    375,
+    398,
+    413
+   ]
+  },
+  "runs": [
+   "database_batch_1_10_topdeck_bracket_3_decks_against_each_other_every_seat_record:47973771016"
+  ],
+  "wins": 426
  },
  "1e41d6b32c057908eea4": {
   "card": "",
@@ -6449,6 +6524,31 @@
    "tail_check_of_ironman_lookahead:45488510483"
   ],
   "wins": 326
+ },
+ "2b780753b28bdc698b51": {
+  "card": "",
+  "deck": "DB-Killian",
+  "games": 1907,
+  "pace": {
+   "games": 1907,
+   "stalls": 1,
+   "won": [
+    0,
+    3,
+    39,
+    142,
+    302,
+    439,
+    571,
+    666,
+    710,
+    739
+   ]
+  },
+  "runs": [
+   "database_batch_1_10_topdeck_bracket_3_decks_against_each_other_every_seat_record:47973771016"
+  ],
+  "wins": 779.25
  },
  "2d578073014c4dd88647": {
   "card": "",
@@ -18663,6 +18763,31 @@
   ],
   "wins": 3699
  },
+ "6c8ec096a424a266ce11": {
+  "card": "",
+  "deck": "DB-Zimone",
+  "games": 1906,
+  "pace": {
+   "games": 1906,
+   "stalls": 0,
+   "won": [
+    0,
+    1,
+    12,
+    57,
+    115,
+    162,
+    201,
+    236,
+    259,
+    270
+   ]
+  },
+  "runs": [
+   "database_batch_1_10_topdeck_bracket_3_decks_against_each_other_every_seat_record:47973771016"
+  ],
+  "wins": 290
+ },
  "6cd3be7ffbbf292457a2": {
   "card": "@audit",
   "cards": {
@@ -29620,6 +29745,31 @@
   ],
   "wins": 1307.25
  },
+ "9e16a1dcd6783d2cf7f0": {
+  "card": "",
+  "deck": "DB-Yshtola",
+  "games": 2051,
+  "pace": {
+   "games": 2051,
+   "stalls": 0,
+   "won": [
+    0,
+    5,
+    38,
+    161,
+    379,
+    621,
+    825,
+    944,
+    1043,
+    1095
+   ]
+  },
+  "runs": [
+   "database_batch_1_10_topdeck_bracket_3_decks_against_each_other_every_seat_record:47973771016"
+  ],
+  "wins": 1147
+ },
  "9e7501e3c62cec7dbbf5": {
   "card": "",
   "deck": "NorinB3__pkg_714331f0",
@@ -38260,6 +38410,31 @@
   ],
   "wins": 2018
  },
+ "cec35a57b7568dd41711": {
+  "card": "",
+  "deck": "DB-Hearthhull",
+  "games": 1838,
+  "pace": {
+   "games": 1838,
+   "stalls": 5,
+   "won": [
+    0,
+    3,
+    17,
+    57,
+    119,
+    196,
+    235,
+    271,
+    293,
+    310
+   ]
+  },
+  "runs": [
+   "database_batch_1_10_topdeck_bracket_3_decks_against_each_other_every_seat_record:47973771016"
+  ],
+  "wins": 328.33333333333337
+ },
  "cefbe233bf817df51fa3": {
   "card": "@audit",
   "cards": {
@@ -38864,6 +39039,31 @@
    "card_usage_in_kess_bundle_test:46826366668"
   ],
   "wins": 1132.5833333333335
+ },
+ "d48f04b16a9c43f1fe74": {
+  "card": "",
+  "deck": "DB-Auntie",
+  "games": 2034,
+  "pace": {
+   "games": 2034,
+   "stalls": 2,
+   "won": [
+    0,
+    0,
+    6,
+    25,
+    61,
+    127,
+    191,
+    260,
+    294,
+    320
+   ]
+  },
+  "runs": [
+   "database_batch_1_10_topdeck_bracket_3_decks_against_each_other_every_seat_record:47973771016"
+  ],
+  "wins": 348.75
  },
  "d652d94464fb5dcdf812": {
   "card": "@audit",
@@ -42703,6 +42903,31 @@
   ],
   "wins": 445
  },
+ "e4d23d3cbd933cdde95a": {
+  "card": "",
+  "deck": "DB-Ashling",
+  "games": 1862,
+  "pace": {
+   "games": 1862,
+   "stalls": 1,
+   "won": [
+    0,
+    8,
+    27,
+    72,
+    140,
+    225,
+    305,
+    360,
+    393,
+    412
+   ]
+  },
+  "runs": [
+   "database_batch_1_10_topdeck_bracket_3_decks_against_each_other_every_seat_record:47973771016"
+  ],
+  "wins": 438.25
+ },
  "e4eb48a7054bf6782610": {
   "card": "The One Ring",
   "deck": "NorinB3",
@@ -42711,6 +42936,31 @@
    "ancient_tomb_mana_vault_grim_monolith_for_the_one_ring:46540030485"
   ],
   "wins": 541.5833333333333
+ },
+ "e5bb264b25db38f41916": {
+  "card": "",
+  "deck": "DB-Tidus",
+  "games": 2195,
+  "pace": {
+   "games": 2195,
+   "stalls": 1,
+   "won": [
+    0,
+    0,
+    9,
+    29,
+    71,
+    131,
+    170,
+    210,
+    228,
+    246
+   ]
+  },
+  "runs": [
+   "database_batch_1_10_topdeck_bracket_3_decks_against_each_other_every_seat_record:47973771016"
+  ],
+  "wins": 264.25
  },
  "e6914d831521911e325f": {
   "card": "@audit",

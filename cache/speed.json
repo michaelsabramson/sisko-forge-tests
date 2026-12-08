@@ -27,28 +27,28 @@
  ],
  "*": [
   [
-   3050,
-   133213785
+   2034,
+   61066063
   ],
   [
-   3496,
-   132538281
+   1907,
+   61818843
   ],
   [
-   4170,
-   134413469
+   2012,
+   61042604
   ],
   [
-   3029,
-   130595158
+   1906,
+   61628709
   ],
   [
-   2404,
-   131548414
+   2230,
+   61898318
   ],
   [
-   3112,
-   132475422
+   1931,
+   61693849
   ]
  ],
  "SiskoFinal__ShatteringSpree__for__PactOfNegation|Atraxa,Prossh,UrDragon,Edgar,Meren": [
@@ -1213,6 +1213,66 @@
   [
    5145,
    285933029
+  ]
+ ],
+ "DB-Ashling|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   1862,
+   63301311
+  ]
+ ],
+ "DB-Hearthhull|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   1838,
+   62409224
+  ]
+ ],
+ "DB-Yshtola|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   2051,
+   63202582
+  ]
+ ],
+ "DB-Tidus|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   2195,
+   63410412
+  ]
+ ],
+ "DB-Auntie|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   2034,
+   61066063
+  ]
+ ],
+ "DB-Killian|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   1907,
+   61818843
+  ]
+ ],
+ "DB-Pantlaza|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   2012,
+   61042604
+  ]
+ ],
+ "DB-Zimone|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   1906,
+   61628709
+  ]
+ ],
+ "DB-Teval|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   2230,
+   61898318
+  ]
+ ],
+ "DB-Terra|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
+  [
+   1931,
+   61693849
   ]
  ]
 }
