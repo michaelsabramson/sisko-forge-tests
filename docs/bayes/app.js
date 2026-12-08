@@ -22,17 +22,46 @@ const S = {
 
 /* ---------- Bayes: commander priors from the private database ---------- */
 const BKEY = 'dlBackendToken';
-async function loadPriors() {
+async function bget(path) {
+  const t = lsGet(BKEY); if (!t) return null;
+  const r = await fetch('https://api.github.com/repos/magic-the-science/simulation-backend/contents/' + path, { headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github.raw+json' } });
+  if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();
+}
+async function loadPriors() {   // the index of commanders with measured lists
   if (S.priors !== undefined) return S.priors;
-  const t = lsGet(BKEY); if (!t) return (S.priors = null);
-  try {
-    const r = await fetch('https://api.github.com/repos/magic-the-science/simulation-backend/contents/combined/commander-priors.json', { headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github.raw+json' } });
-    S.priors = r.ok ? await r.json() : null; if (!r.ok) S.priorsErr = 'HTTP ' + r.status;
-  } catch (e) { S.priors = null; S.priorsErr = e.message; }
+  if (!lsGet(BKEY)) return (S.priors = null);
+  try { S.priors = await bget('combined/lists-index.json'); S.lists = {}; } catch (e) { S.priors = null; S.priorsErr = e.message; }
   return S.priors;
 }
-function commanderPriors(cmds) { if (!S.priors || !cmds?.length) return null; const k = [...cmds].sort().join(' + ').toLowerCase();
-  const hit = Object.keys(S.priors.commanders).find(c => c.toLowerCase() === k); return hit ? { key: hit, ...S.priors.commanders[hit] } : null; }
+// a commander's prior for one deck: its measured lists (runs of one deck already merged, 95%+ shared cards), leaving
+// out any list that is this deck (95%+ shared cards), partially pooled: each card's list-to-list spread is blended with
+// the commander's typical spread (counts as NU0 lists), never below FLOOR
+async function commanderPriors(cmds, deckCards) {
+  if (!S.priors || !cmds?.length) return null;
+  const k = [...cmds].sort().join(' + ').toLowerCase();
+  const hit = Object.keys(S.priors.commanders).find(c => c.toLowerCase() === k); if (!hit) return null;
+  const slug = S.priors.commanders[hit].slug;
+  if (!S.lists[slug]) S.lists[slug] = await bget(`combined/lists/${slug}.json`);
+  const mine = new Set(deckCards), same = cs => { let n = 0; for (const c of cs) if (mine.has(c)) n++; return n / Math.max(Math.min(cs.length, mine.size), 1) >= 0.95; };   // min: a ranking measures most, not all, of its cards
+  const L = S.lists[slug].lists.filter(l => !(l.cardsets || [l.cardset]).some(same));   // any version of this deck
+  const excluded = S.lists[slug].lists.length - L.length;
+  if (!L.length) return { key: hit, lists: 0, excluded, cards: {} };
+  const FLOOR = S.priors.floor || 1, NU0 = S.priors.nu0 || 4, by = {};
+  for (const l of L) for (const [c, [x, se]] of Object.entries(l.cards)) (by[c] ||= []).push([x, Math.max(se, 0.05)]);
+  const own = {}; let num = 0, den = 0;
+  for (const [c, xs] of Object.entries(by)) {
+    const w = xs.map(([, s]) => 1 / s ** 2), W = w.reduce((a, b) => a + b, 0), mu = xs.reduce((a, [x], i) => a + w[i] * x, 0) / W;
+    const Q = xs.reduce((a, [x], i) => a + w[i] * (x - mu) ** 2, 0), df = xs.length - 1, C = df > 0 ? W - w.reduce((a, b) => a + b * b, 0) / W : 0;
+    own[c] = [df > 0 ? Math.max(0, (Q - df) / C) : 0, df]; if (df > 0) { num += Q - df; den += C; }
+  }
+  const tau0 = Math.max(den ? num / den : 0, FLOOR ** 2), cards = {};
+  for (const [c, xs] of Object.entries(by)) {
+    const [tc, df] = own[c], t2 = Math.max((NU0 * tau0 + df * tc) / (NU0 + df), FLOOR ** 2);
+    const ws = xs.map(([, s]) => 1 / (s * s + t2)), Ws = ws.reduce((a, b) => a + b, 0);
+    cards[c] = [xs.reduce((a, [x], i) => a + ws[i] * x, 0) / Ws, Math.sqrt(t2 + 1 / Ws), xs.length];
+  }
+  return { key: hit, lists: L.length, excluded, cards };
+}
 // precision-weighted update of the prior (mean m0, sd s0) by this deck's own ranking (diff d, 95% ci c): normal-normal
 function posterior(p, own) {
   if (!p && !own) return null;
@@ -1047,10 +1076,11 @@ async function drawAudit(body, name) {
        <div class="row"><select id="aprec" style="width:auto">${opts.map(([v, l]) => `<option value="${v}"${v === 2.0 ? ' selected' : ''}>${l} ±${v.toFixed(1)} · ${hrs(gamesFor(v))}</option>`).join('')}</select><button class="primary" id="arun" data-label="Run a new ranking">Run a new ranking</button></div>`;
   let h = act.length ? `<div class="note" style="margin-bottom:12px">Ranking ${act.some(x => x.state === 'Testing now') ? 'running' : 'queued'} · <a href="#runs">Runs</a></div>` : '';
   await loadPriors();
-  const CP = commanderPriors(S.deck.d.commander);
+  let CP = null; try { CP = await commanderPriors(S.deck.d.commander, S.deck.d.main.map(r => r.name)); } catch (e) { S.priorsErr = e.message; }
+  if (CP && !CP.lists) CP = null;
   const priorNote = !lsGet(BKEY) ? `<div class="note" style="margin-bottom:12px">Bayes view: add a database token (key button, top right) to see forecasts from the private database.</div>`
     : !S.priors ? `<div class="note bad" style="margin-bottom:12px">Couldn't read the private database${S.priorsErr ? ' (' + esc(S.priorsErr) + ')' : ''}. Check the database token.</div>`
-    : !CP ? `<div class="note" style="margin-bottom:12px">No simulated lists of ${esc(S.deck.d.commander.join(' + '))} in the database yet, so the ranks below are this deck's own games only.</div>` : '';
+    : !CP ? `<div class="note" style="margin-bottom:12px">No other measured lists of ${esc(S.deck.d.commander.join(' + '))} in the database yet (this deck's own games never count as its prior), so the ranks below are this deck's own games only.</div>` : '';
   if (!a && CP) {
     await sfLoad(S.deck.d.main.map(r => r.name));
     const isLandP = c => (S.sf[c]?.type || '').includes('Land') || /^(Snow-Covered )?(Plains|Island|Swamp|Mountain|Forest|Wastes)$/.test(c);
@@ -1058,7 +1088,7 @@ async function drawAudit(body, name) {
     const missing = S.deck.d.main.filter(r => !isLandP(r.name) && !CP.cards[r.name]).length;
     const tl = gg => `#test/${encodeURIComponent(name)}?out=${encodeURIComponent(gg.label)}&pool=${deckBracket(name)}`;
     body.innerHTML = h + `<div class="card"><div class="res-head"><div><div class="res-title">Forecast <span class="pill accent">Bayes</span></div>
-      <div class="small muted">Before any games: what ${CP.lists} simulated list${CP.lists > 1 ? 's' : ''} of ${esc(CP.key)} measured for these cards · ${g.length} cards with data${missing ? `, ${missing} without` : ''}</div></div></div>
+      <div class="small muted">Before any games: what ${CP.lists} other measured list${CP.lists > 1 ? 's' : ''} of ${esc(CP.key)} found for these cards · ${g.length} cards with data${missing ? `, ${missing} without` : ''}</div></div></div>
       <details class="info"><summary>ⓘ How to read this</summary><p class="small muted">Each card's expected change in win rate when drawn, compared with the deck's average card, pooled across the database's lists of this commander. The bar is the 95% range a new list's value is likely to fall in. Running a ranking of this deck updates every card toward its own numbers and narrows the ranges.</p></details>
       ${forestSVG(g, tl)}</div>
       <div class="card stack" style="margin-top:14px"><h2>Sharpen it with a ranking</h2><div>${runBtn}</div></div>`;
@@ -1083,7 +1113,7 @@ async function drawAudit(body, name) {
   const weakRow = c => { const tr = tier.get(c.card), cls = tierCls(tr); return `<tr class="clickrow" onclick="location.hash='${esc(testLink({ label: c.card }))}'"><td data-card="${esc(c.card)}">${esc(c.card.split(',')[0])} ${S.forge?.get(c.card) === 'A' ? '<span class="pill warn">AI weak</span>' : ''}</td><td class="r num"><span class="pill ${cls}">${c.diff > 0 ? '+' : ''}${c.diff.toFixed(1)}</span></td><td class="r"><a class="btn sm" href="#test/${encodeURIComponent(name)}?out=${encodeURIComponent(c.card)}&pool=${deckBracket(name)}">Replace</a></td></tr>`; };
   const testLink = g => `#test/${encodeURIComponent(name)}?out=${encodeURIComponent(g.label)}&pool=${deckBracket(name)}`;
   const N = a.arms[0]?.games || 0;
-  h += `<div class="card"><div class="res-head"><div><div class="res-title">Card rank${CP ? ' <span class="pill accent">Bayes</span>' : ''}</div>${CP ? `<div class="small muted">This deck's games combined with ${CP.lists} simulated list${CP.lists > 1 ? 's' : ''} of ${esc(CP.key)} from the database</div>` : ''}
+  h += `<div class="card"><div class="res-head"><div><div class="res-title">Card rank${CP ? ' <span class="pill accent">Bayes</span>' : ''}</div>${CP ? `<div class="small muted">This deck's games combined with ${CP.lists} other measured list${CP.lists > 1 ? 's' : ''} of ${esc(CP.key)} from the database</div>` : ''}
       <div class="small muted"><span class="pill">vs ${esc(poolName(a.auditPool))}</span> ${N.toLocaleString()} games${a.date ? ' · ' + esc(ago(a.date)) : ''}${(() => { const ed = Object.values(S.hints || {}).map(h => h.since).sort().pop() || ''; return ed && (a.date || '') < ed && !a.peek ? ' · <span class="pill" title="Measured before the latest AI fixes; a fresh ranking will replace it">older engine</span>' : ''; })()}${a.peek ? ' · <span class="pill gold">still running · early read, refreshes every ~20 min</span>' : a.audit.partial ? ' · <span class="pill gold">more games coming</span>' : ''}</div></div></div>
 <details class="info"><summary>ⓘ How to read this</summary><p class="small muted">Each card's change in win rate in games where you got it at any point (kept opening hand, drawn, tutored, cast or put into play), compared with games where you never did, shown against the deck's average card (0 = a typical card). A card that only shows up once the game is decided gets little credit either way, and with this many cards a few will look bad by chance. Confirm a weak slot with a swap test before cutting it.</p></details>
     ${outliers.length ? `<div class="sect">Outliers <span style="text-transform:none;font-weight:500;letter-spacing:0">· test a replacement first</span></div>
