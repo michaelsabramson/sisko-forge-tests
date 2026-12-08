@@ -1,0 +1,5 @@
+# database_batch_1_rerun_fixed_teval_10_topdeck_bracket_3_decks_against_each_other (early read, run still going)
+
+Private database run: results are kept in the private backend.
+
+<!-- data {"name": "database_batch_1_rerun_fixed_teval_10_topdeck_bracket_3_decks_against_each_other", "title": "Database batch 1 (rerun, fixed Teval): 10 TopDeck bracket 3 decks against each other, every seat recorded", "mode": "ladder", "run_id": "47981726726", "finished": "2026-12-08T03:49:04Z", "private": true, "hidden": true, "arms": [{"deck": "DB-Ashling", "card": "", "games": 2888}, {"deck": "DB-Hearthhull", "card": "", "games": 2877}, {"deck": "DB-Yshtola", "card": "", "games": 3216}, {"deck": "DB-Tidus", "card": "", "games": 3310}, {"deck": "DB-Auntie", "card": "", "games": 3164}, {"deck": "DB-Killian", "card": "", "games": 2999}, {"deck": "DB-Pantlaza", "card": "", "games": 3253}, {"deck": "DB-Zimone", "card": "", "games": 2985}, {"deck": "DB-Teval", "card": "", "games": 806}, {"deck": "DB-Terra", "card": "", "games": 3024}]} -->
