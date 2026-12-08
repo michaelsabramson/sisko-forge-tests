@@ -28,7 +28,7 @@ for name, slug in cands:
     if not j: continue
     b3 = int((j.get("bracket_counts") or {}).get("3", 0)); counts.append((b3, name, slug))
 counts.sort(reverse=True); picks = []
-for b3, name, slug in counts[SKIP:SKIP + N]:
+for b3, name, slug in (counts[:N] if os.environ.get("NAMES") else counts[SKIP:SKIP + N]):   # named: skip only tags the file
     time.sleep(3); j = get(f"https://json.edhrec.com/pages/decks/{slug}/upgraded.json")
     rows = [r for r in (j or {}).get("table") or [] if r.get("bracket") == 3]
     recent = sorted(rows, key=lambda r: r.get("savedate", ""), reverse=True)[:400] or rows
