@@ -5,7 +5,46 @@ import collections, json, os, re, sys, time, urllib.request
 
 KEY = os.environ["TOPDECK_KEY"].strip()
 DAYS = int(os.environ.get("DAYS", "365"))
-gc = {s["name"].split(" // ")[0] for s in json.load(open("decks/staples.json")) if s.get("gc")}
+ST = json.load(open("decks/staples.json"))
+gc = {s["name"].split(" // ")[0] for s in ST if s.get("gc")}
+MV = {s["name"].split(" // ")[0]: s.get("cmc", 0) for s in ST}
+# bracket 3 limits besides Game Changers (Wizards' bracket rules): no mass land denial, no chained extra turns, no early
+# two-card infinite combos. Mass land denial per Wizards' list (approximate); extra-turn cards (chaining = 2 or more).
+MLD = {"Armageddon", "Ravages of War", "Catastrophe", "Decree of Annihilation", "Jokulhaups", "Obliterate", "Ruination",
+       "Sunder", "Wildfire", "Winter Orb", "Static Orb", "Back to Basics", "Blood Moon", "Magus of the Moon", "Epicenter",
+       "Boom", "Destructive Force", "Global Ruin", "Impending Disaster", "Keldon Firebombers", "Numot, the Devastator",
+       "Rising Waters", "Hokori, Dust Drinker", "Contamination", "Infernal Darkness", "Death Cloud", "Tectonic Break",
+       "Cataclysm", "Ravages", "Thoughts of Ruin", "Apocalypse", "Devastation", "Myojin of Infinite Rage", "Burning of Xinye",
+       "Sway of the Stars", "Acid Rain", "Flashfires", "Tsunami", "Boil", "Choke", "Stasis", "Rising Waters", "Mana Vortex",
+       "Hall of Gemstone", "Opposition", "Tangle Wire", "Armageddon Clock"}
+TURNS = {"Time Warp", "Temporal Manipulation", "Capture of Jingzhou", "Walk the Aeons", "Temporal Mastery", "Nexus of Fate",
+         "Time Stretch", "Expropriate", "Karn's Temporal Sundering", "Alrund's Epiphany", "Medomai the Ageless",
+         "Part the Waterveil", "Temporal Trespass", "Beacon of Tomorrows", "Final Fortune", "Last Chance", "Warrior's Oath",
+         "Savor the Moment", "Time Walk", "Timestream Navigator", "Sage of Hours", "Lighthouse Chronologist",
+         "Magistrate's Scepter", "Notorious Throng", "Seedtime", "Teferi, Master of Time", "Ral Zarek", "Emrakul, the Promised End",
+         "Plea for Power", "Stitch in Time", "Temporal Extortion", "Time Vault", "Chance for Glory", "Twister of Fate",
+         "Mu Yanling", "Search the City", "Gonti's Machinations", "Glorious Protector", "Lost Isle Calling", "Rise of the Eldrazi"}
+import gzip
+COMBO2 = []   # two-card winning combos from Commander Spellbook (decks/combos.txt.gz): (a, b)
+for line in gzip.open("decks/combos.txt.gz", "rt"):
+    f = line.rstrip("\n").split("\t")
+    if len(f) < 4 or not f[-1].startswith("win"): continue
+    pieces = [x.split("@")[0] for x in f[3].split(";") if x]
+    if len(pieces) == 2: COMBO2.append(tuple(pieces))
+by_piece = collections.defaultdict(list)
+for a, b in COMBO2: by_piece[a].append(b)
+
+def bracket3(cards):
+    """None if the deck fits bracket 3, else the first rule it breaks."""
+    cs = set(cards)
+    if sum(1 for c in cs if c in gc) > 3: return "4+ Game Changers"
+    if cs & MLD: return "mass land denial"
+    if len(cs & TURNS) >= 2: return "chained extra turns"
+    for a in cs:
+        for b in by_piece.get(a, ()):
+            if b in cs and MV.get(a, 9) + MV.get(b, 9) <= 6:   # cheap enough to assemble early
+                return "early two-card combo"
+    return None
 
 def post(body):
     req = urllib.request.Request("https://topdeck.gg/api/v2/tournaments", data=json.dumps(body).encode(),
@@ -42,6 +81,7 @@ now = int(time.time())
 for fmt in ("Casual EDH", "EDH"):
     tours = players = lists = structured = links = 0
     sizes = collections.Counter(); cmdrs = collections.Counter(); gcs = collections.Counter()
+    why = collections.Counter(); b3 = collections.Counter(); b3events = collections.defaultdict(set)
     for k in range(0, DAYS, 30):
         end = now - k * 86400; start = end - 30 * 86400
         res = post({"game": "Magic: The Gathering", "format": fmt, "start": start, "end": end, "columns": ["decklist"]})
@@ -57,11 +97,17 @@ for fmt in ("Casual EDH", "EDH"):
                 c, m = deck_cards(row)
                 if not c and not m: continue
                 lists += 1; structured += bool(row.get("deckObj"))
-                cmdrs[" + ".join(sorted(c)) or "?"] += 1
+                key = " + ".join(sorted(c)) or "?"
+                cmdrs[key] += 1
                 gcs[min(sum(1 for x in m + c if x in gc), 4)] += 1
+                w = bracket3(m + c); why[w or "fits bracket 3"] += 1
+                if not w: b3[key] += 1; b3events[key].add(t.get("TID"))
     print(f"\n=== {fmt}, last {DAYS} days ===")
     print(f"tournaments {tours}, players {players}, decklists {lists} ({structured} structured), deck links only {links}")
     print("tournament sizes (players, rounded down to 8):", dict(sorted(sizes.items())))
     print("Game Changers per deck (4 = 4 or more; bracket 3 allows up to 3):", dict(sorted(gcs.items())))
     print("distinct commanders:", len(cmdrs))
-    for c, n in cmdrs.most_common(30): print(f"  {n:5d}  {c}")
+    print("bracket 3 check:", dict(why.most_common()))
+    print(f"bracket 3 decks: {sum(b3.values())}, distinct commanders {len(b3)}, with 20+ decks {sum(1 for v in b3.values() if v >= 20)}")
+    print("most common bracket 3 commanders (decks, events):")
+    for c, n in b3.most_common(50): print(f"  {n:5d} {len(b3events[c]):5d}  {c}")
