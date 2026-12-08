@@ -45,7 +45,7 @@ jobs:
       - name: Private backend (database runs keep their results there)
         env:
           BACKEND_TOKEN: ${{ secrets.BACKEND_TOKEN }}
-        run: scripts/backend.sh clone
+        run: scripts/backend.sh clone && scripts/privdecks.sh stage
       - run: python3 scripts/aggregate.py
         env:
           PEEK: '1'

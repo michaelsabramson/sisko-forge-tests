@@ -4,6 +4,7 @@
 set -u
 S=$1; MIN=$2
 REQ=tests/request.json
+scripts/privdecks.sh unpack || exit 1   # private decks (encrypted with the request)
 BAND=$(jq -r '.band // 0' $REQ)
 RUN=($(jq -r '.arms|to_entries[]|select(.value.cached!=true)|.key' $REQ)); N=${#RUN[@]}
 SB=$(jq -r '.seedbase // 7000' $REQ)

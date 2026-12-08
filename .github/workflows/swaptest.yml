@@ -313,7 +313,7 @@ jobs:
         env:
           BACKEND_TOKEN: ${{ secrets.BACKEND_TOKEN }}
         run: |
-          scripts/backend.sh clone
+          scripts/backend.sh clone && scripts/privdecks.sh stage
           # stopped early? (an early read found the answer settled and left the ref refs/stop/<run>)
           git ls-remote origin "refs/stop/${{ github.run_id }}" "refs/stopat/${{ github.run_id }}/*" | grep -q . && export STOPPED=1
           python3 scripts/aggregate.py
