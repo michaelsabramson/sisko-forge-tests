@@ -27,28 +27,28 @@
  ],
  "*": [
   [
-   2034,
-   61066063
+   6260,
+   204133595
   ],
   [
-   1907,
-   61818843
+   5944,
+   204615874
   ],
   [
-   2012,
-   61042604
+   6446,
+   204671257
   ],
   [
-   1906,
-   61628709
+   5748,
+   204780245
   ],
   [
-   2230,
-   61898318
+   4388,
+   203231100
   ],
   [
-   1931,
-   61693849
+   5962,
+   205095449
   ]
  ],
  "SiskoFinal__ShatteringSpree__for__PactOfNegation|Atraxa,Prossh,UrDragon,Edgar,Meren": [
@@ -1219,60 +1219,100 @@
   [
    1862,
    63301311
+  ],
+  [
+   5519,
+   208248108
   ]
  ],
  "DB-Hearthhull|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
   [
    1838,
    62409224
+  ],
+  [
+   5593,
+   207457784
   ]
  ],
  "DB-Yshtola|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
   [
    2051,
    63202582
+  ],
+  [
+   6287,
+   211375909
   ]
  ],
  "DB-Tidus|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
   [
    2195,
    63410412
+  ],
+  [
+   6196,
+   210634200
   ]
  ],
  "DB-Auntie|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
   [
    2034,
    61066063
+  ],
+  [
+   6260,
+   204133595
   ]
  ],
  "DB-Killian|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
   [
    1907,
    61818843
+  ],
+  [
+   5944,
+   204615874
   ]
  ],
  "DB-Pantlaza|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
   [
    2012,
    61042604
+  ],
+  [
+   6446,
+   204671257
   ]
  ],
  "DB-Zimone|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
   [
    1906,
    61628709
+  ],
+  [
+   5748,
+   204780245
   ]
  ],
  "DB-Teval|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
   [
    2230,
    61898318
+  ],
+  [
+   4388,
+   203231100
   ]
  ],
  "DB-Terra|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3": [
   [
    1931,
    61693849
+  ],
+  [
+   5962,
+   205095449
   ]
  ]
 }
