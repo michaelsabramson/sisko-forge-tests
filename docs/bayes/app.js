@@ -1081,19 +1081,28 @@ async function drawAudit(body, name) {
   const engineDate = Object.values(S.hints || {}).map(x => x.since).sort().pop() || '';
   const stacks = a && !a.peek && listThen.size && [...listNow].every(c => listThen.has(c)) && [...listThen].every(c => listNow.has(c))
     && String(a.auditPool) === String(deckBracket(name)) && !(engineDate && (a.date || '') < engineDate);
+  await loadPriors();
+  let CP = null; try { CP = await commanderPriors(S.deck.d.commander, S.deck.d.main.map(r => r.name)); } catch (e) { S.priorsErr = e.message; }
+  if (CP && !CP.lists) CP = null;
+  // Bayes: the prior already pins each card down, so a ranking only needs the deck's own games to close the rest of the
+  // gap. For a target ±v and a card whose prior is ±P, its own games need ±D with 1/v² = 1/P² + 1/D², i.e. a fraction
+  // 1 − v²/P² of the games a prior-free ranking needs. Sized for the median nonland card; cards without data count as 1.
+  if (CP) await sfLoad(S.deck.d.main.map(r => r.name));
+  const isLandQ = c => /^(Snow-Covered )?(Plains|Island|Swamp|Mountain|Forest|Wastes)$/.test(c) || (S.sf?.[c]?.type || '').includes('Land');
+  const priorP = CP ? S.deck.d.main.map(r => r.name).filter(n => !isLandQ(n)).map(n => CP.cards[n] ? 1.96 * CP.cards[n][1] : Infinity) : [];
+  const fracFor = v => { if (!priorP.length) return 1; const f = priorP.map(P => P === Infinity ? 1 : Math.max(0, 1 - (v * v) / (P * P))).sort((x, y) => x - y); return Math.max(0.05, f[Math.floor(f.length / 2)]); };
+  const runPrec = v => v / Math.sqrt(fracFor(v));          // the looser precision the run itself is asked for
+  const gamesB = v => Math.ceil(gamesFor(v) * fracFor(v));
   const curPrec = stacks ? precOf(have) : null;
-  const opts = stacks ? LEVELS.filter(([v]) => v < curPrec - 0.05) : LEVELS;
+  const opts = stacks ? LEVELS.filter(([v]) => runPrec(v) < curPrec - 0.05) : LEVELS;
   const runBtn = stacks && !opts.length
     ? `<p class="small muted" style="margin:0">This ranking is already at ±${curPrec.toFixed(1)} (${have.toLocaleString()} games), the finest level offered.</p>`
     : stacks
     ? `<p class="small muted" style="margin:0 0 8px">Now ±${curPrec.toFixed(1)} from ${have.toLocaleString()} games. More games are added to these, so only the difference is played.</p>
-       <div class="row"><select id="aprec" style="width:auto">${opts.map(([v, l], i) => `<option value="${v}"${i === 0 ? ' selected' : ''}>${l} ±${v.toFixed(1)} · adds ${Math.round((gamesFor(v) - have) / 1000)}k games · ${hrs(gamesFor(v) - have)}</option>`).join('')}</select><button class="primary" id="arun" data-label="Increase precision">Increase precision</button></div>`
+       <div class="row"><select id="aprec" style="width:auto">${opts.map(([v, l], i) => `<option value="${runPrec(v).toFixed(2)}"${i === 0 ? ' selected' : ''}>${l} ±${v.toFixed(1)} · adds ${Math.round(Math.max(0, gamesB(v) - have) / 1000)}k games · ${hrs(Math.max(0, gamesB(v) - have))}</option>`).join('')}</select><button class="primary" id="arun" data-label="Increase precision">Increase precision</button></div>`
     : `${a ? `<p class="small muted" style="margin:0 0 8px">${a.peek ? 'The current ranking is still running.' : 'The list, opponents or AI changed since the last ranking, so its games can\'t be reused: this starts fresh.'}</p>` : ''}
-       <div class="row"><select id="aprec" style="width:auto">${opts.map(([v, l]) => `<option value="${v}"${v === 2.0 ? ' selected' : ''}>${l} ±${v.toFixed(1)} · ${hrs(gamesFor(v))}</option>`).join('')}</select><button class="primary" id="arun" data-label="Run a new ranking">Run a new ranking</button></div>`;
+       <div class="row"><select id="aprec" style="width:auto">${opts.map(([v, l]) => `<option value="${runPrec(v).toFixed(2)}"${v === 2.0 ? ' selected' : ''}>${l} ±${v.toFixed(1)} · ${hrs(gamesB(v))}${fracFor(v) < 0.97 ? ` (prior saves ${Math.round((1 - fracFor(v)) * 100)}%)` : ''}</option>`).join('')}</select><button class="primary" id="arun" data-label="Run a new ranking">Run a new ranking</button></div>`;
   let h = act.length ? `<div class="note" style="margin-bottom:12px">Ranking ${act.some(x => x.state === 'Testing now') ? 'running' : 'queued'} · <a href="#runs">Runs</a></div>` : '';
-  await loadPriors();
-  let CP = null; try { CP = await commanderPriors(S.deck.d.commander, S.deck.d.main.map(r => r.name)); } catch (e) { S.priorsErr = e.message; }
-  if (CP && !CP.lists) CP = null;
   const priorNote = !lsGet(BKEY) ? `<div class="note" style="margin-bottom:12px">Bayes view: add a database token (key button, top right) to see forecasts from the private database.</div>`
     : !S.priors ? `<div class="note bad" style="margin-bottom:12px">Couldn't read the private database${S.priorsErr ? ' (' + esc(S.priorsErr) + ')' : ''}. Check the database token.</div>`
     : !CP ? `<div class="note" style="margin-bottom:12px">No other measured lists of ${esc(S.deck.d.commander.join(' + '))} in the database yet (this deck's own games never count as its prior), so the ranks below are this deck's own games only.</div>` : '';
