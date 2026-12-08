@@ -50,16 +50,19 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--gold);he
   <button id="keyBtn" class="icon" title="Database access" aria-label="Database access"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg></button>
 </header>
 <main>
-  <div class="pagehead"><div><h1 id="headline">Card forecast</h1><p class="muted">Expected effect of every card on your win rate, from <b id="ndecks"></b> simulated bracket 3 decks, before you run a game.</p></div></div>
+  <div class="pagehead"><div><h1 id="headline">Card forecast</h1><p class="muted">Expected effect of every card on your win rate, measured in simulated bracket 3 games of the same commander (<b id="ndecks"></b> so far), before you run a game.</p></div></div>
   <div class="hero">
     <div class="card stack">
       <label class="fld" for="list"><span>Decklist</span></label>
       <textarea id="list" spellcheck="false" placeholder="1 Sol Ring&#10;1 Arcane Signet&#10;…"></textarea>
       <div class="row"><button class="primary" id="go">Forecast this deck</button><button id="sample">Load sample deck</button><button class="ghost" id="clear">Clear</button></div>
       <p class="small muted" style="margin:0">Any format: "1 Sol Ring", Moxfield or Archidekt export. Put the commander first or under a "Commander" heading.</p>
+      <label class="fld" for="cmdPick"><span>Or pick a commander in the database</span></label>
+      <input id="cmdPick" list="cmdList" placeholder="Type a commander…"><datalist id="cmdList"></datalist>
     </div>
     <div class="card stack">
       <div class="row"><h2 id="cmd" class="grow">No deck yet</h2><span id="idn" class="row"></span></div>
+      <p class="small muted" id="cmdNote" style="margin:0"></p>
       <div class="stats4">
         <div class="stat"><b id="fCov" class="num">–</b><span>cards with database data</span></div>
         <div class="stat"><b id="fGc" class="num">–</b><span>Game Changers (bracket 3 allows 3)</span></div>
@@ -85,8 +88,8 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--gold);he
   <div class="two">
     <section class="card">
       <div class="res-title">Swap ideas</div>
-      <p class="small muted" style="margin:2px 0 8px">Well-rated cards in your colors that this list doesn't run, cautious estimate first. Game Changers drop out once the deck has 3.</p>
-      <table><thead><tr><th>Card</th><th class="r">Expected</th><th class="r">Decks</th></tr></thead><tbody id="swaps"><tr><td colspan="3" class="muted">Forecast a deck first.</td></tr></tbody></table>
+      <p class="small muted" style="margin:2px 0 8px">Cards that other simulated lists of this commander run and this list doesn't, cautious estimate first. Game Changers drop out once the deck has 3.</p>
+      <table><thead><tr><th>Card</th><th class="r">Expected</th><th class="r">Lists</th></tr></thead><tbody id="swaps"><tr><td colspan="3" class="muted">Forecast a deck first.</td></tr></tbody></table>
     </section>
     <section class="card stack">
       <div class="res-title">Sharpen it with your own games</div>
@@ -100,7 +103,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--gold);he
   </div>
 
   <details class="more"><summary>How the forecast works</summary>
-    <p class="small">Every simulated game records which cards each player drew. For each deck, a card's value is the win rate in games where it was drawn minus games where it wasn't, centred on that deck's average card. Pooling those values across every deck that runs the card gives its <b>prior</b>: the expected value for a new deck and how much it varies from deck to deck. Cards no deck in the database runs start from a wide default range. Running games on your own list then updates each card toward your deck's own numbers.</p>
+    <p class="small">Every simulated game records which cards each player drew. For each deck, a card's value is the win rate in games where it was drawn minus games where it wasn't, centred on that deck's average card. Pooling those values across the simulated lists <b>of the same commander</b> gives each card's <b>prior</b>: the expected value for a new list of that commander and how much it varies from list to list (never less than ±1 point). Cards none of that commander's lists run have no forecast yet. Running games on your own list then updates each card toward your deck's own numbers.</p>
     <p class="small muted" id="foot"></p>
   </details>
 </main>
@@ -125,15 +128,19 @@ const BASIC = new Set(["Plains","Island","Swamp","Mountain","Forest","Wastes","S
 let LAND = new Set(), GC = new Set();
 const NODATA_SD = 6;
 const lower = {};
+let CMD = {};   // lower-case commander key -> database key
 function setData(d) {
   D = d; LAND = new Set(D.land); GC = new Set(D.gc);
-  for (const k in D.cards) lower[k.toLowerCase()] = k; for (const k in D.ci) lower[k.toLowerCase()] = lower[k.toLowerCase()] || k;
-  $("ndecks").textContent = D.decks;
-  $("foot").textContent = `Database: ${D.decks} decks, ${Object.keys(D.cards).length.toLocaleString()} cards with values, read from the private database with your token. Test page: a first draft of the client view.`;
+  for (const c in D.commanders) { CMD[c.toLowerCase()] = c; for (const k in D.commanders[c].cards) lower[k.toLowerCase()] = k; }
+  for (const k in D.ci) lower[k.toLowerCase()] = lower[k.toLowerCase()] || k;
+  const n = Object.keys(D.commanders).length, lists = Object.values(D.commanders).reduce((a, c) => a + c.lists, 0);
+  $("ndecks").textContent = `${lists} lists of ${n} commanders`;
+  $("foot").textContent = `Database: ${lists} simulated lists of ${n} commanders, read from the private database with your token. Test page: a first draft of the client view.`;
+  $("cmdList").innerHTML = Object.keys(D.commanders).sort().map(c => `<option value="${esc(c)}">`).join("");
 }
 
 function parse(txt) {
-  let sec = "", cmd = null; const cards = new Map();
+  let sec = "", cmd = null; const cards = new Map(), cmds = [];
   for (let raw of txt.split(/\r?\n/)) {
     const l = raw.trim(); if (!l || l.startsWith("//") || l.startsWith("#")) continue;
     const h = l.replace(/[:\[\]]/g, "").toLowerCase();
@@ -143,9 +150,11 @@ function parse(txt) {
     const m = l.match(/^(\d+)\s*x?\s+(.+?)(\s+\([A-Za-z0-9]{2,6}\)(\s+\S+)?)?(\s+\*[A-Z]\*)*\s*$/);
     if (!m || sec === "skip") continue;
     const name = (lower[m[2].toLowerCase()] || m[2]).replace(/’/g, "'");
-    if (sec === "cmd" || cmd === null) { if (!cmd) cmd = name; if (sec === "cmd") continue; if (cards.size === 0 && cmd === name) continue; }
+    if (sec === "cmd") { cmds.push(name); continue; }
+    if (cmd === null && !cmds.length) { cmd = name; continue; }
     cards.set(name, (cards.get(name) || 0) + +m[1]);
   }
+  if (cmds.length) cmd = cmds.slice().sort().join(" + "); else if (cmd) cmds.push(cmd);
   return { cmd, cards };
 }
 
@@ -154,17 +163,20 @@ function forecast() {
   if (!D) return;
   const { cmd, cards } = parse($("list").value);
   if (!cards.size) { $("warn").textContent = "No cards found. Paste one card per line, like \"1 Sol Ring\"."; return; }
+  const key = cmd && (CMD[cmd.toLowerCase()] || CMD[cmd.split(" + ").sort().join(" + ").toLowerCase()]);
+  const C = key ? D.commanders[key] : null;
   const rows = [];
   for (const [n] of cards) {
     if (BASIC.has(n)) continue;
-    const p = D.cards[n];
+    const p = C ? C.cards[n] : null;
     rows.push({ n, v: p ? p[0] : 0, s: p ? p[1] : NODATA_SD, k: p ? p[2] : 0, land: LAND.has(n), gc: GC.has(n) });
   }
   const ci = new Set(); for (const [n] of cards) for (const c of (D.ci[n] || "")) ci.add(c);
   const basics = { Plains: "W", Island: "U", Swamp: "B", Mountain: "R", Forest: "G" }; for (const [n] of cards) if (basics[n.replace("Snow-Covered ", "")]) ci.add(basics[n.replace("Snow-Covered ", "")]);
-  state = { cmd, cards, rows, ci };
+  state = { cmd, cards, rows, ci, C, key };
   const withData = rows.filter(r => r.k), gcs = rows.filter(r => r.gc).length, total = [...cards.values()].reduce((a, b) => a + b, 0);
   $("cmd").textContent = cmd || "Deck";
+  $("cmdNote").textContent = C ? `From ${C.lists} simulated list${C.lists > 1 ? "s" : ""} of this commander` : cmd ? "This commander isn't in the database yet: no forecast. Pick one below or check the spelling." : "Put the commander first, or under a Commander heading.";
   $("fCov").textContent = `${withData.length} of ${rows.length}`;
   $("fGc").textContent = gcs;
   $("fUp").textContent = rows.filter(r => r.k && r.v - 1.96 * r.s > 0).length;
@@ -198,7 +210,7 @@ function draw() {
 $("rows").addEventListener("mousemove", e => {
   const el = e.target.closest(".fr"); if (!el || !state) { tip.style.display = "none"; return; }
   const r = state.shown[+el.dataset.i];
-  tip.innerHTML = r.k ? `<b>${esc(r.n)}</b><br>Expected ${fmt(r.v)} points of win rate when drawn<br>95% range ${fmt(r.v - 1.96 * r.s)} to ${fmt(r.v + 1.96 * r.s)}<br>From ${r.k} deck${r.k > 1 ? "s" : ""} in the database` : `<b>${esc(r.n)}</b><br>No deck in the database runs this card yet, so it starts from a wide guess of 0 ± ${(1.96 * NODATA_SD).toFixed(0)}. Your own games narrow it.`;
+  tip.innerHTML = r.k ? `<b>${esc(r.n)}</b><br>Expected ${fmt(r.v)} points of win rate when drawn<br>95% range ${fmt(r.v - 1.96 * r.s)} to ${fmt(r.v + 1.96 * r.s)}<br>From ${r.k} list${r.k > 1 ? "s" : ""} of this commander` : `<b>${esc(r.n)}</b><br>None of this commander\'s simulated lists run this card, so it starts from a wide guess of 0 ± ${(1.96 * NODATA_SD).toFixed(0)}. Your own games narrow it.`;
   tip.style.display = "block";
   const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = e.clientY + 14 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 10 : e.clientY + 14;
   tip.style.left = x + "px"; tip.style.top = y + "px";
@@ -207,11 +219,11 @@ $("rows").addEventListener("mouseleave", () => tip.style.display = "none");
 
 function swaps() {
   const have = new Set(state.cards.keys()), gcs = state.rows.filter(r => r.gc).length;
-  const L = Object.entries(D.cards).filter(([n, p]) => !have.has(n) && p[2] >= 3 && !LAND.has(n) && !BASIC.has(n) && D.ci[n] !== undefined
-    && [...D.ci[n]].every(c => state.ci.has(c)) && (gcs < 3 || !GC.has(n)) && p[0] - 1.96 * p[1] > -1)
+  const L = !state.C ? [] : Object.entries(state.C.cards).filter(([n, p]) => !have.has(n) && !LAND.has(n) && !BASIC.has(n)
+    && (gcs < 3 || !GC.has(n)) && p[0] - 1.96 * p[1] > -1)
     .sort((a, b) => (b[1][0] - b[1][1]) - (a[1][0] - a[1][1])).slice(0, 10);
   $("swaps").innerHTML = L.length ? L.map(([n, p]) => `<tr><td>${esc(n)}${GC.has(n) ? ' <span class="pill gold">GC</span>' : ""}</td><td class="r num">${fmt(p[0])} <span class="muted">±${(1.96 * p[1]).toFixed(1)}</span></td><td class="r num">${p[2]}</td></tr>`).join("")
-    : `<tr><td colspan="3" class="muted">No well-supported cards in these colors yet. The database grows with every batch.</td></tr>`;
+    : `<tr><td colspan="3" class="muted">${state.C ? "No well-rated cards from other lists of this commander that this deck lacks." : "No lists of this commander in the database yet."}</td></tr>`;
 }
 
 function sharpen() {
@@ -232,6 +244,11 @@ function sharpen() {
 }
 
 $("go").addEventListener("click", forecast);
+$("cmdPick").addEventListener("change", () => { const c = $("cmdPick").value.trim(); if (!c) return;
+  const body = $("list").value.split(/\r?\n/).filter(l => !/^commanders?:?$/i.test(l.trim()));
+  const parsed = parse($("list").value); const old = parsed.cmd ? parsed.cmd.split(" + ") : [];
+  const rest = body.filter(l => !old.some(o => l.toLowerCase().includes(o.toLowerCase())));
+  $("list").value = ["Commander", ...c.split(" + ").map(x => "1 " + x), "", "Deck", ...rest.filter(l => !/^deck:?$/i.test(l.trim()))].join("\n"); forecast(); });
 $("sample").addEventListener("click", () => { $("list").value = SAMPLE; forecast(); });
 $("clear").addEventListener("click", () => { $("list").value = ""; try { localStorage.removeItem("dl-list"); } catch (e) {} });
 $("list").addEventListener("input", () => { try { localStorage.setItem("dl-list", $("list").value); } catch (e) {} });
@@ -245,7 +262,7 @@ async function load() {
   if (!tok) { $("rows").innerHTML = `<div class="empty">This test page needs read access to the private database. Press the key button at the top right to add a token.</div>`; return; }
   $("rows").innerHTML = `<div class="empty"><span class="spin"></span> Loading the card database…</div>`;
   try {
-    const r = await fetch("https://api.github.com/repos/magic-the-science/simulation-backend/contents/combined/priors.json", { headers: { Authorization: "Bearer " + tok, Accept: "application/vnd.github.raw+json" } });
+    const r = await fetch("https://api.github.com/repos/magic-the-science/simulation-backend/contents/combined/commander-priors.json", { headers: { Authorization: "Bearer " + tok, Accept: "application/vnd.github.raw+json" } });
     if (!r.ok) throw new Error(r.status === 401 || r.status === 404 ? "the token can't read simulation-backend (HTTP " + r.status + ")" : "HTTP " + r.status);
     setData(await r.json());
   } catch (e) { $("rows").innerHTML = `<div class="empty">Couldn't load the database: ${esc(e.message)}. Check the token with the key button.</div>`; return; }
