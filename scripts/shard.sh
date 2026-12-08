@@ -95,7 +95,10 @@ start_proc() {   # slot, arm, generation (0 = the run's first assignment; 1+ = a
   local p=$1 i=$2 gen=$3; k=$((S*4+p))
   D=$(jq -r ".arms[$i].deck" $REQ); C=$(jq -r ".arms[$i].card" $REQ)
   PROF=$(jq -r ".arms[$i].profile // .profile // \"Default\"" $REQ); OPROF=$(jq -r ".opp_profile // \"Default\"" $REQ); MC=$(jq -r ".arms[$i].mc // .mc // \"off\"" $REQ); OMC=$(jq -r ".opp_mc // \"off\"" $REQ)
-  AO=$OPP; [ -n "$(jq -r ".arms[$i].opponents // empty | length" $REQ)" ] && AO=$(dk $(jq -r ".arms[$i].opponents[]" $REQ))   # per-deck opponents (ladder)   # tested deck's AI settings (forge-gui/res/ai/<profile>.ai)
+  AO=$OPP; [ -n "$(jq -r ".arms[$i].opponents // empty | length" $REQ)" ] && AO=$(dk $(jq -r ".arms[$i].opponents[]" $REQ))   # per-deck opponents (ladder)
+  # whole-pool ladder (opponents_all): pods from every deck but this one; each process gets a random 120 of them, so a
+  # 1,300-deck pool doesn't load every deck in every process (over hundreds of processes and refills it stays random)
+  [ "$(jq -r '.opponents_all // false' $REQ)" = "true" ] && AO=$(echo $OPP | tr ' ' '\n' | grep -v "/$D.dck$" | shuf -n 120 | tr '\n' ' ')
   AUD="-Daudit=$D"; [ "$(jq -r '.mode // "swap"' $REQ)" = "package" ] && AUD="";   # opening cards logged for the Rank (package games force a rotating card)
   [ "$(jq -r '.record_all // false' $REQ)" = "true" ] && AUD="$AUD -Dallseats=1"   # every seat's kept hand + cards seen (database ladder)
   # speed variants ("jvm", comma-separated): gc1 = one GC thread per process, xms = start at full heap, j25 = Java 25 with

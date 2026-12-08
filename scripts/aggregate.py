@@ -405,7 +405,8 @@ if req.get('record_all') and allrecs:
     # database ladder: every seat of every game is a Rank game for that seat's deck (seen at any point vs not, centred on
     # the deck's average card, 30+ games each side), so one pool-only run ranks every deck in it and gives par too
     dbr = {}
-    for d_ in sorted({d_ for r_ in allrecs for d_ in r_['pod']}):
+    rank_ = set(req['focus']) if req.get('focus_ranks_only') and req.get('focus') else None   # big pools: focus decks only
+    for d_ in sorted({d_ for r_ in allrecs for d_ in r_['pod']} & rank_ if rank_ is not None else {d_ for r_ in allrecs for d_ in r_['pod']}):
         W_ = N_ = 0; tal_ = {}; use_ = {}
         for r_ in allrecs:
             if d_ not in r_['pod']: continue

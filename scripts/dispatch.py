@@ -212,7 +212,9 @@ def main():
         # "focus": only these decks get arms (a top-up for newly added decks); their pods still come from all of "decks",
         # and with every seat recorded the existing decks gain games too
         for d in (r.get("focus") or r["decks"]):
-            arms.append({"deck": d, "card": "", "opponents": [o for o in r["decks"] if o != d]})
+            # "opponents_all": every arm draws pods from the whole of "decks" (one shared list in req["opponents"] instead
+            # of a copy per arm, which for 1,300+ decks would make the request tens of MB); shard.sh drops the arm's own deck
+            arms.append({"deck": d, "card": ""} if r.get("opponents_all") else {"deck": d, "card": "", "opponents": [o for o in r["decks"] if o != d]})
     elif r.get("mode") == "pilot":
         # backend only (no app button): the same list piloted by different Forge AI profiles, opponents on Default,
         # nothing forced. Measures how much a profile's extra thinking is worth with this deck.
@@ -305,6 +307,8 @@ def main():
            "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     if r.get("opponents"):
         req["opponents"] = r["opponents"]
+    elif r.get("mode") == "ladder" and r.get("opponents_all"):
+        req["opponents"] = r["decks"]; req["opponents_all"] = True
     # a background run (power ladder calibration, .github/workflows/background.yml) holds some runners: leave them free
     if os.environ.get("BG_RUNNERS"):
         req["shards"] = max(10, req["shards"] - int(os.environ["BG_RUNNERS"]))
@@ -328,6 +332,7 @@ def main():
         req["record_all"] = True   # every seat of every game recorded (runner -Dallseats; aggregate.py: per-deck Ranks, game records)
         if r.get("target_ci"): req["target_ci"] = float(r["target_ci"])
         if r.get("focus"): req["focus"] = r["focus"]   # stop once every deck's typical card is within this
+        if r.get("focus_ranks_only"): req["focus_ranks_only"] = True   # per-deck Ranks for the focus decks only (big pools)
     if r.get("hidden"):
         req["hidden"] = True   # backend experiment: the app ignores its result (e.g. a Rank on another AI profile)
     mc = r.get("mc", DEFAULT_MC)
