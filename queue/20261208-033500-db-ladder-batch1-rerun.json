@@ -1,0 +1,22 @@
+{
+ "mode": "ladder",
+ "record_all": true,
+ "target_ci": 3.0,
+ "decks": [
+  "DB-Ashling",
+  "DB-Hearthhull",
+  "DB-Yshtola",
+  "DB-Tidus",
+  "DB-Auntie",
+  "DB-Killian",
+  "DB-Pantlaza",
+  "DB-Zimone",
+  "DB-Teval",
+  "DB-Terra"
+ ],
+ "name": "Database batch 1 (rerun, fixed Teval): 10 TopDeck bracket 3 decks against each other, every seat recorded",
+ "minutes": 150,
+ "shards": 38,
+ "note": "priors database + par tally for a TopDeck pool from the same games (par not applied)",
+ "submitted": "2026-12-08T03:35:00+00:00"
+}
