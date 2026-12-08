@@ -1,6 +1,6 @@
 {
-  "name": "edhrec_batch_1_30_hand_copied_bracket_3_lists_10_commanders_against_each_other_e",
-  "title": "EDHREC batch 1: 30 hand-copied bracket 3 lists (10 commanders) against each other, every seat recorded",
+  "name": "edhrec_batch_1_rerun_full_card_names_30_hand_copied_bracket_3_lists_against_each",
+  "title": "EDHREC batch 1 (rerun, full card names): 30 hand-copied bracket 3 lists against each other, every seat recorded",
   "arms": [
     {
       "deck": "EDH-Bumbleflower-1",
@@ -114,7 +114,7 @@
         "EDH-Yshtola-2",
         "EDH-Yshtola-3"
       ],
-      "key": "90566175fa20d51d2f09",
+      "key": "7db7e869aa967a1e57bd",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -153,7 +153,7 @@
         "EDH-Yshtola-2",
         "EDH-Yshtola-3"
       ],
-      "key": "818130f6a1b23ca24cbb",
+      "key": "562a0d7b97b09d0fdf66",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -192,7 +192,7 @@
         "EDH-Yshtola-2",
         "EDH-Yshtola-3"
       ],
-      "key": "7e22441b012ff8d0dbb9",
+      "key": "9b7c9546a7d92eb25233",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -231,7 +231,7 @@
         "EDH-Yshtola-2",
         "EDH-Yshtola-3"
       ],
-      "key": "d50feedee640bd35f30b",
+      "key": "85c8c808594534e4cc77",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -426,7 +426,7 @@
         "EDH-Yshtola-2",
         "EDH-Yshtola-3"
       ],
-      "key": "04d13e3694a2795a47a6",
+      "key": "f80db57feb5653342d64",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -504,7 +504,7 @@
         "EDH-Yshtola-2",
         "EDH-Yshtola-3"
       ],
-      "key": "5d35ad282e87e194267c",
+      "key": "3f59ef3cbc8918bdbf36",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -660,7 +660,7 @@
         "EDH-Yshtola-2",
         "EDH-Yshtola-3"
       ],
-      "key": "a784b4b3c2e8b68d3e3d",
+      "key": "80433e9f58a98e2a7f40",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -699,7 +699,7 @@
         "EDH-Yshtola-2",
         "EDH-Yshtola-3"
       ],
-      "key": "224bc8d7299f2ce47b65",
+      "key": "9dc3026a9443cfbec2bc",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -738,7 +738,7 @@
         "EDH-Yshtola-2",
         "EDH-Yshtola-3"
       ],
-      "key": "e6ee37edf02664dbff77",
+      "key": "89ceb7b445b35f08f006",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -855,7 +855,7 @@
         "EDH-Yshtola-2",
         "EDH-Yshtola-3"
       ],
-      "key": "349a9552826fc4978573",
+      "key": "0cb63bc388ad760bc63e",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -1050,7 +1050,7 @@
         "EDH-Yshtola-2",
         "EDH-Yshtola-3"
       ],
-      "key": "3d951fa74b0a89e34d3a",
+      "key": "bc132b498eb5a173fdc8",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -1089,7 +1089,7 @@
         "EDH-Yshtola-2",
         "EDH-Yshtola-3"
       ],
-      "key": "bb3f722cd0521a458827",
+      "key": "95fa0fcae7c406d7c1ad",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -1167,7 +1167,7 @@
         "EDH-Yshtola-1",
         "EDH-Yshtola-2"
       ],
-      "key": "a51f38c912d51c52c563",
+      "key": "21771c9af4c940a458cf",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -1178,8 +1178,8 @@
   "minutes": 150,
   "shards": 96,
   "mode": "ladder",
-  "queued_from": "20261208-072000-edhrec-ladder-1.json",
-  "started": "2026-12-08T07:09:42Z",
+  "queued_from": "20261208-154000-edhrec-ladder-1-rerun.json",
+  "started": "2026-12-08T15:24:22Z",
   "full": true,
   "hidden": true,
   "game_timeout": 900,
@@ -1189,5 +1189,5 @@
   "main_shards": 38,
   "helper": "magic-the-science/sisko-forge-helper",
   "allcached": false,
-  "seedbase": 189055800
+  "seedbase": 189154800
 }
