@@ -37,8 +37,10 @@ if ALL:
     # Forge names: split cards and Rooms, modal and adventure cards by both halves; lists with cards Forge lacks are skipped
     forge = {l.split("\t")[0].strip() for l in open("docs/forge-cards.txt", encoding="utf-8") if not l.startswith("#")}
     SPLIT = json.load(open("decks/split-names.json"))
+    BACK = json.load(open("decks/backface-names.json")) if os.path.exists("decks/backface-names.json") else {}
     def fx(n):
-        n = n.replace("\u2019", "'"); f = n.split(" // ")[0].strip()
+        n = re.sub(r"_+", "_____", n.replace("\u2019", "'"))   # Un-cards: TopDeck's blanks vary in length, Forge uses 5
+        f = n.split(" // ")[0].strip(); f = BACK.get(f, f)   # a back face listed alone -> the card's front face
         return SPLIT.get(f, f) if f in forge else None
     out = "backend/decks" if os.path.isdir("backend/.git") else "decks/private"; os.makedirs(out, exist_ok=True)
     used, made, skipped = set(), 0, 0
