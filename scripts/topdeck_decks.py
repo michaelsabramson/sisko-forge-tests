@@ -27,6 +27,7 @@ for k in range(0, int(os.environ["DAYS"]), 30):
             key = " + ".join(sorted(c))
             if key not in wanted or tp.bracket3(list(m) + list(c)): continue
             if sum(m.values()) + sum(c.values()) != 100: continue
+            if len(m) < 55: continue   # placeholder lists (e.g. "99 Forest", 2026-12-08) would score as the most typical
             lists[key].append((t.get("TID"), c, m))
     time.sleep(13)
 
