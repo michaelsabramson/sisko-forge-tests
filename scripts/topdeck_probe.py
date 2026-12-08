@@ -39,6 +39,9 @@ for a, b in COMBO2: by_piece[a].append(b)
 # combo pieces that need several turns of setup before they work (quest counters and the like): a pair with one of these
 # can't go off early whatever it costs, so the cheap-pair rule skips it (bracket 3 allows two-card combos after turn 6)
 SLOW = {"Bloodchief Ascension"}
+# pairs whose loop needs much more mana than the two cards cost (here: equip + a creature that connects + {3}{R}{R} per
+# combat), so they come online around turn 6 or later
+SLOW_PAIRS = {frozenset({"Sword of Feast and Famine", "Aggravated Assault"})}
 
 def bracket3(cards):
     """None if the deck fits bracket 3, else the first rule it breaks."""
@@ -48,7 +51,7 @@ def bracket3(cards):
     if len(cs & TURNS) >= 2: return "chained extra turns"
     for a in cs:
         for b in by_piece.get(a, ()):
-            if b in cs and MV.get(a, 9) + MV.get(b, 9) <= 6 and not ({a, b} & SLOW):   # cheap enough to assemble early
+            if b in cs and MV.get(a, 9) + MV.get(b, 9) <= 6 and not ({a, b} & SLOW) and frozenset({a, b}) not in SLOW_PAIRS:   # cheap enough to assemble early
                 return "early two-card combo"
     return None
 
