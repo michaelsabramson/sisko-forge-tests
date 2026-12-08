@@ -34,6 +34,10 @@ for line in gzip.open("decks/combos.txt.gz", "rt"):
 by_piece = collections.defaultdict(list)
 for a, b in COMBO2: by_piece[a].append(b)
 
+# combo pieces that need several turns of setup before they work (quest counters and the like): a pair with one of these
+# can't go off early whatever it costs, so the cheap-pair rule skips it (bracket 3 allows two-card combos after turn 6)
+SLOW = {"Bloodchief Ascension"}
+
 def bracket3(cards):
     """None if the deck fits bracket 3, else the first rule it breaks."""
     cs = set(cards)
@@ -42,7 +46,7 @@ def bracket3(cards):
     if len(cs & TURNS) >= 2: return "chained extra turns"
     for a in cs:
         for b in by_piece.get(a, ()):
-            if b in cs and MV.get(a, 9) + MV.get(b, 9) <= 6:   # cheap enough to assemble early
+            if b in cs and MV.get(a, 9) + MV.get(b, 9) <= 6 and not ({a, b} & SLOW):   # cheap enough to assemble early
                 return "early two-card combo"
     return None
 
