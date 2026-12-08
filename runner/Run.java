@@ -113,7 +113,15 @@ public class Run {
     // shared quota: the processes on one runner that play the same arm draw games from one pool (a counter file),
     // so a process that gets slow games doesn't hold the runner up while its neighbours sit idle
     final String poolFile=System.getProperty("pool"); final int poolMax=Integer.getInteger("poolMax",0);
-    int g0=Integer.getInteger("start",0); for(int g=g0; g<g0+n; g++){ if(poolFile!=null && !claimGame(poolFile,poolMax)) break; dmgHook[0]=null;
+    // replay mode (-DgameList=file of "seed game" lines): play exactly those games of an earlier run, each with its own
+    // process seed and game number, so a slot test can replay the Rank's games with one card swapped (-Dsisko.slotSwap)
+    final String glf=System.getProperty("gameList"); final List<long[]> GL=new ArrayList<>();
+    if(glf!=null) for(String ln:java.nio.file.Files.readAllLines(java.nio.file.Path.of(glf))){ String[] t=ln.trim().split("\\s+"); if(t.length>=2) GL.add(new long[]{Long.parseLong(t[0]),Long.parseLong(t[1])}); }
+    final long seed0=seed;
+    int g0=Integer.getInteger("start",0); final int NG=glf!=null?GL.size():n;
+    for(int gi=0; gi<NG; gi++){ final int g=glf!=null?(int)GL.get(gi)[1]:g0+gi; seed=glf!=null?GL.get(gi)[0]:seed0;
+      if(glf!=null) System.out.println("RSEED "+seed+" "+g);
+      if(poolFile!=null && !claimGame(poolFile,poolMax)) break; dmgHook[0]=null;
       // rotate seating so the first-player advantage is spread out
       Random gr=new Random(seed*100003L+g); MyRandom.setRandom(new Random(seed*7919L+g));
       int fixedN=Integer.getInteger("fixed",1); List<Deck> pod=new ArrayList<>(ds.subList(0,fixedN)); List<Deck> pool=new ArrayList<>(ds.subList(fixedN,ds.size())); Collections.shuffle(pool,gr); pod.addAll(pool.subList(0,Math.min(4-fixedN,pool.size())));
