@@ -263,7 +263,7 @@ jobs:
         if: ${{ cancelled() && matrix.s == 0 }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -X POST repos/${{ github.repository }}/git/refs -f ref="refs/done/${{ github.run_id }}" -f sha="${{ github.sha }}" --silent || true
+        run: git push -q origin "HEAD:refs/done/${{ github.run_id }}" || echo "could not create refs/done/${{ github.run_id }}"   # over git: the API call failed silently (2026-12-08)
       - uses: actions/upload-artifact@v4
         id: final_upload
         if: always()
@@ -329,7 +329,7 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -X POST repos/${{ github.repository }}/git/refs -f ref="refs/done/${{ github.run_id }}" -f sha="${{ github.sha }}" --silent 2>/dev/null || true
+        run: git push -q origin "HEAD:refs/done/${{ github.run_id }}" || echo "could not create refs/done/${{ github.run_id }}"   # over git: the API call failed silently (2026-12-08)
       - name: Remove this run's batch markers (in the background, so the next test isn't held up)
         if: always()
         env:
