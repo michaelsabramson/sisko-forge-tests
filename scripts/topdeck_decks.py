@@ -45,23 +45,38 @@ if ALL:
     out = "backend/decks" if os.path.isdir("backend/.git") else "decks/private"; os.makedirs(out, exist_ok=True)
     used, made, skipped = set(), 0, 0
     for key, L in sorted(lists.items(), key=lambda kv: -len(kv[1])):
-        freq = collections.Counter(n for _, _, m in L for n in m)
+        freq = collections.Counter(n for _, _, m in L for n in m); sub = None
         for tid, c, m in sorted(L, key=lambda x: -sum(freq[n] for n in x[2]) / max(1, len(x[2]))):
             cc = {fx(x): n for x, n in c.items()}; mm = {}
             for x, n in m.items():
                 y = fx(x); mm[y] = mm.get(y, 0) + n
             if None not in cc and None not in mm: break
         else:
-            skipped += 1
-            bad = collections.Counter(x for _, c, m in L for x in list(c) + list(m) if fx(x) is None)
-            print(f"{key}: every list has a card Forge lacks: " + "; ".join(f"{x!r} x{n}" for x, n in bad.most_common(6))); continue
+            # only the 99 has a card Forge lacks (at most two): play the most typical such list with those cards as a basic land
+            sub = None
+            for tid, c, m in sorted(L, key=lambda x: -sum(freq[n] for n in x[2]) / max(1, len(x[2]))):
+                cc = {fx(x): n for x, n in c.items()}
+                miss = [x for x in m if fx(x) is None]
+                if None in cc or len(miss) > 2: continue
+                basics = [x for x in m if x in ("Plains", "Island", "Swamp", "Mountain", "Forest", "Wastes")]
+                land = max(basics, key=lambda x: m[x]) if basics else "Wastes"
+                mm = {}
+                for x, n in m.items():
+                    y = fx(x) or land; mm[y] = mm.get(y, 0) + n
+                sub = (miss, land); break
+            if sub is None:
+                skipped += 1
+                bad = collections.Counter(x for _, c, m in L for x in list(c) + list(m) if fx(x) is None)
+                print(f"{key}: every list has a card Forge lacks: " + "; ".join(f"{x!r} x{n}" for x, n in bad.most_common(6))); continue
+            print(f"{key}: {', '.join(sub[0])} (not in Forge) played as {sub[1]}")
         if REPORT: continue
         short = re.sub(r"[^A-Za-z0-9]", "", key.split(",")[0].split(" ")[0]) or "X"
         name = f"TD-{short}"; k = 2
         while name in used: name = f"TD-{short}{k}"; k += 1
         used.add(name)
         lines = ["[metadata]", f"Name={name}",
-                 f"Description=Bracket 3 {key} list from a public TopDeck.gg event ({tid}); the most typical of {len(L)} such lists. Data provided by TopDeck.gg (https://topdeck.gg).",
+                 f"Description=Bracket 3 {key} list from a public TopDeck.gg event ({tid}); the most typical of {len(L)} such lists."
+                 + (f" {', '.join(sub[0])} (not in Forge) played as {sub[1]}." if sub else "") + " Data provided by TopDeck.gg (https://topdeck.gg).",
                  "[Commander]"] + [f"{n} {x}" for x, n in cc.items()] + ["[Main]"] + [f"{n} {x}" for x, n in sorted(mm.items())]
         if REPORT: continue
         open(f"{out}/{name}.dck", "w").write("\n".join(lines) + "\n"); made += 1
