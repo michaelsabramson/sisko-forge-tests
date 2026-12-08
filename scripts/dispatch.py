@@ -322,6 +322,9 @@ def main():
         if r.get("tail_method"): req["tail_method"] = r["tail_method"]   # curve (default) | ci
     if False and r.get("adaptive") and r.get("mode") == "audit":   # retired 2026-12: one Rank (any-time scoring)   # off by default (2026-11-25): more games beat targeted ones
         req["adaptive"] = True   # one-job Rank: targeted games for its uncertain cards in the second half (aggregate.py)
+    if r.get("record_all"):
+        req["record_all"] = True   # every seat of every game recorded (runner -Dallseats; aggregate.py: per-deck Ranks, game records)
+        if r.get("target_ci"): req["target_ci"] = float(r["target_ci"])   # stop once every deck's typical card is within this
     if r.get("hidden"):
         req["hidden"] = True   # backend experiment: the app ignores its result (e.g. a Rank on another AI profile)
     mc = r.get("mc", DEFAULT_MC)

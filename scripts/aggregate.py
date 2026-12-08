@@ -17,6 +17,8 @@ early_g = {}                   # tail Rank: card -> [games dealt it early, wins,
 forced_g = {}                  # adaptive Rank: card -> [games where the plan forced it into the opening hand, wins]
 partally = {"games": 0, "seats": 0, "won": [0] * 10}   # opponents' wins by round (for the pool's par line)
 cutoffs = {"opp": {}, "alive": {}, "me_alive": 0, "n": 0, "life": [], "why": {}, "opp_why": {}, "ms": []}   # round-cap draws: who/what was left
+allrecs = []                   # record_all: every game with every seat (pod, winner, round, each seat's shares, kept hand, cards seen)
+handp, seenp = {}, {}          # record_all: this game's HANDP / SEENP lines, by player
 gamerecs = []                  # audit: [seed, game number, won, cards seen] per game (cache/games/, for slot-test replays)
 paced = []                     # audit: (won, round, stall) per game, for the speed curve (scripts/pace.py)
 import pace
@@ -26,13 +28,17 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
     # is the request's seedbase + its shard number (+100000 per relaunch), as scripts/shard.sh sets it
     _sm = re.match(r'arm\d+_(\d+)(?:r(\d+))?\.log$', os.path.basename(f))
     gseed = (int(req.get('seedbase', 7000)) + int(_sm.group(1)) + 100000 * int(_sm.group(2) or 0)) if _sm else None
-    pod = []
+    pod = []; handp, seenp = {}, {}
     for l in open(f, errors='ignore'):
         if l.startswith('POD '): pod = [x.strip() for x in l[4:].strip().strip('[]').split(',')]
         if l.startswith('FORCE '): fc = l[6:].rstrip('\n'); continue
         if l.startswith('EARLY '): ec = l[6:].rstrip('\n'); continue
         if l.startswith('TOP '): topl = l[4:].rstrip('\n').split('|'); top = set(topl); continue
         # Rank: every card of the deck seen at any point in the game (kept hand, drawn, tutored, cast or put into play)
+        if l.startswith('HANDP\t'): x_ = l.rstrip('\n').split('\t'); handp[x_[1]] = x_[2:]; continue
+        if l.startswith('SEENP\t'): x_ = l.rstrip('\n').split('\t'); seenp[x_[1]] = sorted({e.rsplit('~', 1)[0] for e in x_[2:]} - {''}); continue
+        if l.startswith('PLACE ') and allrecs and allrecs[-1].get('_f') == f and 'place' not in allrecs[-1]:
+            allrecs[-1]['place'] = l[6:].split(); continue
         if l.startswith('HAND\t'): handl = l.rstrip('\n').split('\t')[1:]; continue   # Rank: the kept opening hand
         if l.startswith('SEEN\t'): anyset = {e.rsplit('~', 1)[0] for e in l.rstrip('\n').split('\t')[1:]} - {''}; continue   # '' = a face-down card
         if l.startswith('USE\t'):
@@ -92,6 +98,18 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
                 new[i][1] += 1; new[i][0] += won
                 for c in (anyset if anyset is not None else top) - {fc}: e = seen.setdefault(c, [0, 0]); e[0] += 1; e[1] += won
                 top = None; fc = None; anyset = None; continue
+            if req.get('record_all') and pod:
+                # every seat's share of the win: 1 for the winner; a game cut off unfinished is split by the players still in it
+                alive_ = [p_.split('=')[0] for p_ in l.split('ms', 1)[-1].split() if '=' in p_ and not p_.endswith('x')
+                          and p_.split('=')[1].lstrip('-').isdigit() and int(p_.split('=')[1]) > 0]
+                w_ = m.group(1)
+                shares_ = {d_: (1.0 if d_ == w_ else 0.0) for d_ in pod} if w_ in pod else \
+                          {d_: (1 / len(alive_) if d_ in alive_ else 0.0) for d_ in pod} if alive_ else {d_: 1 / len(pod) for d_ in pod}
+                rd_ = re.search(r'\(round ([\d.]+)\)', l); gm_ = re.match(r'G(\d+) ', l)
+                allrecs.append({"_f": f, "seed": gseed, "g": int(gm_.group(1)) - 1 if gm_ else None, "arm": i, "pod": pod,
+                                "winner": w_, "round": float(rd_.group(1)) if rd_ else None, "shares": shares_,
+                                "hand": {d_: handp.get(d_, []) for d_ in pod}, "seen": {d_: seenp.get(d_, []) for d_ in pod}})
+            handp, seenp = {}, {}
             if arms[i]['card'] == '@audit':
                 pg = pace.game(l, me)
                 if pg: paced.append(pg)
@@ -372,6 +390,41 @@ for i_, a_ in enumerate(arms):
     pp = cache.load().get(a_.get('key'), {}).get('pace')
     armpace_t[i_] = pace.tally(armpace[i_], {"games": pp["games"], "stalls": pp["stalls"], "won": list(pp["won"])} if pp else None)
     armpace_sum[i_] = pace.summarize(armpace_t[i_])
+dbr = None
+if req.get('record_all') and allrecs:
+    # database ladder: every seat of every game is a Rank game for that seat's deck (seen at any point vs not, centred on
+    # the deck's average card, 30+ games each side), so one pool-only run ranks every deck in it and gives par too
+    dbr = {}
+    for d_ in sorted({d_ for r_ in allrecs for d_ in r_['pod']}):
+        W_ = N_ = 0; tal_ = {}
+        for r_ in allrecs:
+            if d_ not in r_['pod']: continue
+            w1_ = r_['shares'][d_]; N_ += 1; W_ += w1_
+            for c_ in r_['seen'][d_]: e_ = tal_.setdefault(c_, [0, 0]); e_[0] += 1; e_[1] += w1_
+        rows_ = []
+        for k_, (n1, w1) in tal_.items():
+            n0, w0 = N_ - n1, W_ - w1
+            if n1 < 30 or n0 < 30: continue
+            p1, p0 = w1 / n1, w0 / n0; se_ = math.sqrt(p1 * (1 - p1) / n1 + p0 * (1 - p0) / n0)
+            rows_.append({"card": k_, "seen": n1, "wins": round(w1, 2), "diff": round(100 * (p1 - p0), 2), "ci": round(196 * se_, 2)})
+        if rows_:
+            mu_ = sum(r_["diff"] for r_ in rows_) / len(rows_)
+            for r_ in rows_: r_["diff"] = round(r_["diff"] - mu_, 2)
+        rows_.sort(key=lambda r_: r_["diff"])
+        cis_ = sorted(r_['ci'] for r_ in rows_)
+        dbr[d_] = {"games": N_, "wins": round(W_, 2), "cards": rows_, "median_ci": cis_[len(cis_) // 2] if cis_ else None}
+    if PEEK:
+        # mid-run tutor calibration for every deck at once (same path as a Rank's: calib/ -> peek.yml -> refs/calib)
+        os.makedirs('calib', exist_ok=True)
+        for d_, v_ in dbr.items():
+            if v_["cards"]: json.dump({r_["card"]: r_["diff"] for r_ in v_["cards"]}, open(f"calib/{d_}.json", "w"), indent=0)
+        tci_ = req.get('target_ci')
+        if tci_ and all(v_["median_ci"] is not None and v_["median_ci"] <= float(tci_) for v_ in dbr.values()):
+            open('stop.flag', 'w').write('1'); print(f"every deck's typical card within ±{float(tci_):.1f}: asking the runners to stop")
+    t.append(f"\nDatabase ladder: every seat recorded ({len(allrecs):,} games, {sum(len(r_['pod']) for r_ in allrecs):,} deck-games).\n")
+    t.append("| Deck | Games | Win rate | Cards ranked | Typical card ± |"); t.append("|---|---|---|---|---|")
+    for d_, v_ in dbr.items():
+        t.append(f"| {d_} | {v_['games']} | {100 * v_['wins'] / max(1, v_['games']):.1f}% | {len(v_['cards'])} | {v_['median_ci'] if v_['median_ci'] is not None else '-'} |")
 data = {"name": req['name'], "title": req.get('title'), "mode": req.get('mode', 'swap'), "run_id": os.environ.get('GITHUB_RUN_ID'),
         "finished": time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
         "arms": [{**({"pace": armpace_sum[i]} if armpace_sum[i] else {}), "deck": a['deck'], "card": a['card'], "games": res[i][1], "wins": res[i][0],
@@ -391,6 +444,7 @@ data = {"name": req['name'], "title": req.get('title'), "mode": req.get('mode', 
         "speed": round(sum(x[0] for x in speed) / max(1e-9, sum(x[1] for x in speed) / 60000), 3) if sum(x[0] for x in speed) else None,
         **({"tail": {"deck": arms[0]['deck'], "ref": arms[0]['card'], "rows": tail_rows, **req.get('tail', {})}} if tail_rows is not None else {}),
         **({"usage": {"deck": arms[0]['deck'], "cards": usage_rows, "forced": [x['card'] for x in arms if x.get('usage')]}} if usage_rows else {}),
+        **({"db_ranks": dbr} if dbr else {}),
         **({"audit": {"deck": arms[0]['deck'], "cards": audit["cards"], "chunk": req.get('chunk'), "partial": bool(req.get('capped')),
                       **({"lands": audit["lands"]} if audit.get("lands") else {}),
                       **({"pace": audit["pace"]} if audit.get("pace") else {}),
@@ -414,6 +468,34 @@ if not PEEK:
                           landcurve.land_names([r["card"] for r in audit["cards"]]))
         except Exception as e_:
             print("priors: not recorded:", e_)
+    if dbr:
+        try:
+            import priors, landcurve
+            for d_, v_ in dbr.items():
+                if v_["cards"]:
+                    priors.record(d_, v_["cards"], v_["games"], f"{req['name']}:{os.environ.get('GITHUB_RUN_ID', 'local')}:{d_}",
+                                  time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), cache.engine_sig(),
+                                  [o_ for o_ in dbr if o_ != d_], str(req.get('bracket', 3)), landcurve.land_names([r_["card"] for r_ in v_["cards"]]))
+        except Exception as e_:
+            print("priors: not recorded:", e_)
+    if allrecs:
+        # the full game records (every seat), so par, Ranks or anything else can be recomputed from these games later
+        import gzip, priors as _pr
+        root_ = 'backend' if os.path.isdir('backend/.git') else 'cache'
+        os.makedirs(f"{root_}/games/ladder", exist_ok=True)
+        names_ = []; ix_ = {}
+        def _ix2(n_):
+            if n_ not in ix_: ix_[n_] = len(names_); names_.append(n_)
+            return ix_[n_]
+        recs_ = [{k_: v_ for k_, v_ in r_.items() if k_ != '_f'} for r_ in allrecs]
+        for r_ in recs_:
+            r_['seen'] = {d_: [_ix2(c_) for c_ in cs_] for d_, cs_ in r_['seen'].items()}
+            r_['hand'] = {d_: [_ix2(c_) for c_ in cs_] for d_, cs_ in r_['hand'].items()}
+        gp_ = f"{root_}/games/ladder/{_pr.safe(req['name'] + ':' + os.environ.get('GITHUB_RUN_ID', 'local'))}.json.gz"
+        with gzip.open(gp_, 'wt') as fh: json.dump({"name": req['name'], "engine": cache.engine_sig(), "round_cap": req.get('round_cap', 0),
+                                                     "game_timeout": req.get('game_timeout'), "seedbase": req.get('seedbase', 7000),
+                                                     "cards": names_, "games": recs_}, fh, separators=(',', ':'))
+        print(f"game records: {len(recs_)} games -> {gp_}")
     if gamerecs and arms and arms[0].get('key'):
         import gzip
         if os.path.isdir('backend/.git'):   # private repo (scripts/backend.sh): one file per run, so reruns overwrite and runs never conflict

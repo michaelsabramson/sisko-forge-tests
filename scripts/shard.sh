@@ -32,7 +32,7 @@ if [ "$(jq -r '.earlystop // false' $REQ)" = "true" ] && [ -n "${GITHUB_RUN_ID:-
       sleep 60
     done ) &
 fi
-if [ "$(jq -r '.mode // "swap"' $REQ)" = "audit" ] && [ -n "${GITHUB_RUN_ID:-}" ]; then
+if { [ "$(jq -r '.mode // "swap"' $REQ)" = "audit" ] || [ "$(jq -r '.record_all // false' $REQ)" = "true" ]; } && [ -n "${GITHUB_RUN_ID:-}" ]; then
   # mid-run tutor calibration: early reads publish the tested deck's card values as refs/calib/<run>/<n> (peek.yml);
   # fetch the newest into out/calib/values, which the engine reads through -Dsisko.tutorValuesLive
   mkdir -p out/calib/values
@@ -94,6 +94,7 @@ start_proc() {   # slot, arm, generation (0 = the run's first assignment; 1+ = a
   PROF=$(jq -r ".arms[$i].profile // .profile // \"Default\"" $REQ); OPROF=$(jq -r ".opp_profile // \"Default\"" $REQ); MC=$(jq -r ".arms[$i].mc // .mc // \"off\"" $REQ); OMC=$(jq -r ".opp_mc // \"off\"" $REQ)
   AO=$OPP; [ -n "$(jq -r ".arms[$i].opponents // empty | length" $REQ)" ] && AO=$(dk $(jq -r ".arms[$i].opponents[]" $REQ))   # per-deck opponents (ladder)   # tested deck's AI settings (forge-gui/res/ai/<profile>.ai)
   AUD="-Daudit=$D"; [ "$(jq -r '.mode // "swap"' $REQ)" = "package" ] && AUD="";   # opening cards logged for the Rank (package games force a rotating card)
+  [ "$(jq -r '.record_all // false' $REQ)" = "true" ] && AUD="$AUD -Dallseats=1"   # every seat's kept hand + cards seen (database ladder)
   # speed variants ("jvm", comma-separated): gc1 = one GC thread per process, xms = start at full heap, j25 = Java 25 with
   # compact object headers, nolog = skip game-log formatting (forge.patch), p3 = 3 game processes on this runner
   # default j25,xms (speed test 2026-11-26: about +6% each vs plain Java 21); "base" runs plain Java 21
