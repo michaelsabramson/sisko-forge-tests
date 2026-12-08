@@ -209,7 +209,9 @@ def main():
     if r.get("mode") == "ladder":
         # backend only: power ladder calibration. Every listed deck plays full-length games against random pods of the
         # others (no early end), so every game's winner is known for the rating fit (scripts/ladder.py).
-        for d in r["decks"]:
+        # "focus": only these decks get arms (a top-up for newly added decks); their pods still come from all of "decks",
+        # and with every seat recorded the existing decks gain games too
+        for d in (r.get("focus") or r["decks"]):
             arms.append({"deck": d, "card": "", "opponents": [o for o in r["decks"] if o != d]})
     elif r.get("mode") == "pilot":
         # backend only (no app button): the same list piloted by different Forge AI profiles, opponents on Default,
@@ -324,7 +326,8 @@ def main():
         req["adaptive"] = True   # one-job Rank: targeted games for its uncertain cards in the second half (aggregate.py)
     if r.get("record_all"):
         req["record_all"] = True   # every seat of every game recorded (runner -Dallseats; aggregate.py: per-deck Ranks, game records)
-        if r.get("target_ci"): req["target_ci"] = float(r["target_ci"])   # stop once every deck's typical card is within this
+        if r.get("target_ci"): req["target_ci"] = float(r["target_ci"])
+        if r.get("focus"): req["focus"] = r["focus"]   # stop once every deck's typical card is within this
     if r.get("hidden"):
         req["hidden"] = True   # backend experiment: the app ignores its result (e.g. a Rank on another AI profile)
     mc = r.get("mc", DEFAULT_MC)

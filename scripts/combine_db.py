@@ -1,0 +1,66 @@
+"""Combine every recorded game (backend/games/ladder/*.json.gz) into card values per deck and a par tally, weighting each
+game by what changed since it was played:
+  engine:  1 for games on the newest engine, ENGINE_OLD (0.5) for any older engine
+  age:     halves every HALF_LIFE days (180) after the game was recorded (slow meta drift)
+  exclude: backend/games/exclude.json {"<file name>": {"skip_decks": [...]}} drops games with those decks (bad runs)
+Per deck: weighted "seen vs not seen" card values centred on the deck's average card, with the effective game count
+n_eff = (sum w)^2 / sum w^2 behind each number. Par: share of wins by round for pool-only games of the current pool
+(POOL, default every EDH- deck in backend/decks), each game weighted the same way.
+Writes backend/combined/cards.json and backend/combined/summary.md."""
+import glob, gzip, json, math, os, re, subprocess, time
+B = "backend"; HALF = float(os.environ.get("HALF_LIFE", "180")); OLD = float(os.environ.get("ENGINE_OLD", "0.5"))
+excl = json.load(open(f"{B}/games/exclude.json")) if os.path.exists(f"{B}/games/exclude.json") else {}
+pool = set(os.environ["POOL"].split(",")) if os.environ.get("POOL") else {os.path.basename(f)[:-4] for f in glob.glob(f"{B}/decks/EDH-*.dck")}
+files = sorted(glob.glob(f"{B}/games/ladder/*.json.gz"))
+runs = []
+for f in files:
+    d = json.load(gzip.open(f, "rt"))
+    rec = d.get("recorded") or subprocess.run(["git", "-C", B, "log", "-1", "--format=%cI", "--", os.path.relpath(f, B)],
+                                             capture_output=True, text=True).stdout.strip() or time.strftime('%Y-%m-%dT%H:%M:%SZ')
+    runs.append((f, d, rec))
+newest = max((r[2], r[1].get("engine")) for r in runs)[1] if runs else None
+now = time.time()
+tal = {}; par = {}; used = 0
+for f, d, rec in runs:
+    age = (now - time.mktime(time.strptime(rec[:19], "%Y-%m-%dT%H:%M:%S"))) / 86400
+    w = (1.0 if d.get("engine") == newest else OLD) * 0.5 ** (max(0, age) / HALF)
+    skip = set(excl.get(os.path.basename(f), {}).get("skip_decks", []))
+    names = d["cards"]
+    for g in d["games"]:
+        if skip & set(g["pod"]): continue
+        used += 1
+        for dk in g["pod"]:
+            t = tal.setdefault(dk, {"W": 0.0, "N": 0.0, "N2": 0.0, "c": {}})
+            s = g["shares"][dk]; t["W"] += w * s; t["N"] += w; t["N2"] += w * w
+            for i in g["seen"][dk]:
+                e = t["c"].setdefault(names[i], [0.0, 0.0, 0.0]); e[0] += w; e[1] += w * s; e[2] += w * w
+        if set(g["pod"]) <= pool and g.get("round"):
+            r = int(math.ceil(g["round"])); e = par.setdefault(r, [0.0, 0.0]); e[0] += w
+            e[1] += w * len(g["pod"])
+out = {}
+for dk, t in tal.items():
+    rows = []
+    for c, (n1, w1, q1) in t["c"].items():
+        n0, w0, q0 = t["N"] - n1, t["W"] - w1, t["N2"] - q1
+        e1 = n1 * n1 / q1 if q1 else 0; e0 = n0 * n0 / q0 if q0 > 0 else 0   # effective games seen / not seen
+        if e1 < 30 or e0 < 30: continue
+        p1, p0 = w1 / n1, w0 / n0
+        rows.append({"card": c, "diff": 100 * (p1 - p0), "ci": 196 * math.sqrt(p1 * (1 - p1) / e1 + p0 * (1 - p0) / e0), "n_eff": round(e1)})
+    if rows:
+        mu = sum(r["diff"] for r in rows) / len(rows)
+        for r in rows: r["diff"] = round(r["diff"] - mu, 2); r["ci"] = round(r["ci"], 2)
+    rows.sort(key=lambda r: r["diff"])
+    cis = sorted(r["ci"] for r in rows)
+    out[dk] = {"n_eff": round(t["N"] ** 2 / t["N2"]) if t["N2"] else 0, "win": round(100 * t["W"] / t["N"], 2) if t["N"] else None,
+               "median_ci": cis[len(cis) // 2] if cis else None, "cards": rows}
+os.makedirs(f"{B}/combined", exist_ok=True)
+cum = 0.0; tot = sum(v[0] for v in par.values()); curve = []
+for r in sorted(par):
+    cum += par[r][0]; curve.append({"round": r, "games_won_by": round(100 * cum / tot, 2) if tot else None})
+json.dump({"engine": newest, "half_life_days": HALF, "engine_old_weight": OLD, "games_used": used, "pool": sorted(pool),
+           "par_games": round(tot), "par_curve": curve, "decks": out}, open(f"{B}/combined/cards.json", "w"), indent=0)
+md = [f"# Combined database ({time.strftime('%Y-%m-%d')})\n", f"{used:,} games from {len(runs)} runs; newest engine weight 1, older {OLD}; half-life {HALF:.0f} days.\n",
+      f"Par: {round(tot):,} weighted pool-only games for the {len(pool)}-deck pool.\n", "| Deck | Effective games | Win rate | Cards ranked | Typical card ± |", "|---|---|---|---|---|"]
+for dk, v in sorted(out.items()):
+    md.append(f"| {dk} | {v['n_eff']:,} | {v['win']}% | {len(v['cards'])} | {v['median_ci']} |")
+open(f"{B}/combined/summary.md", "w").write("\n".join(md) + "\n"); print("\n".join(md))

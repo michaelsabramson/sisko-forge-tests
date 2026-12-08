@@ -421,7 +421,8 @@ if req.get('record_all') and allrecs:
         for d_, v_ in dbr.items():
             if v_["cards"]: json.dump({r_["card"]: r_["diff"] for r_ in v_["cards"]}, open(f"calib/{d_}.json", "w"), indent=0)
         tci_ = req.get('target_ci')
-        if tci_ and all(v_["median_ci"] is not None and v_["median_ci"] <= float(tci_) for v_ in dbr.values()):
+        fd_ = req.get('focus') or list(dbr)   # a top-up only waits for its new decks
+        if tci_ and all(dbr.get(d_, {}).get("median_ci") is not None and dbr[d_]["median_ci"] <= float(tci_) for d_ in fd_):
             open('stop.flag', 'w').write('1'); print(f"every deck's typical card within ±{float(tci_):.1f}: asking the runners to stop")
     t.append(f"\nDatabase ladder: every seat recorded ({len(allrecs):,} games, {sum(len(r_['pod']) for r_ in allrecs):,} deck-games).\n")
     t.append("| Deck | Games | Win rate | Cards ranked | Typical card ± |"); t.append("|---|---|---|---|---|")
@@ -505,7 +506,7 @@ if not PEEK:
             r_['seen'] = {d_: [_ix2(c_) for c_ in cs_] for d_, cs_ in r_['seen'].items()}
             r_['hand'] = {d_: [_ix2(c_) for c_ in cs_] for d_, cs_ in r_['hand'].items()}
         gp_ = f"{root_}/games/ladder/{_pr.safe(req['name'] + ':' + os.environ.get('GITHUB_RUN_ID', 'local'))}.json.gz"
-        with gzip.open(gp_, 'wt') as fh: json.dump({"name": req['name'], "engine": cache.engine_sig(), "round_cap": req.get('round_cap', 0),
+        with gzip.open(gp_, 'wt') as fh: json.dump({"name": req['name'], "engine": cache.engine_sig(), "recorded": time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), "round_cap": req.get('round_cap', 0),
                                                      "game_timeout": req.get('game_timeout'), "seedbase": req.get('seedbase', 7000),
                                                      "cards": names_, "games": recs_}, fh, separators=(',', ':'))
         print(f"game records: {len(recs_)} games -> {gp_}")
