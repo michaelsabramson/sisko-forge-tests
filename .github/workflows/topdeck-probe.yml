@@ -1,0 +1,18 @@
+name: topdeck-probe
+# Aggregate look at TopDeck.gg Commander decklist data (scripts/topdeck_probe.py). Data provided by TopDeck.gg.
+on:
+  workflow_dispatch:
+    inputs:
+      days: { description: 'days back', default: '365' }
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          TOPDECK_KEY: ${{ secrets.TOPDECK_KEY }}
+          DAYS: ${{ inputs.days }}
+        run: python3 scripts/topdeck_probe.py | tee -a $GITHUB_STEP_SUMMARY
