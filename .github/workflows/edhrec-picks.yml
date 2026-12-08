@@ -1,0 +1,20 @@
+name: edhrec-picks
+# EDHREC bracket 3 lists for the user to copy by hand (scripts/edhrec_picks.py): reads EDHREC's open deck index only
+on:
+  workflow_dispatch:
+    inputs:
+      n: { description: 'commanders', default: '10' }
+      per: { description: 'lists per commander', default: '3' }
+jobs:
+  picks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
+        run: scripts/backend.sh clone
+      - env: { N: "${{ inputs.n }}", PER: "${{ inputs.per }}" }
+        run: python3 scripts/edhrec_picks.py
+      - env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
+        run: |
+          echo '{"name": "EDHREC picks"}' > /tmp/r.json; mkdir -p tests; [ -f tests/request.json ] || cp /tmp/r.json tests/request.json
+          scripts/backend.sh save
