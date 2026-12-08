@@ -254,6 +254,9 @@ public class Run {
       // Rank and par can come from the same games ("HANDP\t<player>\t..." and "SEENP\t<player>\t<card>~<own turn>..." lines)
       final Map<String,Map<String,Integer>> seenP=new LinkedHashMap<>(); final Map<String,List<String>> handP=new LinkedHashMap<>();
       final Map<String,Integer> turnP=new HashMap<>(); final boolean[] goP={false};
+      // usage (-Dallseats): first turn each card was cast or put onto the battlefield, and how many times its (non-mana)
+      // abilities were activated ("USEP\t<player>\t<card>~<turn used or ->~<activations>"): drawn-but-never-used flags AI gaps
+      final Map<String,Map<String,Integer>> usedP=new LinkedHashMap<>(); final Map<String,Map<String,Integer>> actsP=new LinkedHashMap<>();
       if(System.getProperty("allseats")!=null) game.subscribeToEvents(new Object(){
         String owner(forge.game.card.Card c){ return (c!=null && !c.isToken() && !c.isCommander() && !c.isFaceDown() && c.getName()!=null && !c.getName().isEmpty() && c.getOwner()!=null) ? c.getOwner().getName() : null; }
         @com.google.common.eventbus.Subscribe public void pTurn(forge.game.event.GameEventTurnBegan e){
@@ -266,7 +269,13 @@ public class Run {
           forge.game.card.Card c=game.findById(e.card().getId()); String o=owner(c); if(o==null) return;
           var z=e.to().zoneType();
           if(z==forge.game.zone.ZoneType.Hand || z==forge.game.zone.ZoneType.Battlefield || z==forge.game.zone.ZoneType.Stack)
-            seenP.computeIfAbsent(o,k->new LinkedHashMap<>()).putIfAbsent(c.getName(),turnP.getOrDefault(o,0)); } });
+            seenP.computeIfAbsent(o,k->new LinkedHashMap<>()).putIfAbsent(c.getName(),turnP.getOrDefault(o,0));
+          if(z==forge.game.zone.ZoneType.Battlefield || z==forge.game.zone.ZoneType.Stack)
+            usedP.computeIfAbsent(o,k->new LinkedHashMap<>()).putIfAbsent(c.getName(),turnP.getOrDefault(o,0)); }
+        @com.google.common.eventbus.Subscribe public void pAct(forge.game.event.GameEventSpellAbilityCast e){
+          if(!goP[0] || e.sa()==null || e.sa().isSpell() || e.sa().getHostCard()==null) return;
+          forge.game.card.Card c=game.findById(e.sa().getHostCard().getId()); String o=owner(c); if(o==null) return;
+          actsP.computeIfAbsent(o,k->new LinkedHashMap<>()).merge(c.getName(),1,Integer::sum); } });
       final Map<String,Integer> seen=new LinkedHashMap<>(); final StringBuilder offs=new StringBuilder(); final int[] myTurn={0};
       game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void on(forge.game.event.GameEventTurnBegan e){
         for(Player p:game.getPlayers()) if(p.getName().startsWith("Sisko") && e.turnOwner().toString().contains(p.getName())){ myTurn[0]++;
@@ -404,6 +413,11 @@ public class Run {
       if(!seenA.isEmpty()){ StringBuilder sb=new StringBuilder("SEEN"); for(var en:seenA.entrySet()) sb.append("\t").append(en.getKey()).append("~").append(en.getValue()); System.out.println(sb); }
       for(var pe2:handP.entrySet()) System.out.println("HANDP\t"+pe2.getKey()+(pe2.getValue().isEmpty()?"":"\t"+String.join("\t",pe2.getValue())));
       for(var pe2:seenP.entrySet()){ StringBuilder sb=new StringBuilder("SEENP\t").append(pe2.getKey()); for(var en:pe2.getValue().entrySet()) sb.append("\t").append(en.getKey()).append("~").append(en.getValue()); System.out.println(sb); }
+      for(String pl:seenP.keySet()){ var um=usedP.getOrDefault(pl,Map.of()); var am=actsP.getOrDefault(pl,Map.of()); if(um.isEmpty() && am.isEmpty()) continue;
+        java.util.Set<String> ks=new java.util.LinkedHashSet<>(um.keySet()); ks.addAll(am.keySet());
+        StringBuilder sb=new StringBuilder("USEP\t").append(pl);
+        for(String k:ks) sb.append("\t").append(k).append("~").append(um.containsKey(k)?String.valueOf(um.get(k)):"-").append("~").append(am.getOrDefault(k,0));
+        System.out.println(sb); }
       System.out.println("POD "+pod.stream().map(Deck::getName).toList()); System.out.printf("G%d winner=%s turn=%d (round %.1f) %dms  %s%n", g+1, res2, turn, turn/(double)k, System.currentTimeMillis()-s, life);
       { int T=tick[0]+1; for(Player p:game.getRegisteredPlayers()) if(p.hasLost()) outAt.putIfAbsent(p.getName(),T);
         StringBuilder sb=new StringBuilder("PLACE "); for(Player p:game.getRegisteredPlayers()){ Integer o=outAt.get(p.getName()); sb.append(p.getName()).append(":").append(o==null?"alive":o).append(":").append(p.getLife()).append(" "); } System.out.println(sb); }

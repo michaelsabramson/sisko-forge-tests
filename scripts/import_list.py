@@ -18,6 +18,7 @@ def fix(n):
     if n in forge: return SPLIT.get(n, n)
     f = n.split(" // ")[0].split(" / ")[0].strip()
     return SPLIT.get(f, f) if f in forge else None   # Forge names split cards and Rooms by both halves
+CMDRS = [c.strip() for c in cmdr.split(" + ")]   # partners: "A + B"
 sec, cards, cmd_seen, bad = "deck", {}, [], []
 for raw in open(src, encoding="utf-8"):
     l = raw.strip()
@@ -32,22 +33,22 @@ for raw in open(src, encoding="utf-8"):
     q, n = int(m.group(1)), m.group(2)
     f = fix(n)
     if not f: bad.append(n); continue
-    if sec == "cmd" or f == cmdr: cmd_seen.append(f); continue
+    if sec == "cmd" or f in CMDRS: cmd_seen.append(f); continue
     cards[f] = cards.get(f, 0) + q
-c0 = fix(cmdr)
+cs0 = [fix(c) for c in CMDRS]; c0 = cs0[0]
 problems = []
-if not c0: problems.append(f"commander {cmdr!r} not in Forge")
+if not all(cs0): problems.append(f"commander {cmdr!r} not in Forge")
 if bad: problems.append(f"not in Forge: {bad[:10]}")
-tot = sum(cards.values()) + 1
+tot = sum(cards.values()) + len(CMDRS)
 if tot != 100: problems.append(f"{tot} cards with the commander, not 100")
 if len(cards) < 55: problems.append(f"only {len(cards)} different cards (placeholder list?)")
-br = tp.bracket3(list(cards) + [c0 or cmdr])
+br = tp.bracket3(list(cards) + [c for c in cs0 if c])
 if br: problems.append(f"not bracket 3: {br}")
 if problems:
     print(f"{name}: REJECTED -> " + "; ".join(problems)); sys.exit(1)
 out = "backend/decks" if os.path.isdir("backend/.git") else "decks/private"; os.makedirs(out, exist_ok=True)
 srcid = rest[0] if rest else ""
 open(f"{out}/{name}.dck", "w").write("\n".join(["[metadata]", f"Name={name}",
-    f"Description=Bracket 3 {c0} list copied by hand{(' from ' + srcid) if srcid else ''}.", "[Commander]", f"1 {c0}", "[Main]"]
+    f"Description=Bracket 3 {' + '.join(cs0)} list copied by hand{(' from ' + srcid) if srcid else ''}.", "[Commander]"] + [f"1 {c}" for c in cs0] + ["[Main]"]
     + [f"{q} {n}" for n, q in sorted(cards.items())]) + "\n")
 print(f"{name}: OK, {tot} cards, {sum(1 for c in cards if c in tp.gc)} Game Changers -> {out}/{name}.dck")
