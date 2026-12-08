@@ -330,6 +330,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: git push -q origin "HEAD:refs/done/${{ github.run_id }}" || echo "could not create refs/done/${{ github.run_id }}"   # over git: the API call failed silently (2026-12-08)
+      - name: Refresh the database export for the Bayes app (database runs and Rankings that feed it)
+        # combine every recorded game (scripts/combine_db.py) and rebuild the app's forecasts, lists, samples and the
+        # coverage report (backend/ui/export_priors.py), so the Bayes app updates after each run without a manual step
+        if: success()
+        continue-on-error: true
+        env:
+          BACKEND_TOKEN: ${{ secrets.BACKEND_TOKEN }}
+        run: |
+          jq -e '.record_all or .feed_db' tests/request.json >/dev/null || exit 0
+          scripts/backend.sh clone >/dev/null 2>&1 || true
+          ( cd backend && git pull -q --rebase origin main ) || true
+          python3 scripts/combine_db.py | tail -2 && python3 backend/ui/export_priors.py | tail -3
+          ( cd backend && git config user.name "swaptest-bot" && git config user.email "actions@users.noreply.github.com" && git add combined \
+            && { git diff --cached --quiet || git commit -qm "Export: $(jq -r .name ../tests/request.json)"; } \
+            && for t in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 7; done )
       - name: Remove this run's batch markers (in the background, so the next test isn't held up)
         if: always()
         env:
