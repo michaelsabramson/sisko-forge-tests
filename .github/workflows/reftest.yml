@@ -1,0 +1,14 @@
+name: reftest
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh api -X POST repos/${{ github.repository }}/git/refs -f ref="refs/stop/0reftest" -f sha="${{ github.sha }}" 2>&1 | head -5 || true
+          git push origin HEAD:refs/stop/0reftest2 2>&1 | tail -3
+          git push origin :refs/stop/0reftest :refs/stop/0reftest2 2>&1 | tail -2
