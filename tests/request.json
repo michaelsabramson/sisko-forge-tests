@@ -1,13 +1,13 @@
 {
-  "name": "ranking_of_db_hearthhull",
-  "title": "Ranking of DB-Hearthhull",
+  "name": "ranking_of_db_yshtola",
+  "title": "Ranking of DB-Yshtola",
   "arms": [
     {
-      "deck": "DB-Hearthhull",
+      "deck": "DB-Yshtola",
       "card": "@audit",
-      "label": "Audit of DB-Hearthhull",
+      "label": "Audit of DB-Yshtola",
       "mc": "on",
-      "key": "5f695d881a586fa0865c",
+      "key": "8ddcf354bd1746a87800",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 5153,
@@ -19,8 +19,8 @@
   "minutes": 18,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261208-014510-02-audit-db-hearthhull.json",
-  "started": "2026-12-08T02:06:41Z",
+  "queued_from": "20261208-014510-03-audit-db-yshtola.json",
+  "started": "2026-12-08T02:27:14Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -425,7 +425,7 @@
     0
   ],
   "gpm": [
-    1.226
+    1.197
   ],
   "quota": [
     14
@@ -444,5 +444,5 @@
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 188995200
+  "seedbase": 188999400
 }
