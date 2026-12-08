@@ -16096,6 +16096,415 @@
   ],
   "wins": 82.91666666666667
  },
+ "5f695d881a586fa0865c": {
+  "card": "@audit",
+  "cards": {
+   "Aftermath Analyst": [
+    1021,
+    169.66666666666669
+   ],
+   "Arcane Signet": [
+    1075,
+    166.58333333333331
+   ],
+   "Augur of Autumn": [
+    1029,
+    177.83333333333334
+   ],
+   "Baloth Prime": [
+    1010,
+    155.16666666666669
+   ],
+   "Beast Within": [
+    1031,
+    157.5
+   ],
+   "Binding the Old Gods": [
+    1046,
+    145.0
+   ],
+   "Blasphemous Act": [
+    1012,
+    171.91666666666666
+   ],
+   "Bojuka Bog": [
+    1169,
+    181.08333333333334
+   ],
+   "Braids, Arisen Nightmare": [
+    1026,
+    178.58333333333334
+   ],
+   "Cabaretti Courtyard": [
+    1030,
+    165.5
+   ],
+   "Canyon Slough": [
+    1768,
+    287.0
+   ],
+   "Centaur Vinecrasher": [
+    1137,
+    175.5
+   ],
+   "Cinder Glade": [
+    2098,
+    305.25
+   ],
+   "Command Tower": [
+    1243,
+    202.25
+   ],
+   "Cultivate": [
+    1079,
+    176.83333333333334
+   ],
+   "Dakmor Salvage": [
+    1155,
+    187.58333333333334
+   ],
+   "Escape Tunnel": [
+    1155,
+    182.08333333333334
+   ],
+   "Escape to the Wilds": [
+    1024,
+    163.91666666666669
+   ],
+   "Eumidian Hatchery": [
+    1186,
+    192.91666666666669
+   ],
+   "Eumidian Wastewaker": [
+    1050,
+    163.33333333333334
+   ],
+   "Evendo Brushrazer": [
+    1024,
+    168.83333333333334
+   ],
+   "Evolving Wilds": [
+    1141,
+    190.08333333333334
+   ],
+   "Exploration Broodship": [
+    1061,
+    157.83333333333334
+   ],
+   "Fabled Passage": [
+    1192,
+    197.50000000000003
+   ],
+   "Farseek": [
+    1061,
+    170.16666666666669
+   ],
+   "Festering Thicket": [
+    2231,
+    327.41666666666663
+   ],
+   "Forest": [
+    4578,
+    483.41666666666663
+   ],
+   "Formless Genesis": [
+    1056,
+    178.41666666666669
+   ],
+   "Gaze of Granite": [
+    1071,
+    161.08333333333334
+   ],
+   "God-Eternal Bontu": [
+    1035,
+    168.0
+   ],
+   "Groundskeeper": [
+    1099,
+    171.33333333333334
+   ],
+   "Hammer of Purphoros": [
+    1107,
+    160.75
+   ],
+   "Harrow": [
+    1048,
+    180.33333333333331
+   ],
+   "Horizon Explorer": [
+    1045,
+    177.91666666666669
+   ],
+   "Infernal Grasp": [
+    1107,
+    150.91666666666666
+   ],
+   "Juri, Master of the Revue": [
+    1046,
+    168.25
+   ],
+   "Karplusan Forest": [
+    1150,
+    179.83333333333334
+   ],
+   "Korvold, Fae-Cursed King": [
+    1012,
+    177.08333333333331
+   ],
+   "Llanowar Wastes": [
+    1166,
+    181.25
+   ],
+   "Loamcrafter Faun": [
+    1005,
+    158.75
+   ],
+   "Maestros Theater": [
+    1055,
+    186.83333333333331
+   ],
+   "Mayhem Devil": [
+    1119,
+    188.83333333333334
+   ],
+   "Mazirek, Kraul Death Priest": [
+    991,
+    179.00000000000003
+   ],
+   "Moraug, Fury of Akoum": [
+    1070,
+    197.25
+   ],
+   "Mountain": [
+    4239,
+    478.41666666666663
+   ],
+   "Mountain Valley": [
+    1133,
+    182.41666666666669
+   ],
+   "Multani, Yavimaya's Avatar": [
+    1121,
+    189.58333333333334
+   ],
+   "Myriad Landscape": [
+    1171,
+    187.58333333333334
+   ],
+   "Nature's Lore": [
+    1054,
+    159.5
+   ],
+   "Night's Whisper": [
+    1072,
+    151.08333333333334
+   ],
+   "Omnath, Locus of Rage": [
+    1068,
+    165.75
+   ],
+   "Oracle of Mul Daya": [
+    1042,
+    184
+   ],
+   "Pest Infestation": [
+    1045,
+    178.08333333333334
+   ],
+   "Planetary Annihilation": [
+    1028,
+    178.83333333333331
+   ],
+   "Putrefy": [
+    1065,
+    159.75
+   ],
+   "Rakdos Charm": [
+    1077,
+    157.41666666666669
+   ],
+   "Rampaging Baloths": [
+    1078,
+    168.41666666666669
+   ],
+   "Riveteers Overlook": [
+    1000,
+    163.33333333333334
+   ],
+   "Rocky Tar Pit": [
+    1192,
+    194.83333333333334
+   ],
+   "Roiling Regrowth": [
+    1091,
+    181.08333333333334
+   ],
+   "Satyr Wayfinder": [
+    1071,
+    172.41666666666669
+   ],
+   "Scouring Swarm": [
+    1037,
+    168.08333333333331
+   ],
+   "Sheltered Thicket": [
+    2109,
+    318.4166666666667
+   ],
+   "Skyshroud Claim": [
+    1021,
+    162.33333333333334
+   ],
+   "Smoldering Marsh": [
+    1825,
+    306.25
+   ],
+   "Sol Ring": [
+    1027,
+    175.16666666666669
+   ],
+   "Soul of Windgrace": [
+    1038,
+    159.5
+   ],
+   "Splendid Reclamation": [
+    1069,
+    183.5
+   ],
+   "Springbloom Druid": [
+    1009,
+    166
+   ],
+   "Sprouting Goblin": [
+    986,
+    145.75
+   ],
+   "Sulfurous Springs": [
+    1132,
+    170.75
+   ],
+   "Swamp": [
+    4750,
+    483.91666666666663
+   ],
+   "Szarel, Genesis Shepherd": [
+    1069,
+    187.58333333333334
+   ],
+   "Tear Asunder": [
+    1080,
+    154.58333333333334
+   ],
+   "Terramorphic Expanse": [
+    1141,
+    170.41666666666669
+   ],
+   "The Gitrog Monster": [
+    1041,
+    175
+   ],
+   "Tireless Tracker": [
+    1030,
+    169.0
+   ],
+   "Titania, Protector of Argoth": [
+    964,
+    168.08333333333334
+   ],
+   "Twilight Mire": [
+    1175,
+    210.58333333333331
+   ],
+   "Uurg, Spawn of Turg": [
+    1059,
+    158.83333333333334
+   ],
+   "Vernal Fen": [
+    2291,
+    332.66666666666663
+   ],
+   "Viridescent Bog": [
+    1147,
+    188.66666666666669
+   ],
+   "Wastes": [
+    1214,
+    226.5
+   ],
+   "Windgrace's Judgment": [
+    1022,
+    158.75
+   ],
+   "World Breaker": [
+    1095,
+    196.58333333333334
+   ],
+   "Worldsoul's Rage": [
+    1033,
+    168.08333333333331
+   ]
+  },
+  "deck": "DB-Hearthhull",
+  "games": 5151,
+  "lands": {
+   "1": [
+    6,
+    0
+   ],
+   "2": [
+    225,
+    15
+   ],
+   "3": [
+    881,
+    75.5
+   ],
+   "4": [
+    1499,
+    136.83333333333331
+   ],
+   "5": [
+    1425,
+    154.75
+   ],
+   "6": [
+    840,
+    85.83333333333334
+   ],
+   "7": [
+    231,
+    18
+   ],
+   "8": [
+    43,
+    2
+   ],
+   "9": [
+    1,
+    0
+   ]
+  },
+  "pace": {
+   "games": 5151,
+   "stalls": 17,
+   "won": [
+    1,
+    16,
+    68,
+    145,
+    244,
+    342,
+    396,
+    434,
+    456,
+    475
+   ]
+  },
+  "runs": [
+   "ranking_of_db_hearthhull:47968136581"
+  ],
+  "wins": 487.91666666666663
+ },
  "5fbfdd00dda3ab1fec04": {
   "card": "@audit",
   "cards": {
