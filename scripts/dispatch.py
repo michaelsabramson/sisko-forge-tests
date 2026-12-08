@@ -211,7 +211,9 @@ def main():
         # others (no early end), so every game's winner is known for the rating fit (scripts/ladder.py).
         # "focus": only these decks get arms (a top-up for newly added decks); their pods still come from all of "decks",
         # and with every seat recorded the existing decks gain games too
-        for d in (r.get("focus") or r["decks"]):
+        # "random_seats": the initial database build. Every process draws a random 121 of the pool and plays pods of four
+        # drawn at random from them each game (Run -Dfixed=0), so every seat is random; one placeholder arm carries the run
+        for d in ([r["decks"][0]] if r.get("random_seats") else (r.get("focus") or r["decks"])):
             # "opponents_all": every arm draws pods from the whole of "decks" (one shared list in req["opponents"] instead
             # of a copy per arm, which for 1,300+ decks would make the request tens of MB); shard.sh drops the arm's own deck
             arms.append({"deck": d, "card": ""} if r.get("opponents_all") else {"deck": d, "card": "", "opponents": [o for o in r["decks"] if o != d]})
@@ -337,7 +339,8 @@ def main():
         req["record_all"] = True   # every seat of every game recorded (runner -Dallseats; aggregate.py: per-deck Ranks, game records)
         if r.get("target_ci"): req["target_ci"] = float(r["target_ci"])
         if r.get("focus"): req["focus"] = r["focus"]   # stop once every deck's typical card is within this
-        if r.get("focus_ranks_only"): req["focus_ranks_only"] = True   # per-deck Ranks for the focus decks only (big pools)
+        if r.get("focus_ranks_only"): req["focus_ranks_only"] = True
+        if r.get("random_seats"): req["random_seats"] = True; req["no_ranks"] = True   # values come from combine_db.py   # per-deck Ranks for the focus decks only (big pools)
     if r.get("hidden"):
         req["hidden"] = True   # backend experiment: the app ignores its result (e.g. a Rank on another AI profile)
     mc = r.get("mc", DEFAULT_MC)

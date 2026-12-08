@@ -401,7 +401,7 @@ for i_, a_ in enumerate(arms):
     armpace_t[i_] = pace.tally(armpace[i_], {"games": pp["games"], "stalls": pp["stalls"], "won": list(pp["won"])} if pp else None)
     armpace_sum[i_] = pace.summarize(armpace_t[i_])
 dbr = None
-if req.get('record_all') and allrecs:
+if req.get('record_all') and allrecs and not req.get('no_ranks'):
     # database ladder: every seat of every game is a Rank game for that seat's deck (seen at any point vs not, centred on
     # the deck's average card, 30+ games each side), so one pool-only run ranks every deck in it and gives par too
     dbr = {}
