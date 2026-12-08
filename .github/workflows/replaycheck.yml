@@ -7,6 +7,7 @@ on:
       deck: { description: 'deck (decks/<name>.dck)', default: 'NorinB3' }
       games: { description: 'original games per process (4 processes)', default: '20' }
       swap: { description: 'optional slot swap "Old card|New card"', default: '' }
+      flags: { description: 'extra JVM options (e.g. -Dsisko.mc=off)', default: '' }
 permissions:
   contents: read
 concurrency:
@@ -42,7 +43,7 @@ jobs:
       - name: Compile runner
         run: mkdir -p runner-classes && javac -nowarn -cp "lib/*" -d runner-classes runner/Run.java
       - name: Replay check
-        run: scripts/replaycheck.sh "${{ inputs.deck }}" "${{ inputs.games }}" "${{ inputs.swap }}"
+        run: scripts/replaycheck.sh "${{ inputs.deck }}" "${{ inputs.games }}" "${{ inputs.swap }}" "${{ inputs.flags }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: replaycheck, path: out/, retention-days: 3 }
