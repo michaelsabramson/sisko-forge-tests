@@ -8,7 +8,7 @@ Every run draws fresh seeds (request.seedbase), so cached and new games are inde
 import hashlib, json, os, re
 
 CACHE = "cache/arms.json"
-SETTINGS = "timeout=120;hand=7;pod=4;fixed=1;valueSac;bareEngines;tutorValues"   # bump if shard.sh game settings change
+SETTINGS = "timeout=120;hand=7;pod=4;fixed=1;valueSac;bareEngines;tutorValues;adNauseam;protectAll;channel"   # bump if shard.sh game settings change
 
 
 def _h(b):
