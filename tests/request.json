@@ -1,26 +1,26 @@
 {
-  "name": "ranking_of_willy_2",
-  "title": "Ranking of Willy",
+  "name": "ranking_of_db_ashling",
+  "title": "Ranking of DB-Ashling",
   "arms": [
     {
-      "deck": "Willy",
+      "deck": "DB-Ashling",
       "card": "@audit",
-      "label": "Audit of Willy",
+      "label": "Audit of DB-Ashling",
       "mc": "on",
-      "key": "bb7a16af8727479a37dd",
+      "key": "77818c426790d27accc1",
       "prior_games": 0,
       "prior_wins": 0,
-      "target_new": 10558,
+      "target_new": 5153,
       "cached": false
     }
   ],
   "compare": [],
   "band": 0,
-  "minutes": 28,
+  "minutes": 18,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261206-182008-audit-willy.json",
-  "started": "2026-12-07T00:04:38Z",
+  "queued_from": "20261208-014510-01-audit-db-ashling.json",
+  "started": "2026-12-08T01:45:29Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -37,7 +37,7 @@
   "round_cap": 0,
   "main_shards": 38,
   "helper": "magic-the-science/sisko-forge-helper",
-  "precision": 2.0,
+  "precision": 3.0,
   "procs": [
     0,
     0,
@@ -425,24 +425,24 @@
     0
   ],
   "gpm": [
-    1.546
+    1.253
   ],
   "quota": [
-    28
+    14
   ],
   "earlystop": true,
-  "target_ci": 2.0,
+  "target_ci": 3.0,
   "checkpoint": 5,
   "first": [
-    8
+    4
   ],
   "batch": [
-    26
+    13
   ],
   "batches": [
-    288
+    279
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 188682800
+  "seedbase": 188991000
 }
