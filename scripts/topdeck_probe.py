@@ -10,6 +10,10 @@ gc = {s["name"].split(" // ")[0] for s in ST if s.get("gc")}
 if os.path.exists("decks/gamechangers.txt"):   # the full list (scripts: .github/workflows/gamechangers.yml)
     gc |= {l.strip().split(" // ")[0] for l in open("decks/gamechangers.txt") if l.strip()}
 MV = {s["name"].split(" // ")[0]: s.get("cmc", 0) for s in ST}
+# every card's mana value (decks/mv.json, from Forge's card scripts): the staples list only knows ~1,500 cards, and a combo
+# piece with no known mana value was treated as costing 9, so most two-card combos were never flagged (fixed 2026-12-08)
+if os.path.exists("decks/mv.json"):
+    MV.update({k.split(" // ")[0]: v for k, v in json.load(open("decks/mv.json")).items() if k.split(" // ")[0] not in MV})
 # bracket 3 limits besides Game Changers (Wizards' bracket rules): no mass land denial, no chained extra turns, no early
 # two-card infinite combos. Mass land denial per Wizards' list (approximate); extra-turn cards (chaining = 2 or more).
 MLD = {"Armageddon", "Ravages of War", "Catastrophe", "Decree of Annihilation", "Jokulhaups", "Obliterate", "Ruination",
