@@ -133,7 +133,7 @@ start_proc() {   # slot, arm, generation (0 = the run's first assignment; 1+ = a
   case $JV in *,p3,*) [ $p -eq 3 ] && [ $gen -eq 0 ] && return 1;; esac
   # CPU profile (request "profile_jfr"): the first runner's first two processes record 10 minutes, after a 3-minute warm-up
   [ "$(jq -r '.profile_jfr // false' $REQ)" = "true" ] && [ "$S" = "0" ] && [ $p -lt 2 ] && [ $gen -eq 0 ] && JX="$JX -XX:StartFlightRecording=delay=3m,duration=10m,filename=out/rec_$k.jfr,settings=profile"
-  [ "$C" = "@audit" ] && AUD="-Daudit=$D"; [ "$C" = "@usage" ] && AUD="-Daudit=$D -Dusage=1"; [ "$(jq -r ".arms[$i].usage // false" $REQ)" = "true" ] && AUD="-Daudit=$D -Dusage=1"
+  [ "$C" = "@audit" ] && AUD="-Daudit=$D"; [ "$C" = "@replay" ] && AUD="-Daudit=$D"; [ "$C" = "@usage" ] && AUD="-Daudit=$D -Dusage=1"; [ "$(jq -r ".arms[$i].usage // false" $REQ)" = "true" ] && AUD="-Daudit=$D -Dusage=1"
   # every seat recorded (database runs; Rankings that feed the database) and fully random seats (database build): added
   # after the Rank/usage settings above, which reset AUD
   { [ "$(jq -r '.record_all // false' $REQ)" = "true" ] || [ "$(jq -r '.feed_db // false' $REQ)" = "true" ]; } && AUD="$AUD -Dallseats=1"   # every seat's kept hand + cards seen (database ladder)
@@ -146,6 +146,12 @@ start_proc() {   # slot, arm, generation (0 = the run's first assignment; 1+ = a
   Q=$(jq -r ".quota[$i] // 0" $REQ); POOL=""; B=$(jq -r ".batch[$i] // 0" $REQ 2>/dev/null || echo 0)
   M=0; for q in 0 1 2 3; do kk=$((S*4+q)); [ "$(jq -r ".procs[$kk] // -1" $REQ)" = "$i" ] && M=$((M+1)); done
   LOGN=arm${i}_${k}; SEED=$((SB+k)); TO=${MIN}m
+  # replay slot tests (dispatch.py "replay"): this process plays its share (every parts-th game, from its part) of the
+  # arm's list of Rank games, each with that game's own seed; the pool file only carries the early-stop signal
+  RL=""; if [ "$(jq -r ".arms[$i].replay // empty | length" $REQ)" != "" ] && [ "$(jq -r ".arms[$i].replay | length" $REQ)" -gt 0 ]; then
+    PT=$(jq -r ".part[$k] // 0" $REQ); PS=$(jq -r ".arms[$i].parts // 1" $REQ)
+    jq -r ".arms[$i].replay | to_entries[] | select(.key % $PS == $PT) | \"\(.value[0]) \(.value[1])\"" $REQ > out/gl_$k.txt
+    RL="-DgameList=$PWD/out/gl_$k.txt"; POOL="-Dpool=out/rpool_$k -DpoolMax=100000000"; fi
   if [ $gen -gt 0 ]; then
     # refill: a fresh pool holding the batch just claimed for arm i, claiming more of arm i's batches as it runs dry;
     # its own seeds and log, and only the minutes the run has left
@@ -159,7 +165,7 @@ start_proc() {   # slot, arm, generation (0 = the run's first assignment; 1+ = a
   elif [ "$Q" -gt 0 ] 2>/dev/null; then
     POOL="-Dpool=out/pool_$i -DpoolMax=$((Q*M))"
   fi
-  timeout $TO $JAVA -Xmx3g -XX:+UseParallelGC -XX:-DontCompileHugeMethods -Dsisko.breakLoops=true -Dsisko.loopLimit=200 -Dsisko.comboShortcut=true -Dsisko.combos=decks/combos.txt.gz -Dsisko.payoffs=decks/payoffs.txt -Dsisko.runawayWipe=true -Dsisko.valueSac=true -Dsisko.bareEngines=true -Dsisko.tutorValues=decks/values -Dsisko.tutorValuesLive=out/calib/values -Dsisko.adNauseam=true -Dsisko.adNauseamAnyTime=true -Dsisko.protectAll=true -Dsisko.channel=true -Dsisko.concedePower=2 -Dsisko.concedeRatio=3 -Dsisko.smartCombat=all -Dsisko.attackMode=hybPR -Dsisko.lifeAware=true -Dsisko.doomed=false -Dsisko.alone=voltron -Dsisko.voltron=true $JX -Dsisko.profile=$PROF -Dsisko.oppProfile=$OPROF -Dsisko.mc=$MC -Dsisko.oppMc=$OMC -DroundCap=$RC $PLAN $FULL $AUD $POOL -Dstart=$((k*1000)) -DforceBand=$BAND ${SWAP:+"-Dsisko.slotSwap=$SWAP"} "-Dstrat=$D=$C" -cp "$CP" Run $RES 1000 $SEED $GT nolog $(dk $D) $AO > out/$LOGN.log 2>out/$LOGN.err &
+  timeout $TO $JAVA -Xmx3g -XX:+UseParallelGC -XX:-DontCompileHugeMethods -Dsisko.breakLoops=true -Dsisko.loopLimit=200 -Dsisko.comboShortcut=true -Dsisko.combos=decks/combos.txt.gz -Dsisko.payoffs=decks/payoffs.txt -Dsisko.runawayWipe=true -Dsisko.valueSac=true -Dsisko.bareEngines=true -Dsisko.tutorValues=decks/values -Dsisko.tutorValuesLive=out/calib/values -Dsisko.adNauseam=true -Dsisko.adNauseamAnyTime=true -Dsisko.protectAll=true -Dsisko.channel=true -Dsisko.concedePower=2 -Dsisko.concedeRatio=3 -Dsisko.smartCombat=all -Dsisko.attackMode=hybPR -Dsisko.lifeAware=true -Dsisko.doomed=false -Dsisko.alone=voltron -Dsisko.voltron=true $JX -Dsisko.profile=$PROF -Dsisko.oppProfile=$OPROF -Dsisko.mc=$MC -Dsisko.oppMc=$OMC -DroundCap=$RC $PLAN $FULL $AUD $POOL $RL -Dstart=$((k*1000)) -DforceBand=$BAND ${SWAP:+"-Dsisko.slotSwap=$SWAP"} "-Dstrat=$D=${C/#@replay/@audit}" -cp "$CP" Run $RES 1000 $SEED $GT nolog $(dk $D) $AO > out/$LOGN.log 2>out/$LOGN.err &
   PID[$p]=$!
 }
 declare -a PID; END=$(( $(date +%s) + MIN*60 ))

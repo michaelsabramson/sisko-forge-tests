@@ -184,9 +184,9 @@ if req.get('mode') == 'tail':
 # is checked several times) and every arm at least a quarter of its planned games in. The early read leaves stop.flag;
 # peek.yml turns it into the ref refs/stop/<run>, which the runners watch for.
 STOPPED = bool(os.environ.get("STOPPED"))
-if PEEK and req.get('earlystop') and settled and all(new[i][1] >= 0.25 * a.get('target_new', 0) for i, a in enumerate(arms)):
+if PEEK and req.get('earlystop') and req.get('mode') != 'replay' and settled and all(new[i][1] >= 0.25 * a.get('target_new', 0) for i, a in enumerate(arms)):
     open('stop.flag', 'w').write('1'); print("settled: asking the runners to stop")
-if STOPPED and req.get('mode') != 'audit':
+if STOPPED and req.get('mode') not in ('audit', 'replay'):
     t[0] += (f"\nStopped early: every gap was clear at 99% confidence after {sum(r[1] for r in res):,} games"
              f" ({100*sum(new[i][1] for i in range(len(arms)))/max(1, sum(a.get('target_new', 0) for a in arms)):.0f}% of the planned run)."
              + (" Every card's verdict is settled." if tail_rows is not None else " The winner is settled; the size of the gap is less precise than a full run.") + "\n")
@@ -447,6 +447,43 @@ if req.get('record_all') and allrecs and not req.get('no_ranks'):
         t.append("\nDrawn but rarely used (seen in 200+ games, cast/played or activated in under 25% of them):\n")
         t.append("| Deck | Card | Seen | Used | Activations |"); t.append("|---|---|---|---|---|")
         for d_, r_ in flags_[:40]: t.append(f"| {d_} | {r_['card']} | {r_['seen']} | {r_['used']} | {r_['acts']} |")
+replay_out = None
+if req.get('mode') == 'replay':
+    # replay slot test: per slot, the control arm (the Rank's games replayed as they were) and each new card's arm (the same
+    # games with the new card in the old card's place). Gap = share of the Rank's games that were replayed x the mean
+    # paired difference (new - control) over games both arms finished: the change in the deck's overall win rate.
+    def _share(l_, me_):
+        w_ = re.match(r'G\d+ winner=(\S+)', l_).group(1)
+        if w_ == me_: return 1.0
+        if w_ not in ('Draw',): return 0.0
+        alive_ = [p_.split('=')[0] for p_ in l_.split('ms', 1)[-1].split() if '=' in p_ and not p_.endswith('x')]
+        return 1 / len(alive_) if me_.split(' ')[0] in alive_ else 0.0
+    rg_ = [dict() for _ in arms]
+    for f in glob.glob('out/**/arm*_*.log', recursive=True):
+        i_ = int(re.match(r'arm(\d+)_', os.path.basename(f)).group(1)); key_ = None
+        for l in open(f, errors='ignore'):
+            if l.startswith('RSEED '): x_ = l.split(); key_ = (int(x_[1]), int(x_[2])); continue
+            if key_ and re.match(r'G\d+ winner=', l): rg_[i_][key_] = _share(l, arms[i_]['deck']); key_ = None
+    replay_out = []; stop_ok = True
+    t.append("\nReplayed Rank games (natural draws): each new card takes the old card's place in exactly the games where the old card was seen.\n")
+    t.append("| Slot | New card | Replayed pairs | Gap (points) | 95% range |"); t.append("|---|---|---|---|---|")
+    for b_, c_ in pairs:
+        x_ = arms[b_]['replay_slot']; inf_ = req['replay_info'][x_]; frac_ = inf_['r'] / max(1, inf_['n_rank'])
+        ks_ = [k_ for k_ in rg_[c_] if k_ in rg_[b_]]; n_ = len(ks_)
+        d_ = [rg_[c_][k_] - rg_[b_][k_] for k_ in ks_]
+        m_ = sum(d_) / n_ if n_ else 0.0
+        sd_ = math.sqrt(sum((v_ - m_) ** 2 for v_ in d_) / (n_ - 1)) if n_ > 1 else 1.0
+        sd_ = max(sd_, math.sqrt((sum(1 for v_ in d_ if v_ != 0) + 1) / (n_ + 2)))   # few or no flips yet: not a zero range
+        gap_ = 100 * frac_ * m_; ci_ = 196 * frac_ * sd_ / math.sqrt(max(1, n_))
+        if n_ < 200 or ci_ > float(req.get('target_ci', 1.0)): stop_ok = False
+        ctl_ = sum(rg_[b_].get(k_, 0) for k_ in ks_)
+        replay_out.append({"out": x_, "in": arms[c_]['replay_in'], "pairs": n_, "replayable": inf_['r'], "rank_games": inf_['n_rank'],
+                           "rank_rate": round(100 * inf_['w_rank'] / max(1, inf_['n_rank']), 2), "share_seen": round(frac_, 4),
+                           "diff": round(gap_, 2), "ci": round(ci_, 2), "flips": sum(1 for v_ in d_ if v_ != 0),
+                           "control_wins": round(ctl_, 2), "new_wins": round(ctl_ + sum(d_), 2)})
+        t.append(f"| {x_} | {arms[c_]['replay_in']} | {n_:,} of {inf_['r']:,} | {gap_:+.2f} | ±{ci_:.2f} |")
+    if PEEK and stop_ok and replay_out:
+        open('stop.flag', 'w').write('1'); print(f"every gap within ±{float(req.get('target_ci', 1.0)):.1f}: asking the runners to stop")
 data = {"name": req['name'], "title": req.get('title'), "mode": req.get('mode', 'swap'), "run_id": os.environ.get('GITHUB_RUN_ID'),
         "finished": time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
         "arms": [{**({"pace": armpace_sum[i]} if armpace_sum[i] else {}), "deck": a['deck'], "card": a['card'], "games": res[i][1], "wins": res[i][0],
@@ -467,6 +504,7 @@ data = {"name": req['name'], "title": req.get('title'), "mode": req.get('mode', 
         **({"tail": {"deck": arms[0]['deck'], "ref": arms[0]['card'], "rows": tail_rows, **req.get('tail', {})}} if tail_rows is not None else {}),
         **({"usage": {"deck": arms[0]['deck'], "cards": usage_rows, "forced": [x['card'] for x in arms if x.get('usage')]}} if usage_rows else {}),
         **({"db_ranks": dbr} if dbr else {}),
+        **({"replay": replay_out} if replay_out is not None else {}),
         **({"audit": {"deck": arms[0]['deck'], "cards": audit["cards"], "chunk": req.get('chunk'), "partial": bool(req.get('capped')),
                       **({"lands": audit["lands"]} if audit.get("lands") else {}),
                       **({"pace": audit["pace"]} if audit.get("pace") else {}),

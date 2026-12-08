@@ -6,7 +6,7 @@ Queue file formats (written by the web app):
   {"mode":"decks","name":..,"decks":["SiskoFinal","SiskoV2"],"minutes":160,"opponents":[..]}
 Prints the request name, or nothing if the queue is empty.
 """
-import glob, hashlib, json, math, os, re, sys, time
+import random, glob, hashlib, json, math, os, re, sys, time
 import cache
 
 def read_deck(name):
@@ -142,6 +142,19 @@ def audit_games(arm, precision):
     return [max(0, total - arm["prior_games"])]
 
 
+def rank_records(key):
+    """(seed, game) -> (won, set of cards seen) from every stored Rank of this key (backend/games/<key>/*.json.gz)."""
+    import gzip
+    out = {}
+    for f in sorted(glob.glob(f"backend/games/{key}/*.json.gz")):
+        try: d = json.load(gzip.open(f, "rt"))
+        except Exception: continue
+        names = d.get("cards", [])
+        for g in d.get("games", []):
+            out[(int(g[0]), int(g[1]))] = (float(g[2]), {names[i] for i in g[3]})
+    return out
+
+
 def allocate(need, todo, procs_total):
     """Give each arm that still needs games a share of the game processes in proportion to its need."""
     tot = sum(need[i] for i in todo)
@@ -241,6 +254,20 @@ def main():
             for x in range(len(ins_idx)):
                 for y in range(x + 1, len(ins_idx)):
                     compare.append([ins_idx[x], ins_idx[y]])
+    elif r.get("mode") == "replay":
+        # slot test by replaying the deck's latest Rank (IDEAS.md, 2026-12): per slot, a control arm (the Rank's games
+        # replayed as they were) and one arm per new card (the same games with the new card in the old card's place in the
+        # library, forge.patch slotSwap). Only games where the old card was seen are replayed: in every other game the
+        # swap can't matter, so the result is on the Rank's natural-draws scale. Records: backend/games/<Rank key>/.
+        base = r["base"]; read_deck(base)
+        for s in r["slots"]:
+            b = len(arms)
+            arms.append({"deck": base, "card": "@audit", "replay_slot": s["out"], "label": f"{s['out']} (replayed)"})
+            for cn in s["ins"]:
+                arms.append({"deck": base, "card": "@audit", "replay_slot": s["out"], "replay_in": cn,
+                             "slot_swap": f"{base}|{s['out']}|{cn}", "label": cn})
+                compare.append([b, len(arms) - 1])
+        r["fresh"] = True
     elif r.get("mode") == "audit":
         # one unforced arm; the runner logs each game's kept hand + next 3 draws and every card is scored from those
         read_deck(r["base"])
@@ -369,12 +396,45 @@ def main():
         if a.get("jvm"): a["key"] = cache._h((a["key"] + "|jvm=" + a["jvm"]).encode())[:20]   # speed experiments stay apart
         if a.get("card") == "@audit":   # Ranks score cards seen at any point (2026-12): their tallies don't mix with older ones
             a["key"] = cache._h((a["key"] + "|rank=any").encode())[:20]
+        a["base_key"] = a["key"]   # replay slot tests: the arms' unsalted key is the Rank's key (same list, pool, engine)
         if r.get("tail_rank") or r.get("fresh"):   # a study that must play its own games: no reuse of (or from) the cache
             a["key"] = cache._h((a["key"] + "|fresh=" + str(int(time.time()))).encode())[:20]
         e = c.get(a["key"], {})
         a["prior_games"], a["prior_wins"] = e.get("games", 0), e.get("wins", 0)
     procs_total = req["shards"] * 4
-    if r.get("precision"):
+    if req["mode"] == "replay":
+        recs = rank_records(arms[0]["base_key"])
+        if not recs:
+            # no Rank of this exact list, pool and engine: nothing to replay. Park the request and say why.
+            os.makedirs("queue/failed", exist_ok=True); os.replace(src, f"queue/failed/{os.path.basename(src)}")
+            os.makedirs("results", exist_ok=True)
+            open(f"results/{n}.md", "w").write(f"# {n}\n\nNo replay possible: {r['base']} has no Rank of its current list against "
+                                                "this opponent pool on the current engine. Run a Ranking first.\n")
+            print(n); return
+        rng = random.Random(f"{r['base']}|{n}")
+        info = {}
+        for a in arms:
+            x = a["replay_slot"]
+            if x not in info:
+                R = [[sd, g] for (sd, g), (w, seen) in recs.items() if x in seen]
+                rng.shuffle(R)   # a random order: a run stopped early has replayed a random subset
+                info[x] = {"n_rank": len(recs), "w_rank": round(sum(w for w, _ in recs.values()), 2), "r": len(R), "games": R}
+            a["replay"] = info[x]["games"]
+        req["replay_info"] = {x: {k: v for k, v in i.items() if k != "games"} for x, i in info.items()}
+        for a in arms: a["card"] = "@replay"   # runner: the Rank's own settings (shard.sh); aggregate.py: no Rank scoring
+        need = [max(1, len(a["replay"])) for a in arms]
+        req["procs"] = allocate(need, list(range(len(arms))), procs_total)
+        seen_k = {}; req["part"] = []
+        for i in req["procs"]:
+            req["part"].append(seen_k.get(i, 0)); seen_k[i] = seen_k.get(i, 0) + 1
+        for i, a in enumerate(arms):
+            a["parts"] = seen_k.get(i, 1)
+        gpm = measured_gpm(r["base"], opps, speed_profile(arms[0], req)) or GPM
+        mins = max(len(a["replay"]) / a["parts"] for a in arms) / gpm + STARTUP_MIN
+        req["minutes"] = max(8, min(MAX_MIN, math.ceil(mins * 1.4)))
+        # stop once every new card's gap is within the precision asked for (aggregate.py replay section)
+        req["earlystop"] = True; req["target_ci"] = float(r.get("precision", 1.0)); req["checkpoint"] = 5
+    if r.get("precision") and req["mode"] != "replay":
         req["precision"] = float(r["precision"])
         need = audit_games(arms[0], req["precision"]) if req["mode"] == "audit" else plan_games(arms, compare, req["precision"])
         for a, n_new in zip(arms, need):
