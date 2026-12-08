@@ -104,7 +104,6 @@ start_proc() {   # slot, arm, generation (0 = the run's first assignment; 1+ = a
   RS=""; if [ "$(jq -r '.random_seats // false' $REQ)" = "true" ]; then
     PICK=($(echo $OPP | tr ' ' '\n' | shuf)); D=$(basename ${PICK[0]} .dck); AO="${PICK[*]:1}"; RS="-Dfixed=0"; fi
   AUD="-Daudit=$D"; [ "$(jq -r '.mode // "swap"' $REQ)" = "package" ] && AUD="";   # opening cards logged for the Rank (package games force a rotating card)
-  { [ "$(jq -r '.record_all // false' $REQ)" = "true" ] || [ "$(jq -r '.feed_db // false' $REQ)" = "true" ]; } && AUD="$AUD -Dallseats=1"; AUD="$AUD $RS"   # every seat's kept hand + cards seen (database ladder)
   # speed variants ("jvm", comma-separated): gc1 = one GC thread per process, xms = start at full heap, j25 = Java 25 with
   # compact object headers, nolog = skip game-log formatting (forge.patch), p3 = 3 game processes on this runner
   # default j25,xms (speed test 2026-11-26: about +6% each vs plain Java 21); "base" runs plain Java 21
@@ -135,6 +134,10 @@ start_proc() {   # slot, arm, generation (0 = the run's first assignment; 1+ = a
   # CPU profile (request "profile_jfr"): the first runner's first two processes record 10 minutes, after a 3-minute warm-up
   [ "$(jq -r '.profile_jfr // false' $REQ)" = "true" ] && [ "$S" = "0" ] && [ $p -lt 2 ] && [ $gen -eq 0 ] && JX="$JX -XX:StartFlightRecording=delay=3m,duration=10m,filename=out/rec_$k.jfr,settings=profile"
   [ "$C" = "@audit" ] && AUD="-Daudit=$D"; [ "$C" = "@usage" ] && AUD="-Daudit=$D -Dusage=1"; [ "$(jq -r ".arms[$i].usage // false" $REQ)" = "true" ] && AUD="-Daudit=$D -Dusage=1"
+  # every seat recorded (database runs; Rankings that feed the database) and fully random seats (database build): added
+  # after the Rank/usage settings above, which reset AUD
+  { [ "$(jq -r '.record_all // false' $REQ)" = "true" ] || [ "$(jq -r '.feed_db // false' $REQ)" = "true" ]; } && AUD="$AUD -Dallseats=1"   # every seat's kept hand + cards seen (database ladder)
+  AUD="$AUD $RS"
   # slot-test replays (arm "slot_swap": "Deck|Old card|New card", forge.patch Match.java): passed as one quoted option,
   # so card names with spaces or apostrophes stay intact
   SWAP=$(jq -r ".arms[$i].slot_swap // empty" $REQ)
