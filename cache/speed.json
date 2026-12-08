@@ -363,10 +363,6 @@
  ],
  "*|Default+mc": [
   [
-   12470,
-   748787283
-  ],
-  [
    8047,
    586925211
   ],
@@ -385,6 +381,10 @@
   [
    5151,
    237379066
+  ],
+  [
+   5145,
+   285933029
   ]
  ],
  "SiskoFinal|Atraxa,Prossh,UrDragon,Edgar,Meren|Hard+mc": [
@@ -1207,6 +1207,12 @@
   [
    5151,
    237379066
+  ]
+ ],
+ "DB-Yshtola|Edgar,UrDragon,Prossh,Meren,Talrand_B3,Krenko_B3,RafiqoftheMany_B3,TuvasatheSunlit_B3,Tatyova_B3,Kykar_B3|Default+mc": [
+  [
+   5145,
+   285933029
   ]
  ]
 }

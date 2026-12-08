@@ -26352,6 +26352,419 @@
   ],
   "wins": 5747.583333333332
  },
+ "8ddcf354bd1746a87800": {
+  "card": "@audit",
+  "cards": {
+   "Alisaie Leveilleur": [
+    2172,
+    789.5000000000001
+   ],
+   "Alphinaud Leveilleur": [
+    2211,
+    803.5000000000001
+   ],
+   "Arcane Sanctum": [
+    1420,
+    538.1666666666667
+   ],
+   "Arcane Signet": [
+    1352,
+    553.5833333333334
+   ],
+   "Archaeomancer's Map": [
+    1350,
+    519.5833333333334
+   ],
+   "Archmage Emeritus": [
+    1393,
+    504.24999999999994
+   ],
+   "Ardbert, Warrior of Darkness": [
+    1350,
+    473.4166666666667
+   ],
+   "Ash Barrens": [
+    1414,
+    521.9166666666667
+   ],
+   "Astrologian's Planisphere": [
+    1374,
+    485.16666666666663
+   ],
+   "Authority of the Consuls": [
+    1358,
+    626.0833333333333
+   ],
+   "Baleful Strix": [
+    1356,
+    506.25
+   ],
+   "Bastion of Remembrance": [
+    1401,
+    575
+   ],
+   "Blue Mage's Cane": [
+    1415,
+    523.0
+   ],
+   "Champions from Beyond": [
+    1406,
+    511.4166666666667
+   ],
+   "Choked Estuary": [
+    1399,
+    528.3333333333333
+   ],
+   "Circle of Power": [
+    1387,
+    537.3333333333334
+   ],
+   "Cleansing Nova": [
+    1312,
+    516.5
+   ],
+   "Command Tower": [
+    1399,
+    500.25
+   ],
+   "Contaminated Aquifer": [
+    1443,
+    534.8333333333334
+   ],
+   "Coveted Jewel": [
+    1316,
+    502.66666666666663
+   ],
+   "Crux of Fate": [
+    1391,
+    566.3333333333334
+   ],
+   "Cut a Deal": [
+    1357,
+    473.1666666666667
+   ],
+   "Dancer's Chakrams": [
+    1354,
+    503.25
+   ],
+   "Darkwater Catacombs": [
+    1403,
+    505.5
+   ],
+   "Demolition Field": [
+    1415,
+    511.0
+   ],
+   "Desolate Mire": [
+    1365,
+    483.5
+   ],
+   "Dig Through Time": [
+    1396,
+    523.5833333333334
+   ],
+   "Drowned Catacomb": [
+    1408,
+    524.8333333333334
+   ],
+   "Emet-Selch of the Third Seat": [
+    1379,
+    505.75
+   ],
+   "Estinien Varlineau": [
+    1388,
+    513.6666666666667
+   ],
+   "Evolving Wilds": [
+    1438,
+    537.5
+   ],
+   "Exotic Orchard": [
+    1363,
+    514.75
+   ],
+   "Exsanguinate": [
+    1376,
+    538.25
+   ],
+   "Eye of Nidhogg": [
+    1329,
+    524.0833333333333
+   ],
+   "Fandaniel, Telophoroi Ascian": [
+    1359,
+    494.5
+   ],
+   "Fetid Heath": [
+    1360,
+    515.1666666666667
+   ],
+   "Final Judgment": [
+    1413,
+    553.3333333333333
+   ],
+   "G'raha Tia, Scion Reborn": [
+    1452,
+    538.3333333333333
+   ],
+   "Glacial Fortress": [
+    1384,
+    517.5833333333334
+   ],
+   "Hermes, Overseer of Elpis": [
+    1386,
+    506.9166666666667
+   ],
+   "Hraesvelgr of the First Brood": [
+    1417,
+    552.9166666666667
+   ],
+   "Idyllic Beachfront": [
+    1397,
+    522.0
+   ],
+   "Into the Story": [
+    1341,
+    501.9166666666667
+   ],
+   "Island": [
+    3457,
+    1167.6666666666665
+   ],
+   "Isolated Chapel": [
+    1424,
+    536.5833333333333
+   ],
+   "Krile Baldesion": [
+    1374,
+    499.83333333333337
+   ],
+   "Lethal Scheme": [
+    1357,
+    526.3333333333334
+   ],
+   "Lingering Souls": [
+    1340,
+    529.6666666666666
+   ],
+   "Lyse Hext": [
+    1338,
+    499.5
+   ],
+   "Observed Stasis": [
+    1341,
+    515.6666666666667
+   ],
+   "Papalymo Totolymo": [
+    1320,
+    438.25
+   ],
+   "Path of Ancestry": [
+    1439,
+    513.5833333333333
+   ],
+   "Plains": [
+    4110,
+    1345.1666666666667
+   ],
+   "Port Town": [
+    1435,
+    535.75
+   ],
+   "Prairie Stream": [
+    1407,
+    536.3333333333334
+   ],
+   "Propaganda": [
+    1410,
+    594.1666666666666
+   ],
+   "Reaper's Scythe": [
+    1400,
+    503.66666666666663
+   ],
+   "Relic of Legends": [
+    1418,
+    566.5833333333334
+   ],
+   "Rite of Replication": [
+    1433,
+    549.8333333333334
+   ],
+   "Sage's Nouliths": [
+    1378,
+    508.83333333333337
+   ],
+   "Scavenger Grounds": [
+    1399,
+    508.66666666666663
+   ],
+   "Shineshadow Snarl": [
+    1376,
+    530.0
+   ],
+   "Skycloud Expanse": [
+    1444,
+    513.25
+   ],
+   "Snuff Out": [
+    1387,
+    543.0
+   ],
+   "Sol Ring": [
+    1425,
+    606.25
+   ],
+   "Sublime Epiphany": [
+    1357,
+    502.8333333333333
+   ],
+   "Summon: Good King Mog XII": [
+    1378,
+    516.4166666666667
+   ],
+   "Sunken Hollow": [
+    1358,
+    498.25
+   ],
+   "Sunken Ruins": [
+    1421,
+    533.0833333333334
+   ],
+   "Sunlit Marsh": [
+    1466,
+    532.3333333333333
+   ],
+   "Swamp": [
+    3680,
+    1249.5833333333335
+   ],
+   "Swords to Plowshares": [
+    1398,
+    512.25
+   ],
+   "Syphon Mind": [
+    1378,
+    531.0833333333334
+   ],
+   "Talisman of Dominance": [
+    1362,
+    525.3333333333334
+   ],
+   "Talisman of Hierarchy": [
+    1420,
+    542.25
+   ],
+   "Talisman of Progress": [
+    1426,
+    561.1666666666666
+   ],
+   "Tataru Taru": [
+    1362,
+    490.5
+   ],
+   "Temple of the False God": [
+    1414,
+    555.25
+   ],
+   "Thancred Waters": [
+    1371,
+    499.58333333333337
+   ],
+   "Thought Vessel": [
+    1330,
+    503.0
+   ],
+   "Tome of Legends": [
+    1295,
+    490.83333333333337
+   ],
+   "Torrential Gearhulk": [
+    1373,
+    531.8333333333334
+   ],
+   "Transpose": [
+    1394,
+    542.5
+   ],
+   "Underground River": [
+    1439,
+    494.08333333333337
+   ],
+   "Urianger Augurelt": [
+    1354,
+    492.1666666666667
+   ],
+   "Vindicate": [
+    1399,
+    520.0833333333333
+   ],
+   "Void Rend": [
+    1398,
+    507.83333333333337
+   ],
+   "White Auracite": [
+    1363,
+    521.5833333333334
+   ]
+  },
+  "deck": "DB-Yshtola",
+  "games": 5145,
+  "lands": {
+   "1": [
+    1,
+    0
+   ],
+   "2": [
+    368,
+    61.0
+   ],
+   "3": [
+    1206,
+    291.49999999999994
+   ],
+   "4": [
+    1593,
+    512.3333333333334
+   ],
+   "5": [
+    1266,
+    391.3333333333333
+   ],
+   "6": [
+    539,
+    161.25
+   ],
+   "7": [
+    156,
+    35
+   ],
+   "8": [
+    16,
+    4
+   ]
+  },
+  "pace": {
+   "games": 5145,
+   "stalls": 14,
+   "won": [
+    1,
+    46,
+    198,
+    498,
+    814,
+    1107,
+    1281,
+    1364,
+    1403,
+    1427
+   ]
+  },
+  "runs": [
+   "ranking_of_db_yshtola:47970933559"
+  ],
+  "wins": 1456.4166666666667
+ },
  "8e50d215c26a5565b6b5": {
   "card": "",
   "deck": "SiskoFinal",
