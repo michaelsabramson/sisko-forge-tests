@@ -31,10 +31,12 @@ TURNS = {"Time Warp", "Temporal Manipulation", "Capture of Jingzhou", "Walk the 
          "Plea for Power", "Stitch in Time", "Temporal Extortion", "Time Vault", "Chance for Glory", "Twister of Fate",
          "Mu Yanling", "Search the City", "Gonti's Machinations", "Glorious Protector", "Lost Isle Calling", "Rise of the Eldrazi"}
 import gzip
-COMBO2 = []   # two-card winning combos from Commander Spellbook (decks/combos.txt.gz): (a, b)
+COMBO2 = []   # two-card winning (or one-opponent) combos from Commander Spellbook (decks/combos.txt.gz): (a, b)
 for line in gzip.open("decks/combos.txt.gz", "rt"):
     f = line.rstrip("\n").split("\t")
-    if len(f) < 4 or not f[-1].startswith("win"): continue
+    # "win": wins the game; "one": knocks out one opponent each time (Painter's Servant + Grindstone). Both count as
+    # two-card combos for bracket 3 (decided 2026-12-08).
+    if len(f) < 4 or not (f[-1].startswith("win") or f[-1].startswith("one")): continue
     pieces = [x.split("@")[0] for x in f[3].split(";") if x]
     if len(pieces) == 2: COMBO2.append(tuple(pieces))
 by_piece = collections.defaultdict(list)
