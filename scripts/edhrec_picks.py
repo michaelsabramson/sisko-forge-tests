@@ -16,6 +16,11 @@ views = []
 for cl in (top.get("container", {}).get("json_dict", {}).get("cardlists") or []):
     views += cl.get("cardviews") or []
 cands = [(v.get("name"), v.get("sanitized") or v.get("url", "").split("/")[-1]) for v in views][:POOL]
+# NAMES="A;B;C": these commanders instead of the most popular ones (e.g. gaps in the database's coverage)
+import re as _re
+if os.environ.get("NAMES"):
+    slug_ = lambda n: _re.sub(r"[^a-z0-9]+", "-", n.lower().replace("'", "").replace(",", "")).strip("-")
+    cands = [(n.strip(), slug_(n.strip())) for n in os.environ["NAMES"].split(";") if n.strip()]
 print(f"{len(cands)} popular commanders")
 counts = []
 for name, slug in cands:
@@ -23,7 +28,7 @@ for name, slug in cands:
     if not j: continue
     b3 = int((j.get("bracket_counts") or {}).get("3", 0)); counts.append((b3, name, slug))
 counts.sort(reverse=True); picks = []
-for b3, name, slug in counts[SKIP:SKIP + N]:
+for b3, name, slug in (counts[:N] if os.environ.get("NAMES") else counts[SKIP:SKIP + N]):   # named: skip only tags the file
     time.sleep(3); j = get(f"https://json.edhrec.com/pages/decks/{slug}/upgraded.json")
     rows = [r for r in (j or {}).get("table") or [] if r.get("bracket") == 3]
     recent = sorted(rows, key=lambda r: r.get("savedate", ""), reverse=True)[:400] or rows

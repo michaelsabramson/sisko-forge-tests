@@ -1,0 +1,5 @@
+# database_build_1_of_6_random_pods_from_the_whole_1344_deck_pool_every_seat_recor (early read, run still going)
+
+Private database run: results are kept in the private backend.
+
+<!-- data {"name": "database_build_1_of_6_random_pods_from_the_whole_1344_deck_pool_every_seat_recor", "title": "Database build 1 of 6: random pods from the whole 1344-deck pool, every seat recorded", "mode": "ladder", "run_id": "48164161548", "finished": "2026-12-08T21:21:17Z", "private": true, "hidden": true, "arms": [{"deck": "EDH-Atraxa-1", "card": "", "games": 8043}]} -->

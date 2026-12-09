@@ -1,0 +1,19 @@
+name: edhrec-top
+# EDHREC's most popular commanders in rank order (scripts/edhrec_top.py): reads EDHREC's open commander index only
+on:
+  workflow_dispatch:
+    inputs:
+      n: { description: 'commanders', default: '2000' }
+jobs:
+  top:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
+        run: scripts/backend.sh clone
+      - env: { N: "${{ inputs.n }}" }
+        run: python3 scripts/edhrec_top.py
+      - env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
+        run: |
+          mkdir -p tests; [ -f tests/request.json ] || echo '{"name": "EDHREC top commanders"}' > tests/request.json
+          scripts/backend.sh save
