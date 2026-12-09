@@ -29,5 +29,11 @@ for d in os.environ["DECKS"].split():
             errs += sum(1 for l in open(f, errors="replace") if "Exception" in l)
         if g:
             L.append(f"| {d} | {cmd} | {lab} | {g} | {100 * w / g:.0f} | {100 * cast / g:.0f}% | {sum(turns) / len(turns) if turns else 0:.1f} | {acts / g:.1f} | {ms / g / 1000:.0f} | {errs} |")
+# diagnostics: a sample of what the logs hold for the first deck (players named in USEP lines, one line)
+for f in sorted(glob.glob("out/*_new_0.log"))[:1]:
+    us = [l for l in open(f, errors="replace") if l.startswith(("USEP", "POD", "SEENP"))][:6]
+    L.append("\nSample " + f + ":\n```\n" + "".join(x[:300] + ("\n" if not x.endswith("\n") else "") for x in us) + "```")
+for f in sorted(glob.glob("out/*_new_0.err"))[:1]:
+    L.append("Errors " + f + ":\n```\n" + "".join([l for l in open(f, errors="replace") if "Exception" in l][:5]) + "```")
 txt = "\n".join(L); print(txt)
 if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a").write(txt + "\n")
