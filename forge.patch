@@ -4445,10 +4445,10 @@ index 91db58b1..7b36b927 100644
 \ No newline at end of file
 diff --git a/forge-core/src/main/java/forge/util/SimClock.java b/forge-core/src/main/java/forge/util/SimClock.java
 new file mode 100644
-index 00000000..b443f5df
+index 00000000..4c802f51
 --- /dev/null
 +++ b/forge-core/src/main/java/forge/util/SimClock.java
-@@ -0,0 +1,35 @@
+@@ -0,0 +1,36 @@
 +package forge.util;
 +
 +/**
@@ -4456,14 +4456,15 @@ index 00000000..b443f5df
 + * -Dsisko.detClock=true it is a virtual clock that only moves when the AI does work: each lookahead playout step and
 + * each rollout set-up advance it by a fixed cost (-Dsisko.detStepNanos, -Dsisko.detRolloutNanos, calibrated so a
 + * virtual second is about a real one on the test runners), so how far a search gets depends on the position alone, not
-+ * on how busy the machine is, and a game replayed from the same seed plays out the same way.
++ * on how busy the machine is, and a game replayed from the same seed plays out the same way. Defaults fitted on the
++ * GitHub runners (4 games per runner), 2026-12-08: 132 ms per rollout set-up + 104 ms per playout step.
 + */
 +public final class SimClock {
 +    public static final boolean DETERMINISTIC = "true".equals(System.getProperty("sisko.detClock"));
 +    /** Virtual cost of one heuristic play inside a playout (and of one combo-search node, scaled). */
-+    public static final long STEP_NANOS = Long.getLong("sisko.detStepNanos", 2_000_000L);
++    public static final long STEP_NANOS = Long.getLong("sisko.detStepNanos", 104_000_000L);
 +    /** Virtual cost of copying the game for one rollout. */
-+    public static final long ROLLOUT_NANOS = Long.getLong("sisko.detRolloutNanos", 10_000_000L);
++    public static final long ROLLOUT_NANOS = Long.getLong("sisko.detRolloutNanos", 132_000_000L);
 +    private static volatile long virtualNanos = 1_000_000_000L;
 +
 +    private SimClock() {

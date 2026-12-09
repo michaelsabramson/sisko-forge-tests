@@ -30,6 +30,14 @@ if SW and C:
     lines += [f"slot swap {SW}: {len(cb)} games replayed both ways",
               f"  old card seen in {len(seen_old)}: winner changed in {ch(seen_old)}; {D} won {win(B, seen_old)} -> {win(C, seen_old)}",
               f"  old card never seen in {len(unseen)}: identical (winner, turn) in {ident(unseen)}, winner changed in {ch(unseen)}"]
+# speed and strength of the original games (phase A): mean real ms per game and the tested deck's win share
+_ms = []; _w = 0
+for p_ in range(4):
+    if not os.path.exists(f"out/A_{p_}.log"): continue
+    for l in open(f"out/A_{p_}.log", errors="replace"):
+        m_ = re.match(r"G\d+ winner=(\S+) .*?(\d+)ms", l)
+        if m_: _ms.append(int(m_.group(2))); _w += m_.group(1) == D
+if _ms: lines.append(f"original games: {len(_ms)}, mean {sum(_ms) / len(_ms) / 1000:.1f} s per game, {D} won {_w} ({100 * _w / len(_ms):.0f}%)")
 # lookahead cost fit (-Dsisko.detCalib=true): real ns per rollout = a + b x playout steps
 import glob as _g
 S = [0.0] * 5
