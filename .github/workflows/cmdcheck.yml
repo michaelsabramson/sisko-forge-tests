@@ -1,0 +1,57 @@
+name: cmd-check
+# Commander check (scripts/cmdcheck.sh): can the AI play commanders Forge marks AI:RemoveDeck:All, with and without our
+# fix? GitHub-hosted runners, its own queue: doesn't wait on or hold up tests.
+on:
+  workflow_dispatch:
+    inputs:
+      minutes: { description: 'minutes per deck', default: '20' }
+      sets: { description: 'deck groups, one runner each, separated by |', default: 'CHK-Ghave CHK-GhoulcallerGisa CHK-Zedruu|CHK-Obeka CHK-Omnath CHK-YurlokofScorchThrash|CHK-RuricThar CHK-Deadpool CHK-Winter' }
+permissions:
+  contents: read
+concurrency:
+  group: cmdcheck
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { idx: "${{ steps.m.outputs.idx }}" }
+    steps:
+      - id: m
+        run: echo "idx=$(python3 -c "import json;print(json.dumps(list(range(len('${{ inputs.sets }}'.split('|'))))))")" >> $GITHUB_OUTPUT
+  bench:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: { idx: "${{ fromJson(needs.plan.outputs.idx) }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ hashFiles('FORGE_COMMIT') }}
+          restore-keys: maven-
+      - name: Fetch Forge at pinned commit
+        run: |
+          git init forge && cd forge
+          git remote add origin https://github.com/Card-Forge/forge
+          GIT_LFS_SKIP_SMUDGE=1 git fetch --depth 1 origin $(cat ../FORGE_COMMIT)
+          git -c advice.detachedHead=false checkout FETCH_HEAD
+          git apply ../forge.patch
+          if [ -s ../forge.cards.patch ]; then git apply ../forge.cards.patch; fi
+      - name: Build engine
+        run: |
+          cd forge
+          mvn -B -q -Dmaven.wagon.http.retryHandler.count=3 -pl forge-ai -am package dependency:copy-dependencies -DoutputDirectory=$GITHUB_WORKSPACE/lib -DincludeScope=runtime -DskipTests -Dcheckstyle.skip=true -Dmaven.javadoc.skip=true
+          rm -f ../lib/forge-core-*.jar ../lib/forge-game-*.jar ../lib/forge-ai-*.jar
+          cp forge-core/target/forge-core-*.jar forge-game/target/forge-game-*.jar forge-ai/target/forge-ai-*.jar ../lib/
+      - name: Compile runner
+        run: mkdir -p runner-classes && javac -nowarn -cp "lib/*" -d runner-classes runner/Run.java
+      - name: Check
+        run: scripts/cmdcheck.sh "${{ inputs.minutes }}" "$(python3 -c "print('${{ inputs.sets }}'.split('|')[${{ matrix.idx }}])")"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "cmdcheck-${{ matrix.idx }}", path: out/, retention-days: 7 }
