@@ -1,0 +1,58 @@
+name: clock-bench
+# Lookahead clock bench (scripts/clockbench.sh): time-based vs deterministic clocks, same decks and seeds. Its own queue,
+# GitHub-hosted runners: doesn't wait on or hold up tests.
+on:
+  workflow_dispatch:
+    inputs:
+      minutes: { description: 'minutes per clock (3 clocks)', default: '100' }
+      decks: { description: 'four tested decks', default: 'NorinB3 Chatterfang Necrobloom Kess' }
+      jobs: { description: 'parallel runners (different seeds)', default: '2' }
+permissions:
+  contents: read
+concurrency:
+  group: clockbench
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { idx: "${{ steps.m.outputs.idx }}" }
+    steps:
+      - id: m
+        run: echo "idx=$(python3 -c "import json;print(json.dumps(list(range(int('${{ inputs.jobs }}')))))")" >> $GITHUB_OUTPUT
+  bench:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: { idx: "${{ fromJson(needs.plan.outputs.idx) }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ hashFiles('FORGE_COMMIT') }}
+          restore-keys: maven-
+      - name: Fetch Forge at pinned commit
+        run: |
+          git init forge && cd forge
+          git remote add origin https://github.com/Card-Forge/forge
+          GIT_LFS_SKIP_SMUDGE=1 git fetch --depth 1 origin $(cat ../FORGE_COMMIT)
+          git -c advice.detachedHead=false checkout FETCH_HEAD
+          git apply ../forge.patch
+          if [ -s ../forge.cards.patch ]; then git apply ../forge.cards.patch; fi
+      - name: Build engine
+        run: |
+          cd forge
+          mvn -B -q -Dmaven.wagon.http.retryHandler.count=3 -pl forge-ai -am package dependency:copy-dependencies -DoutputDirectory=$GITHUB_WORKSPACE/lib -DincludeScope=runtime -DskipTests -Dcheckstyle.skip=true -Dmaven.javadoc.skip=true
+          rm -f ../lib/forge-core-*.jar ../lib/forge-game-*.jar ../lib/forge-ai-*.jar
+          cp forge-core/target/forge-core-*.jar forge-game/target/forge-game-*.jar forge-ai/target/forge-ai-*.jar ../lib/
+      - name: Compile runner
+        run: mkdir -p runner-classes && javac -nowarn -cp "lib/*" -d runner-classes runner/Run.java
+      - name: Bench
+        run: scripts/clockbench.sh $((20000 + 100 * ${{ matrix.idx }})) "${{ inputs.minutes }}" "${{ inputs.decks }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "clockbench-${{ matrix.idx }}", path: out/, retention-days: 7 }
