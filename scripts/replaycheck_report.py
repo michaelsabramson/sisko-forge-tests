@@ -30,5 +30,16 @@ if SW and C:
     lines += [f"slot swap {SW}: {len(cb)} games replayed both ways",
               f"  old card seen in {len(seen_old)}: winner changed in {ch(seen_old)}; {D} won {win(B, seen_old)} -> {win(C, seen_old)}",
               f"  old card never seen in {len(unseen)}: identical (winner, turn) in {ident(unseen)}, winner changed in {ch(unseen)}"]
+# lookahead cost fit (-Dsisko.detCalib=true): real ns per rollout = a + b x playout steps
+import glob as _g
+S = [0.0] * 5
+for f in _g.glob("out/*.err"):
+    for l in open(f, errors="replace"):
+        if l.startswith("DETCAL "):
+            v = [float(x) for x in l.split()[1:6]]; S = [a_ + b_ for a_, b_ in zip(S, v)]
+n_, sx, sy, sxy, sxx = S
+if n_ > 2 and n_ * sxx - sx * sx > 0:
+    b_ = (n_ * sxy - sx * sy) / (n_ * sxx - sx * sx); a_ = (sy - b_ * sx) / n_
+    lines.append(f"lookahead cost fit: {int(n_)} rollouts, {sx / n_:.1f} steps each; rollout set-up {a_ / 1e6:.2f} ms + {b_ / 1e6:.3f} ms per step (mean {sy / n_ / 1e6:.2f} ms)")
 txt = "\n".join(lines); print(txt)
 if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a").write(txt + "\n")
