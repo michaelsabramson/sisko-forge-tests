@@ -4475,10 +4475,10 @@ index 91db58b1..7b36b927 100644
 \ No newline at end of file
 diff --git a/forge-core/src/main/java/forge/util/SimClock.java b/forge-core/src/main/java/forge/util/SimClock.java
 new file mode 100644
-index 00000000..22ec02ab
+index 00000000..9620762e
 --- /dev/null
 +++ b/forge-core/src/main/java/forge/util/SimClock.java
-@@ -0,0 +1,71 @@
+@@ -0,0 +1,72 @@
 +package forge.util;
 +
 +/**
@@ -4522,15 +4522,16 @@ index 00000000..22ec02ab
 +    /**
 +     * Board-size-scaled costs (-Dsisko.detStepBySize / -Dsisko.detRolloutBySize = four comma-separated ns values, for
 +     * fewer than 20, 20-39, 40-59 and 60+ permanents on the battlefield): virtual time then tracks real time on small
-+     * early boards and big late ones alike, instead of charging every position the whole-game average.
++     * early boards and big late ones alike, instead of charging every position the whole-game average. Defaults fitted on
++ * the runners in the 2026-12-09 clock bench (two runners, ~1,200 games per clock); "none" turns them off (flat costs).
 +     */
-+    private static final long[] STEP_BY_SIZE = sizes("sisko.detStepBySize");
-+    private static final long[] ROLLOUT_BY_SIZE = sizes("sisko.detRolloutBySize");
++    private static final long[] STEP_BY_SIZE = sizes("sisko.detStepBySize", "33500000,56700000,99000000,227400000");
++    private static final long[] ROLLOUT_BY_SIZE = sizes("sisko.detRolloutBySize", "49600000,57200000,73600000,100000000");
 +    private static volatile int board;
 +
-+    private static long[] sizes(final String prop) {
-+        final String v = System.getProperty(prop);
-+        if (v == null || v.isEmpty()) {
++    private static long[] sizes(final String prop, final String dflt) {
++        final String v = System.getProperty(prop, dflt);
++        if (v == null || v.isEmpty() || "none".equals(v)) {
 +            return null;
 +        }
 +        final String[] p = v.split(",");
