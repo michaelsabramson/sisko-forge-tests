@@ -13,17 +13,15 @@ for d in os.environ["DECKS"].split():
         for f in glob.glob(f"out/{d}_{mode}_*.log"):
             use = None
             for l in open(f, errors="replace"):
-                if l.startswith("USEP\t") and l.split("\t")[1] == d:
+                if l.startswith("CMDR\t") and l.split("\t")[1] == d:
                     use = l
                 m = re.match(r"G\d+ winner=(\S+) turn=\d+ \(round [\d.]+\) (\d+)ms", l)
                 if m:
                     g += 1; w += m.group(1) == d; ms += int(m.group(2))
-                    if use:
-                        for e in use.rstrip("\n").split("\t")[2:]:
-                            name, t, a = e.rsplit("~", 2)
-                            if name.split(" // ")[0] == cmd.split(" // ")[0]:
-                                if t != "-": cast += 1; turns.append(int(t))
-                                acts += int(a)
+                    if use:   # CMDR <player> <commander> <casts> <first cast turn or -1> <activations>
+                        x = use.rstrip("\n").split("\t")
+                        if int(x[3]) > 0: cast += 1; turns.append(int(x[4]))
+                        acts += int(x[5])
                     use = None
         for f in glob.glob(f"out/{d}_{mode}_*.err"):
             errs += sum(1 for l in open(f, errors="replace") if "Exception" in l)
@@ -31,7 +29,7 @@ for d in os.environ["DECKS"].split():
             L.append(f"| {d} | {cmd} | {lab} | {g} | {100 * w / g:.0f} | {100 * cast / g:.0f}% | {sum(turns) / len(turns) if turns else 0:.1f} | {acts / g:.1f} | {ms / g / 1000:.0f} | {errs} |")
 # diagnostics: a sample of what the logs hold for the first deck (players named in USEP lines, one line)
 for f in sorted(glob.glob("out/*_new_0.log"))[:1]:
-    us = [l for l in open(f, errors="replace") if l.startswith(("USEP", "POD", "SEENP"))][:6]
+    us = [l for l in open(f, errors="replace") if l.startswith(("CMDR", "POD", "G"))][:6]
     L.append("\nSample " + f + ":\n```\n" + "".join(x[:300] + ("\n" if not x.endswith("\n") else "") for x in us) + "```")
 for f in sorted(glob.glob("out/*_new_0.err"))[:1]:
     L.append("Errors " + f + ":\n```\n" + "".join([l for l in open(f, errors="replace") if "Exception" in l][:5]) + "```")
