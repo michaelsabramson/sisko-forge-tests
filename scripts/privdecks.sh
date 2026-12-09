@@ -5,10 +5,10 @@
 #   unpack: decrypt tests/private-decks.enc into decks/ref/ on a runner
 case "$1" in
   stage)
-    [ -d backend/decks ] && cp backend/decks/*.dck decks/ref/ 2>/dev/null; echo "privdecks: $(ls decks/ref/EDH-*.dck decks/ref/TD-*.dck 2>/dev/null | wc -l) private decks staged" ;;
+    [ -d backend/decks ] && cp backend/decks/*.dck decks/ref/ 2>/dev/null; echo "privdecks: $(ls decks/ref/EDH-*.dck decks/ref/TD-*.dck decks/ref/SYN-*.dck 2>/dev/null | wc -l) private decks staged" ;;
   pack)
     rm -f tests/private-decks.enc
-    names=$(jq -r '[.arms[].deck, (.arms[].opponents // [])[], (.opponents // [])[]] | unique[]' tests/request.json | grep -E '^(EDH|TD)-' || true)
+    names=$(jq -r '[.arms[].deck, (.arms[].opponents // [])[], (.opponents // [])[]] | unique[]' tests/request.json | grep -E '^(EDH|TD|SYN)-' || true)
     [ -z "$names" ] && exit 0
     files=""; for n in $names; do [ -f "decks/ref/$n.dck" ] || { echo "privdecks: $n.dck missing"; exit 1; }; files="$files $n.dck"; done
     [ -n "${LOG_KEY:-}" ] || { echo "privdecks: LOG_KEY not set, private decks can't be sent to the runners"; exit 1; }

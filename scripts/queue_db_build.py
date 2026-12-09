@@ -7,7 +7,7 @@ the new deck in one seat, three random seats from the whole pool). Files go to q
 import glob, json, os, sys, time
 n = int(sys.argv[1]) if len(sys.argv) > 1 else 6
 mins = int(sys.argv[2]) if len(sys.argv) > 2 else 110
-pool = sorted(os.path.basename(f)[:-4] for f in glob.glob("backend/decks/EDH-*.dck") + glob.glob("backend/decks/TD-*.dck"))
+pool = sorted(os.path.basename(f)[:-4] for f in glob.glob("backend/decks/EDH-*.dck") + glob.glob("backend/decks/TD-*.dck") + glob.glob("backend/decks/SYN-*.dck"))
 t = time.gmtime(); stamp = time.strftime('%Y%m%d-%H%M%S', t)
 os.makedirs("queue/paused", exist_ok=True)
 for i in range(n):

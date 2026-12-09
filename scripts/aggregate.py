@@ -5,7 +5,7 @@ import cache
 PEEK = bool(os.environ.get("PEEK"))
 req = json.load(open('tests/request.json')); arms = req['arms']
 # private runs (the priors database): full results only in the private backend repo; the public repo gets a stub
-PRIV = bool(req.get('private') or req.get('record_all') or any(str(a.get('deck', '')).startswith(('DB-', 'EDH-', 'TD-')) for a in arms))
+PRIV = bool(req.get('private') or req.get('record_all') or any(str(a.get('deck', '')).startswith(('DB-', 'EDH-', 'TD-', 'SYN-')) for a in arms))
 new = [[0, 0] for _ in arms]   # wins, games played in this run
 armpace = [[] for _ in arms]   # natural lists (nothing dealt early): (won, round, stall) per game, for each list's win curve
 stl = [[0, 0] for _ in arms]   # this run: games cut off at the time limit (stalls), clean wins (won with nobody else alive)
