@@ -3832,7 +3832,7 @@ index 40a5ec37..4ff6c122 100644
          final CardCollectionView board = ai.getCardsIn(forge.game.zone.ZoneType.Battlefield);
          for (final Card c : pool) {
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
-index c6bb43a5..8ca97054 100644
+index c6bb43a5..9b7c7324 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
 +++ b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
 @@ -20,6 +20,7 @@ import forge.game.trigger.TriggerType;
@@ -3854,16 +3854,19 @@ index c6bb43a5..8ca97054 100644
              throw new RolloutTooSlow();
          }
      }
-@@ -506,7 +509,7 @@ public final class FlatMonteCarloPicker {
+@@ -506,21 +509,23 @@ public final class FlatMonteCarloPicker {
  
      public static Result choose(final Player player, final List<SpellAbility> approved, final List<SpellAbility> extras,
                                  final Config cfg, final Predicate<SpellAbility> revalidate, final Mode mode) {
 -        final long start = System.nanoTime();
 +        final long start = SimClock.now();
          final SpellAbility heuristicChoice = approved.isEmpty() ? null : approved.get(0);
++        final int statRoll0 = STATS ? TOTAL_ROLLOUTS.get() : 0; final long statNs0 = STATS ? System.nanoTime() : 0;
          try {
              final Result result = chooseImpl(player, approved, extras, cfg, revalidate, start, mode);
-@@ -515,12 +518,12 @@ public final class FlatMonteCarloPicker {
++            if (STATS) statRecord(player.getGame().getPhaseHandler().getTurn(), TOTAL_ROLLOUTS.get() - statRoll0, System.nanoTime() - statNs0);
+             if (DEBUG) {
+                 System.err.println(player + " " + result);
              }
              return result;
          } catch (final AITimeoutTracker.Expired e) {
@@ -3878,7 +3881,7 @@ index c6bb43a5..8ca97054 100644
          } finally {
              rolloutDeadlineNanos = Long.MAX_VALUE;
          }
-@@ -540,7 +543,7 @@ public final class FlatMonteCarloPicker {
+@@ -540,7 +545,7 @@ public final class FlatMonteCarloPicker {
          // smaller margin than a play that has to beat the heuristics' own favourite.
          final int bonus0 = approved.isEmpty() && prebuilt == null ? cfg.heuristicBonus / 4 : cfg.heuristicBonus;
          final List<Candidate> cands = prebuilt != null ? prebuilt : buildCandidates(player, approved, extras, cfg, revalidate, mode);
@@ -3887,7 +3890,7 @@ index c6bb43a5..8ca97054 100644
          if (cands.size() < 2) {
              return Result.keepHeuristic(heuristicChoice, "single-candidate");
          }
-@@ -591,7 +594,7 @@ public final class FlatMonteCarloPicker {
+@@ -591,7 +596,7 @@ public final class FlatMonteCarloPicker {
                      break; // nothing left to compare
                  }
                  // Only start another round if all of it fits, so that every candidate gets the same samples.
@@ -3896,7 +3899,7 @@ index c6bb43a5..8ca97054 100644
                      break;
                  }
              }
-@@ -603,7 +606,7 @@ public final class FlatMonteCarloPicker {
+@@ -603,7 +608,7 @@ public final class FlatMonteCarloPicker {
                  if (rollouts > 0) {
                      // The second candidate is what makes a comparison possible at all, so it may use the hard limit.
                      final long limit = r == 0 && c == 1 || r == 1 ? hardDeadline : softDeadline;
@@ -3905,7 +3908,7 @@ index c6bb43a5..8ca97054 100644
                          tooSlow = r == 0 && c < 2;
                          break rounds;
                      }
-@@ -612,15 +615,15 @@ public final class FlatMonteCarloPicker {
+@@ -612,15 +617,15 @@ public final class FlatMonteCarloPicker {
                      tooSlow = r == 0 && c < 2;
                      break rounds;
                  }
@@ -3924,7 +3927,7 @@ index c6bb43a5..8ca97054 100644
                              cfg.rolloutsPerCandidate, n));
                  }
                  if (value == null) {
-@@ -633,7 +636,7 @@ public final class FlatMonteCarloPicker {
+@@ -633,7 +638,7 @@ public final class FlatMonteCarloPicker {
                      if (value == WIN_VALUE && !cand.isHold()) {
                          // This line wins the game outright: nothing needs comparing, and waiting only wastes time.
                          return new Result(cand.sa, false, true, Math.max(evaluated, c + 1), rollouts,
@@ -3933,7 +3936,7 @@ index c6bb43a5..8ca97054 100644
                      }
                  }
                  if (r == 0) {
-@@ -645,7 +648,7 @@ public final class FlatMonteCarloPicker {
+@@ -645,7 +650,7 @@ public final class FlatMonteCarloPicker {
              }
          }
  
@@ -3942,11 +3945,12 @@ index c6bb43a5..8ca97054 100644
          if (elapsed > SLOW_DECISION_NANOS) {
              FlatMonteCarloStats.noteSlow(mode + " " + (elapsed / 1_000_000) + "ms: candidates=" + n + " evaluated=" + evaluated
                      + " rollouts=" + rollouts + " build=" + (buildNanos / 1_000_000) + "ms longestRollout="
-@@ -1738,7 +1741,36 @@ public final class FlatMonteCarloPicker {
+@@ -1738,7 +1743,63 @@ public final class FlatMonteCarloPicker {
      private static Long rollout(final Player player, final Candidate cand, final long seed, final Config cfg,
                                  final int playoutPlays, final Mode mode) {
          TOTAL_ROLLOUTS.incrementAndGet();
-+        SimClock.advance(SimClock.ROLLOUT_NANOS);   // copying the game for this rollout (sisko.detClock)
++        SimClock.setBoard(player.getGame().getCardsIn(forge.game.zone.ZoneType.Battlefield).size());
++        SimClock.advance(SimClock.rolloutNanos());   // copying the game for this rollout (sisko.detClock)
 +        final long calib0 = CALIB ? System.nanoTime() : 0; final long calibSteps0 = CALIB_STEPS;
          final Random savedRandom = MyRandom.getRandom();
 +        try {
@@ -3972,6 +3976,32 @@ index c6bb43a5..8ca97054 100644
 +
 +    private static synchronized void calibRecord(final long steps, final long ns) {
 +        cN++; cX += steps; cY += ns; cXY += (double) steps * ns; cXX += (double) steps * steps;
++        final int b = SimClock.bucket(); bN[b]++; bX[b] += steps; bY[b] += ns; bXY[b] += (double) steps * ns; bXX[b] += (double) steps * steps;
++    }
++    // the same fit per board-size bucket (SimClock.bucket(): permanents on the battlefield), printed as DETCALB b n sx sy sxy sxx
++    private static final double[] bN = new double[4], bX = new double[4], bY = new double[4], bXY = new double[4], bXX = new double[4];
++    static {
++        if (CALIB) {
++            Runtime.getRuntime().addShutdownHook(new Thread(() -> { for (int b = 0; b < 4; b++) {
++                System.err.println("DETCALB " + b + " " + (long) bN[b] + " " + bX[b] + " " + bY[b] + " " + bXY[b] + " " + bXX[b]); } }));
++        }
++    }
++
++    /**
++     * -Dsisko.mcStats=true: per lookahead decision, by turn bucket (1-3, 4-6, 7-9, 10+): decisions, rollouts, real ns.
++     * Printed at exit as MCSTAT bucket decisions rollouts ns. For comparing how much each clock lets the search do.
++     */
++    static final boolean STATS = "true".equals(System.getProperty("sisko.mcStats"));
++    private static final long[][] ST = new long[4][3];
++    static {
++        if (STATS) {
++            Runtime.getRuntime().addShutdownHook(new Thread(() -> { for (int b = 0; b < 4; b++) {
++                System.err.println("MCSTAT " + b + " " + ST[b][0] + " " + ST[b][1] + " " + ST[b][2]); } }));
++        }
++    }
++
++    private static synchronized void statRecord(final int turn, final int rollouts, final long ns) {
++        final int b = Math.min(3, Math.max(0, (turn - 1) / 3)); ST[b][0]++; ST[b][1] += rollouts; ST[b][2] += ns;
 +    }
 +
 +    private static Long rolloutTimed(final Player player, final Candidate cand, final long seed, final Config cfg,
@@ -3979,7 +4009,7 @@ index c6bb43a5..8ca97054 100644
          try {
              // MyRandom is global state; this is safe because the game thread is waiting for this AI decision.
              MyRandom.setRandom(new Random(seed));
-@@ -1826,7 +1858,7 @@ public final class FlatMonteCarloPicker {
+@@ -1826,7 +1887,7 @@ public final class FlatMonteCarloPicker {
       * @return the verdict; {@link Result#attackers} is the set to attack with when rollouts decided, otherwise null
       */
      public static Result chooseAttack(final Player player, final forge.game.combat.Combat combat, final Config cfg) {
@@ -3988,7 +4018,7 @@ index c6bb43a5..8ca97054 100644
          try {
              final List<Candidate> cands = buildAttackCandidates(player, combat);
              if (cands.size() < 2) {
-@@ -1834,10 +1866,10 @@ public final class FlatMonteCarloPicker {
+@@ -1834,10 +1895,10 @@ public final class FlatMonteCarloPicker {
              }
              return chooseImpl(player, new ArrayList<>(), new ArrayList<>(), cfg, null, start, Mode.ATTACK, cands);
          } catch (final AITimeoutTracker.Expired e) {
@@ -4445,10 +4475,10 @@ index 91db58b1..7b36b927 100644
 \ No newline at end of file
 diff --git a/forge-core/src/main/java/forge/util/SimClock.java b/forge-core/src/main/java/forge/util/SimClock.java
 new file mode 100644
-index 00000000..4c802f51
+index 00000000..22ec02ab
 --- /dev/null
 +++ b/forge-core/src/main/java/forge/util/SimClock.java
-@@ -0,0 +1,36 @@
+@@ -0,0 +1,71 @@
 +package forge.util;
 +
 +/**
@@ -4482,7 +4512,42 @@ index 00000000..4c802f51
 +    }
 +
 +    public static void step() {
-+        advance(STEP_NANOS);
++        advance(STEP_BY_SIZE != null ? STEP_BY_SIZE[board] : STEP_NANOS);
++    }
++
++    public static long rolloutNanos() {
++        return ROLLOUT_BY_SIZE != null ? ROLLOUT_BY_SIZE[board] : ROLLOUT_NANOS;
++    }
++
++    /**
++     * Board-size-scaled costs (-Dsisko.detStepBySize / -Dsisko.detRolloutBySize = four comma-separated ns values, for
++     * fewer than 20, 20-39, 40-59 and 60+ permanents on the battlefield): virtual time then tracks real time on small
++     * early boards and big late ones alike, instead of charging every position the whole-game average.
++     */
++    private static final long[] STEP_BY_SIZE = sizes("sisko.detStepBySize");
++    private static final long[] ROLLOUT_BY_SIZE = sizes("sisko.detRolloutBySize");
++    private static volatile int board;
++
++    private static long[] sizes(final String prop) {
++        final String v = System.getProperty(prop);
++        if (v == null || v.isEmpty()) {
++            return null;
++        }
++        final String[] p = v.split(",");
++        final long[] out = new long[4];
++        for (int i = 0; i < 4; i++) {
++            out[i] = Long.parseLong(p[Math.min(i, p.length - 1)].trim());
++        }
++        return out;
++    }
++
++    /** The board size bucket of the rollout being set up (0: <20 permanents, 1: 20-39, 2: 40-59, 3: 60+). */
++    public static void setBoard(final int permanents) {
++        board = Math.min(3, permanents / 20);
++    }
++
++    public static int bucket() {
++        return board;
 +    }
 +}
 diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
