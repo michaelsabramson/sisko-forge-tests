@@ -2771,8 +2771,8 @@
  "opponents_all": true,
  "random_seats": true,
  "fresh": true,
- "name": "Database build 6 of 12: random pods from the whole 2765-deck pool, every seat recorded",
+ "name": "Database build 5 of 12: random pods from the whole 2765-deck pool, every seat recorded",
  "minutes": 110,
- "shards": 38,
+ "shards": 34,
  "submitted": "2026-12-09T16:50:40+00:00"
 }
