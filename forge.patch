@@ -1590,7 +1590,7 @@ index 00000000..90da077c
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
-index 7802d28a..6b0a35dc 100644
+index 7802d28a..15957df7 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 @@ -81,6 +81,23 @@ import java.util.stream.Collectors;
@@ -1646,7 +1646,7 @@ index 7802d28a..6b0a35dc 100644
              if (AiProfileUtil.getBoolProperty(ai, AiProps.SACRIFICE_DEFAULT_PREF_ENABLE)) {
                  // TODO combine these into a Valid check
                  int minCMC = AiProfileUtil.getIntProperty(ai, AiProps.SACRIFICE_DEFAULT_PREF_MIN_CMC);
-@@ -623,7 +655,14 @@ public class ComputerUtil {
+@@ -623,11 +655,35 @@ public class ComputerUtil {
          int count = 0;
  
          while (count < amount) {
@@ -1662,6 +1662,50 @@ index 7802d28a..6b0a35dc 100644
              if (prefCard == null && ability.isManaAbility()) {
                  // paying for mana: give up what the AI would miss least (a token, a creature that comes back)
                  prefCard = ManaSacrifice.chooseFodder(ai, typeList);
+             }
++            if (prefCard == null && !effect && scalesWithSacrificedPower(ability)) {
++                // Ghoulcaller Gisa, Brion Stoutarm, Momentous Fall, Bolg: the effect grows with the sacrificed creature's
++                // power, so the worst creature (often a 1/1) buys almost nothing. Give the most power for the least value.
++                Card best = null;
++                int bestScore = Integer.MIN_VALUE;
++                for (final Card c : typeList) {
++                    if (!c.isCreature() || c.getNetPower() <= 0) {
++                        continue;
++                    }
++                    final int score = c.getNetPower() * 100 - ComputerUtilCard.evaluateCreature(c);
++                    if (score > bestScore) {
++                        bestScore = score;
++                        best = c;
++                    }
++                }
++                prefCard = best;
++            }
+             if (prefCard == null) {
+                 prefCard = ComputerUtilCard.getWorstAI(typeList);
+             }
+@@ -641,6 +697,22 @@ public class ComputerUtil {
+         return sacList;
+     }
+ 
++    /** The ability (or a step of it) counts the sacrificed creature's power: "X is the sacrificed creature's power". */
++    static boolean scalesWithSacrificedPower(final SpellAbility sa) {
++        final Card host = sa.getHostCard();
++        if (host == null) {
++            return false;
++        }
++        for (SpellAbility node = sa; node != null; node = node.getSubAbility()) {
++            for (final String v : node.getMapParams().values()) {
++                if (v.contains("Sacrificed$CardPower") || (host.hasSVar(v) && host.getSVar(v).contains("Sacrificed$CardPower"))) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++
+     public static CardCollection chooseCollectEvidence(final Player ai, CostCollectEvidence cost, final Card activate, int amount, SpellAbility sa, final boolean effect) {
+         CardCollection typeList = CardLists.filter(ai.getCardsIn(ZoneType.Graveyard), CardPredicates.canExiledBy(sa, effect));
+ 
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
 index 2c1a1b0d..5b95f002 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
