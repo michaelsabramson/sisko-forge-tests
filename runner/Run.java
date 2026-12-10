@@ -256,7 +256,7 @@ public class Run {
       final Map<String,Integer> turnP=new HashMap<>(); final boolean[] goP={false};
       // usage (-Dallseats): first turn each card was cast or put onto the battlefield, and how many times its (non-mana)
       // abilities were activated ("USEP\t<player>\t<card>~<turn used or ->~<activations>"): drawn-but-never-used flags AI gaps
-      final Map<String,Map<String,Integer>> usedP=new LinkedHashMap<>(); final Map<String,Map<String,Integer>> actsP=new LinkedHashMap<>(); final Map<String,int[]> cmdrP=new LinkedHashMap<>();
+      final Map<String,Map<String,Integer>> usedP=new LinkedHashMap<>(); final Map<String,Map<String,Integer>> actsP=new LinkedHashMap<>(); final Map<String,int[]> cmdrP=new LinkedHashMap<>(); final Map<String,Integer> burnP=new LinkedHashMap<>();
       if(System.getProperty("allseats")!=null) game.subscribeToEvents(new Object(){
         String owner(forge.game.card.Card c){ return (c!=null && !c.isToken() && !c.isCommander() && !c.isFaceDown() && c.getName()!=null && !c.getName().isEmpty() && c.getOwner()!=null) ? c.getOwner().getName() : null; }
         @com.google.common.eventbus.Subscribe public void pTurn(forge.game.event.GameEventTurnBegan e){
@@ -278,6 +278,9 @@ public class Run {
           forge.game.card.Card c=game.findById(e.sa().getHostCard().getId()); if(c==null || !c.isCommander() || c.getOwner()==null) return;
           int[] r=cmdrP.computeIfAbsent(c.getOwner().getName()+"\t"+c.getName(),k->new int[]{0,-1,0});
           if(e.sa().isSpell()){ r[0]++; if(r[1]<0) r[1]=turnP.getOrDefault(c.getOwner().getName(),0); } else r[2]++; }
+        @com.google.common.eventbus.Subscribe public void pBurn(forge.game.event.GameEventManaBurn e){
+          // life lost to mana burn (Yurlok of Scorch Thrash), per player and game
+          if(e.causedLifeLoss() && e.player()!=null) burnP.merge(e.player().getName(),e.amount(),Integer::sum); }
         @com.google.common.eventbus.Subscribe public void pAct(forge.game.event.GameEventSpellAbilityCast e){
           if(!goP[0] || e.sa()==null || e.sa().isSpell() || e.sa().getHostCard()==null) return;
           forge.game.card.Card c=game.findById(e.sa().getHostCard().getId()); String o=owner(c); if(o==null) return;
@@ -419,6 +422,7 @@ public class Run {
       if(!seenA.isEmpty()){ StringBuilder sb=new StringBuilder("SEEN"); for(var en:seenA.entrySet()) sb.append("\t").append(en.getKey()).append("~").append(en.getValue()); System.out.println(sb); }
       for(var pe2:handP.entrySet()) System.out.println("HANDP\t"+pe2.getKey()+(pe2.getValue().isEmpty()?"":"\t"+String.join("\t",pe2.getValue())));
       for(var pe2:seenP.entrySet()){ StringBuilder sb=new StringBuilder("SEENP\t").append(pe2.getKey()); for(var en:pe2.getValue().entrySet()) sb.append("\t").append(en.getKey()).append("~").append(en.getValue()); System.out.println(sb); }
+      for(var be:burnP.entrySet()) System.out.println("BURN\t"+be.getKey()+"\t"+be.getValue());
       for(var ce:cmdrP.entrySet()) System.out.println("CMDR\t"+ce.getKey()+"\t"+ce.getValue()[0]+"\t"+ce.getValue()[1]+"\t"+ce.getValue()[2]);
       for(String pl:seenP.keySet()){ var um=usedP.getOrDefault(pl,Map.of()); var am=actsP.getOrDefault(pl,Map.of()); if(um.isEmpty() && am.isEmpty()) continue;
         java.util.Set<String> ks=new java.util.LinkedHashSet<>(um.keySet()); ks.addAll(am.keySet());

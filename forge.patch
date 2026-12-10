@@ -3563,10 +3563,10 @@ index 265d1549..635e4fb4 100644
              sa.resetTargets();
              if (!sa.canTarget(opp)) {
 diff --git a/forge-ai/src/main/java/forge/ai/ability/EndTurnAi.java b/forge-ai/src/main/java/forge/ai/ability/EndTurnAi.java
-index c9b595b9..b09722d6 100644
+index c9b595b9..16940733 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/EndTurnAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/EndTurnAi.java
-@@ -30,6 +30,39 @@ public class EndTurnAi extends SpellAbilityAi  {
+@@ -30,6 +30,56 @@ public class EndTurnAi extends SpellAbilityAi  {
       */
      @Override
      protected AiAbilityDecision canPlay(Player aiPlayer, SpellAbility sa) {
@@ -3592,19 +3592,36 @@ index c9b595b9..b09722d6 100644
 +        if (!game.getPhaseHandler().isPlayerTurn(ai) || game.getStack().isEmpty()) {
 +            return false;
 +        }
++        boolean harmful = false;
 +        for (final forge.game.spellability.SpellAbilityStackInstance si : game.getStack()) {
-+            final SpellAbility top = si.getSpellAbility();
-+            if (top == null || top.getActivatingPlayer() == null || !top.getActivatingPlayer().isOpponentOf(ai)) {
++            final SpellAbility sa = si.getSpellAbility();
++            if (sa == null || sa.getHostCard() == null) {
 +                continue;
 +            }
-+            if (!forge.ai.ComputerUtil.predictThreatenedObjects(ai, top).isEmpty()) {
-+                return true;
++            final Player who = sa.getActivatingPlayer();
++            if (sa.isSpell() && who != null && !who.isOpponentOf(ai) && sa.getHostCard().getCMC() >= 2) {
++                return false; // ending the turn would also exile a real spell of the AI's own
 +            }
-+            if (top.usesTargeting() && top.getTargets() != null && top.getTargets().contains(ai)) {
-+                return true;
++            for (SpellAbility node = sa; node != null; node = node.getSubAbility()) {
++                if (node.getApi() == forge.game.ability.ApiType.LosesGame && who != null && !who.isOpponentOf(ai)) {
++                    harmful = true; // Final Fortune, Last Chance: "you lose the game" at the end step
++                }
++            }
++            if (who != null && who.isOpponentOf(ai) && sa.usesTargeting() && sa.getTargets() != null && sa.getTargets().contains(ai)) {
++                harmful = true;
 +            }
 +        }
-+        return false;
++        // everything on the stack, the AI's own delayed triggers included (Sneak Attack, Ball Lightning, unearth): a
++        // permanent of the AI's that would be destroyed, exiled, bounced or sacrificed
++        if (!harmful) {
++            for (final forge.game.GameObject o : forge.ai.ComputerUtil.predictThreatenedObjects(ai, null)) {
++                if (o instanceof forge.game.card.Card c && c.getController() == ai) {
++                    harmful = true;
++                    break;
++                }
++            }
++        }
++        return harmful;
      }
  }
 diff --git a/forge-ai/src/main/java/forge/ai/ability/ManaAi.java b/forge-ai/src/main/java/forge/ai/ability/ManaAi.java
@@ -3933,7 +3950,7 @@ index 1002736b..4fe31d31 100644
      protected AiAbilityDecision doTriggerNoCost(Player ai, SpellAbility sa, boolean mandatory) {
          String logic = sa.getParamOrDefault("AILogic", "");
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/ActivationGuard.java b/forge-ai/src/main/java/forge/ai/simulation/ActivationGuard.java
-index aea5be29..26d3ff26 100644
+index aea5be29..ef1fb1eb 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/ActivationGuard.java
 +++ b/forge-ai/src/main/java/forge/ai/simulation/ActivationGuard.java
 @@ -187,11 +187,26 @@ public final class ActivationGuard {
@@ -3963,6 +3980,16 @@ index aea5be29..26d3ff26 100644
          for (final CostPart part : cost.getCostParts()) {
              if (!(part instanceof CostSacrifice)) {
                  continue;
+@@ -255,6 +270,9 @@ public final class ActivationGuard {
+         if (cost == null || host == null) {
+             return false;
+         }
++        if (sa.getApi() == ApiType.Token && makesSeveralTokens(sa)) {
++            return false; // Ghoulcaller Gisa: the bodies it buys are for the rollouts to weigh (see onlyValuableSacrifice)
++        }
+         for (final CostPart part : cost.getCostParts()) {
+             if (!(part instanceof CostSacrifice) || part.payCostFromSource()) {
+                 continue;
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/DeckPlan.java b/forge-ai/src/main/java/forge/ai/simulation/DeckPlan.java
 index 40a5ec37..4ff6c122 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/DeckPlan.java
@@ -3980,7 +4007,7 @@ index 40a5ec37..4ff6c122 100644
          final CardCollectionView board = ai.getCardsIn(forge.game.zone.ZoneType.Battlefield);
          for (final Card c : pool) {
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
-index c6bb43a5..9b7c7324 100644
+index c6bb43a5..15d405f3 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
 +++ b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
 @@ -20,6 +20,7 @@ import forge.game.trigger.TriggerType;
@@ -4093,7 +4120,32 @@ index c6bb43a5..9b7c7324 100644
          if (elapsed > SLOW_DECISION_NANOS) {
              FlatMonteCarloStats.noteSlow(mode + " " + (elapsed / 1_000_000) + "ms: candidates=" + n + " evaluated=" + evaluated
                      + " rollouts=" + rollouts + " build=" + (buildNanos / 1_000_000) + "ms longestRollout="
-@@ -1738,7 +1743,63 @@ public final class FlatMonteCarloPicker {
+@@ -908,7 +913,10 @@ public final class FlatMonteCarloPicker {
+                 seen.add(playKey(c.sa));
+             }
+         }
+-        for (final SpellAbility sa : extras) {
++        // the commander's abilities first: a deck is built around them, and the cap would otherwise cut them for cards
++        final List<SpellAbility> ordered = new ArrayList<>(extras);
++        ordered.sort(java.util.Comparator.comparing(sa -> sa.getHostCard() == null || !sa.getHostCard().isCommander()));
++        for (final SpellAbility sa : ordered) {
+             if (extrasLeft <= 0) {
+                 break;
+             }
+@@ -1107,6 +1115,12 @@ public final class FlatMonteCarloPicker {
+         if (isRemoveDeckCantrip(sa)) {
+             return true;
+         }
++        if (isActivationPlay(sa) && sa.getHostCard().isCommander() && !sa.getHostCard().isLand()
++                && ActivationGuard.problem(sa.getHostCard().getController(), sa) == null) {
++            // the commander's own ability (Ghave, Gisa, Zedruu): the deck is built around it, so the rollouts always get
++            // to weigh it, whatever the heuristics for its kind of effect say
++            return true;
++        }
+         if (isManaGrantingEffect(sa)) {
+             return true;
+         }
+@@ -1738,7 +1752,63 @@ public final class FlatMonteCarloPicker {
      private static Long rollout(final Player player, final Candidate cand, final long seed, final Config cfg,
                                  final int playoutPlays, final Mode mode) {
          TOTAL_ROLLOUTS.incrementAndGet();
@@ -4157,7 +4209,7 @@ index c6bb43a5..9b7c7324 100644
          try {
              // MyRandom is global state; this is safe because the game thread is waiting for this AI decision.
              MyRandom.setRandom(new Random(seed));
-@@ -1826,7 +1887,7 @@ public final class FlatMonteCarloPicker {
+@@ -1826,7 +1896,7 @@ public final class FlatMonteCarloPicker {
       * @return the verdict; {@link Result#attackers} is the set to attack with when rollouts decided, otherwise null
       */
      public static Result chooseAttack(final Player player, final forge.game.combat.Combat combat, final Config cfg) {
@@ -4166,7 +4218,7 @@ index c6bb43a5..9b7c7324 100644
          try {
              final List<Candidate> cands = buildAttackCandidates(player, combat);
              if (cands.size() < 2) {
-@@ -1834,10 +1895,10 @@ public final class FlatMonteCarloPicker {
+@@ -1834,10 +1904,10 @@ public final class FlatMonteCarloPicker {
              }
              return chooseImpl(player, new ArrayList<>(), new ArrayList<>(), cfg, null, start, Mode.ATTACK, cands);
          } catch (final AITimeoutTracker.Expired e) {
