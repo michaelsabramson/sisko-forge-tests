@@ -5,7 +5,7 @@ same scale as everything else.
     python3 scripts/queue_topup.py EDH-Atraxa-1 EDH-Atraxa-3 ...   (run with backend/ checked out)"""
 import glob, json, os, sys, time
 new = sys.argv[1:]
-pool = sorted(os.path.basename(f)[:-4] for f in glob.glob("backend/decks/EDH-*.dck") + glob.glob("backend/decks/TD-*.dck") + glob.glob("backend/decks/SYN-*.dck"))
+pool = sorted(os.path.basename(f)[:-4] for f in glob.glob("backend/decks/EDH-*.dck") + glob.glob("backend/decks/TD-*.dck"))   # real lists only: synthetic lists left the pool 2026-12-10
 miss = [d for d in new if d not in pool]
 if miss: sys.exit(f"not in backend/decks: {miss}")
 t = time.gmtime()
