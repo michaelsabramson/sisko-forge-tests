@@ -5,7 +5,8 @@ Needs TOPDECK_KEY. Usage: topdeck_decks.py "Commander A" "Commander B" ...   Dat
 import collections, json, os, re, sys, time
 sys.argv, wanted = sys.argv[:1], sys.argv[1:]
 REPORT = wanted == ["MISSING"]   # report the card names Forge lacks for commanders the pull skipped; writes nothing
-ALL = wanted == ["ALL"] or REPORT   # one-time pull: every commander with bracket 3 lists, written privately to backend/decks/TD-*.dck
+EXTRA = wanted == ["EXTRA"]   # up to 2 more lists per commander next to each TD-<x> (2026-12-10): TD-<x>-b, TD-<x>-c
+ALL = wanted == ["ALL"] or REPORT or EXTRA   # one-time pull: every commander with bracket 3 lists, written privately to backend/decks/TD-*.dck
 os.environ.setdefault("DAYS", "365")
 import topdeck_probe as tp   # API access, list parsing and the bracket 3 check (its report only runs as a script)
 
@@ -33,6 +34,45 @@ for k in range(0, int(os.environ["DAYS"]), 30):
             lists[key].append((t.get("TID"), c, m))
     time.sleep(13)
 
+if EXTRA:
+    # the synthetic lists did not look like real decks (they shared 10-16% of a real list's cards, where two real lists of
+    # one commander share 41%): more real lists instead. For each commander with a TD- list, the next most typical lists
+    # that every card of which Forge has and that are not near copies (at most 85% of the 99 shared) of one already kept.
+    forge = {l.split("\t")[0].strip() for l in open("docs/forge-cards.txt", encoding="utf-8") if not l.startswith("#")}
+    SPLIT = json.load(open("decks/split-names.json"))
+    BACK = json.load(open("decks/backface-names.json")) if os.path.exists("decks/backface-names.json") else {}
+    def fx(n):
+        n = re.sub(r"_+", "_____", n.replace("\u2019", "'"))
+        f = n.split(" // ")[0].strip(); f = BACK.get(f, f)
+        return SPLIT.get(f, f) if f in forge else None
+    import glob
+    have = {}   # TopDeck commander key -> (deck name, [card sets already kept])
+    for f in glob.glob("backend/decks/TD-*.dck"):
+        t = open(f).read(); m = re.search(r"Description=Bracket 3 (.+?) list from a public TopDeck", t)
+        if not m or re.search(r"-[bc]\.dck$", f): continue
+        main = t.split("[Main]")[1] if "[Main]" in t else ""
+        cards = {x.split(" ", 1)[1] for x in main.strip().split("\n") if re.match(r"\d+ ", x)}
+        have[m.group(1)] = (os.path.basename(f)[:-4], [cards])
+    made = 0
+    for key, L in lists.items():
+        if key not in have or len(L) < 2: continue
+        base, kept = have[key]
+        freq = collections.Counter(n for _, _, m in L for n in m)
+        k = 0
+        for tid, c, m in sorted(L, key=lambda x: -sum(freq[n] for n in x[2]) / max(1, len(x[2]))):
+            if k >= 2: break
+            cc = {fx(x): n for x, n in c.items()}; mm = {}
+            for x, n in m.items():
+                y = fx(x); mm[y] = mm.get(y, 0) + n
+            if None in cc or None in mm: continue
+            names = {x for x in mm if x not in ("Plains", "Island", "Swamp", "Mountain", "Forest", "Wastes")}
+            if any(len(names & K) > 0.85 * max(1, len(names)) for K in kept): continue
+            kept.append(names); name = f"{base}-{'bc'[k]}"; k += 1
+            lines = ["[metadata]", f"Name={name}",
+                     f"Description=Bracket 3 {key} list from a public TopDeck.gg event ({tid}); the {'second' if k == 1 else 'third'} most typical distinct list of {len(L)}. Data provided by TopDeck.gg (https://topdeck.gg).",
+                     "[Commander]"] + [f"{n} {x}" for x, n in cc.items()] + ["[Main]"] + [f"{n} {x}" for x, n in sorted(mm.items())]
+            open(f"backend/decks/{name}.dck", "w").write("\n".join(lines) + "\n"); made += 1
+    print(f"extra pull: {made} more lists for {len(have)} commanders with a TD- list"); sys.exit(0)
 if ALL:
     # Forge names: split cards and Rooms, modal and adventure cards by both halves; lists with cards Forge lacks are skipped
     forge = {l.split("\t")[0].strip() for l in open("docs/forge-cards.txt", encoding="utf-8") if not l.startswith("#")}

@@ -27,8 +27,8 @@ jobs:
           git add decks/ref/DB-*.dck && git commit -qm "Priors database decks from TopDeck.gg" || exit 0
           git pull -q --rebase origin main && git push -q origin HEAD:main
       - name: Save the one-time pull to the backend
-        if: ${{ inputs.commanders == 'ALL' }}
+        if: ${{ inputs.commanders == 'ALL' || inputs.commanders == 'EXTRA' }}
         env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
         run: |
-          mkdir -p tests; echo '{"name": "TopDeck one-time pull"}' > tests/request.json
+          mkdir -p tests; echo '{"name": "TopDeck pull (${{ inputs.commanders }})"}' > tests/request.json
           scripts/backend.sh save
