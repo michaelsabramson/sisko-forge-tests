@@ -174,7 +174,7 @@ index ea08de6a..a5ee8044 100644
          ATTACHED_THIS_TURN, // These equipments were attached to something already this turn
          ANIMATED_THIS_TURN, // These cards had their AF Animate effect activated this turn
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index 2d74bcf6..172aebfa 100644
+index 2d74bcf6..823e0877 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -87,6 +87,7 @@ import static java.lang.Math.max;
@@ -250,7 +250,18 @@ index 2d74bcf6..172aebfa 100644
      private boolean checkETBEffectsPreparedCard(final Card card, final SpellAbility sa, final ApiType api) {
          final Player activator = sa.getActivatingPlayer();
  
-@@ -350,7 +402,7 @@ public class AiController {
+@@ -344,13 +396,18 @@ public class AiController {
+             if (!re.requirementsCheck(game)) {
+                 continue;
+             }
++            if (re.hasParam("Optional")) {
++                // "As this enters, you may ..." (Deadpool, Trading Card's text box exchange): the AI can always decline
++                // the choice when the card enters, so a choice it has no logic for is no reason to keep the card in hand
++                continue;
++            }
+             SpellAbility exSA = re.getOverridingAbility();
+ 
+             if (exSA != null) {
                  exSA = exSA.copy(activator);
  
                  // These checks only work if the Executing SpellAbility is an Ability_Sub.
@@ -259,7 +270,7 @@ index 2d74bcf6..172aebfa 100644
                      return false;
                  }
              }
-@@ -437,7 +489,7 @@ public class AiController {
+@@ -437,7 +494,7 @@ public class AiController {
  
              // Run non-mandatory trigger.
              // These checks only work if the Executing SpellAbility is an Ability_Sub.
@@ -268,7 +279,7 @@ index 2d74bcf6..172aebfa 100644
                  // AI would not run this trigger if given the chance
                  if (api == null && card.isCreature() && !ComputerUtilAbility.isFullyTargetable(exSA) &&
                          (ComputerUtil.aiLifeInDanger(activator, true, 0) || "BadETB".equals(tr.getParam("AILogic")))) {
-@@ -898,6 +950,9 @@ public class AiController {
+@@ -898,6 +955,9 @@ public class AiController {
                      // TODO bail if profile chance 0 anyway
                      memSet = AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_MAIN2;
                      break;
@@ -278,7 +289,7 @@ index 2d74bcf6..172aebfa 100644
                  case COMBAT_DECLARE_BLOCKERS:
                      memSet = enemy ? AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_ENEMY_DECLBLK
                              : AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_DECLBLK;
-@@ -990,7 +1045,10 @@ public class AiController {
+@@ -990,7 +1050,10 @@ public class AiController {
          }
  
          try {
@@ -290,7 +301,7 @@ index 2d74bcf6..172aebfa 100644
          } finally {
              // in addition to engine some AI api can also switch host
              if (sa.getHostCard() != host) {
-@@ -1010,13 +1068,32 @@ public class AiController {
+@@ -1010,13 +1073,32 @@ public class AiController {
              return AiPlayDecision.NeedsToPlayCriteriaNotMet;
          }
  
@@ -324,7 +335,7 @@ index 2d74bcf6..172aebfa 100644
          if (!ComputerUtilCost.canPayCost(sa, player, sa.isTrigger())) {
              // for dependent costs with X, e.g. Repeal, which require a valid target to be specified before a decision can be made
              // on whether the cost can be paid, this can only be checked late after canPlaySa has been run (or the AI will misplay)
-@@ -1683,6 +1760,11 @@ public class AiController {
+@@ -1683,6 +1765,11 @@ public class AiController {
          }
      }
  
@@ -336,7 +347,7 @@ index 2d74bcf6..172aebfa 100644
      public void declareAttackers(Player attacker, Combat combat) {
          if (attackOverride != null) {
              declareOverriddenAttackers(combat);
-@@ -1696,7 +1778,12 @@ public class AiController {
+@@ -1696,7 +1783,12 @@ public class AiController {
          Object limit = null;
          try {
              limit = AITimeoutTracker.arm(AITimeoutTracker.deadlineNanos(id, timeoutNanos), false);
@@ -350,7 +361,7 @@ index 2d74bcf6..172aebfa 100644
  
              aiAtk.reinforceWithBanding(combat);
              // a creature for this attack commited
-@@ -1717,6 +1804,22 @@ public class AiController {
+@@ -1717,6 +1809,22 @@ public class AiController {
          // Correctness-critical and cheap, so it also runs when the deadline fired (outside the armed region).
          removeUnpayableAttackers(attacker, combat);
  
@@ -373,7 +384,7 @@ index 2d74bcf6..172aebfa 100644
          // if invalid: just try an attack declaration that we know to be legal
          if (!CombatUtil.validateAttackers(combat)) {
              // only this player's attackers are replaced, so a teammate's part of a team attack stays (CR 805.10b)
-@@ -1856,10 +1959,46 @@ public class AiController {
+@@ -1856,10 +1964,46 @@ public class AiController {
          // Reset priority mana reservation that's meant to work for one spell only
          memory.clearMemorySet(AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_NEXT_SPELL);
  
@@ -420,7 +431,7 @@ index 2d74bcf6..172aebfa 100644
          if (usesFullSimulation()) {
              return singleSpellAbilityList(simPicker.chooseSpellAbilityToPlay(null));
          }
-@@ -2161,7 +2300,7 @@ public class AiController {
+@@ -2161,7 +2305,7 @@ public class AiController {
                  return true;
              }
              final Card h = spellAbility.getHostCard();
@@ -429,7 +440,7 @@ index 2d74bcf6..172aebfa 100644
                      || (flatMc && LoopRunner.held(player, spellAbility))
                      || (flatMc && SurpriseEntry.isEntryAbility(spellAbility) && !SurpriseEntry.offered(player, spellAbility))
                      || (flatMc && FlatMonteCarloPicker.needlessTrick(player, spellAbility))
-@@ -3078,9 +3217,31 @@ public class AiController {
+@@ -3078,9 +3222,31 @@ public class AiController {
                      }
                      // PhaseHandler ph = game.getPhaseHandler();
                      // System.out.printf("Ai thinks '%s' of %s -> %s @ %s %s >>> \n", opinion, sa.getHostCard(), sa, Lang.getInstance().getPossesive(ph.getPlayerTurn().getName()), ph.getPhase());
@@ -462,7 +473,7 @@ index 2d74bcf6..172aebfa 100644
                          if (extrasOut != null && isLegalDiscovery(sa, opinion)) {
                              extrasOut.add(sa);
                          }
-@@ -3115,6 +3276,9 @@ public class AiController {
+@@ -3115,6 +3281,9 @@ public class AiController {
          t.start();
          try {
              // wait only for what is left of the shared deadline (not a fresh full timeout per call)
@@ -3551,6 +3562,82 @@ index 265d1549..635e4fb4 100644
          if (sa.usesTargeting()) {
              sa.resetTargets();
              if (!sa.canTarget(opp)) {
+diff --git a/forge-ai/src/main/java/forge/ai/ability/EndTurnAi.java b/forge-ai/src/main/java/forge/ai/ability/EndTurnAi.java
+index c9b595b9..b09722d6 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/EndTurnAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/EndTurnAi.java
+@@ -30,6 +30,39 @@ public class EndTurnAi extends SpellAbilityAi  {
+      */
+     @Override
+     protected AiAbilityDecision canPlay(Player aiPlayer, SpellAbility sa) {
+-        return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++        return endingHelps(aiPlayer) ? new AiAbilityDecision(100, AiPlayDecision.WillPlay)
++                : new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++    }
++
++    /** "End the turn" asks the player whose turn it is: the AI says yes only to its own ending, for the same reason. */
++    @Override
++    public boolean confirmAction(Player player, SpellAbility sa, forge.game.player.PlayerActionConfirmMode mode, String message,
++                                 java.util.Map<String, Object> params) {
++        return endingHelps(player);
++    }
++
++    /**
++     * Obeka, Brute Chronologist, Time Stop, Sundial of the Infinite: ending the turn exiles every spell and ability on
++     * the stack. On the AI's own turn that answers an opponent's spell or ability that would destroy, exile, bounce or
++     * otherwise hurt what it has (what the AI's own responses use: predictThreatenedObjects) or that targets it.
++     */
++    static boolean endingHelps(final Player ai) {
++        final forge.game.Game game = ai.getGame();
++        if (!game.getPhaseHandler().isPlayerTurn(ai) || game.getStack().isEmpty()) {
++            return false;
++        }
++        for (final forge.game.spellability.SpellAbilityStackInstance si : game.getStack()) {
++            final SpellAbility top = si.getSpellAbility();
++            if (top == null || top.getActivatingPlayer() == null || !top.getActivatingPlayer().isOpponentOf(ai)) {
++                continue;
++            }
++            if (!forge.ai.ComputerUtil.predictThreatenedObjects(ai, top).isEmpty()) {
++                return true;
++            }
++            if (top.usesTargeting() && top.getTargets() != null && top.getTargets().contains(ai)) {
++                return true;
++            }
++        }
++        return false;
+     }
+ }
+diff --git a/forge-ai/src/main/java/forge/ai/ability/ManaAi.java b/forge-ai/src/main/java/forge/ai/ability/ManaAi.java
+index 05fad177..a2ce0d20 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/ManaAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/ManaAi.java
+@@ -92,6 +92,26 @@ public class ManaAi extends SpellAbilityAi {
+             return new AiAbilityDecision(100, AiPlayDecision.WillPlay); // handled elsewhere, does not meet the standard requirements
+         }
+ 
++        if ("Player".equals(sa.getParam("Defined"))
++                && forge.game.staticability.StaticAbilityUnspentMana.hasManaBurn(ai)) {
++            // Yurlok of Scorch Thrash: mana for every player while mana burn is on is damage, not a way to pay. In the
++            // AI's own second main phase, with the stack empty, the opponents cannot spend it at sorcery speed and each
++            // loses that much life when the phase ends; the AI spends what it can and loses the rest.
++            final forge.game.phase.PhaseHandler ph = ai.getGame().getPhaseHandler();
++            final int amount = sa.getParamOrDefault("Produced", "").trim().split("\\s+").length
++                    * (sa.hasParam("Amount") && sa.getParam("Amount").matches("\\d+") ? Integer.parseInt(sa.getParam("Amount")) : 1);
++            int burned = 0;
++            for (final Player opp : ai.getOpponents()) {
++                if (forge.game.staticability.StaticAbilityUnspentMana.hasManaBurn(opp) && opp.canLoseLife()) {
++                    burned++;
++                }
++            }
++            if (ph.isPlayerTurn(ai) && ph.is(forge.game.phase.PhaseType.MAIN2) && ai.getGame().getStack().isEmpty()
++                    && burned >= 2 && ai.getLife() > amount + 5) {
++                return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++            }
++            return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++        }
+         // TODO check if it would be worth it to keep mana open for opponents turn anyway
+         if (ComputerUtil.activateForCost(sa, ai)) {
+             return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
 diff --git a/forge-ai/src/main/java/forge/ai/ability/PumpAi.java b/forge-ai/src/main/java/forge/ai/ability/PumpAi.java
 index 3bdee0c4..d4fc8bed 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/PumpAi.java
@@ -3845,6 +3932,37 @@ index 1002736b..4fe31d31 100644
      @Override
      protected AiAbilityDecision doTriggerNoCost(Player ai, SpellAbility sa, boolean mandatory) {
          String logic = sa.getParamOrDefault("AILogic", "");
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/ActivationGuard.java b/forge-ai/src/main/java/forge/ai/simulation/ActivationGuard.java
+index aea5be29..26d3ff26 100644
+--- a/forge-ai/src/main/java/forge/ai/simulation/ActivationGuard.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/ActivationGuard.java
+@@ -187,11 +187,26 @@ public final class ActivationGuard {
+      * a token, a creature marked to be sacrificed, or a weak one. The cost is paid with the AI's worst creature, and
+      * the rollouts cannot see what a sacrificed good creature was worth beyond the evaluator's number.
+      */
++    /** @return true when a token ability makes more than one token, or as many as the sacrificed card's power (or more). */
++    static boolean makesSeveralTokens(final SpellAbility sa) {
++        final String amount = sa.getParamOrDefault("TokenAmount", "1");
++        if (amount.matches("\\d+")) {
++            return Integer.parseInt(amount) > 1;
++        }
++        final String svar = sa.getHostCard() != null ? sa.getHostCard().getSVar(amount) : "";
++        return svar.startsWith("Sacrificed$") || svar.contains("CardPower") || svar.contains("CardToughness");
++    }
++
+     private static boolean onlyValuableSacrifice(final Player ai, final SpellAbility sa) {
+         final Cost cost = sa.getPayCosts();
+         if (cost == null) {
+             return false;
+         }
++        if (sa.getApi() == ApiType.Token && makesSeveralTokens(sa)) {
++            // Ghoulcaller Gisa (X 2/2s for a creature of power X), Birthing Pod-like token makers: the sacrifice buys more
++            // bodies, a trade the rollouts can weigh (they play the board out), not a loss to refuse outright
++            return false;
++        }
+         for (final CostPart part : cost.getCostParts()) {
+             if (!(part instanceof CostSacrifice)) {
+                 continue;
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/DeckPlan.java b/forge-ai/src/main/java/forge/ai/simulation/DeckPlan.java
 index 40a5ec37..4ff6c122 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/DeckPlan.java
