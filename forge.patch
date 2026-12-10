@@ -174,10 +174,18 @@ index ea08de6a..a5ee8044 100644
          ATTACHED_THIS_TURN, // These equipments were attached to something already this turn
          ANIMATED_THIS_TURN, // These cards had their AF Animate effect activated this turn
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index 2d74bcf6..3c4a5ff4 100644
+index 2d74bcf6..823e0877 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
-@@ -193,6 +193,15 @@ public class AiController {
+@@ -87,6 +87,7 @@ import static java.lang.Math.max;
+  * @version $Id$
+  */
+ public class AiController {
++    private static final boolean DEBUG_COMMANDER = Boolean.getBoolean("sisko.debugCommander");
+     private final Player player;
+     private final Game game;
+     private final AiCardMemory memory;
+@@ -193,6 +194,15 @@ public class AiController {
      private StormSolver stormSolver;
  
      /** Whether Flat Monte Carlo is switched on for this player. */
@@ -193,7 +201,7 @@ index 2d74bcf6..3c4a5ff4 100644
      public boolean flatMonteCarloActive() {
          return (flatMcOverride != null ? flatMcOverride : game.getAIFlatMonteCarlo()) && !flatMcOff()
                  && simMode == null && getBoolProperty(AiProps.FLAT_MC_ENABLED);
-@@ -307,6 +316,48 @@ public class AiController {
+@@ -307,6 +317,48 @@ public class AiController {
          }
      }
  
@@ -242,7 +250,18 @@ index 2d74bcf6..3c4a5ff4 100644
      private boolean checkETBEffectsPreparedCard(final Card card, final SpellAbility sa, final ApiType api) {
          final Player activator = sa.getActivatingPlayer();
  
-@@ -350,7 +401,7 @@ public class AiController {
+@@ -344,13 +396,18 @@ public class AiController {
+             if (!re.requirementsCheck(game)) {
+                 continue;
+             }
++            if (re.hasParam("Optional")) {
++                // "As this enters, you may ..." (Deadpool, Trading Card's text box exchange): the AI can always decline
++                // the choice when the card enters, so a choice it has no logic for is no reason to keep the card in hand
++                continue;
++            }
+             SpellAbility exSA = re.getOverridingAbility();
+ 
+             if (exSA != null) {
                  exSA = exSA.copy(activator);
  
                  // These checks only work if the Executing SpellAbility is an Ability_Sub.
@@ -251,7 +270,7 @@ index 2d74bcf6..3c4a5ff4 100644
                      return false;
                  }
              }
-@@ -437,7 +488,7 @@ public class AiController {
+@@ -437,7 +494,7 @@ public class AiController {
  
              // Run non-mandatory trigger.
              // These checks only work if the Executing SpellAbility is an Ability_Sub.
@@ -260,7 +279,7 @@ index 2d74bcf6..3c4a5ff4 100644
                  // AI would not run this trigger if given the chance
                  if (api == null && card.isCreature() && !ComputerUtilAbility.isFullyTargetable(exSA) &&
                          (ComputerUtil.aiLifeInDanger(activator, true, 0) || "BadETB".equals(tr.getParam("AILogic")))) {
-@@ -898,6 +949,9 @@ public class AiController {
+@@ -898,6 +955,9 @@ public class AiController {
                      // TODO bail if profile chance 0 anyway
                      memSet = AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_MAIN2;
                      break;
@@ -270,7 +289,7 @@ index 2d74bcf6..3c4a5ff4 100644
                  case COMBAT_DECLARE_BLOCKERS:
                      memSet = enemy ? AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_ENEMY_DECLBLK
                              : AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_DECLBLK;
-@@ -990,7 +1044,10 @@ public class AiController {
+@@ -990,7 +1050,10 @@ public class AiController {
          }
  
          try {
@@ -282,7 +301,7 @@ index 2d74bcf6..3c4a5ff4 100644
          } finally {
              // in addition to engine some AI api can also switch host
              if (sa.getHostCard() != host) {
-@@ -1010,13 +1067,32 @@ public class AiController {
+@@ -1010,13 +1073,32 @@ public class AiController {
              return AiPlayDecision.NeedsToPlayCriteriaNotMet;
          }
  
@@ -316,7 +335,7 @@ index 2d74bcf6..3c4a5ff4 100644
          if (!ComputerUtilCost.canPayCost(sa, player, sa.isTrigger())) {
              // for dependent costs with X, e.g. Repeal, which require a valid target to be specified before a decision can be made
              // on whether the cost can be paid, this can only be checked late after canPlaySa has been run (or the AI will misplay)
-@@ -1683,6 +1759,11 @@ public class AiController {
+@@ -1683,6 +1765,11 @@ public class AiController {
          }
      }
  
@@ -328,7 +347,7 @@ index 2d74bcf6..3c4a5ff4 100644
      public void declareAttackers(Player attacker, Combat combat) {
          if (attackOverride != null) {
              declareOverriddenAttackers(combat);
-@@ -1696,7 +1777,12 @@ public class AiController {
+@@ -1696,7 +1783,12 @@ public class AiController {
          Object limit = null;
          try {
              limit = AITimeoutTracker.arm(AITimeoutTracker.deadlineNanos(id, timeoutNanos), false);
@@ -342,7 +361,7 @@ index 2d74bcf6..3c4a5ff4 100644
  
              aiAtk.reinforceWithBanding(combat);
              // a creature for this attack commited
-@@ -1717,6 +1803,22 @@ public class AiController {
+@@ -1717,6 +1809,22 @@ public class AiController {
          // Correctness-critical and cheap, so it also runs when the deadline fired (outside the armed region).
          removeUnpayableAttackers(attacker, combat);
  
@@ -365,7 +384,7 @@ index 2d74bcf6..3c4a5ff4 100644
          // if invalid: just try an attack declaration that we know to be legal
          if (!CombatUtil.validateAttackers(combat)) {
              // only this player's attackers are replaced, so a teammate's part of a team attack stays (CR 805.10b)
-@@ -1856,10 +1958,46 @@ public class AiController {
+@@ -1856,10 +1964,46 @@ public class AiController {
          // Reset priority mana reservation that's meant to work for one spell only
          memory.clearMemorySet(AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_NEXT_SPELL);
  
@@ -412,7 +431,7 @@ index 2d74bcf6..3c4a5ff4 100644
          if (usesFullSimulation()) {
              return singleSpellAbilityList(simPicker.chooseSpellAbilityToPlay(null));
          }
-@@ -2161,7 +2299,7 @@ public class AiController {
+@@ -2161,7 +2305,7 @@ public class AiController {
                  return true;
              }
              final Card h = spellAbility.getHostCard();
@@ -421,9 +440,31 @@ index 2d74bcf6..3c4a5ff4 100644
                      || (flatMc && LoopRunner.held(player, spellAbility))
                      || (flatMc && SurpriseEntry.isEntryAbility(spellAbility) && !SurpriseEntry.offered(player, spellAbility))
                      || (flatMc && FlatMonteCarloPicker.needlessTrick(player, spellAbility))
-@@ -3079,8 +3217,9 @@ public class AiController {
+@@ -3078,9 +3222,31 @@ public class AiController {
+                     }
                      // PhaseHandler ph = game.getPhaseHandler();
                      // System.out.printf("Ai thinks '%s' of %s -> %s @ %s %s >>> \n", opinion, sa.getHostCard(), sa, Lang.getInstance().getPossesive(ph.getPlayerTurn().getName()), ph.getPhase());
++                    if (DEBUG_COMMANDER && sa.getHostCard() != null && sa.getHostCard().isCommander()
++                            && sa.getHostCard().getOwner() == player) {
++                        // -Dsisko.debugCommander: why the AI does or does not use its commander (cast and abilities)
++                        String guard;
++                        boolean disc;
++                        boolean discoverable;
++                        try {
++                            guard = ActivationGuard.problem(player, sa);
++                            disc = isLegalDiscovery(sa, opinion);
++                            discoverable = FlatMonteCarloPicker.isDiscoverable(sa,
++                                    getBoolProperty(AiProps.FLAT_MC_BROAD_DISCOVERY) || isFlatMonteCarloMax());
++                        } catch (final RuntimeException e) {
++                            guard = "error:" + e.getClass().getSimpleName();
++                            disc = false;
++                            discoverable = false;
++                        }
++                        System.out.println("CMDRDBG\t" + player.getName() + "\t" + sa.getHostCard().getName() + "\t"
++                                + (sa.isSpell() ? "cast" : sa.getApi()) + "\t" + opinion + "\tflatOnly=" + isFlatMcOnlyPlay(sa)
++                                + "\tdiscovery=" + disc + "\tdiscoverable=" + discoverable + "\tguard=" + guard
++                                + "\toffered=" + (extrasOut != null) + "\t" + game.getPhaseHandler().getPhase());
++                    }
  
 -                    if (isFlatMcOnlyPlay(sa)) {
 +                    if (isFlatMcOnlyPlay(sa) && !(REMDECK_HEURISTICS && opinion == AiPlayDecision.WillPlay)) {
@@ -432,7 +473,7 @@ index 2d74bcf6..3c4a5ff4 100644
                          if (extrasOut != null && isLegalDiscovery(sa, opinion)) {
                              extrasOut.add(sa);
                          }
-@@ -3115,6 +3254,9 @@ public class AiController {
+@@ -3115,6 +3281,9 @@ public class AiController {
          t.start();
          try {
              // wait only for what is left of the shared deadline (not a fresh full timeout per call)
@@ -1549,7 +1590,7 @@ index 00000000..90da077c
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
-index 7802d28a..6b0a35dc 100644
+index 7802d28a..15957df7 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 @@ -81,6 +81,23 @@ import java.util.stream.Collectors;
@@ -1605,7 +1646,7 @@ index 7802d28a..6b0a35dc 100644
              if (AiProfileUtil.getBoolProperty(ai, AiProps.SACRIFICE_DEFAULT_PREF_ENABLE)) {
                  // TODO combine these into a Valid check
                  int minCMC = AiProfileUtil.getIntProperty(ai, AiProps.SACRIFICE_DEFAULT_PREF_MIN_CMC);
-@@ -623,7 +655,14 @@ public class ComputerUtil {
+@@ -623,11 +655,35 @@ public class ComputerUtil {
          int count = 0;
  
          while (count < amount) {
@@ -1621,6 +1662,50 @@ index 7802d28a..6b0a35dc 100644
              if (prefCard == null && ability.isManaAbility()) {
                  // paying for mana: give up what the AI would miss least (a token, a creature that comes back)
                  prefCard = ManaSacrifice.chooseFodder(ai, typeList);
+             }
++            if (prefCard == null && !effect && scalesWithSacrificedPower(ability)) {
++                // Ghoulcaller Gisa, Brion Stoutarm, Momentous Fall, Bolg: the effect grows with the sacrificed creature's
++                // power, so the worst creature (often a 1/1) buys almost nothing. Give the most power for the least value.
++                Card best = null;
++                int bestScore = Integer.MIN_VALUE;
++                for (final Card c : typeList) {
++                    if (!c.isCreature() || c.getNetPower() <= 0) {
++                        continue;
++                    }
++                    final int score = c.getNetPower() * 100 - ComputerUtilCard.evaluateCreature(c);
++                    if (score > bestScore) {
++                        bestScore = score;
++                        best = c;
++                    }
++                }
++                prefCard = best;
++            }
+             if (prefCard == null) {
+                 prefCard = ComputerUtilCard.getWorstAI(typeList);
+             }
+@@ -641,6 +697,22 @@ public class ComputerUtil {
+         return sacList;
+     }
+ 
++    /** The ability (or a step of it) counts the sacrificed creature's power: "X is the sacrificed creature's power". */
++    static boolean scalesWithSacrificedPower(final SpellAbility sa) {
++        final Card host = sa.getHostCard();
++        if (host == null) {
++            return false;
++        }
++        for (SpellAbility node = sa; node != null; node = node.getSubAbility()) {
++            for (final String v : node.getMapParams().values()) {
++                if (v.contains("Sacrificed$CardPower") || (host.hasSVar(v) && host.getSVar(v).contains("Sacrificed$CardPower"))) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++
+     public static CardCollection chooseCollectEvidence(final Player ai, CostCollectEvidence cost, final Card activate, int amount, SpellAbility sa, final boolean effect) {
+         CardCollection typeList = CardLists.filter(ai.getCardsIn(ZoneType.Graveyard), CardPredicates.canExiledBy(sa, effect));
+ 
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
 index 2c1a1b0d..5b95f002 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
@@ -3521,6 +3606,99 @@ index 265d1549..635e4fb4 100644
          if (sa.usesTargeting()) {
              sa.resetTargets();
              if (!sa.canTarget(opp)) {
+diff --git a/forge-ai/src/main/java/forge/ai/ability/EndTurnAi.java b/forge-ai/src/main/java/forge/ai/ability/EndTurnAi.java
+index c9b595b9..16940733 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/EndTurnAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/EndTurnAi.java
+@@ -30,6 +30,56 @@ public class EndTurnAi extends SpellAbilityAi  {
+      */
+     @Override
+     protected AiAbilityDecision canPlay(Player aiPlayer, SpellAbility sa) {
+-        return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++        return endingHelps(aiPlayer) ? new AiAbilityDecision(100, AiPlayDecision.WillPlay)
++                : new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++    }
++
++    /** "End the turn" asks the player whose turn it is: the AI says yes only to its own ending, for the same reason. */
++    @Override
++    public boolean confirmAction(Player player, SpellAbility sa, forge.game.player.PlayerActionConfirmMode mode, String message,
++                                 java.util.Map<String, Object> params) {
++        return endingHelps(player);
++    }
++
++    /**
++     * Obeka, Brute Chronologist, Time Stop, Sundial of the Infinite: ending the turn exiles every spell and ability on
++     * the stack. On the AI's own turn that answers an opponent's spell or ability that would destroy, exile, bounce or
++     * otherwise hurt what it has (what the AI's own responses use: predictThreatenedObjects) or that targets it.
++     */
++    static boolean endingHelps(final Player ai) {
++        final forge.game.Game game = ai.getGame();
++        if (!game.getPhaseHandler().isPlayerTurn(ai) || game.getStack().isEmpty()) {
++            return false;
++        }
++        boolean harmful = false;
++        for (final forge.game.spellability.SpellAbilityStackInstance si : game.getStack()) {
++            final SpellAbility sa = si.getSpellAbility();
++            if (sa == null || sa.getHostCard() == null) {
++                continue;
++            }
++            final Player who = sa.getActivatingPlayer();
++            if (sa.isSpell() && who != null && !who.isOpponentOf(ai) && sa.getHostCard().getCMC() >= 2) {
++                return false; // ending the turn would also exile a real spell of the AI's own
++            }
++            for (SpellAbility node = sa; node != null; node = node.getSubAbility()) {
++                if (node.getApi() == forge.game.ability.ApiType.LosesGame && who != null && !who.isOpponentOf(ai)) {
++                    harmful = true; // Final Fortune, Last Chance: "you lose the game" at the end step
++                }
++            }
++            if (who != null && who.isOpponentOf(ai) && sa.usesTargeting() && sa.getTargets() != null && sa.getTargets().contains(ai)) {
++                harmful = true;
++            }
++        }
++        // everything on the stack, the AI's own delayed triggers included (Sneak Attack, Ball Lightning, unearth): a
++        // permanent of the AI's that would be destroyed, exiled, bounced or sacrificed
++        if (!harmful) {
++            for (final forge.game.GameObject o : forge.ai.ComputerUtil.predictThreatenedObjects(ai, null)) {
++                if (o instanceof forge.game.card.Card c && c.getController() == ai) {
++                    harmful = true;
++                    break;
++                }
++            }
++        }
++        return harmful;
+     }
+ }
+diff --git a/forge-ai/src/main/java/forge/ai/ability/ManaAi.java b/forge-ai/src/main/java/forge/ai/ability/ManaAi.java
+index 05fad177..a2ce0d20 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/ManaAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/ManaAi.java
+@@ -92,6 +92,26 @@ public class ManaAi extends SpellAbilityAi {
+             return new AiAbilityDecision(100, AiPlayDecision.WillPlay); // handled elsewhere, does not meet the standard requirements
+         }
+ 
++        if ("Player".equals(sa.getParam("Defined"))
++                && forge.game.staticability.StaticAbilityUnspentMana.hasManaBurn(ai)) {
++            // Yurlok of Scorch Thrash: mana for every player while mana burn is on is damage, not a way to pay. In the
++            // AI's own second main phase, with the stack empty, the opponents cannot spend it at sorcery speed and each
++            // loses that much life when the phase ends; the AI spends what it can and loses the rest.
++            final forge.game.phase.PhaseHandler ph = ai.getGame().getPhaseHandler();
++            final int amount = sa.getParamOrDefault("Produced", "").trim().split("\\s+").length
++                    * (sa.hasParam("Amount") && sa.getParam("Amount").matches("\\d+") ? Integer.parseInt(sa.getParam("Amount")) : 1);
++            int burned = 0;
++            for (final Player opp : ai.getOpponents()) {
++                if (forge.game.staticability.StaticAbilityUnspentMana.hasManaBurn(opp) && opp.canLoseLife()) {
++                    burned++;
++                }
++            }
++            if (ph.isPlayerTurn(ai) && ph.is(forge.game.phase.PhaseType.MAIN2) && ai.getGame().getStack().isEmpty()
++                    && burned >= 2 && ai.getLife() > amount + 5) {
++                return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++            }
++            return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++        }
+         // TODO check if it would be worth it to keep mana open for opponents turn anyway
+         if (ComputerUtil.activateForCost(sa, ai)) {
+             return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
 diff --git a/forge-ai/src/main/java/forge/ai/ability/PumpAi.java b/forge-ai/src/main/java/forge/ai/ability/PumpAi.java
 index 3bdee0c4..d4fc8bed 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/PumpAi.java
@@ -3815,6 +3993,47 @@ index 1002736b..4fe31d31 100644
      @Override
      protected AiAbilityDecision doTriggerNoCost(Player ai, SpellAbility sa, boolean mandatory) {
          String logic = sa.getParamOrDefault("AILogic", "");
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/ActivationGuard.java b/forge-ai/src/main/java/forge/ai/simulation/ActivationGuard.java
+index aea5be29..ef1fb1eb 100644
+--- a/forge-ai/src/main/java/forge/ai/simulation/ActivationGuard.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/ActivationGuard.java
+@@ -187,11 +187,26 @@ public final class ActivationGuard {
+      * a token, a creature marked to be sacrificed, or a weak one. The cost is paid with the AI's worst creature, and
+      * the rollouts cannot see what a sacrificed good creature was worth beyond the evaluator's number.
+      */
++    /** @return true when a token ability makes more than one token, or as many as the sacrificed card's power (or more). */
++    static boolean makesSeveralTokens(final SpellAbility sa) {
++        final String amount = sa.getParamOrDefault("TokenAmount", "1");
++        if (amount.matches("\\d+")) {
++            return Integer.parseInt(amount) > 1;
++        }
++        final String svar = sa.getHostCard() != null ? sa.getHostCard().getSVar(amount) : "";
++        return svar.startsWith("Sacrificed$") || svar.contains("CardPower") || svar.contains("CardToughness");
++    }
++
+     private static boolean onlyValuableSacrifice(final Player ai, final SpellAbility sa) {
+         final Cost cost = sa.getPayCosts();
+         if (cost == null) {
+             return false;
+         }
++        if (sa.getApi() == ApiType.Token && makesSeveralTokens(sa)) {
++            // Ghoulcaller Gisa (X 2/2s for a creature of power X), Birthing Pod-like token makers: the sacrifice buys more
++            // bodies, a trade the rollouts can weigh (they play the board out), not a loss to refuse outright
++            return false;
++        }
+         for (final CostPart part : cost.getCostParts()) {
+             if (!(part instanceof CostSacrifice)) {
+                 continue;
+@@ -255,6 +270,9 @@ public final class ActivationGuard {
+         if (cost == null || host == null) {
+             return false;
+         }
++        if (sa.getApi() == ApiType.Token && makesSeveralTokens(sa)) {
++            return false; // Ghoulcaller Gisa: the bodies it buys are for the rollouts to weigh (see onlyValuableSacrifice)
++        }
+         for (final CostPart part : cost.getCostParts()) {
+             if (!(part instanceof CostSacrifice) || part.payCostFromSource()) {
+                 continue;
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/DeckPlan.java b/forge-ai/src/main/java/forge/ai/simulation/DeckPlan.java
 index 40a5ec37..4ff6c122 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/DeckPlan.java
@@ -3832,7 +4051,7 @@ index 40a5ec37..4ff6c122 100644
          final CardCollectionView board = ai.getCardsIn(forge.game.zone.ZoneType.Battlefield);
          for (final Card c : pool) {
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
-index c6bb43a5..9b7c7324 100644
+index c6bb43a5..15d405f3 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
 +++ b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
 @@ -20,6 +20,7 @@ import forge.game.trigger.TriggerType;
@@ -3945,7 +4164,32 @@ index c6bb43a5..9b7c7324 100644
          if (elapsed > SLOW_DECISION_NANOS) {
              FlatMonteCarloStats.noteSlow(mode + " " + (elapsed / 1_000_000) + "ms: candidates=" + n + " evaluated=" + evaluated
                      + " rollouts=" + rollouts + " build=" + (buildNanos / 1_000_000) + "ms longestRollout="
-@@ -1738,7 +1743,63 @@ public final class FlatMonteCarloPicker {
+@@ -908,7 +913,10 @@ public final class FlatMonteCarloPicker {
+                 seen.add(playKey(c.sa));
+             }
+         }
+-        for (final SpellAbility sa : extras) {
++        // the commander's abilities first: a deck is built around them, and the cap would otherwise cut them for cards
++        final List<SpellAbility> ordered = new ArrayList<>(extras);
++        ordered.sort(java.util.Comparator.comparing(sa -> sa.getHostCard() == null || !sa.getHostCard().isCommander()));
++        for (final SpellAbility sa : ordered) {
+             if (extrasLeft <= 0) {
+                 break;
+             }
+@@ -1107,6 +1115,12 @@ public final class FlatMonteCarloPicker {
+         if (isRemoveDeckCantrip(sa)) {
+             return true;
+         }
++        if (isActivationPlay(sa) && sa.getHostCard().isCommander() && !sa.getHostCard().isLand()
++                && ActivationGuard.problem(sa.getHostCard().getController(), sa) == null) {
++            // the commander's own ability (Ghave, Gisa, Zedruu): the deck is built around it, so the rollouts always get
++            // to weigh it, whatever the heuristics for its kind of effect say
++            return true;
++        }
+         if (isManaGrantingEffect(sa)) {
+             return true;
+         }
+@@ -1738,7 +1752,63 @@ public final class FlatMonteCarloPicker {
      private static Long rollout(final Player player, final Candidate cand, final long seed, final Config cfg,
                                  final int playoutPlays, final Mode mode) {
          TOTAL_ROLLOUTS.incrementAndGet();
@@ -4009,7 +4253,7 @@ index c6bb43a5..9b7c7324 100644
          try {
              // MyRandom is global state; this is safe because the game thread is waiting for this AI decision.
              MyRandom.setRandom(new Random(seed));
-@@ -1826,7 +1887,7 @@ public final class FlatMonteCarloPicker {
+@@ -1826,7 +1896,7 @@ public final class FlatMonteCarloPicker {
       * @return the verdict; {@link Result#attackers} is the set to attack with when rollouts decided, otherwise null
       */
      public static Result chooseAttack(final Player player, final forge.game.combat.Combat combat, final Config cfg) {
@@ -4018,7 +4262,7 @@ index c6bb43a5..9b7c7324 100644
          try {
              final List<Candidate> cands = buildAttackCandidates(player, combat);
              if (cands.size() < 2) {
-@@ -1834,10 +1895,10 @@ public final class FlatMonteCarloPicker {
+@@ -1834,10 +1904,10 @@ public final class FlatMonteCarloPicker {
              }
              return chooseImpl(player, new ArrayList<>(), new ArrayList<>(), cfg, null, start, Mode.ATTACK, cands);
          } catch (final AITimeoutTracker.Expired e) {
