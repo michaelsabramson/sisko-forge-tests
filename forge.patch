@@ -174,10 +174,18 @@ index ea08de6a..a5ee8044 100644
          ATTACHED_THIS_TURN, // These equipments were attached to something already this turn
          ANIMATED_THIS_TURN, // These cards had their AF Animate effect activated this turn
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index 2d74bcf6..3c4a5ff4 100644
+index 2d74bcf6..172aebfa 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
-@@ -193,6 +193,15 @@ public class AiController {
+@@ -87,6 +87,7 @@ import static java.lang.Math.max;
+  * @version $Id$
+  */
+ public class AiController {
++    private static final boolean DEBUG_COMMANDER = Boolean.getBoolean("sisko.debugCommander");
+     private final Player player;
+     private final Game game;
+     private final AiCardMemory memory;
+@@ -193,6 +194,15 @@ public class AiController {
      private StormSolver stormSolver;
  
      /** Whether Flat Monte Carlo is switched on for this player. */
@@ -193,7 +201,7 @@ index 2d74bcf6..3c4a5ff4 100644
      public boolean flatMonteCarloActive() {
          return (flatMcOverride != null ? flatMcOverride : game.getAIFlatMonteCarlo()) && !flatMcOff()
                  && simMode == null && getBoolProperty(AiProps.FLAT_MC_ENABLED);
-@@ -307,6 +316,48 @@ public class AiController {
+@@ -307,6 +317,48 @@ public class AiController {
          }
      }
  
@@ -242,7 +250,7 @@ index 2d74bcf6..3c4a5ff4 100644
      private boolean checkETBEffectsPreparedCard(final Card card, final SpellAbility sa, final ApiType api) {
          final Player activator = sa.getActivatingPlayer();
  
-@@ -350,7 +401,7 @@ public class AiController {
+@@ -350,7 +402,7 @@ public class AiController {
                  exSA = exSA.copy(activator);
  
                  // These checks only work if the Executing SpellAbility is an Ability_Sub.
@@ -251,7 +259,7 @@ index 2d74bcf6..3c4a5ff4 100644
                      return false;
                  }
              }
-@@ -437,7 +488,7 @@ public class AiController {
+@@ -437,7 +489,7 @@ public class AiController {
  
              // Run non-mandatory trigger.
              // These checks only work if the Executing SpellAbility is an Ability_Sub.
@@ -260,7 +268,7 @@ index 2d74bcf6..3c4a5ff4 100644
                  // AI would not run this trigger if given the chance
                  if (api == null && card.isCreature() && !ComputerUtilAbility.isFullyTargetable(exSA) &&
                          (ComputerUtil.aiLifeInDanger(activator, true, 0) || "BadETB".equals(tr.getParam("AILogic")))) {
-@@ -898,6 +949,9 @@ public class AiController {
+@@ -898,6 +950,9 @@ public class AiController {
                      // TODO bail if profile chance 0 anyway
                      memSet = AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_MAIN2;
                      break;
@@ -270,7 +278,7 @@ index 2d74bcf6..3c4a5ff4 100644
                  case COMBAT_DECLARE_BLOCKERS:
                      memSet = enemy ? AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_ENEMY_DECLBLK
                              : AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_DECLBLK;
-@@ -990,7 +1044,10 @@ public class AiController {
+@@ -990,7 +1045,10 @@ public class AiController {
          }
  
          try {
@@ -282,7 +290,7 @@ index 2d74bcf6..3c4a5ff4 100644
          } finally {
              // in addition to engine some AI api can also switch host
              if (sa.getHostCard() != host) {
-@@ -1010,13 +1067,32 @@ public class AiController {
+@@ -1010,13 +1068,32 @@ public class AiController {
              return AiPlayDecision.NeedsToPlayCriteriaNotMet;
          }
  
@@ -316,7 +324,7 @@ index 2d74bcf6..3c4a5ff4 100644
          if (!ComputerUtilCost.canPayCost(sa, player, sa.isTrigger())) {
              // for dependent costs with X, e.g. Repeal, which require a valid target to be specified before a decision can be made
              // on whether the cost can be paid, this can only be checked late after canPlaySa has been run (or the AI will misplay)
-@@ -1683,6 +1759,11 @@ public class AiController {
+@@ -1683,6 +1760,11 @@ public class AiController {
          }
      }
  
@@ -328,7 +336,7 @@ index 2d74bcf6..3c4a5ff4 100644
      public void declareAttackers(Player attacker, Combat combat) {
          if (attackOverride != null) {
              declareOverriddenAttackers(combat);
-@@ -1696,7 +1777,12 @@ public class AiController {
+@@ -1696,7 +1778,12 @@ public class AiController {
          Object limit = null;
          try {
              limit = AITimeoutTracker.arm(AITimeoutTracker.deadlineNanos(id, timeoutNanos), false);
@@ -342,7 +350,7 @@ index 2d74bcf6..3c4a5ff4 100644
  
              aiAtk.reinforceWithBanding(combat);
              // a creature for this attack commited
-@@ -1717,6 +1803,22 @@ public class AiController {
+@@ -1717,6 +1804,22 @@ public class AiController {
          // Correctness-critical and cheap, so it also runs when the deadline fired (outside the armed region).
          removeUnpayableAttackers(attacker, combat);
  
@@ -365,7 +373,7 @@ index 2d74bcf6..3c4a5ff4 100644
          // if invalid: just try an attack declaration that we know to be legal
          if (!CombatUtil.validateAttackers(combat)) {
              // only this player's attackers are replaced, so a teammate's part of a team attack stays (CR 805.10b)
-@@ -1856,10 +1958,46 @@ public class AiController {
+@@ -1856,10 +1959,46 @@ public class AiController {
          // Reset priority mana reservation that's meant to work for one spell only
          memory.clearMemorySet(AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_NEXT_SPELL);
  
@@ -412,7 +420,7 @@ index 2d74bcf6..3c4a5ff4 100644
          if (usesFullSimulation()) {
              return singleSpellAbilityList(simPicker.chooseSpellAbilityToPlay(null));
          }
-@@ -2161,7 +2299,7 @@ public class AiController {
+@@ -2161,7 +2300,7 @@ public class AiController {
                  return true;
              }
              final Card h = spellAbility.getHostCard();
@@ -421,9 +429,31 @@ index 2d74bcf6..3c4a5ff4 100644
                      || (flatMc && LoopRunner.held(player, spellAbility))
                      || (flatMc && SurpriseEntry.isEntryAbility(spellAbility) && !SurpriseEntry.offered(player, spellAbility))
                      || (flatMc && FlatMonteCarloPicker.needlessTrick(player, spellAbility))
-@@ -3079,8 +3217,9 @@ public class AiController {
+@@ -3078,9 +3217,31 @@ public class AiController {
+                     }
                      // PhaseHandler ph = game.getPhaseHandler();
                      // System.out.printf("Ai thinks '%s' of %s -> %s @ %s %s >>> \n", opinion, sa.getHostCard(), sa, Lang.getInstance().getPossesive(ph.getPlayerTurn().getName()), ph.getPhase());
++                    if (DEBUG_COMMANDER && sa.getHostCard() != null && sa.getHostCard().isCommander()
++                            && sa.getHostCard().getOwner() == player) {
++                        // -Dsisko.debugCommander: why the AI does or does not use its commander (cast and abilities)
++                        String guard;
++                        boolean disc;
++                        boolean discoverable;
++                        try {
++                            guard = ActivationGuard.problem(player, sa);
++                            disc = isLegalDiscovery(sa, opinion);
++                            discoverable = FlatMonteCarloPicker.isDiscoverable(sa,
++                                    getBoolProperty(AiProps.FLAT_MC_BROAD_DISCOVERY) || isFlatMonteCarloMax());
++                        } catch (final RuntimeException e) {
++                            guard = "error:" + e.getClass().getSimpleName();
++                            disc = false;
++                            discoverable = false;
++                        }
++                        System.out.println("CMDRDBG\t" + player.getName() + "\t" + sa.getHostCard().getName() + "\t"
++                                + (sa.isSpell() ? "cast" : sa.getApi()) + "\t" + opinion + "\tflatOnly=" + isFlatMcOnlyPlay(sa)
++                                + "\tdiscovery=" + disc + "\tdiscoverable=" + discoverable + "\tguard=" + guard
++                                + "\toffered=" + (extrasOut != null) + "\t" + game.getPhaseHandler().getPhase());
++                    }
  
 -                    if (isFlatMcOnlyPlay(sa)) {
 +                    if (isFlatMcOnlyPlay(sa) && !(REMDECK_HEURISTICS && opinion == AiPlayDecision.WillPlay)) {
@@ -432,7 +462,7 @@ index 2d74bcf6..3c4a5ff4 100644
                          if (extrasOut != null && isLegalDiscovery(sa, opinion)) {
                              extrasOut.add(sa);
                          }
-@@ -3115,6 +3254,9 @@ public class AiController {
+@@ -3115,6 +3276,9 @@ public class AiController {
          t.start();
          try {
              // wait only for what is left of the shared deadline (not a fresh full timeout per call)
