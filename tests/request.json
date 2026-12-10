@@ -1,11 +1,963 @@
 {
-  "name": "database_build_6_of_12_random_pods_from_the_whole_2765_deck_pool_every_seat_reco",
-  "title": "Database build 6 of 12: random pods from the whole 2765-deck pool, every seat recorded",
+  "name": "generator_v2_validation_40_commanders_x_v2_list_v1_list_real_list_against_the_wh",
+  "title": "Generator v2 validation: 40 commanders x (v2 list, v1 list, real list) against the whole pool, every seat recorded",
   "arms": [
     {
-      "deck": "EDH-Atraxa-1",
+      "deck": "SYN-Yuma-v2-1",
       "card": "",
-      "key": "9875dc0400d5342b7720",
+      "key": "6a20a4c03c188f4d5901",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Quintorius-v2-1",
+      "card": "",
+      "key": "1748a415d05d7c8e6b1a",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-IngrisStingerquill-v2-1",
+      "card": "",
+      "key": "38f0352246430b24f1ca",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Nahiri-v2-1",
+      "card": "",
+      "key": "173599c6a49501265e44",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Morska-v2-1",
+      "card": "",
+      "key": "69f533a84839b9465451",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Golbez-v2-1",
+      "card": "",
+      "key": "5cbb19f9fcf99d216a95",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Tannuk-v2-1",
+      "card": "",
+      "key": "dc0c605ef501270cc868",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Coram-v2-1",
+      "card": "",
+      "key": "079400b4e0227f22cf28",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Lord-v2-1",
+      "card": "",
+      "key": "7f8679797391c05fb69a",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Isshin-v2-1",
+      "card": "",
+      "key": "ccb22e4a5d0def576ff6",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-HopeEstheim-v2-1",
+      "card": "",
+      "key": "f8459cea3651b5d7043d",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Brimaz-v2-1",
+      "card": "",
+      "key": "0e308e55057015e130b9",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Vren-v2-1",
+      "card": "",
+      "key": "5b9b322cb465364071b4",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Kess-v2-1",
+      "card": "",
+      "key": "a39809efaec08f4e5b8d",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Prismari-v2-1",
+      "card": "",
+      "key": "4c36f0172b29d7211633",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-TheGreatGoblin-v2-1",
+      "card": "",
+      "key": "cdc5d59035918eb8f83f",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Child-v2-1",
+      "card": "",
+      "key": "6ac3a52714eb0bf5c454",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Sidisi-v2-1",
+      "card": "",
+      "key": "aa27749e3e98705ef7d7",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Splinter-v2-1",
+      "card": "",
+      "key": "906f7d89e0f67f82fab8",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Terra-v2-1",
+      "card": "",
+      "key": "65a74fa471c05c42ce21",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Dogmeat-v2-1",
+      "card": "",
+      "key": "80390fa43036b6c4fef1",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-MendicantCore-v2-1",
+      "card": "",
+      "key": "75efdc9ac78e113828b1",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Prosper-v2-1",
+      "card": "",
+      "key": "75b5e0709b40ae6a2d24",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Ultima-v2-1",
+      "card": "",
+      "key": "6f4a7f9be2b0d3296f75",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Riku-v2-1",
+      "card": "",
+      "key": "190109abfe14f3f8cded",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Ashling-v2-1",
+      "card": "",
+      "key": "985dd2db46582e08c270",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-NivMizzet-v2-1",
+      "card": "",
+      "key": "5825950ce5afb1ff9df7",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Raffine-v2-1",
+      "card": "",
+      "key": "4bee65353e14babb106e",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Ziatora-v2-1",
+      "card": "",
+      "key": "76eb022e762ff9a70e50",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Smagol-v2-1",
+      "card": "",
+      "key": "78b4f8985331c973bbae",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Atraxa2-v2-1",
+      "card": "",
+      "key": "358bd13473374a521fe0",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Gluntch-v2-1",
+      "card": "",
+      "key": "043ea060d45807307a4b",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Morophon-v2-1",
+      "card": "",
+      "key": "ddf3109c7f2185430df5",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Brigid-v2-1",
+      "card": "",
+      "key": "6bd2d7a8772ff6329d0d",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Kaalia-v2-1",
+      "card": "",
+      "key": "fac5cd3ad6e2b9de089a",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Kratos-v2-1",
+      "card": "",
+      "key": "7f61167fd1590bc398fa",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-MsBumbleflower-v2-1",
+      "card": "",
+      "key": "0628cf9a0e42f6a863b8",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-AdrixandNev-v2-1",
+      "card": "",
+      "key": "f653d894f7b23a1f955b",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Krenko-v2-1",
+      "card": "",
+      "key": "514620af9ca9e06b8f75",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-RaphMikey-v2-1",
+      "card": "",
+      "key": "e48658b43276e08c34f2",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Yuma-1",
+      "card": "",
+      "key": "6971b263e00710b52419",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Quintorius-1",
+      "card": "",
+      "key": "b3ee263a69d159dd26f4",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-IngrisStingerquill-1",
+      "card": "",
+      "key": "c3266bb986d7b75a10c3",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Nahiri-1",
+      "card": "",
+      "key": "90a8956893511bae163a",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Morska-1",
+      "card": "",
+      "key": "fbfdbecc64059afe4db3",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Golbez-1",
+      "card": "",
+      "key": "e04bab970a4a55abb25a",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Tannuk-1",
+      "card": "",
+      "key": "89627fe5168cf2b9a6b2",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Coram-1",
+      "card": "",
+      "key": "9bfe69acd128aa613e8b",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Lord-1",
+      "card": "",
+      "key": "aa5ef27dcbdb3639458d",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Isshin-1",
+      "card": "",
+      "key": "6d9b32da73457d8173d9",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-HopeEstheim-1",
+      "card": "",
+      "key": "306367b5e0bc7c32c7c5",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Brimaz-1",
+      "card": "",
+      "key": "64fd4e7eaa8cdb419013",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Vren-1",
+      "card": "",
+      "key": "b32c227123ca30456282",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Kess-1",
+      "card": "",
+      "key": "fe1a1d81c7d20d153fc8",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Prismari-1",
+      "card": "",
+      "key": "f1698e899ff2958278d3",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-TheGreatGoblin-1",
+      "card": "",
+      "key": "b4c77fad99c6df2c581d",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Child-1",
+      "card": "",
+      "key": "14dbc5f7a85e3d9ca07b",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Sidisi-1",
+      "card": "",
+      "key": "84bb65747926c5eaf6e7",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Splinter-1",
+      "card": "",
+      "key": "8245b551661b374c7cd4",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Terra-1",
+      "card": "",
+      "key": "500fa6496de614e7face",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Dogmeat-1",
+      "card": "",
+      "key": "5be1a0f0bc21b5254a5b",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-MendicantCore-1",
+      "card": "",
+      "key": "2816ae81f66332e820bd",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Prosper-1",
+      "card": "",
+      "key": "76a198b11ef60e297758",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Ultima-1",
+      "card": "",
+      "key": "98442787b728ecee7b41",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Riku-1",
+      "card": "",
+      "key": "b61527c65e581f83accd",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Ashling-1",
+      "card": "",
+      "key": "b6c08ad517ded745348b",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-NivMizzet-1",
+      "card": "",
+      "key": "0c6eb14e118210407993",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Raffine-1",
+      "card": "",
+      "key": "8a2521cad85ae189b342",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Ziatora-1",
+      "card": "",
+      "key": "a5435ad25f4eef12931d",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Smagol-1",
+      "card": "",
+      "key": "f89dbde8bd0cca294a9a",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Atraxa2-1",
+      "card": "",
+      "key": "7f93607c2f186ecaa425",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Gluntch-1",
+      "card": "",
+      "key": "a8741c7cda8223c3137f",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Morophon-1",
+      "card": "",
+      "key": "7f9ebd50997dd407bb76",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Brigid-1",
+      "card": "",
+      "key": "6f1b8a53a6120ba972f5",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Kaalia-1",
+      "card": "",
+      "key": "eb0014f25d6de6afeb23",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Kratos-1",
+      "card": "",
+      "key": "ed67db244f4533eac139",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-MsBumbleflower-1",
+      "card": "",
+      "key": "e50d6c51be18a464bda9",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-AdrixandNev-1",
+      "card": "",
+      "key": "ef643368570114dcdf99",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-Krenko-1",
+      "card": "",
+      "key": "560f96a1eb93e1d03289",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "SYN-RaphMikey-1",
+      "card": "",
+      "key": "f5f63f55465f80713cab",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Yuma",
+      "card": "",
+      "key": "d0453c776b7c30dc96a4",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Quintorius",
+      "card": "",
+      "key": "3e44a18eb2d011dfea17",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Ingris",
+      "card": "",
+      "key": "9837dce159f2b77a6581",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Nahiri",
+      "card": "",
+      "key": "e1a151c65cd1725e6aa7",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Morska",
+      "card": "",
+      "key": "f76e673be3437e158dba",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Golbez",
+      "card": "",
+      "key": "74564457acb8876222d2",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Tannuk2",
+      "card": "",
+      "key": "8cc2ee7f2e9d0358ab57",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Coram",
+      "card": "",
+      "key": "5f3d7588182f4f6d0ee2",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Lord2",
+      "card": "",
+      "key": "d578b10283cfaafc096d",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Isshin",
+      "card": "",
+      "key": "64cdc791f56fb95a165b",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Hope",
+      "card": "",
+      "key": "d6a8f4b7ca04d6e36135",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Brimaz",
+      "card": "",
+      "key": "6d1c2d5ffe147be00a93",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Vren",
+      "card": "",
+      "key": "6c5a740552cba85c5b94",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Kess",
+      "card": "",
+      "key": "6d0531bc3ac497861aa4",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Prismari",
+      "card": "",
+      "key": "6f890ad3f55326edaff3",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-The5",
+      "card": "",
+      "key": "1763581481034bb00d21",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Child",
+      "card": "",
+      "key": "781120d71c76990b66ff",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Sidisi",
+      "card": "",
+      "key": "73cc0be166f24337ed83",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Splinter",
+      "card": "",
+      "key": "d98b27a0ca506f723ae3",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Terra",
+      "card": "",
+      "key": "589ba9ae7da0e7d633a8",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Dogmeat",
+      "card": "",
+      "key": "622ab85dbd48a1dac2a1",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Mendicant",
+      "card": "",
+      "key": "09fb0328c22676bea0d2",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Prosper",
+      "card": "",
+      "key": "0cf2187e713f1099da3f",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Ultima",
+      "card": "",
+      "key": "621341bf2f84094c4c9b",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Riku",
+      "card": "",
+      "key": "4cb3a1c26e1724f3e5a3",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Ashling",
+      "card": "",
+      "key": "a5384d884eb7cc1824e9",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-NivMizzet",
+      "card": "",
+      "key": "190b3b7ff06c69008926",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Raffine",
+      "card": "",
+      "key": "ec6f79097dc5ab149033",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Ziatora",
+      "card": "",
+      "key": "e611dcc84e3020fff0d6",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Smagol",
+      "card": "",
+      "key": "43e30a5907fda191e941",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Atraxa",
+      "card": "",
+      "key": "83f8269726960cc4dd47",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Gluntch",
+      "card": "",
+      "key": "e9b70b26e21198296b02",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Morophon",
+      "card": "",
+      "key": "3dda5bfd8aad144b02a3",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Brigid",
+      "card": "",
+      "key": "06bd34bb86ac78cb9272",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Kaalia",
+      "card": "",
+      "key": "425334327c4cb0e060f8",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Kratos",
+      "card": "",
+      "key": "b74b7bdaeedf4e6e95ba",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "EDH-Bumbleflower-3",
+      "card": "",
+      "key": "0cda3ca003025680c852",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Adrix",
+      "card": "",
+      "key": "c6dfeec066055c3903e3",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Krenko",
+      "card": "",
+      "key": "3cd0db513db2ab6d185f",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "cached": false
+    },
+    {
+      "deck": "TD-Raph",
+      "card": "",
+      "key": "014d366ff97f6bfe5c0a",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -13,11 +965,11 @@
   ],
   "compare": [],
   "band": 0,
-  "minutes": 110,
-  "shards": 92,
+  "minutes": 120,
+  "shards": 96,
   "mode": "ladder",
-  "queued_from": "20261209-165040-db-build-06.json",
-  "started": "2026-12-10T07:04:37Z",
+  "queued_from": "20261210-074651-gen2-validation.json",
+  "started": "2026-12-10T09:43:22Z",
   "opponents": [
     "EDH-Atraxa-1",
     "EDH-Atraxa-3",
@@ -143,6 +1095,9 @@
     "SYN-Anhelo-1",
     "SYN-Anhelo-2",
     "SYN-Anhelo-3",
+    "SYN-Anikthea-1",
+    "SYN-Anikthea-2",
+    "SYN-Anikthea-3",
     "SYN-Animar-1",
     "SYN-Animar-2",
     "SYN-Animar-3",
@@ -344,6 +1299,9 @@
     "SYN-Codie-1",
     "SYN-Codie-2",
     "SYN-Codie-3",
+    "SYN-CommodoreGuff-1",
+    "SYN-CommodoreGuff-2",
+    "SYN-CommodoreGuff-3",
     "SYN-Coram-1",
     "SYN-Coram-2",
     "SYN-Coram-3",
@@ -553,6 +1511,9 @@
     "SYN-Hearthhull-1",
     "SYN-Hearthhull-2",
     "SYN-Hearthhull-3",
+    "SYN-HeiBai-1",
+    "SYN-HeiBai-2",
+    "SYN-HeiBai-3",
     "SYN-Helga-1",
     "SYN-Helga-2",
     "SYN-Helga-3",
@@ -908,6 +1869,9 @@
     "SYN-Najeela-1",
     "SYN-Najeela-2",
     "SYN-Najeela-3",
+    "SYN-Narci-1",
+    "SYN-Narci-2",
+    "SYN-Narci-3",
     "SYN-Narset-1",
     "SYN-Narset-2",
     "SYN-Narset-3",
@@ -1204,6 +2168,9 @@
     "SYN-Strefan-1",
     "SYN-Strefan-2",
     "SYN-Strefan-3",
+    "SYN-SyrGwyn-1",
+    "SYN-SyrGwyn-2",
+    "SYN-SyrGwyn-3",
     "SYN-SyrKonrad-1",
     "SYN-SyrKonrad-2",
     "SYN-SyrKonrad-3",
@@ -1504,6 +2471,9 @@
     "SYN-Zaxara-1",
     "SYN-Zaxara-2",
     "SYN-Zaxara-3",
+    "SYN-Zhulodok-1",
+    "SYN-Zhulodok-2",
+    "SYN-Zhulodok-3",
     "SYN-Ziatora-1",
     "SYN-Ziatora-2",
     "SYN-Ziatora-3",
@@ -2783,7 +3753,47 @@
     "TD-Zur2",
     "TD-Zurgo",
     "TD-Zurgo2",
-    "TD-owyn"
+    "TD-owyn",
+    "SYN-Yuma-v2-1",
+    "SYN-Quintorius-v2-1",
+    "SYN-IngrisStingerquill-v2-1",
+    "SYN-Nahiri-v2-1",
+    "SYN-Morska-v2-1",
+    "SYN-Golbez-v2-1",
+    "SYN-Tannuk-v2-1",
+    "SYN-Coram-v2-1",
+    "SYN-Lord-v2-1",
+    "SYN-Isshin-v2-1",
+    "SYN-HopeEstheim-v2-1",
+    "SYN-Brimaz-v2-1",
+    "SYN-Vren-v2-1",
+    "SYN-Kess-v2-1",
+    "SYN-Prismari-v2-1",
+    "SYN-TheGreatGoblin-v2-1",
+    "SYN-Child-v2-1",
+    "SYN-Sidisi-v2-1",
+    "SYN-Splinter-v2-1",
+    "SYN-Terra-v2-1",
+    "SYN-Dogmeat-v2-1",
+    "SYN-MendicantCore-v2-1",
+    "SYN-Prosper-v2-1",
+    "SYN-Ultima-v2-1",
+    "SYN-Riku-v2-1",
+    "SYN-Ashling-v2-1",
+    "SYN-NivMizzet-v2-1",
+    "SYN-Raffine-v2-1",
+    "SYN-Ziatora-v2-1",
+    "SYN-Smagol-v2-1",
+    "SYN-Atraxa2-v2-1",
+    "SYN-Gluntch-v2-1",
+    "SYN-Morophon-v2-1",
+    "SYN-Brigid-v2-1",
+    "SYN-Kaalia-v2-1",
+    "SYN-Kratos-v2-1",
+    "SYN-MsBumbleflower-v2-1",
+    "SYN-AdrixandNev-v2-1",
+    "SYN-Krenko-v2-1",
+    "SYN-RaphMikey-v2-1"
   ],
   "opponents_all": true,
   "full": true,
@@ -2791,10 +3801,134 @@
   "game_timeout": 900,
   "round_cap": 0,
   "record_all": true,
-  "random_seats": true,
-  "no_ranks": true,
-  "main_shards": 34,
+  "target_ci": 3.0,
+  "focus": [
+    "SYN-Yuma-v2-1",
+    "SYN-Quintorius-v2-1",
+    "SYN-IngrisStingerquill-v2-1",
+    "SYN-Nahiri-v2-1",
+    "SYN-Morska-v2-1",
+    "SYN-Golbez-v2-1",
+    "SYN-Tannuk-v2-1",
+    "SYN-Coram-v2-1",
+    "SYN-Lord-v2-1",
+    "SYN-Isshin-v2-1",
+    "SYN-HopeEstheim-v2-1",
+    "SYN-Brimaz-v2-1",
+    "SYN-Vren-v2-1",
+    "SYN-Kess-v2-1",
+    "SYN-Prismari-v2-1",
+    "SYN-TheGreatGoblin-v2-1",
+    "SYN-Child-v2-1",
+    "SYN-Sidisi-v2-1",
+    "SYN-Splinter-v2-1",
+    "SYN-Terra-v2-1",
+    "SYN-Dogmeat-v2-1",
+    "SYN-MendicantCore-v2-1",
+    "SYN-Prosper-v2-1",
+    "SYN-Ultima-v2-1",
+    "SYN-Riku-v2-1",
+    "SYN-Ashling-v2-1",
+    "SYN-NivMizzet-v2-1",
+    "SYN-Raffine-v2-1",
+    "SYN-Ziatora-v2-1",
+    "SYN-Smagol-v2-1",
+    "SYN-Atraxa2-v2-1",
+    "SYN-Gluntch-v2-1",
+    "SYN-Morophon-v2-1",
+    "SYN-Brigid-v2-1",
+    "SYN-Kaalia-v2-1",
+    "SYN-Kratos-v2-1",
+    "SYN-MsBumbleflower-v2-1",
+    "SYN-AdrixandNev-v2-1",
+    "SYN-Krenko-v2-1",
+    "SYN-RaphMikey-v2-1",
+    "SYN-Yuma-1",
+    "SYN-Quintorius-1",
+    "SYN-IngrisStingerquill-1",
+    "SYN-Nahiri-1",
+    "SYN-Morska-1",
+    "SYN-Golbez-1",
+    "SYN-Tannuk-1",
+    "SYN-Coram-1",
+    "SYN-Lord-1",
+    "SYN-Isshin-1",
+    "SYN-HopeEstheim-1",
+    "SYN-Brimaz-1",
+    "SYN-Vren-1",
+    "SYN-Kess-1",
+    "SYN-Prismari-1",
+    "SYN-TheGreatGoblin-1",
+    "SYN-Child-1",
+    "SYN-Sidisi-1",
+    "SYN-Splinter-1",
+    "SYN-Terra-1",
+    "SYN-Dogmeat-1",
+    "SYN-MendicantCore-1",
+    "SYN-Prosper-1",
+    "SYN-Ultima-1",
+    "SYN-Riku-1",
+    "SYN-Ashling-1",
+    "SYN-NivMizzet-1",
+    "SYN-Raffine-1",
+    "SYN-Ziatora-1",
+    "SYN-Smagol-1",
+    "SYN-Atraxa2-1",
+    "SYN-Gluntch-1",
+    "SYN-Morophon-1",
+    "SYN-Brigid-1",
+    "SYN-Kaalia-1",
+    "SYN-Kratos-1",
+    "SYN-MsBumbleflower-1",
+    "SYN-AdrixandNev-1",
+    "SYN-Krenko-1",
+    "SYN-RaphMikey-1",
+    "TD-Yuma",
+    "TD-Quintorius",
+    "TD-Ingris",
+    "TD-Nahiri",
+    "TD-Morska",
+    "TD-Golbez",
+    "TD-Tannuk2",
+    "TD-Coram",
+    "TD-Lord2",
+    "TD-Isshin",
+    "TD-Hope",
+    "TD-Brimaz",
+    "TD-Vren",
+    "TD-Kess",
+    "TD-Prismari",
+    "TD-The5",
+    "TD-Child",
+    "TD-Sidisi",
+    "TD-Splinter",
+    "TD-Terra",
+    "TD-Dogmeat",
+    "TD-Mendicant",
+    "TD-Prosper",
+    "TD-Ultima",
+    "TD-Riku",
+    "TD-Ashling",
+    "TD-NivMizzet",
+    "TD-Raffine",
+    "TD-Ziatora",
+    "TD-Smagol",
+    "TD-Atraxa",
+    "TD-Gluntch",
+    "TD-Morophon",
+    "TD-Brigid",
+    "TD-Kaalia",
+    "TD-Kratos",
+    "EDH-Bumbleflower-3",
+    "TD-Adrix",
+    "TD-Krenko",
+    "TD-Raph"
+  ],
+  "focus_ranks_only": true,
+  "main_shards": 38,
   "helper": "magic-the-science/sisko-forge-helper",
+  "earlystop": true,
+  "checkpoint": 10,
   "allcached": false,
-  "seedbase": 189630800
+  "seedbase": 189662800
 }
