@@ -1,26 +1,26 @@
 {
-  "name": "ranking_of_ironman_against_the_database_pool",
-  "title": "Ranking of Ironman against the database pool",
+  "name": "ranking_of_kw_najeela_1123_against_the_database_pool",
+  "title": "Ranking of KW-Najeela-1123 against the database pool",
   "arms": [
     {
-      "deck": "Ironman",
+      "deck": "KW-Najeela-1123",
       "card": "@audit",
-      "label": "Audit of Ironman",
+      "label": "Audit of KW-Najeela-1123",
       "mc": "on",
-      "key": "09dbef49acb52da5a942",
+      "key": "c16ddf821160496dad03",
       "prior_games": 0,
       "prior_wins": 0,
-      "target_new": 4260,
+      "target_new": 4721,
       "cached": false
     }
   ],
   "compare": [],
   "band": 0,
-  "minutes": 16,
+  "minutes": 18,
   "shards": 92,
   "mode": "audit",
-  "queued_from": "20261209-160000-rank-03-Ironman.json",
-  "started": "2026-12-11T19:09:31Z",
+  "queued_from": "20261209-160000-rank-04-KW-Najeela-1123.json",
+  "started": "2026-12-11T19:33:24Z",
   "opponents": [
     "EDH-Atraxa-1",
     "EDH-Atraxa-3",
@@ -2911,7 +2911,7 @@
     "TD-owyn-c",
     "SiskoFinal",
     "NorinB3",
-    "KW-Najeela-1123",
+    "Ironman",
     "Kess",
     "Necrobloom",
     "Chatterfang",
@@ -3294,10 +3294,10 @@
     0
   ],
   "gpm": [
-    1.243
+    1.142
   ],
   "quota": [
-    12
+    13
   ],
   "earlystop": true,
   "target_ci": 3.0,
@@ -3306,12 +3306,12 @@
     3
   ],
   "batch": [
-    12
+    14
   ],
   "batches": [
-    263
+    259
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 190063800
+  "seedbase": 190068600
 }
