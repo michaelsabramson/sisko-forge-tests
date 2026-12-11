@@ -1,26 +1,26 @@
 {
-  "name": "ranking_of_necrobloom_against_the_database_pool",
-  "title": "Ranking of Necrobloom against the database pool",
+  "name": "ranking_of_chatterfang_against_the_database_pool",
+  "title": "Ranking of Chatterfang against the database pool",
   "arms": [
     {
-      "deck": "Necrobloom",
+      "deck": "Chatterfang",
       "card": "@audit",
-      "label": "Audit of Necrobloom",
+      "label": "Audit of Chatterfang",
       "mc": "on",
-      "key": "b065fae5cf5ac1c022a9",
+      "key": "0580d7dd83e52aba8906",
       "prior_games": 0,
       "prior_wins": 0,
-      "target_new": 4508,
+      "target_new": 4388,
       "cached": false
     }
   ],
   "compare": [],
   "band": 0,
-  "minutes": 18,
+  "minutes": 19,
   "shards": 92,
   "mode": "audit",
-  "queued_from": "20261209-160000-rank-06-Necrobloom.json",
-  "started": "2026-12-11T20:48:26Z",
+  "queued_from": "20261209-160000-rank-07-Chatterfang.json",
+  "started": "2026-12-11T21:14:36Z",
   "opponents": [
     "EDH-Atraxa-1",
     "EDH-Atraxa-3",
@@ -2914,7 +2914,7 @@
     "Ironman",
     "KW-Najeela-1123",
     "Kess",
-    "Chatterfang",
+    "Necrobloom",
     "Willy"
   ],
   "game_timeout": 900,
@@ -3294,10 +3294,10 @@
     0
   ],
   "gpm": [
-    1.092
+    0.994
   ],
   "quota": [
-    13
+    12
   ],
   "earlystop": true,
   "target_ci": 3.0,
@@ -3306,12 +3306,12 @@
     3
   ],
   "batch": [
-    13
+    12
   ],
   "batches": [
-    262
+    274
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 190083600
+  "seedbase": 190088800
 }
