@@ -1,26 +1,26 @@
 {
-  "name": "ranking_of_kw_najeela_1123_against_the_database_pool",
-  "title": "Ranking of KW-Najeela-1123 against the database pool",
+  "name": "ranking_of_kess_against_the_database_pool",
+  "title": "Ranking of Kess against the database pool",
   "arms": [
     {
-      "deck": "KW-Najeela-1123",
+      "deck": "Kess",
       "card": "@audit",
-      "label": "Audit of KW-Najeela-1123",
+      "label": "Audit of Kess",
       "mc": "on",
-      "key": "c16ddf821160496dad03",
+      "key": "05236768a65ddd510fbd",
       "prior_games": 0,
       "prior_wins": 0,
-      "target_new": 4721,
+      "target_new": 3663,
       "cached": false
     }
   ],
   "compare": [],
   "band": 0,
-  "minutes": 18,
+  "minutes": 15,
   "shards": 92,
   "mode": "audit",
-  "queued_from": "20261209-160000-rank-04-KW-Najeela-1123.json",
-  "started": "2026-12-11T19:33:24Z",
+  "queued_from": "20261209-160000-rank-05-Kess.json",
+  "started": "2026-12-11T20:16:17Z",
   "opponents": [
     "EDH-Atraxa-1",
     "EDH-Atraxa-3",
@@ -2912,7 +2912,7 @@
     "SiskoFinal",
     "NorinB3",
     "Ironman",
-    "Kess",
+    "KW-Najeela-1123",
     "Necrobloom",
     "Chatterfang",
     "Willy"
@@ -3294,24 +3294,24 @@
     0
   ],
   "gpm": [
-    1.142
+    1.121
   ],
   "quota": [
-    13
+    10
   ],
   "earlystop": true,
   "target_ci": 3.0,
   "checkpoint": 5,
   "first": [
-    3
+    2
   ],
   "batch": [
-    14
+    11
   ],
   "batches": [
-    259
+    267
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 190068600
+  "seedbase": 190077200
 }
