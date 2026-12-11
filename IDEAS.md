@@ -112,3 +112,20 @@ everything that passes as one engine update with one par rebuild and one round o
 - Not used for scoring yet. Once ~25-30 decks are ranked, test it by predicting each deck's card values from the other
   decks only; use it as a card-specific prior only if it explains a useful share. Lands are kept out of the prior.
 - Ranking the 10 pool decks once would more than double the data (and gives them tutor values).
+
+## Combat in a 1v1 with big boards (noted 2026-12-11, on hold for credits)
+SmartCombat's lethal check runs first and, on the last opponent, swings all-in without a crack-back check. The damage
+estimate (`unblocked`: each untapped blocker chumps the biggest attacker it can, one blocker per attacker, trample over
+counted) has gaps:
+1. Menace not modelled: one blocker is allowed to stop a menace creature, so damage is undercounted and real lethal can be missed.
+2. Double blocks on tramplers not modelled: spare blockers can absorb more trample damage, so the AI can see lethal that
+   isn't there, swing everything and die on the crack-back.
+3. Instant-speed answers ignored: fogs, flash blockers, removal on an attacker, lifelink blockers gaining life mid-combat.
+4. Non-lethal big boards stall: with no lethal, only "free" attacks happen (no blocker can kill the attacker); no
+   pressure swings that force chump blocks. Two big boards can sit until the game is cut off (possible source of draws).
+Plan: stage 1v1 positions as Forge puzzle files (big boards; menace; tramplers vs spare blockers; exact lethal) and check
+the declared attacks; fix 1-2 in the estimate; for 4, in a 1v1 attack to force chumps whenever the crack-back isn't lethal.
+
+## Deterministic game cut-off (option 2, undecided 2026-12-11)
+The game limit is real seconds (240 since 2026-12-11), so cut-offs vary with machine speed and break exact replays.
+Option: cut off on the simulated clock (SimClock) or a round cap instead. Engine change; revisit if cut-offs stay common at 240 s.
