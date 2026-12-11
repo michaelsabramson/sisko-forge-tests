@@ -1,26 +1,26 @@
 {
-  "name": "ranking_of_siskofinal_against_the_database_pool",
-  "title": "Ranking of SiskoFinal against the database pool",
+  "name": "ranking_of_norinb3_against_the_database_pool",
+  "title": "Ranking of NorinB3 against the database pool",
   "arms": [
     {
-      "deck": "SiskoFinal",
+      "deck": "NorinB3",
       "card": "@audit",
-      "label": "Audit of SiskoFinal",
+      "label": "Audit of NorinB3",
       "mc": "on",
-      "key": "3150e26daa726eaebe45",
+      "key": "ab12a4377e947dcc1a38",
       "prior_games": 0,
       "prior_wins": 0,
-      "target_new": 3631,
+      "target_new": 4854,
       "cached": false
     }
   ],
   "compare": [],
   "band": 0,
-  "minutes": 14,
+  "minutes": 17,
   "shards": 92,
   "mode": "audit",
-  "queued_from": "20261209-160000-rank-01-SiskoFinal.json",
-  "started": "2026-12-11T18:08:31Z",
+  "queued_from": "20261209-160000-rank-02-NorinB3.json",
+  "started": "2026-12-11T18:30:46Z",
   "opponents": [
     "EDH-Atraxa-1",
     "EDH-Atraxa-3",
@@ -2909,7 +2909,7 @@
     "TD-owyn",
     "TD-owyn-b",
     "TD-owyn-c",
-    "NorinB3",
+    "SiskoFinal",
     "Ironman",
     "KW-Najeela-1123",
     "Kess",
@@ -3294,24 +3294,24 @@
     0
   ],
   "gpm": [
-    1.243
+    1.321
   ],
   "quota": [
-    10
+    14
   ],
   "earlystop": true,
   "target_ci": 3.0,
   "checkpoint": 5,
   "first": [
-    2
+    3
   ],
   "batch": [
-    11
+    14
   ],
   "batches": [
-    264
+    268
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 190051600
+  "seedbase": 190056000
 }
