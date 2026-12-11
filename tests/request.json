@@ -1,11 +1,11 @@
 {
-  "name": "database_build_10_of_12_random_pods_from_the_whole_2887_deck_pool_real_lists_onl",
-  "title": "Database build 10 of 12: random pods from the whole 2887-deck pool (real lists only), every seat recorded",
+  "name": "database_build_11_of_12_random_pods_from_the_whole_2887_deck_pool_real_lists_onl",
+  "title": "Database build 11 of 12: random pods from the whole 2887-deck pool (real lists only), every seat recorded",
   "arms": [
     {
       "deck": "EDH-Atraxa-1",
       "card": "",
-      "key": "bb8bdcce49d0ae948f96",
+      "key": "aec263c34bfb0b9d2035",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -16,8 +16,8 @@
   "minutes": 110,
   "shards": 92,
   "mode": "ladder",
-  "queued_from": "20261209-165040-db-build-10.json",
-  "started": "2026-12-11T12:43:57Z",
+  "queued_from": "20261209-165040-db-build-11.json",
+  "started": "2026-12-11T15:23:29Z",
   "opponents": [
     "EDH-Atraxa-1",
     "EDH-Atraxa-3",
@@ -2918,5 +2918,5 @@
   "main_shards": 34,
   "helper": "magic-the-science/sisko-forge-helper",
   "allcached": false,
-  "seedbase": 189986600
+  "seedbase": 190018600
 }
