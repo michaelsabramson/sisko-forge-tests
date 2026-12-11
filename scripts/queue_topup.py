@@ -9,7 +9,7 @@ pool = sorted(os.path.basename(f)[:-4] for f in glob.glob("backend/decks/EDH-*.d
 miss = [d for d in new if d not in pool]
 if miss: sys.exit(f"not in backend/decks: {miss}")
 t = time.gmtime()
-q = {"mode": "ladder", "record_all": True, "target_ci": 3.0, "focus": new, "decks": pool, "opponents_all": True, "focus_ranks_only": True,
+q = {"mode": "ladder", "record_all": True, "target_ci": 3.0, "focus": new, "decks": pool, "opponents_all": True, "with_lab": True, "focus_ranks_only": True,
      "name": f"Database top-up {time.strftime('%Y-%m-%d %H%M', t)}: {len(new)} new decks against the {len(pool)}-deck pool, every seat recorded",
      "minutes": 120, "shards": 38, "submitted": time.strftime('%Y-%m-%dT%H:%M:%S+00:00', t)}
 p = f"queue/{time.strftime('%Y%m%d-%H%M%S', t)}-db-topup.json"

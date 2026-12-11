@@ -11,7 +11,7 @@ pool = sorted(os.path.basename(f)[:-4] for f in glob.glob("backend/decks/EDH-*.d
 t = time.gmtime(); stamp = time.strftime('%Y%m%d-%H%M%S', t)
 os.makedirs("queue/paused", exist_ok=True)
 for i in range(n):
-    q = {"mode": "ladder", "record_all": True, "decks": pool, "opponents_all": True, "random_seats": True, "fresh": True,
+    q = {"mode": "ladder", "record_all": True, "decks": pool, "opponents_all": True, "with_lab": True, "random_seats": True, "fresh": True,
          "name": f"Database build {i + 1} of {n}: random pods from the whole {len(pool)}-deck pool, every seat recorded",
          "minutes": mins, "shards": 38, "submitted": time.strftime('%Y-%m-%dT%H:%M:%S+00:00', t)}
     p = f"queue/paused/{stamp}-db-build-{i + 1:02d}.json"

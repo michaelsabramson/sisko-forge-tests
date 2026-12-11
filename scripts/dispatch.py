@@ -206,6 +206,11 @@ def main():
     src = q[0]
     r = json.load(open(src, encoding="utf-8"))
     arms, compare = [], []
+    if r.get("mode") == "ladder" and r.get("with_lab"):
+        # Dec 11, 2026: the Deck Lab's own bracket 3 decks (decks/lab.json) are part of the database pool; read at dispatch
+        # time, so a deck added to the lab joins the next database run without re-queueing anything
+        lab = [d["name"] for d in json.load(open("decks/lab.json"))["decks"] if d.get("bracket") == 3 and os.path.exists(f"decks/{d['name']}.dck")]
+        r["decks"] = r["decks"] + [d for d in lab if d not in r["decks"]]
     if r.get("mode") == "ladder":
         # backend only: power ladder calibration. Every listed deck plays full-length games against random pods of the
         # others (no early end), so every game's winner is known for the rating fit (scripts/ladder.py).

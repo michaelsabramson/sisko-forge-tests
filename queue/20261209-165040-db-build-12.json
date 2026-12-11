@@ -2897,5 +2897,6 @@
  "minutes": 110,
  "shards": 34,
  "submitted": "2026-12-09T16:50:40+00:00",
- "game_timeout": 240
+ "game_timeout": 240,
+ "with_lab": true
 }
