@@ -42,21 +42,21 @@
    14
   ],
   "par": [
-   0.49,
-   1.65,
-   4.43,
-   8.72,
-   13.24,
-   16.96,
-   19.63,
-   21.35,
+   0.51,
+   1.73,
+   4.64,
+   9.15,
+   13.89,
+   17.79,
+   20.59,
    22.4,
-   23.02
+   23.5,
+   24.14
   ],
-  "games": 136371,
-  "final": 23.82,
+  "games": 130014,
+  "final": 24.99,
   "from": "database build runs 7-9 (Dec 11, 2026): random 4-player pods from the 2,887 real bracket 3 lists (TopDeck + hand-pasted), every seat",
-  "note": "average seat's share of games won by the end of each round, across random real bracket 3 tables; games with no clean winner count as no win; final = share won once every game has ended. The old pool-only par is kept as 3-pool-nov2026"
+  "note": "average seat's share of games won by the end of each round, across random real bracket 3 tables; games Forge cut off (a draw with two or more players alive: time, loop or stall limit) are left out; final = share won once every game has ended. The old pool-only par is kept as 3-pool-nov2026"
  },
  "3-pool-nov2026": {
   "rounds": [

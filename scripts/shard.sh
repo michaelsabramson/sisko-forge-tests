@@ -67,7 +67,7 @@ if [ -n "${MAIN_RUN:-}" ]; then
       sleep 120
     done ) &
 fi
-GT=$(jq -r '.game_timeout // 120' $REQ)   # seconds of real time before Forge cuts a game off (a "stall")
+GT=$(jq -r '.game_timeout // 240' $REQ)   # seconds of real time before Forge cuts a game off (a "stall"); 240 since Dec 11, 2026 (120 cut off ~5% of games)
 RC=$(jq -r '.round_cap // 0' $REQ)        # rounds before an unfinished game ends as a draw (0 = none)
 PLAN=""
 if [ "$(jq -r '.adaptive // false' $REQ)" = "true" ] && [ -n "${GITHUB_RUN_ID:-}" ]; then

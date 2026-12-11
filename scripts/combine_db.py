@@ -20,7 +20,13 @@ for f in files:
     runs.append((f, d, rec))
 newest = max((r[2], r[1].get("engine")) for r in runs)[1] if runs else None
 now = time.time()
-tal = {}; par = {}; used = 0
+tal = {}; par = {}; used = 0; cut = 0
+def unfinished(g):
+    """A draw with two or more players alive is a game Forge cut off (real-time limit, loop or stall limit), not a result:
+    left out of card values and par (Dec 11, 2026). A draw with nobody (or one) left alive is a real simultaneous loss."""
+    if g.get("winner") != "Draw": return False
+    pl = g.get("place")
+    return not pl or sum(":alive:" in p for p in pl) >= 2
 for f, d, rec in runs:
     age = (now - time.mktime(time.strptime(rec[:19], "%Y-%m-%dT%H:%M:%S"))) / 86400
     w = (1.0 if d.get("engine") == newest else OLD) * 0.5 ** (max(0, age) / HALF)
@@ -29,6 +35,7 @@ for f, d, rec in runs:
     names = d["cards"]
     for g in d["games"]:
         if skip & set(g["pod"]) or (skip_pre and any(dk.startswith(skip_pre) for dk in g["pod"])): continue
+        if unfinished(g): cut += 1; continue
         used += 1
         for dk in g["pod"]:
             t = tal.setdefault(dk, {"W": 0.0, "N": 0.0, "N2": 0.0, "c": {}})
@@ -58,9 +65,9 @@ os.makedirs(f"{B}/combined", exist_ok=True)
 cum = 0.0; tot = sum(v[0] for v in par.values()); curve = []
 for r in sorted(par):
     cum += par[r][0]; curve.append({"round": r, "games_won_by": round(100 * cum / tot, 2) if tot else None})
-json.dump({"engine": newest, "half_life_days": HALF, "engine_old_weight": OLD, "games_used": used, "pool": sorted(pool),
+json.dump({"engine": newest, "half_life_days": HALF, "engine_old_weight": OLD, "games_used": used, "games_cut_off": cut, "pool": sorted(pool),
            "par_games": round(tot), "par_curve": curve, "decks": out}, open(f"{B}/combined/cards.json", "w"), indent=0)
-md = [f"# Combined database ({time.strftime('%Y-%m-%d')})\n", f"{used:,} games from {len(runs)} runs; newest engine weight 1, older {OLD}; half-life {HALF:.0f} days.\n",
+md = [f"# Combined database ({time.strftime('%Y-%m-%d')})\n", f"{used:,} games from {len(runs)} runs ({cut:,} games Forge cut off left out); newest engine weight 1, older {OLD}; half-life {HALF:.0f} days.\n",
       f"Par: {round(tot):,} weighted pool-only games for the {len(pool)}-deck pool.\n", "| Deck | Effective games | Win rate | Cards ranked | Typical card ± |", "|---|---|---|---|---|"]
 for dk, v in sorted(out.items()):
     md.append(f"| {dk} | {v['n_eff']:,} | {v['win']}% | {len(v['cards'])} | {v['median_ci']} |")

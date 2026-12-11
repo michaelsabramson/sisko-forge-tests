@@ -85,7 +85,7 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
                 for o in pod[1:]: cutoffs["opp"].setdefault(o, [0, 0])[1] += 1
                 cutoffs["alive"][len(alive)] = cutoffs["alive"].get(len(alive), 0) + 1
                 ms_ = int(t.group(1)) if t else 0; rd_ = re.search(r'\(round ([\d.]+)\)', l)
-                why = "loop" if not alive else "time" if ms_ >= 0.98 * 1000 * float(req.get('game_timeout') or 120) else \
+                why = "loop" if not alive else "time" if ms_ >= 0.98 * 1000 * float(req.get('game_timeout') or 240) else \
                       "cap" if rd_ and req.get('round_cap') and float(rd_.group(1)) >= float(req['round_cap']) else "other"
                 cutoffs["why"][why] = cutoffs["why"].get(why, 0) + 1
                 for o in pod[1:]: cutoffs["opp_why"].setdefault(o, {}).setdefault(why, 0); cutoffs["opp_why"][o][why] += 1

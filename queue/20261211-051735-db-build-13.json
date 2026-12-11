@@ -2896,5 +2896,6 @@
  "name": "Database build 13 of 32: random pods from the whole 2887-deck pool (real lists only), every seat recorded",
  "minutes": 110,
  "shards": 34,
- "submitted": "2026-12-11T05:17:35+00:00"
+ "submitted": "2026-12-11T05:17:35+00:00",
+ "game_timeout": 240
 }
