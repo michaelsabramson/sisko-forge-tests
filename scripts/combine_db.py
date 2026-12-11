@@ -2,7 +2,7 @@
 game by what changed since it was played:
   engine:  1 for games on the newest engine, ENGINE_OLD (0.5) for any older engine
   age:     halves every HALF_LIFE days (180) after the game was recorded (slow meta drift)
-  exclude: backend/games/exclude.json {"<file name>": {"skip_decks": [...]}} drops games with those decks (bad runs); "*" applies to every run (decks rejected later, e.g. bracket 3 combos)
+  exclude: backend/games/exclude.json {"<file name>": {"skip_decks": [...]}} drops games with those decks (bad runs); "*" applies to every run (decks rejected later, e.g. bracket 3 combos); "*".skip_prefixes drops every game a deck with that name prefix sat in (SYN-: synthetic lists, 2026-12-10)
 Per deck: weighted "seen vs not seen" card values centred on the deck's average card, with the effective game count
 n_eff = (sum w)^2 / sum w^2 behind each number. Par: share of wins by round for pool-only games of the current pool
 (POOL, default every EDH- deck in backend/decks), each game weighted the same way.
@@ -25,9 +25,10 @@ for f, d, rec in runs:
     age = (now - time.mktime(time.strptime(rec[:19], "%Y-%m-%dT%H:%M:%S"))) / 86400
     w = (1.0 if d.get("engine") == newest else OLD) * 0.5 ** (max(0, age) / HALF)
     skip = set(excl.get(os.path.basename(f), {}).get("skip_decks", [])) | set(excl.get("*", {}).get("skip_decks", []))   # "*": every run
+    skip_pre = tuple(excl.get("*", {}).get("skip_prefixes", []))   # e.g. "SYN-": every game a synthetic list sat in
     names = d["cards"]
     for g in d["games"]:
-        if skip & set(g["pod"]): continue
+        if skip & set(g["pod"]) or (skip_pre and any(dk.startswith(skip_pre) for dk in g["pod"])): continue
         used += 1
         for dk in g["pod"]:
             t = tal.setdefault(dk, {"W": 0.0, "N": 0.0, "N2": 0.0, "c": {}})
