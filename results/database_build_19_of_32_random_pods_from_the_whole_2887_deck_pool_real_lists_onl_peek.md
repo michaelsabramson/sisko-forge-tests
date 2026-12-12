@@ -2,4 +2,4 @@
 
 Private database run: results are kept in the private backend.
 
-<!-- data {"name": "database_build_19_of_32_random_pods_from_the_whole_2887_deck_pool_real_lists_onl", "title": "Database build 19 of 32: random pods from the whole 2887-deck pool (real lists only), every seat recorded", "mode": "ladder", "run_id": "49014612974", "finished": "2026-12-12T19:13:04Z", "private": true, "hidden": true, "arms": [{"deck": "EDH-Atraxa-1", "card": "", "games": 19355}]} -->
+<!-- data {"name": "database_build_19_of_32_random_pods_from_the_whole_2887_deck_pool_real_lists_onl", "title": "Database build 19 of 32: random pods from the whole 2887-deck pool (real lists only), every seat recorded", "mode": "ladder", "run_id": "49016841453", "finished": "2026-12-12T19:34:36Z", "private": true, "hidden": true, "arms": [{"deck": "EDH-Atraxa-1", "card": "", "games": 30572}]} -->
