@@ -13,12 +13,14 @@ excl = json.load(open(f"{B}/games/exclude.json")) if os.path.exists(f"{B}/games/
 pool = set(os.environ["POOL"].split(",")) if os.environ.get("POOL") else {os.path.basename(f)[:-4] for f in glob.glob(f"{B}/decks/EDH-*.dck")}
 files = sorted(glob.glob(f"{B}/games/ladder/*.json.gz"))
 runs = []
+# one file in memory at a time (Dec 12, 2026: holding every run's games at once ran the export runner out of memory at
+# ~20 database runs, which also stopped the queue): a first pass keeps only each file's engine and date
 for f in files:
     d = json.load(gzip.open(f, "rt"))
     rec = d.get("recorded") or subprocess.run(["git", "-C", B, "log", "-1", "--format=%cI", "--", os.path.relpath(f, B)],
                                              capture_output=True, text=True).stdout.strip() or time.strftime('%Y-%m-%dT%H:%M:%SZ')
-    runs.append((f, d, rec))
-newest = max((r[2], r[1].get("engine")) for r in runs)[1] if runs else None
+    runs.append((f, d.get("engine"), rec)); del d
+newest = max((r[2], r[1]) for r in runs)[1] if runs else None
 now = time.time()
 tal = {}; par = {}; used = 0; cut = 0
 def unfinished(g):
@@ -27,9 +29,10 @@ def unfinished(g):
     if g.get("winner") != "Draw": return False
     pl = g.get("place")
     return not pl or sum(":alive:" in p for p in pl) >= 2
-for f, d, rec in runs:
+for f, eng, rec in runs:
+    d = json.load(gzip.open(f, "rt"))
     age = (now - time.mktime(time.strptime(rec[:19], "%Y-%m-%dT%H:%M:%S"))) / 86400
-    w = (1.0 if d.get("engine") == newest else OLD) * 0.5 ** (max(0, age) / HALF)
+    w = (1.0 if eng == newest else OLD) * 0.5 ** (max(0, age) / HALF)
     skip = set(excl.get(os.path.basename(f), {}).get("skip_decks", [])) | set(excl.get("*", {}).get("skip_decks", []))   # "*": every run
     skip_pre = tuple(excl.get("*", {}).get("skip_prefixes", []))   # e.g. "SYN-": every game a synthetic list sat in
     names = d["cards"]

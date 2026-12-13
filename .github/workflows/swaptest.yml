@@ -355,3 +355,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run dispatcher.yml -R ${{ github.repository }} --ref ${{ github.ref_name }} || true
+
+  # Dec 12, 2026: the aggregate job's runner was shut down mid-export (out of memory), so its last step never asked for the
+  # next queued test and the queue sat idle for 9 hours (GitHub's 15-minute dispatcher cron fired only every few hours).
+  # This job always runs last, whatever happened to aggregate, and asks again (the dispatcher ignores a second ask).
+  next:
+    needs: aggregate
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start the next queued test
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run dispatcher.yml -R ${{ github.repository }} --ref ${{ github.ref_name }} || true
