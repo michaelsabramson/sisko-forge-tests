@@ -5,7 +5,9 @@ same scale as everything else.
     python3 scripts/queue_topup.py EDH-Atraxa-1 EDH-Atraxa-3 ...   (run with backend/ checked out)"""
 import glob, json, os, sys, time
 new = sys.argv[1:]
-pool = sorted(os.path.basename(f)[:-4] for f in glob.glob("backend/decks/EDH-*.dck") + glob.glob("backend/decks/TD-*.dck") + glob.glob("backend/decks/ARC-*.dck"))   # real lists only: synthetic lists left the pool 2026-12-10
+pool = sorted(os.path.basename(f)[:-4] for f in glob.glob("backend/decks/EDH-*.dck") + glob.glob("backend/decks/TD-*.dck") + glob.glob("backend/decks/ARC-*.dck"))
+_x = json.load(open("backend/games/exclude.json")).get("*", {}) if os.path.exists("backend/games/exclude.json") else {}
+pool = [d for d in pool if d not in set(_x.get("hold_out", [])) | set(_x.get("skip_decks", []))]   # held out (cEDH-style, joke builds) and rejected decks stay out (Dec 13, 2026)   # real lists only: synthetic lists left the pool 2026-12-10
 miss = [d for d in new if d not in pool]
 if miss: sys.exit(f"not in backend/decks: {miss}")
 t = time.gmtime()

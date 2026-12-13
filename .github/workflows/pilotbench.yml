@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       minutes: { description: 'minutes per runner', default: '60' }
-      decks: { description: 'tested decks, one runner each (space-separated)', default: 'SiskoFinal Ironman NorinB3 Kess' }
+      decks: { description: 'tested decks, one runner each (space-separated); "archetypes" = every deck in bench/archetypes.json', default: 'SiskoFinal Ironman NorinB3 Kess' }
 permissions:
   contents: read
 concurrency:
@@ -15,8 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     outputs: { decks: "${{ steps.m.outputs.decks }}" }
     steps:
+      - uses: actions/checkout@v4
       - id: m
-        run: echo "decks=$(python3 -c "import json;print(json.dumps('${{ inputs.decks }}'.split()))")" >> $GITHUB_OUTPUT
+        run: echo "decks=$(python3 -c "import json;d='${{ inputs.decks }}'.split();print(json.dumps([x for k,v in json.load(open('bench/archetypes.json')).items() if not k.startswith('_') for x in v] if d==['archetypes'] else d))")" >> $GITHUB_OUTPUT
   bench:
     needs: plan
     runs-on: ubuntu-24.04
@@ -50,6 +51,11 @@ jobs:
             cp forge-core/target/forge-core-*.jar forge-game/target/forge-game-*.jar forge-ai/target/forge-ai-*.jar ../lib-$arm/
             cd ..
           done
+      - name: Private decks (database lists, EDH-/TD-/ARC-)
+        env:
+          BACKEND_TOKEN: ${{ secrets.BACKEND_TOKEN }}
+        run: |
+          case "${{ matrix.deck }}" in EDH-*|TD-*|ARC-*) mkdir -p decks/ref && scripts/backend.sh clone >/dev/null && scripts/privdecks.sh stage ;; esac
       - name: Compile runner
         run: mkdir -p runner-classes && javac -nowarn -cp "lib-pilot/*" -d runner-classes runner/Run.java
       - name: Bench
