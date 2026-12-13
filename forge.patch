@@ -515,7 +515,7 @@ index 2d74bcf6..ad819f3d 100644
              e.printStackTrace();
 diff --git a/forge-ai/src/main/java/forge/ai/AttackWindow.java b/forge-ai/src/main/java/forge/ai/AttackWindow.java
 new file mode 100644
-index 00000000..0bcc3122
+index 00000000..269be216
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/AttackWindow.java
 @@ -0,0 +1,91 @@
@@ -587,13 +587,13 @@ index 00000000..0bcc3122
 +        return false;
 +    }
 +
-+    public static final boolean HOLD_REMOVAL = !"false".equals(System.getProperty("sisko.holdRemoval"));
++    public static final boolean HOLD_REMOVAL = "true".equals(System.getProperty("sisko.holdRemoval"));   // off by default: no gain on the archetype bench (Dec 13, 2026)
 +
 +    /**
 +     * Instant removal (destroy, exile or bounce from the battlefield, damage) that targets, on our own turn with nothing to
 +     * answer on the stack: kept for the opponents' turns, where it can meet an attacker or answer what they just cast.
 +     * The pilot cast its instant removal in its own main phase like a sorcery (Dec 13, 2026 logs), and low-creature decks
-+     * were the first knocked out a third of the time. Multiplayer only. -Dsisko.holdRemoval=false: off.
++     * were the first knocked out a third of the time. Multiplayer only. Off unless -Dsisko.holdRemoval=true: it did not help them.
 +     */
 +    public static boolean holdRemovalForTheirTurn(final Player ai, final SpellAbility sa) {
 +        if (!HOLD_REMOVAL || !instantSpell(sa) || ai.getOpponents().size() < 2) return false;
@@ -3983,10 +3983,10 @@ index 05fad177..a2ce0d20 100644
          if (ComputerUtil.activateForCost(sa, ai)) {
              return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
 diff --git a/forge-ai/src/main/java/forge/ai/ability/PermanentAi.java b/forge-ai/src/main/java/forge/ai/ability/PermanentAi.java
-index 586717ea..35a4acdc 100644
+index 586717ea..cbec53b6 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/PermanentAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/PermanentAi.java
-@@ -36,11 +36,24 @@ public class PermanentAi extends SpellAbilityAi {
+@@ -36,11 +36,26 @@ public class PermanentAi extends SpellAbilityAi {
              return false;
          }
  
@@ -4005,7 +4005,9 @@ index 586717ea..35a4acdc 100644
 +
 +    /** The AI's own commander, being cast (from the command zone, or from hand after it was put there). */
 +    public static boolean isOwnCommander(final Player ai, final Card card) {
-+        return card != null && card.isCommander() && card.getOwner() == ai && !card.isInPlay();
++        // the first two casts only: past that the commander tax makes it one more expensive spell, and putting it ahead of
++        // everything else drained the deck (Rev, Tithe Extractor fell from 23% to 14% on the archetype bench, Dec 13, 2026)
++        return card != null && card.isCommander() && card.getOwner() == ai && !card.isInPlay() && ai.getCommanderCast(card) < 2;
 +    }
 +
      /**
