@@ -1706,6 +1706,22 @@ index 7802d28a..15957df7 100644
      public static CardCollection chooseCollectEvidence(final Player ai, CostCollectEvidence cost, final Card activate, int amount, SpellAbility sa, final boolean effect) {
          CardCollection typeList = CardLists.filter(ai.getCardsIn(ZoneType.Graveyard), CardPredicates.canExiledBy(sa, effect));
  
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
+index c70eb965..3eb2c7de 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
+@@ -407,6 +407,11 @@ public class ComputerUtilAbility {
+                 if (source.isCreature()) {
+                     p += 1;
+                 }
++                // our own commander goes ahead of the other spells we can afford: it's what the deck is built around
++                if (forge.ai.ability.PermanentAi.COMMANDER_FIRST && sa.isSpell()
++                        && forge.ai.ability.PermanentAi.isOwnCommander(ai, source)) {
++                    p += 10;
++                }
+                 if (ComputerUtilCard.isCardRemAIDeck(sa.getOriginalHost() != null ? sa.getOriginalHost() : source)) {
+                     p -= 10;
+                 }
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
 index 2c1a1b0d..5b95f002 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
@@ -3583,6 +3599,22 @@ index 8597aaa6..0da82c2b 100644
              } else if ("NullBrooch".equals(logic)) {
                  if (!SpecialCardAi.NullBrooch.consider(ai, sa)) {
                      return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+diff --git a/forge-ai/src/main/java/forge/ai/ability/CountersPutAi.java b/forge-ai/src/main/java/forge/ai/ability/CountersPutAi.java
+index a1491c6b..355f848d 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/CountersPutAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/CountersPutAi.java
+@@ -1282,7 +1282,10 @@ public class CountersPutAi extends CountersAi {
+             CardCollection blockerList = CardLists.filter(canTap, CardPredicates.possibleBlockerForAtLeastOne(nextTurnAttackers));
+ 
+             if (numCharge < maxStation) {
+-                if (blockerList.isEmpty() || ComputerUtil.predictNextCombatsRemainingLife(ai, false, true, 0, blockerList) > ai.getStartingLife() * 2 / 3) {
++                // a life floor of two thirds of the starting life is right at 20 life, but at 40 (Commander) it keeps the AI
++                // from ever stationing once the game is under way: there, a third of the starting life (-Dsisko.commanderFirst=false: old floor)
++                final int floor = PermanentAi.COMMANDER_FIRST && ai.getStartingLife() >= 30 ? ai.getStartingLife() / 3 : ai.getStartingLife() * 2 / 3;
++                if (blockerList.isEmpty() || ComputerUtil.predictNextCombatsRemainingLife(ai, false, true, 0, blockerList) > floor) {
+                     return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
+                 }
+             }
 diff --git a/forge-ai/src/main/java/forge/ai/ability/DigAi.java b/forge-ai/src/main/java/forge/ai/ability/DigAi.java
 index 265d1549..635e4fb4 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/DigAi.java
@@ -3699,6 +3731,35 @@ index 05fad177..a2ce0d20 100644
          // TODO check if it would be worth it to keep mana open for opponents turn anyway
          if (ComputerUtil.activateForCost(sa, ai)) {
              return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
+diff --git a/forge-ai/src/main/java/forge/ai/ability/PermanentAi.java b/forge-ai/src/main/java/forge/ai/ability/PermanentAi.java
+index 586717ea..35a4acdc 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/PermanentAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/PermanentAi.java
+@@ -36,11 +36,24 @@ public class PermanentAi extends SpellAbilityAi {
+             return false;
+         }
+ 
++        // Our own commander is the deck's engine: cast it in the first main phase rather than holding it for the second,
++        // where the mana has usually gone to other spells (Ral, Monsoon Mage; Hearthhull). -Dsisko.commanderFirst=false: off
++        if (COMMANDER_FIRST && isOwnCommander(ai, card)) {
++            return true;
++        }
++
+         // Wait for Main2 if possible
+         return !ph.is(PhaseType.MAIN1) || !ph.isPlayerTurn(ai) || sa.hasParam("WithoutManaCost") || ComputerUtil.castPermanentInMain1(ai, sa)
+                 || paysOffForSpellInHand(ai, sa);
+     }
+ 
++    public static final boolean COMMANDER_FIRST = !"false".equals(System.getProperty("sisko.commanderFirst"));
++
++    /** The AI's own commander, being cast (from the command zone, or from hand after it was put there). */
++    public static boolean isOwnCommander(final Player ai, final Card card) {
++        return card != null && card.isCommander() && card.getOwner() == ai && !card.isInPlay();
++    }
++
+     /**
+      * A permanent that pays off for a spell in hand that the mana also covers (Up the Beanstalk with a 5+ spell) is cast
+      * first, not held for the second main phase: after the spell it only misses the card (#4278).
 diff --git a/forge-ai/src/main/java/forge/ai/ability/PumpAi.java b/forge-ai/src/main/java/forge/ai/ability/PumpAi.java
 index 3bdee0c4..d4fc8bed 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/PumpAi.java

@@ -40,9 +40,9 @@ for d in os.environ["DECKS"].split():
         for l in open(f, errors="replace"):
             if l.startswith("CMDRDBG\t") and l.split("\t")[1] == d:
                 x = l.rstrip("\n").split("\t")
-                cnt[(x[3], x[4], x[6], x[8], x[9])] += 1
+                cnt[(x[3], x[4], x[6], x[8], x[9], x[10] if len(x) > 10 else '')] += 1
     if cnt:
-        L.append(f"\n{d}: commander decisions (our fix) — kind, heuristic opinion, discovery, guard, offered: count")
+        L.append(f"\n{d}: commander decisions (our fix) — kind, heuristic opinion, discovery, guard, offered, phase: count")
         for k, v in cnt.most_common(12): L.append(f"- {' | '.join(k)}: {v}")
 # diagnostics: a sample of what the logs hold for the first deck (players named in USEP lines, one line)
 for f in sorted(glob.glob("out/*_new_0.log"))[:1]:
