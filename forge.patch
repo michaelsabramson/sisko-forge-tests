@@ -3590,7 +3590,7 @@ index 6b36e381..8942a710 100644
 +    }
  }
 diff --git a/forge-ai/src/main/java/forge/ai/ability/CounterAi.java b/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
-index 8597aaa6..0da82c2b 100644
+index 8597aaa6..92674197 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
 @@ -136,6 +136,24 @@ public class CounterAi extends SpellAbilityAi {
@@ -3618,6 +3618,64 @@ index 8597aaa6..0da82c2b 100644
              } else if ("NullBrooch".equals(logic)) {
                  if (!SpecialCardAi.NullBrooch.consider(ai, sa)) {
                      return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+@@ -220,9 +238,57 @@ public class CounterAi extends SpellAbilityAi {
+             return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+         }
+ 
++        // In a multiplayer game a counterspell spent on whatever comes first (a mana dork, a ramp spell, a removal spell
++        // aimed at another player) is a card gone for nothing the other opponents gain. Only what threatens us is
++        // countered (-Dsisko.counterThreats=false: off, Dec 13, 2026)
++        if (COUNTER_THREATS && tgtSA != null && sa.isSpell() && ai.getOpponents().size() >= 2 && !worthCountering(ai, tgtSA, tgtCMC)) {
++            return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++        }
++
+         return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
+     }
+ 
++    public static final boolean COUNTER_THREATS = !"false".equals(System.getProperty("sisko.counterThreats"));
++
++    /**
++     * Is this opposing spell worth a card from our hand in a multiplayer game? Yes for: anything aimed at us or our
++     * permanents; board wipes and mass bounce; extra turns; an opponent's commander (MV 3+); a big spell (MV 5+);
++     * creatures, planeswalkers and other non-mana permanents of MV 4+ (MV 3+ for planeswalkers and enchantments or
++     * artifacts that are engines rather than mana). Not for ramp, mana rocks and dorks, cantrips, small creatures, or
++     * removal aimed at another player.
++     */
++    public static boolean worthCountering(final Player ai, final SpellAbility tgtSA, final int mv) {
++        boolean atOther = false;
++        for (SpellAbility s = tgtSA; s != null; s = s.getSubAbility()) {
++            for (Card c : s.getTargets().getTargetCards()) {
++                if (c.getController() == ai) return true;
++                atOther = true;
++            }
++            for (Player p : s.getTargets().getTargetPlayers()) {
++                if (p == ai) return true;
++                atOther = true;
++            }
++            final ApiType api = s.getApi();
++            if (api == ApiType.DestroyAll || api == ApiType.DamageAll || api == ApiType.SacrificeAll || api == ApiType.ChangeZoneAll
++                    || api == ApiType.AddTurn || api == ApiType.LoseLife && s.hasParam("Defined") && s.getParam("Defined").contains("Opponent")) {
++                return true;
++            }
++        }
++        final Card host = tgtSA.getHostCard();
++        if (host == null) return mv >= 5;
++        if (host.isCommander() && mv >= 3) return true;
++        if (mv >= 5) return true;
++        if (atOther) return false;   // removal or a trick aimed at another player: their fight
++        if (host.isPermanent() && !host.isLand()) {
++            final boolean manaRock = !host.getManaAbilities().isEmpty() && !host.isPlaneswalker();
++            if (manaRock) return false;
++            if (host.isCreature()) return mv >= 4;
++            if (host.isPlaneswalker()) return mv >= 3;
++            return mv >= 3 && !host.getStaticAbilities().isEmpty() || mv >= 4 || !host.getTriggers().isEmpty() && mv >= 3;
++        }
++        return false;
++    }
++
+     @Override
+     public AiAbilityDecision chkDrawback(Player aiPlayer, SpellAbility sa) {
+         return doTriggerNoCost(aiPlayer, sa, true);
 diff --git a/forge-ai/src/main/java/forge/ai/ability/CountersPutAi.java b/forge-ai/src/main/java/forge/ai/ability/CountersPutAi.java
 index a1491c6b..355f848d 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/CountersPutAi.java
@@ -3657,6 +3715,49 @@ index 265d1549..635e4fb4 100644
          if (sa.usesTargeting()) {
              sa.resetTargets();
              if (!sa.canTarget(opp)) {
+diff --git a/forge-ai/src/main/java/forge/ai/ability/DrawAi.java b/forge-ai/src/main/java/forge/ai/ability/DrawAi.java
+index cad295df..dac9e101 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/DrawAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/DrawAi.java
+@@ -169,6 +169,14 @@ public class DrawAi extends SpellAbilityAi {
+             isSacCost = true;
+         }
+ 
++        // An instant draw spell with interaction in hand waits for the end of the turn before ours: until then the mana
++        // stays up for the counterspell or removal, and what is left draws the cards (-Dsisko.instantTiming=false: off)
++        if (INSTANT_TIMING && sa.isSpell() && sa.getHostCard() != null && sa.getHostCard().isInstant()
++                && ai.getOpponents().size() >= 2 && holdsInteraction(ai, sa.getHostCard())
++                && !(ph.is(PhaseType.END_OF_TURN) && ph.isPlayerNextTurn(ai))) {
++            return false;
++        }
++
+         // Don't use draw abilities before main 2 if possible
+         if (ph.getPhase().isBefore(PhaseType.MAIN2) && !sa.hasParam("ActivationPhases")
+                 && !ComputerUtil.castSpellInMain1(ai, sa) && !isSacCost) {
+@@ -208,6 +216,23 @@ public class DrawAi extends SpellAbilityAi {
+         return super.checkPhaseRestrictions(ai, sa, ph, logic);
+     }
+ 
++    public static final boolean INSTANT_TIMING = !"false".equals(System.getProperty("sisko.instantTiming"));
++
++    /** Another instant in hand that interacts: a counterspell, or removal (destroy, exile, damage, bounce) that targets. */
++    static boolean holdsInteraction(final Player ai, final Card except) {
++        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
++            if (c == except || !c.isInstant()) continue;
++            for (final SpellAbility s : c.getSpellAbilities()) {
++                final ApiType a = s.getApi();
++                if (a == ApiType.Counter || s.usesTargeting() && (a == ApiType.Destroy || a == ApiType.DealDamage
++                        || a == ApiType.ChangeZone && "Battlefield".equals(s.getParam("Origin")))) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++
+     /**
+      * Whether this draw, aimed at an opponent, ends the game for them: it takes their whole library (they lose at their
+      * next draw, targetAI aims it there) or comes with a life loss of the same size that kills them. Every other draw
 diff --git a/forge-ai/src/main/java/forge/ai/ability/EndTurnAi.java b/forge-ai/src/main/java/forge/ai/ability/EndTurnAi.java
 index c9b595b9..16940733 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/EndTurnAi.java
