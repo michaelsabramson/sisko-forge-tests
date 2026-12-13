@@ -174,7 +174,7 @@ index ea08de6a..a5ee8044 100644
          ATTACHED_THIS_TURN, // These equipments were attached to something already this turn
          ANIMATED_THIS_TURN, // These cards had their AF Animate effect activated this turn
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index 2d74bcf6..fb0795e7 100644
+index 2d74bcf6..ad819f3d 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -87,6 +87,7 @@ import static java.lang.Math.max;
@@ -459,7 +459,18 @@ index 2d74bcf6..fb0795e7 100644
                      || (flatMc && LoopRunner.held(player, spellAbility))
                      || (flatMc && SurpriseEntry.isEntryAbility(spellAbility) && !SurpriseEntry.offered(player, spellAbility))
                      || (flatMc && FlatMonteCarloPicker.needlessTrick(player, spellAbility))
-@@ -3078,9 +3228,31 @@ public class AiController {
+@@ -2867,6 +3017,10 @@ public class AiController {
+         if (isFlashPermanentOnOwnTurn(sa)) {
+             return false;
+         }
++        if (forge.ai.ability.CounterAi.COUNTER_THREATS && sa.getApi() == ApiType.Counter && sa.isSpell()
++                && opinion != AiPlayDecision.WillPlay && player.getOpponents().size() >= 2) {
++            return false; // a counterspell the threat filter turned down (a mana rock, a ramp spell): not for the rollouts either
++        }
+         if (opinion == AiPlayDecision.BadEtbEffects && sa.isSpell() && hasTargetedEtb(sa.getHostCard())) {
+             return false; // an exile or removal on entering with nothing worth aiming at: the heuristics found no target
+         }
+@@ -3078,9 +3232,31 @@ public class AiController {
                      }
                      // PhaseHandler ph = game.getPhaseHandler();
                      // System.out.printf("Ai thinks '%s' of %s -> %s @ %s %s >>> \n", opinion, sa.getHostCard(), sa, Lang.getInstance().getPossesive(ph.getPlayerTurn().getName()), ph.getPhase());
@@ -492,7 +503,7 @@ index 2d74bcf6..fb0795e7 100644
                          if (extrasOut != null && isLegalDiscovery(sa, opinion)) {
                              extrasOut.add(sa);
                          }
-@@ -3115,6 +3287,9 @@ public class AiController {
+@@ -3115,6 +3291,9 @@ public class AiController {
          t.start();
          try {
              // wait only for what is left of the shared deadline (not a fresh full timeout per call)
