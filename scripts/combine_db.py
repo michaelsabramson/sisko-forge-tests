@@ -23,6 +23,7 @@ for f in files:
 newest = max((r[2], r[1]) for r in runs)[1] if runs else None
 now = time.time()
 tal = {}; par = {}; used = 0; cut = 0
+PACE_R = list(range(5, 15))
 def unfinished(g):
     """A draw with two or more players alive is a game Forge cut off (real-time limit, loop or stall limit), not a result:
     left out of card values and par (Dec 11, 2026). A draw with nobody (or one) left alive is a real simultaneous loss."""
@@ -43,6 +44,12 @@ for f, eng, rec in runs:
         for dk in g["pod"]:
             t = tal.setdefault(dk, {"W": 0.0, "N": 0.0, "N2": 0.0, "c": {}})
             s = g["shares"][dk]; t["W"] += w * s; t["N"] += w; t["N2"] += w * w
+            # win curve (Dec 13, 2026, for the sample decks' pages): a clean win by the end of round r (the app's rule: round < r + 1)
+            if s == 1.0 and g.get("round") is not None:
+                pc = t.setdefault("pace", [0.0] * len(PACE_R))
+                for j, b in enumerate(PACE_R):
+                    if g["round"] < b + 1: pc[j] += w
+                t["F"] = t.get("F", 0.0) + w
             for i in g["seen"][dk]:
                 e = t["c"].setdefault(names[i], [0.0, 0.0, 0.0]); e[0] += w; e[1] += w * s; e[2] += w * w
         if set(g["pod"]) <= pool and g.get("round"):
@@ -63,7 +70,9 @@ for dk, t in tal.items():
     rows.sort(key=lambda r: r["diff"])
     cis = sorted(r["ci"] for r in rows)
     out[dk] = {"n_eff": round(t["N"] ** 2 / t["N2"]) if t["N2"] else 0, "win": round(100 * t["W"] / t["N"], 2) if t["N"] else None,
-               "median_ci": cis[len(cis) // 2] if cis else None, "cards": rows}
+               "median_ci": cis[len(cis) // 2] if cis else None, "cards": rows,
+               "pace": {"rounds": PACE_R, "won": [round(100 * x / t["N"], 2) for x in t.get("pace", [0.0] * len(PACE_R))],
+                        "final": round(100 * t.get("F", 0.0) / t["N"], 2), "games": round(t["N"] ** 2 / t["N2"])} if t["N"] else None}
 os.makedirs(f"{B}/combined", exist_ok=True)
 cum = 0.0; tot = sum(v[0] for v in par.values()); curve = []
 for r in sorted(par):

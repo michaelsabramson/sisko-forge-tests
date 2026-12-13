@@ -560,6 +560,19 @@ async function loadResults() {
   } catch {}
   const out = await Promise.all(files.map(async f => { try { const r = parseResult(f, await raw(f)); if (!r) return null; r.date = dates[r.name] || r.finished; return r; } catch { return null; } }));   // results older than the last 100 commits: the finish time stored in the file
   S.results = out.filter(r => r && (r.arms.length || r.audit || r.usage)).sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.name.localeCompare(b.name));
+  // sample decks played in the database runs: their own card scores and win curve from those games act as their ranking
+  // until someone runs a real one (combined/sample-results.json, written by the database export)
+  try {
+    if (lsGet(BKEY)) {
+      await loadSamples(); const sr = await bget('combined/sample-results.json') || {};
+      for (const [n, v] of Object.entries(sr)) {
+        if (S.results.some(r => r.audit?.deck === n) || !v?.cards?.length) continue;
+        S.results.push({ name: 'database_' + n, title: 'Database runs', intro: '', path: null, peek: false, date: v.date, finished: v.date, gaps: [], usage: null, database: true,
+          arms: [{ deck: n, card: '', games: v.games, wins: v.win / 100 * v.games }], auditPool: '3',
+          audit: { deck: n, scoring: 'any', centered: 0, cards: v.cards.map(c => ({ card: c.card, diff: c.diff, ci: c.ci })), pace: v.pace } });
+      }
+    }
+  } catch {}
 }
 /* ---------- deck manifest ---------- */
 async function loadLab() {
@@ -1057,7 +1070,7 @@ async function drawOverview(body, name) {
     if (m) h += `<div class="card">${m}</div>`; if (s) h += `<div class="card">${s}</div>`; }
   if (!a) h += `<div class="card"><div class="sect" style="margin:0 0 6px">No ranking yet</div><p class="small muted" style="margin:0">Run a ranking on the Rank tab to get power, mana and speed for this deck.</p><a class="btn sm" style="margin-top:8px;display:inline-block" href="#deck/${enc}/audit">Go to Rank</a></div>`;
   if (!h) h = `<div class="card empty">No tests for this deck yet.<br><a class="btn primary" style="display:inline-block;margin-top:12px" href="#test/${enc}">Start one</a></div>`;
-  h += `<p class="small muted" style="margin:14px 0 0">${pk ? `Power and speed from the promoted package's test (${pk.games?.toLocaleString() || ''} games, ${esc(ago(pk.date))}), the list as it is now. ${a ? 'Mana, card draw and card scores are from the last ranking, before the package: re-rank to update them. ' : ''}` : a ? `From the latest ranking (${a.audit.pace?.games?.toLocaleString() || ''} games, ${esc(ago(a.date))}) and tests. ` : ''}<a href="#deck/${enc}/notes">Notes</a> · <a href="#deck/${enc}/history">History</a></p>`;
+  h += `<p class="small muted" style="margin:14px 0 0">${pk ? `Power and speed from the promoted package's test (${pk.games?.toLocaleString() || ''} games, ${esc(ago(pk.date))}), the list as it is now. ${a ? 'Mana, card draw and card scores are from the last ranking, before the package: re-rank to update them. ' : ''}` : a ? `From ${a.database ? 'the database runs this list played in' : 'the latest ranking'} (${a.audit.pace?.games?.toLocaleString() || ''} games, ${esc(ago(a.date))}) and tests. ` : ''}<a href="#deck/${enc}/notes">Notes</a> · <a href="#deck/${enc}/history">History</a></p>`;
   body.innerHTML = `<div class="stack">${h}</div>`;
   $$('[data-promote]', body).forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); promote(name, S.rendered[+b.dataset.promote]); });
 }
