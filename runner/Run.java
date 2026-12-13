@@ -272,6 +272,31 @@ public class Run {
             seenP.computeIfAbsent(o,k->new LinkedHashMap<>()).putIfAbsent(c.getName(),turnP.getOrDefault(o,0));
           if(z==forge.game.zone.ZoneType.Battlefield || z==forge.game.zone.ZoneType.Stack)
             usedP.computeIfAbsent(o,k->new LinkedHashMap<>()).putIfAbsent(c.getName(),turnP.getOrDefault(o,0)); }
+        // -Dsisko.debugTurns (Dec 13, 2026): how the audited deck uses its turns and how it gets hurt. TURN at the end of each
+        // of its turns: turn no, life, hand, lands, untapped mana sources, creatures, spells cast, mana value cast.
+        // HELD at the end of the turn before ours: untapped mana sources and hand (mana held through the round).
+        // DMG for every damage it takes: dealer (opp/self), amount, combat or not.
+        final int[] tSpells={0,0,0};
+        @com.google.common.eventbus.Subscribe public void tTurn(forge.game.event.GameEventTurnBegan e){
+          if(!Boolean.getBoolean("sisko.debugTurns") || auditDeck==null) return;
+          if(e.turnOwner()!=null && e.turnOwner().toString().contains(auditDeck)){ tSpells[0]=0; tSpells[1]=0; tSpells[2]++; } }
+        @com.google.common.eventbus.Subscribe public void tCast(forge.game.event.GameEventSpellAbilityCast e){
+          if(!Boolean.getBoolean("sisko.debugTurns") || auditDeck==null || e.sa()==null || !e.sa().isSpell() || e.sa().getHostCard()==null) return;
+          forge.game.card.Card c=game.findById(e.sa().getHostCard().getId()); if(c==null || c.getOwner()==null || !c.getOwner().getName().equals(auditDeck)) return;
+          if(game.getPhaseHandler().isPlayerTurn(c.getOwner())){ tSpells[0]++; tSpells[1]+=c.getCMC(); } }
+        @com.google.common.eventbus.Subscribe public void tPhase(forge.game.event.GameEventTurnPhase e){
+          if(!Boolean.getBoolean("sisko.debugTurns") || auditDeck==null || e.phase()!=forge.game.phase.PhaseType.END_OF_TURN) return;
+          Player me=null; for(Player p:game.getPlayers()) if(p.getName().equals(auditDeck)) me=p; if(me==null || me.hasLost()) return;
+          int untapped=0; for(var c:me.getCardsIn(forge.game.zone.ZoneType.Battlefield)) if(c.isUntapped() && !c.getManaAbilities().isEmpty()) untapped++;
+          int lands=me.getLandsInPlay().size(), hand=me.getCardsIn(forge.game.zone.ZoneType.Hand).size(), cr=me.getCreaturesInPlay().size();
+          var ph=game.getPhaseHandler();
+          if(ph.isPlayerTurn(me)) System.out.println("TURN\t"+auditDeck+"\t"+tSpells[2]+"\t"+me.getLife()+"\t"+hand+"\t"+lands+"\t"+untapped+"\t"+cr+"\t"+tSpells[0]+"\t"+tSpells[1]);
+          else if(ph.isPlayerNextTurn(me)) System.out.println("HELD\t"+auditDeck+"\t"+tSpells[2]+"\t"+untapped+"\t"+lands+"\t"+hand); }
+        @com.google.common.eventbus.Subscribe public void tDmg(forge.game.event.GameEventPlayerDamaged e){
+          if(!Boolean.getBoolean("sisko.debugTurns") || auditDeck==null || e.target()==null || !e.target().toString().contains(auditDeck)) return;
+          forge.game.card.Card src=e.source()==null?null:game.findById(e.source().getId());
+          String who=src==null||src.getController()==null?"?":(src.getController().getName().equals(auditDeck)?"self":"opp");
+          System.out.println("DMG\t"+auditDeck+"\t"+tSpells[2]+"\t"+who+"\t"+e.amount()+"\t"+(e.combat()?"combat":"noncombat")+"\t"+(src==null?"?":src.isCreature()?"creature":"other")); }
         @com.google.common.eventbus.Subscribe public void pInst(forge.game.event.GameEventSpellAbilityCast e){
           // -Dsisko.debugInstants (Dec 13, 2026): every instant and sorcery the audited deck casts, with timing and targets,
           // to see how the pilot uses interaction: INST deck card api phase ownTurn respondingTo targets

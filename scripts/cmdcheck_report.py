@@ -62,6 +62,31 @@ for d in os.environ["DECKS"].split():
     ctr = [x for x in rows if x[3] == "Counter"]
     if ctr:
         L.append("  countered: " + "; ".join(f"{t}" for t in Counter(x[7].split(";")[0] for x in ctr if len(x) > 7).most_common(8)))
+# turns (TURN / HELD / DMG lines, -Dsisko.debugTurns): mana use, hand, board and damage taken, per test deck
+import statistics as _st
+for d in os.environ["DECKS"].split():
+    T, H, DM = [], [], []
+    for f in glob.glob(f"out/{d}_new_*.log"):
+        for l in open(f, errors="replace"):
+            x = l.rstrip("\n").split("\t")
+            if len(x) < 3 or x[1] != d: continue
+            if x[0] == "TURN": T.append([int(v) for v in x[2:]])
+            elif x[0] == "HELD": H.append([int(v) for v in x[2:]])
+            elif x[0] == "DMG": DM.append(x[2:])
+    if not T: continue
+    L.append(f"\n{d}: turns (own turn: spells cast, mana value cast, lands, mana sources left untapped, hand at end, creatures, life)")
+    for k in range(1, 11):
+        r = [t for t in T if t[0] == k]
+        if len(r) < 10: break
+        m = lambda i: _st.mean(t[i] for t in r)
+        L.append(f"- turn {k} ({len(r)}): spells {m(6):.1f}, MV {m(7):.1f}, lands {m(3):.1f}, untapped {m(4):.1f}, hand {m(2):.1f}, creatures {m(5):.1f}, life {m(1):.0f}")
+    full = [t for t in T if t[2] >= 8]
+    held = [h for h in H if h[2] >= 4]
+    L.append(f"  own turns ending with 8+ cards in hand: {100 * len(full) / len(T):.0f}%; rounds where 3+ mana sources stayed untapped all the way to our next turn: {100 * sum(1 for h in held if h[1] >= 3) / max(1, len(held)):.0f}% (of rounds with 4+ lands)")
+    tot = sum(int(x[2]) for x in DM)
+    if tot:
+        comb = sum(int(x[2]) for x in DM if x[3] == "combat")
+        L.append(f"  damage taken: {tot} in all, {100 * comb / tot:.0f}% combat, {100 * sum(int(x[2]) for x in DM if x[1] == 'self') / tot:.0f}% self-inflicted")
 # diagnostics: a sample of what the logs hold for the first deck (players named in USEP lines, one line)
 for f in sorted(glob.glob("out/*_new_0.log"))[:1]:
     us = [l for l in open(f, errors="replace") if l.startswith(("CMDR", "POD", "G"))][:6]
