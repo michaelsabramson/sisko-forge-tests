@@ -3188,7 +3188,7 @@ index 06ff492c..3b797c6d 100644
              final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
 diff --git a/forge-ai/src/main/java/forge/ai/SpellChain.java b/forge-ai/src/main/java/forge/ai/SpellChain.java
 new file mode 100644
-index 00000000..89f41dcc
+index 00000000..345d9b6a
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/SpellChain.java
 @@ -0,0 +1,143 @@
@@ -3265,7 +3265,7 @@ index 00000000..89f41dcc
 +    static boolean fuel(final SpellAbility sa) {
 +        if (sa.usesTargeting()) {
 +            // burn or a pump aimed at players only is fuel; anything aimed at a permanent or a spell is an answer
-+            if (!sa.getTargets().getTargetCards().isEmpty() || !sa.getTargets().getTargetSpells().isEmpty()) return false;
++            if (!sa.getTargets().getTargetCards().isEmpty() || sa.getTargets().getTargetSpells().iterator().hasNext()) return false;
 +        }
 +        final ApiType a = sa.getApi();
 +        if (a == null) return false;
