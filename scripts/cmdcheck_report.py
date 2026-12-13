@@ -92,6 +92,9 @@ for d in os.environ["DECKS"].split():
         if len(r) < 10: break
         m = lambda i: _st.mean(t[i] for t in r)
         L.append(f"- turn {k} ({len(r)}): spells {m(6):.1f}, MV {m(7):.1f}, lands {m(3):.1f}, untapped {m(4):.1f}, hand {m(2):.1f}, creatures {m(5):.1f}, life {m(1):.0f}")
+    mid = [t for t in T if 4 <= t[0] <= 10]
+    if mid:
+        L.append(f"  own turns 4-10: no spell {100 * sum(t[6] == 0 for t in mid) / len(mid):.0f}%, 1-2 spells {100 * sum(1 <= t[6] <= 2 for t in mid) / len(mid):.0f}%, 3+ spells {100 * sum(t[6] >= 3 for t in mid) / len(mid):.0f}%, 5+ spells {100 * sum(t[6] >= 5 for t in mid) / len(mid):.0f}%")
     full = [t for t in T if t[2] >= 8]
     held = [h for h in H if h[2] >= 4]
     L.append(f"  own turns ending with 8+ cards in hand: {100 * len(full) / len(T):.0f}%; rounds where 3+ mana sources stayed untapped all the way to our next turn: {100 * sum(1 for h in held if h[1] >= 3) / max(1, len(held)):.0f}% (of rounds with 4+ lands)")
