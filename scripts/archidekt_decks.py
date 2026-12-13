@@ -99,7 +99,10 @@ def board(deck):
     return cmds, main
 
 def slug(name):
-    s = re.sub(r"[^A-Za-z0-9]", "", name.split(",")[0].split(" ")[0]) or "X"
+    w = name.split(",")[0].split(" ")
+    if len(w) > 1 and w[0] in ("The", "A", "An"): w = w[:2]   # "The Ur-Dragon" -> TheUrDragon, not "The"
+    else: w = w[:1]
+    s = re.sub(r"[^A-Za-z0-9]", "", "".join(w)) or "X"
     return s[:20]
 
 year_ago = time.time() - 365 * 86400
