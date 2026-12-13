@@ -2,6 +2,9 @@
 game by what changed since it was played:
   engine:  1 for games on the newest engine, ENGINE_OLD (0.5) for any older engine
   age:     halves every HALF_LIFE days (180) after the game was recorded (slow meta drift)
+  hold out: backend/games/exclude.json "*".hold_out lists decks that are not bracket 3 decks the pilot plays as intended
+           (cEDH-style lists, land-heavy joke builds; scripts/archetypes.py): their games stay in, but they get no card values
+           or deck entry of their own and games with one of them are left out of the database par (dbpar) (Dec 13, 2026)
   exclude: backend/games/exclude.json {"<file name>": {"skip_decks": [...]}} drops games with those decks (bad runs); "*" applies to every run (decks rejected later, e.g. bracket 3 combos); "*".skip_prefixes drops every game a deck with that name prefix sat in (SYN-: synthetic lists, 2026-12-10)
 Per deck: weighted "seen vs not seen" card values centred on the deck's average card, with the effective game count
 n_eff = (sum w)^2 / sum w^2 behind each number. Par: share of wins by round for pool-only games of the current pool
@@ -22,7 +25,9 @@ for f in files:
     runs.append((f, d.get("engine"), rec)); del d
 newest = max((r[2], r[1]) for r in runs)[1] if runs else None
 now = time.time()
+hold = set(excl.get("*", {}).get("hold_out", []))
 tal = {}; par = {}; used = 0; cut = 0
+dbp = {"won": [0.0] * 10, "F": 0.0, "S": 0.0, "n": 0}   # database par: the average seat's share of games won by each round
 PACE_R = list(range(5, 15))
 def unfinished(g):
     """A draw with two or more players alive is a game Forge cut off (real-time limit, loop or stall limit), not a result:
@@ -41,7 +46,14 @@ for f, eng, rec in runs:
         if skip & set(g["pod"]) or (skip_pre and any(dk.startswith(skip_pre) for dk in g["pod"])): continue
         if unfinished(g): cut += 1; continue
         used += 1
+        if not (hold & set(g["pod"])) and g.get("round") is not None:
+            dbp["S"] += w * len(g["pod"]); dbp["n"] += 1
+            if g["winner"] in g["shares"] and g["shares"][g["winner"]] == 1.0:
+                dbp["F"] += w
+                for j, b in enumerate(PACE_R):
+                    if g["round"] < b + 1: dbp["won"][j] += w
         for dk in g["pod"]:
+            if dk in hold: continue
             t = tal.setdefault(dk, {"W": 0.0, "N": 0.0, "N2": 0.0, "c": {}})
             s = g["shares"][dk]; t["W"] += w * s; t["N"] += w; t["N2"] += w * w
             # win curve (Dec 13, 2026, for the sample decks' pages): a clean win by the end of round r (the app's rule: round < r + 1)
@@ -78,7 +90,9 @@ cum = 0.0; tot = sum(v[0] for v in par.values()); curve = []
 for r in sorted(par):
     cum += par[r][0]; curve.append({"round": r, "games_won_by": round(100 * cum / tot, 2) if tot else None})
 json.dump({"engine": newest, "half_life_days": HALF, "engine_old_weight": OLD, "games_used": used, "games_cut_off": cut, "pool": sorted(pool),
-           "par_games": round(tot), "par_curve": curve, "decks": out}, open(f"{B}/combined/cards.json", "w"), indent=0)
+           "par_games": round(tot), "par_curve": curve,
+           "dbpar": {"rounds": PACE_R, "par": [round(100 * x / dbp["S"], 2) for x in dbp["won"]], "final": round(100 * dbp["F"] / dbp["S"], 2),
+                     "games": dbp["n"], "held_out": len(hold)} if dbp["S"] else None, "decks": out}, open(f"{B}/combined/cards.json", "w"), indent=0)
 md = [f"# Combined database ({time.strftime('%Y-%m-%d')})\n", f"{used:,} games from {len(runs)} runs ({cut:,} games Forge cut off left out); newest engine weight 1, older {OLD}; half-life {HALF:.0f} days.\n",
       f"Par: {round(tot):,} weighted pool-only games for the {len(pool)}-deck pool.\n", "| Deck | Effective games | Win rate | Cards ranked | Typical card ± |", "|---|---|---|---|---|"]
 for dk, v in sorted(out.items()):
