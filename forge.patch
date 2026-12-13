@@ -3195,6 +3195,29 @@ index 00000000..68c98309
 +        return ok;
 +    }
 +}
+diff --git a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
+index 06ff492c..1da4c91c 100644
+--- a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
++++ b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
+@@ -81,6 +81,18 @@ public abstract class SpellAbilityAi extends SpellAbilityEffect {
+     private AiAbilityDecision canPlayWithoutRestrict(final Player ai, final SpellAbility sa) {
+         final Card source = sa.getHostCard();
+ 
++        // Fire Lord Azula and the like (AttackWindow): instants wait for combat, then go while the payoff attacks
++        if (AttackWindow.holdForCombat(ai, sa)) {
++            return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++        }
++        if (AttackWindow.open(ai, sa)) {
++            AiAbilityDecision d = checkApiLogic(ai, sa);
++            if (d.willingToPlay() && !sa.isTrigger() && sa.getPayCosts() != null && !willPayCosts(ai, sa, sa.getPayCosts(), source)) {
++                return new AiAbilityDecision(0, AiPlayDecision.CostNotAcceptable);
++            }
++            return d;
++        }
++
+         if (sa.hasParam("AILogic")) {
+             final String logic = sa.getParam("AILogic");
+             final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
 diff --git a/forge-ai/src/main/java/forge/ai/ValueSac.java b/forge-ai/src/main/java/forge/ai/ValueSac.java
 new file mode 100644
 index 00000000..01a43095
