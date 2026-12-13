@@ -4,7 +4,7 @@ name: topdeck-decks
 on:
   workflow_dispatch:
     inputs:
-      commanders: { description: 'commanders, separated by ;', required: true }
+      commanders: { description: 'commanders, separated by ; (ALL / EXTRA / WIDE: bulk pulls; RECORDS: event records for the database lists)', required: true }
 permissions:
   contents: write
 jobs:
@@ -22,13 +22,14 @@ jobs:
         run: |
           IFS=';' read -ra C <<< "$LIST"; for i in "${!C[@]}"; do C[$i]=$(echo "${C[$i]}" | sed 's/^ *//; s/ *$//'); done
           [ "${C[0]}" = WIDE ] && export DAYS=1095
+          if [ "${C[0]}" = RECORDS ]; then PYTHONPATH=scripts python3 scripts/topdeck_records.py | tee -a $GITHUB_STEP_SUMMARY; exit ${PIPESTATUS[0]}; fi
           PYTHONPATH=scripts python3 scripts/topdeck_decks.py "${C[@]}" | tee -a $GITHUB_STEP_SUMMARY
       - run: |
           git config user.name "swaptest-bot"; git config user.email "actions@users.noreply.github.com"
           git add decks/ref/DB-*.dck && git commit -qm "Priors database decks from TopDeck.gg" || exit 0
           git pull -q --rebase origin main && git push -q origin HEAD:main
       - name: Save the one-time pull to the backend
-        if: ${{ inputs.commanders == 'ALL' || inputs.commanders == 'EXTRA' || inputs.commanders == 'WIDE' }}
+        if: ${{ inputs.commanders == 'ALL' || inputs.commanders == 'EXTRA' || inputs.commanders == 'WIDE' || inputs.commanders == 'RECORDS' }}
         env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
         run: |
           mkdir -p tests; echo '{"name": "TopDeck pull (${{ inputs.commanders }})"}' > tests/request.json
