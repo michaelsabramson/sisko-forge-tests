@@ -312,7 +312,15 @@ public class Run {
             for(Player x:s2.getTargets().getTargetPlayers()) t.append("player~").append(x==me?"mine":"opp").append(";");
             for(forge.game.spellability.SpellAbility x:s2.getTargets().getTargetSpells()) t.append("spell:").append(x.getHostCard()==null?"?":x.getHostCard().getName()).append("~").append(x.getActivatingPlayer()==me?"mine":"opp").append("~mv").append(x.getPayCosts()==null?0:x.getPayCosts().getTotalMana().getCMC()).append(";"); }
           String resp="none"; if(other!=null && other.getHostCard()!=null) resp=other.getHostCard().getName()+"~"+(other.getActivatingPlayer()==me?"mine":"opp")+"~"+other.getApi();
-          System.out.println("INST\t"+auditDeck+"\t"+c.getName()+"\t"+sa.getApi()+"\t"+ph.getPhase()+"\t"+(ph.isPlayerTurn(me)?"own":"opp")+"\t"+resp+"\t"+t); }
+          // table context (Dec 13, 2026): the leader = the opponent with the most creature power on board, the biggest
+          // creature = the opponents' highest-power creature; was the target theirs / it?
+          Player lead=null; int lp=-1; forge.game.card.Card big=null;
+          for(Player o:game.getPlayers()){ if(o==me) continue; int pw=0; for(var cr:o.getCreaturesInPlay()){ pw+=Math.max(0,cr.getNetPower()); if(big==null || cr.getNetPower()>big.getNetPower()) big=cr; } if(pw>lp){ lp=pw; lead=o; } }
+          String ctx="";
+          for(forge.game.spellability.SpellAbility s2=sa; s2!=null; s2=s2.getSubAbility()){
+            for(forge.game.card.Card x:s2.getTargets().getTargetCards()) if(x.getController()!=me) ctx+=(x.getController()==lead?"leader":"other")+(x==big?"+biggest":"")+(x.isCreature()?"+creature":"+noncreature")+(x.isAttacking()?"+attacking":"")+";";
+            for(forge.game.spellability.SpellAbility x:s2.getTargets().getTargetSpells()) if(x.getActivatingPlayer()!=me) ctx+=(x.getActivatingPlayer()==lead?"leader":"other")+"+spell;"; }
+          System.out.println("INST\t"+auditDeck+"\t"+c.getName()+"\t"+sa.getApi()+"\t"+ph.getPhase()+"\t"+(ph.isPlayerTurn(me)?"own":"opp")+"\t"+resp+"\t"+t+"\t"+ctx); }
         @com.google.common.eventbus.Subscribe public void pCmdr(forge.game.event.GameEventSpellAbilityCast e){
           // commanders (left out of USEP, which is about the 99): casts, first cast turn and ability activations, per game
           if(e.sa()==null || e.sa().getHostCard()==null) return;
@@ -464,6 +472,9 @@ public class Run {
       for(var pe2:handP.entrySet()) System.out.println("HANDP\t"+pe2.getKey()+(pe2.getValue().isEmpty()?"":"\t"+String.join("\t",pe2.getValue())));
       for(var pe2:seenP.entrySet()){ StringBuilder sb=new StringBuilder("SEENP\t").append(pe2.getKey()); for(var en:pe2.getValue().entrySet()) sb.append("\t").append(en.getKey()).append("~").append(en.getValue()); System.out.println(sb); }
       for(var be:burnP.entrySet()) System.out.println("BURN\t"+be.getKey()+"\t"+be.getValue());
+      if(Boolean.getBoolean("sisko.debugInstants") && auditDeck!=null) for(Player p:game.getRegisteredPlayers()) if(p.getName().equals(auditDeck)){
+        StringBuilder hb=new StringBuilder(); for(var hc:p.getCardsIn(forge.game.zone.ZoneType.Hand)) if(hc.isInstant()) hb.append(hc.getName()).append(";");
+        System.out.println("ENDHAND\t"+auditDeck+"\t"+(p.hasLost()?"lost":"alive")+"\t"+p.getCardsIn(forge.game.zone.ZoneType.Hand).size()+"\t"+hb); }
       for(var ce:cmdrP.entrySet()) System.out.println("CMDR\t"+ce.getKey()+"\t"+ce.getValue()[0]+"\t"+ce.getValue()[1]+"\t"+ce.getValue()[2]);
       for(String pl:seenP.keySet()){ var um=usedP.getOrDefault(pl,Map.of()); var am=actsP.getOrDefault(pl,Map.of()); if(um.isEmpty() && am.isEmpty()) continue;
         java.util.Set<String> ks=new java.util.LinkedHashSet<>(um.keySet()); ks.addAll(am.keySet());

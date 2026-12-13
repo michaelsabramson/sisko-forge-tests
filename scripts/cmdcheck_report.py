@@ -59,6 +59,18 @@ for d in os.environ["DECKS"].split():
         by[(api, when, r, tgt)] += 1
     L.append(f"\n{d}: {len(rows)} instants/sorceries cast — effect | when | responding | targets: count")
     for k, v in by.most_common(15): L.append(f"- {' | '.join(i for i in k if i)}: {v}")
+    # removal and counters against the table (ctx field): share aimed at the leader, at the biggest creature, at attackers
+    ctx = [x[8] for x in rows if len(x) > 8 and x[8]]
+    if ctx:
+        n = len(ctx)
+        L.append(f"  aimed at opponents: {n} casts; at the leader {100 * sum('leader' in c for c in ctx) / n:.0f}%, at the biggest creature {100 * sum('biggest' in c for c in ctx) / n:.0f}%, at an attacking creature {100 * sum('attacking' in c for c in ctx) / n:.0f}%")
+    eh = []
+    for f in glob.glob(f"out/{d}_new_*.log"):
+        eh += [l.rstrip("\n").split("\t") for l in open(f, errors="replace") if l.startswith(f"ENDHAND\t{d}\t")]
+    lost = [x for x in eh if x[2] == "lost"]
+    if lost:
+        held = Counter(c for x in lost for c in (x[4].split(";") if len(x) > 4 else []) if c)
+        L.append(f"  when it lost ({len(lost)} games): {sum(int(x[3]) for x in lost) / len(lost):.1f} cards in hand, instants still held: " + ", ".join(f"{k} x{v}" for k, v in held.most_common(8)))
     ctr = [x for x in rows if x[3] == "Counter"]
     if ctr:
         L.append("  countered: " + "; ".join(f"{t}" for t in Counter(x[7].split(";")[0] for x in ctr if len(x) > 7).most_common(8)))
