@@ -502,6 +502,80 @@ index 2d74bcf6..fb0795e7 100644
              return future.get(Math.max(0, deadlineNanos - System.nanoTime()), TimeUnit.NANOSECONDS);
          } catch (InterruptedException | ExecutionException | TimeoutException e) {
              e.printStackTrace();
+diff --git a/forge-ai/src/main/java/forge/ai/AttackWindow.java b/forge-ai/src/main/java/forge/ai/AttackWindow.java
+new file mode 100644
+index 00000000..698df17f
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/AttackWindow.java
+@@ -0,0 +1,68 @@
++package forge.ai;
++
++import forge.game.card.Card;
++import forge.game.combat.CombatUtil;
++import forge.game.phase.PhaseHandler;
++import forge.game.phase.PhaseType;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.trigger.Trigger;
++import forge.game.trigger.TriggerType;
++
++/**
++ * Cards that reward casting spells while they attack (Fire Lord Azula: "Whenever you cast a spell while Fire Lord Azula is
++ * attacking, copy that spell"; Dec 13, 2026). The pilot casts its spells in the main phase, so such a card never pays off.
++ * With one on the battlefield that can attack this turn, instants wait in the first main phase; once it is attacking, the
++ * instants' usual timing rules are set aside until combat damage, so they are cast while it attacks (with its firebending
++ * mana). Sorceries can't be cast in combat and are untouched. -Dsisko.attackWindow=false: off.
++ */
++public final class AttackWindow {
++    public static final boolean ON = !"false".equals(System.getProperty("sisko.attackWindow"));
++
++    private AttackWindow() { }
++
++    /** A creature of ours with a "whenever you cast a spell while this is attacking" trigger. */
++    static boolean rewardsCastingWhileAttacking(final Card c) {
++        for (final Trigger t : c.getTriggers()) {
++            if (t.getMode() == TriggerType.SpellCast && "You".equals(t.getParam("ValidActivatingPlayer"))) {
++                final String p = t.getParamOrDefault("IsPresent", "");
++                if (p.contains("Self") && p.contains("attacking")) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++
++    private static boolean instantSpell(final SpellAbility sa) {
++        return sa != null && sa.isSpell() && sa.getHostCard() != null && sa.getHostCard().isInstant();
++    }
++
++    /** Our turn, before combat, and a payoff creature can attack: keep the instant for combat. */
++    public static boolean holdForCombat(final Player ai, final SpellAbility sa) {
++        if (!ON || !instantSpell(sa)) return false;
++        final PhaseHandler ph = ai.getGame().getPhaseHandler();
++        if (!ph.isPlayerTurn(ai) || !ph.getPhase().isBefore(PhaseType.COMBAT_DECLARE_ATTACKERS)) return false;
++        if (!ai.getGame().getStack().isEmpty()) return false;   // a response is a response
++        for (final Card c : ai.getCreaturesInPlay()) {
++            if (rewardsCastingWhileAttacking(c) && CombatUtil.canAttack(c)) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    /** Our combat, attackers declared, a payoff creature attacking: instants go now, whatever their usual timing. */
++    public static boolean open(final Player ai, final SpellAbility sa) {
++        if (!ON || !instantSpell(sa)) return false;
++        final PhaseHandler ph = ai.getGame().getPhaseHandler();
++        if (!ph.isPlayerTurn(ai) || !ph.inCombat()) return false;
++        if (ph.getPhase().isBefore(PhaseType.COMBAT_DECLARE_ATTACKERS) || ph.getPhase().isAfter(PhaseType.COMBAT_DECLARE_BLOCKERS)) return false;
++        for (final Card c : ai.getCreaturesInPlay()) {
++            if (c.isAttacking() && rewardsCastingWhileAttacking(c)) {
++                return true;
++            }
++        }
++        return false;
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/AvailableActions.java b/forge-ai/src/main/java/forge/ai/AvailableActions.java
 index ecf09ec1..9352555b 100644
 --- a/forge-ai/src/main/java/forge/ai/AvailableActions.java
