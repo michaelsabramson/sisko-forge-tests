@@ -174,7 +174,7 @@ index ea08de6a..a5ee8044 100644
          ATTACHED_THIS_TURN, // These equipments were attached to something already this turn
          ANIMATED_THIS_TURN, // These cards had their AF Animate effect activated this turn
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index 2d74bcf6..823e0877 100644
+index 2d74bcf6..a20596a8 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -87,6 +87,7 @@ import static java.lang.Math.max;
@@ -440,7 +440,17 @@ index 2d74bcf6..823e0877 100644
                      || (flatMc && LoopRunner.held(player, spellAbility))
                      || (flatMc && SurpriseEntry.isEntryAbility(spellAbility) && !SurpriseEntry.offered(player, spellAbility))
                      || (flatMc && FlatMonteCarloPicker.needlessTrick(player, spellAbility))
-@@ -3078,9 +3222,31 @@ public class AiController {
+@@ -2867,6 +3011,9 @@ public class AiController {
+         if (isFlashPermanentOnOwnTurn(sa)) {
+             return false;
+         }
++        if (ThreatFocus.holdRemoval(player, sa)) {
++            return false; // removal kept for the opponents' turns: not for the rollouts either
++        }
+         if (opinion == AiPlayDecision.BadEtbEffects && sa.isSpell() && hasTargetedEtb(sa.getHostCard())) {
+             return false; // an exile or removal on entering with nothing worth aiming at: the heuristics found no target
+         }
+@@ -3078,9 +3225,31 @@ public class AiController {
                      }
                      // PhaseHandler ph = game.getPhaseHandler();
                      // System.out.printf("Ai thinks '%s' of %s -> %s @ %s %s >>> \n", opinion, sa.getHostCard(), sa, Lang.getInstance().getPossesive(ph.getPlayerTurn().getName()), ph.getPhase());
@@ -473,7 +483,7 @@ index 2d74bcf6..823e0877 100644
                          if (extrasOut != null && isLegalDiscovery(sa, opinion)) {
                              extrasOut.add(sa);
                          }
-@@ -3115,6 +3281,9 @@ public class AiController {
+@@ -3115,6 +3284,9 @@ public class AiController {
          t.start();
          try {
              // wait only for what is left of the shared deadline (not a fresh full timeout per call)
@@ -1707,7 +1717,7 @@ index 7802d28a..15957df7 100644
          CardCollection typeList = CardLists.filter(ai.getCardsIn(ZoneType.Graveyard), CardPredicates.canExiledBy(sa, effect));
  
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
-index 2c1a1b0d..5b95f002 100644
+index 2c1a1b0d..5409dcf4 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
 @@ -617,6 +617,11 @@ public class ComputerUtilCard {
@@ -1722,6 +1732,33 @@ index 2c1a1b0d..5b95f002 100644
          if (Iterables.isEmpty(list)) {
              return null;
          }
+@@ -709,10 +714,26 @@ public class ComputerUtilCard {
+ 
+         if (c.getController().isOpponentOf(ai)) {
+             value += ComputerUtil.evaluateBoardPosition(ai, c.getController()) / 4;
++            if (THREAT_FOCUS && ai.getOpponents().size() >= 2) {
++                // multiplayer (Dec 13, 2026): the pilot's removal hit the leader's permanents about as often as chance and
++                // attackers almost never. The table leader's permanents and creatures attacking us now come first.
++                Player leader = null; int best = Integer.MIN_VALUE;
++                for (final Player o : ai.getOpponents()) {
++                    final int b = ComputerUtil.evaluateBoardPosition(ai, o);
++                    if (b > best) { best = b; leader = o; }
++                }
++                if (c.getController() == leader) value += 150;
++                final forge.game.combat.Combat combat = ai.getGame().getCombat();
++                if (c.isCreature() && combat != null && combat.isAttacking(c) && combat.getDefenderPlayerByAttacker(c) == ai) {
++                    value += 100 + 20 * Math.max(0, c.getNetCombatDamage());
++                }
++            }
+         }
+         return value;
+     }
+ 
++    public static final boolean THREAT_FOCUS = !"false".equals(System.getProperty("sisko.threatFocus"));
++
+     /**
+      * getBestCreatureAI.
+      *
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCost.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCost.java
 index 288f00aa..2d2629ee 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilCost.java
@@ -3158,6 +3195,60 @@ index 00000000..68c98309
 +        try { ok = CombatUtil.validateAttackers(combat); } catch (Throwable t) { ok = false; }
 +        if (!ok) for (Card c : new ArrayList<>(combat.getAttackers())) if (c.getController() == me) combat.removeFromCombat(c);
 +        return ok;
++    }
++}
+diff --git a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
+index 06ff492c..a4d960de 100644
+--- a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
++++ b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
+@@ -81,6 +81,10 @@ public abstract class SpellAbilityAi extends SpellAbilityEffect {
+     private AiAbilityDecision canPlayWithoutRestrict(final Player ai, final SpellAbility sa) {
+         final Card source = sa.getHostCard();
+ 
++        if (ThreatFocus.holdRemoval(ai, sa)) {
++            return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++        }
++
+         if (sa.hasParam("AILogic")) {
+             final String logic = sa.getParam("AILogic");
+             final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
+diff --git a/forge-ai/src/main/java/forge/ai/ThreatFocus.java b/forge-ai/src/main/java/forge/ai/ThreatFocus.java
+new file mode 100644
+index 00000000..c101fc01
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/ThreatFocus.java
+@@ -0,0 +1,33 @@
++package forge.ai;
++
++import forge.game.ability.ApiType;
++import forge.game.phase.PhaseHandler;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++
++/**
++ * Removal kept for the opponents' turns in multiplayer (Dec 13, 2026): the pilot cast its instant removal in its own main
++ * phase, so it was never there when someone attacked (3-9% of removal hit an attacker). With ComputerUtilCard's threat
++ * focus (the leader's permanents and creatures attacking us first), instant removal that targets waits out our own turn
++ * unless it answers the stack. -Dsisko.holdRemoval=false: off.
++ */
++public final class ThreatFocus {
++    public static final boolean HOLD_REMOVAL = !"false".equals(System.getProperty("sisko.holdRemoval"));
++
++    private ThreatFocus() { }
++
++    public static boolean holdRemoval(final Player ai, final SpellAbility sa) {
++        if (!HOLD_REMOVAL || sa == null || !sa.isSpell() || sa.getHostCard() == null || !sa.getHostCard().isInstant()) return false;
++        if (ai.getOpponents().size() < 2) return false;
++        final PhaseHandler ph = ai.getGame().getPhaseHandler();
++        if (!ph.isPlayerTurn(ai) || !ai.getGame().getStack().isEmpty()) return false;
++        for (SpellAbility s = sa; s != null; s = s.getSubAbility()) {
++            final ApiType a = s.getApi();
++            if (s.usesTargeting() && (a == ApiType.Destroy || a == ApiType.DealDamage
++                    || a == ApiType.ChangeZone && "Battlefield".equals(s.getParam("Origin")))) {
++                return true;
++            }
++        }
++        return false;
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ValueSac.java b/forge-ai/src/main/java/forge/ai/ValueSac.java
