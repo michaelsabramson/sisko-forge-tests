@@ -1312,6 +1312,7 @@ async function loadRuns() {
 }
 function reqSummary(q) {
   if (!q) return '';
+  if (q.mode === 'ladder' && (q.decks || []).length > 12) return `Database run: random tables from ${q.decks.length.toLocaleString()} decks${q.focus ? `, ${q.focus.length} deck${q.focus.length > 1 ? 's' : ''} ranked` : ''}`;
   if (q.mode === 'decks' || (!q.slots && q.decks)) return (q.decks || []).join(' vs ');
   if (q.mode === 'cardcheck') return `Setting up new cards: ${(q.cards || []).join(', ')}`;
   if (q.mode === 'usage') return 'Setting up the deck';
