@@ -22,6 +22,23 @@ if a[0] and b[0]:
     L.append(f"| **all** | main | {a[0]} | {100 * p1:.1f} | {a[2] / a[0] / 1000:.1f} | {a[3]} |")
     L.append(f"| **all** | pilot | {b[0]} | {100 * p2:.1f} | {b[2] / b[0] / 1000:.1f} | {b[3]} |")
     L.append(f"\nWin rate difference (pilot - main): {100 * (p2 - p1):+.1f} points, z = {z:+.2f}. Speed: {100 * (b[2] / b[0] / (a[2] / a[0]) - 1):+.0f}% time per game.")
+# per archetype (bench/archetypes.json): the same totals for each group of decks
+try:
+    import json as _j
+    AR = {d: k for k, v in _j.load(open("bench/archetypes.json")).items() if not k.startswith("_") for d in v}
+except Exception:
+    AR = {}
+if AR:
+    G = collections.defaultdict(lambda: {"main": [0, 0, 0, 0], "pilot": [0, 0, 0, 0]})
+    for (d, arm), r in T.items():
+        if d in AR: G[AR[d]][arm] = [x + y for x, y in zip(G[AR[d]][arm], r)]
+    L += ["", "### By archetype", "", "| Archetype | Games (main / pilot) | Win % main | Win % pilot | Difference | z |", "|---|---|---|---|---|---|"]
+    for k, g in sorted(G.items()):
+        a, b = g["main"], g["pilot"]
+        if not (a[0] and b[0]): continue
+        p1, p2 = a[1] / a[0], b[1] / b[0]; p = (a[1] + b[1]) / (a[0] + b[0])
+        z = (p2 - p1) / math.sqrt(p * (1 - p) * (1 / a[0] + 1 / b[0])) if 0 < p < 1 else 0
+        L.append(f"| {k} | {a[0]} / {b[0]} | {100 * p1:.1f} | {100 * p2:.1f} | {100 * (p2 - p1):+.1f} | {z:+.2f} |")
 txt = "\n".join(L); print(txt)
 import os
 if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a").write(txt + "\n")

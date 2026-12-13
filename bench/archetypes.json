@@ -1,0 +1,48 @@
+{
+ "aristocrats": [
+  "TD-Rev",
+  "TD-Arnyn"
+ ],
+ "cedh": [
+  "TD-Kinnan-b",
+  "TD-Jhoira2"
+ ],
+ "combo": [
+  "TD-Hakbal2",
+  "TD-Zurgo2-c"
+ ],
+ "counters": [
+  "TD-Dyadrine-b",
+  "TD-Minsc"
+ ],
+ "creatures": [
+  "TD-Fynn-b",
+  "TD-Nelly"
+ ],
+ "lands": [
+  "TD-Zell",
+  "EDH-Hearthhull-3"
+ ],
+ "midrange": [
+  "TD-Pia-c",
+  "TD-Jin"
+ ],
+ "reanimator": [
+  "TD-Phelia2",
+  "TD-Sidisi"
+ ],
+ "spellslinger": [
+  "TD-Alania2",
+  "TD-Crystal",
+  "TD-Iron"
+ ],
+ "tokens": [
+  "TD-Hazel-c",
+  "TD-Shelob-b"
+ ],
+ "voltron": [
+  "TD-Dwalin",
+  "TD-Kestia"
+ ],
+ "_note": "Archetype bench (Dec 13, 2026): per archetype, lists whose simulated win rate is closest to the archetype's median (scripts/archetypes.py tags); cedh = held-out cEDH-style lists. Deck names only: the lists are private (backend)."
+}
