@@ -174,7 +174,7 @@ index ea08de6a..a5ee8044 100644
          ATTACHED_THIS_TURN, // These equipments were attached to something already this turn
          ANIMATED_THIS_TURN, // These cards had their AF Animate effect activated this turn
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index 2d74bcf6..823e0877 100644
+index 2d74bcf6..fb0795e7 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -87,6 +87,7 @@ import static java.lang.Math.max;
@@ -335,7 +335,26 @@ index 2d74bcf6..823e0877 100644
          if (!ComputerUtilCost.canPayCost(sa, player, sa.isTrigger())) {
              // for dependent costs with X, e.g. Repeal, which require a valid target to be specified before a decision can be made
              // on whether the cost can be paid, this can only be checked late after canPlaySa has been run (or the AI will misplay)
-@@ -1683,6 +1765,11 @@ public class AiController {
+@@ -1217,10 +1299,16 @@ public class AiController {
+                     return AiPlayDecision.BadEtbEffects;
+                 }
+             }
+-            if (!sa.isLandAbility() && sa.isSpell() && LegalityGuard.etbWithoutTarget(player, card)) {
++            // our own commander is cast for what it is, not held for its entering effect: an effect with nothing to aim at
++            // fizzles, one the AI would not choose to run is still part of the deck's plan (Thor, God of Thunder with no
++            // equipment or spell in the graveyard; Gilgamesh's dig; The Most Dangerous Gamer's Attraction). Harm to us (the
++            // damage check above) still blocks it. -Dsisko.commanderFirst=false: off
++            final boolean ownCommander = forge.ai.ability.PermanentAi.COMMANDER_FIRST && sa.isSpell()
++                    && forge.ai.ability.PermanentAi.isOwnCommander(player, card);
++            if (!ownCommander && !sa.isLandAbility() && sa.isSpell() && LegalityGuard.etbWithoutTarget(player, card)) {
+                 return AiPlayDecision.BadEtbEffects; // Journey to Nowhere, Oblivion Ring, Necromancy ... with nothing to aim at
+             }
+-            if (!sa.isLandAbility() && !checkETBEffects(card, sa, null)) {
++            if (!ownCommander && !sa.isLandAbility() && !checkETBEffects(card, sa, null)) {
+                 return AiPlayDecision.BadEtbEffects;
+             }
+         }
+@@ -1683,6 +1771,11 @@ public class AiController {
          }
      }
  
@@ -347,7 +366,7 @@ index 2d74bcf6..823e0877 100644
      public void declareAttackers(Player attacker, Combat combat) {
          if (attackOverride != null) {
              declareOverriddenAttackers(combat);
-@@ -1696,7 +1783,12 @@ public class AiController {
+@@ -1696,7 +1789,12 @@ public class AiController {
          Object limit = null;
          try {
              limit = AITimeoutTracker.arm(AITimeoutTracker.deadlineNanos(id, timeoutNanos), false);
@@ -361,7 +380,7 @@ index 2d74bcf6..823e0877 100644
  
              aiAtk.reinforceWithBanding(combat);
              // a creature for this attack commited
-@@ -1717,6 +1809,22 @@ public class AiController {
+@@ -1717,6 +1815,22 @@ public class AiController {
          // Correctness-critical and cheap, so it also runs when the deadline fired (outside the armed region).
          removeUnpayableAttackers(attacker, combat);
  
@@ -384,7 +403,7 @@ index 2d74bcf6..823e0877 100644
          // if invalid: just try an attack declaration that we know to be legal
          if (!CombatUtil.validateAttackers(combat)) {
              // only this player's attackers are replaced, so a teammate's part of a team attack stays (CR 805.10b)
-@@ -1856,10 +1964,46 @@ public class AiController {
+@@ -1856,10 +1970,46 @@ public class AiController {
          // Reset priority mana reservation that's meant to work for one spell only
          memory.clearMemorySet(AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_NEXT_SPELL);
  
@@ -431,7 +450,7 @@ index 2d74bcf6..823e0877 100644
          if (usesFullSimulation()) {
              return singleSpellAbilityList(simPicker.chooseSpellAbilityToPlay(null));
          }
-@@ -2161,7 +2305,7 @@ public class AiController {
+@@ -2161,7 +2311,7 @@ public class AiController {
                  return true;
              }
              final Card h = spellAbility.getHostCard();
@@ -440,7 +459,7 @@ index 2d74bcf6..823e0877 100644
                      || (flatMc && LoopRunner.held(player, spellAbility))
                      || (flatMc && SurpriseEntry.isEntryAbility(spellAbility) && !SurpriseEntry.offered(player, spellAbility))
                      || (flatMc && FlatMonteCarloPicker.needlessTrick(player, spellAbility))
-@@ -3078,9 +3222,31 @@ public class AiController {
+@@ -3078,9 +3228,31 @@ public class AiController {
                      }
                      // PhaseHandler ph = game.getPhaseHandler();
                      // System.out.printf("Ai thinks '%s' of %s -> %s @ %s %s >>> \n", opinion, sa.getHostCard(), sa, Lang.getInstance().getPossesive(ph.getPlayerTurn().getName()), ph.getPhase());
@@ -473,7 +492,7 @@ index 2d74bcf6..823e0877 100644
                          if (extrasOut != null && isLegalDiscovery(sa, opinion)) {
                              extrasOut.add(sa);
                          }
-@@ -3115,6 +3281,9 @@ public class AiController {
+@@ -3115,6 +3287,9 @@ public class AiController {
          t.start();
          try {
              // wait only for what is left of the shared deadline (not a fresh full timeout per call)

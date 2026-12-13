@@ -44,6 +44,11 @@ for d in os.environ["DECKS"].split():
     if cnt:
         L.append(f"\n{d}: commander decisions (our fix) — kind, heuristic opinion, discovery, guard, offered, phase: count")
         for k, v in cnt.most_common(12): L.append(f"- {' | '.join(k)}: {v}")
+# commanders as Forge loaded them (CZ lines, -Dsisko.debugCommander): one example per test deck
+for d in os.environ["DECKS"].split():
+    for f in sorted(glob.glob(f"out/{d}_new_*.log"))[:1]:
+        cz = next((l.strip() for l in open(f, errors="replace") if l.startswith(f"CZ\t{d}\t")), None)
+        L.append(f"\n{d}: loaded commanders {cz.split(chr(9), 2)[2] if cz else 'none reported'}")
 # diagnostics: a sample of what the logs hold for the first deck (players named in USEP lines, one line)
 for f in sorted(glob.glob("out/*_new_0.log"))[:1]:
     us = [l for l in open(f, errors="replace") if l.startswith(("CMDR", "POD", "G"))][:6]

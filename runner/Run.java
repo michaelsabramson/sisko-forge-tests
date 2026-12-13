@@ -424,6 +424,7 @@ public class Run {
       for(var pe2:seenP.entrySet()){ StringBuilder sb=new StringBuilder("SEENP\t").append(pe2.getKey()); for(var en:pe2.getValue().entrySet()) sb.append("\t").append(en.getKey()).append("~").append(en.getValue()); System.out.println(sb); }
       for(var be:burnP.entrySet()) System.out.println("BURN\t"+be.getKey()+"\t"+be.getValue());
       for(var ce:cmdrP.entrySet()) System.out.println("CMDR\t"+ce.getKey()+"\t"+ce.getValue()[0]+"\t"+ce.getValue()[1]+"\t"+ce.getValue()[2]);
+      if(Boolean.getBoolean("sisko.debugCommander")) for(Player p:game.getRegisteredPlayers()) System.out.println("CZ\t"+p.getName()+"\t"+p.getCommanders().stream().map(c->c.getName()+"@"+c.getZone()).toList());   // commanders as Forge loaded them (Dec 13, 2026: modal double-faced commanders never cast)
       for(String pl:seenP.keySet()){ var um=usedP.getOrDefault(pl,Map.of()); var am=actsP.getOrDefault(pl,Map.of()); if(um.isEmpty() && am.isEmpty()) continue;
         java.util.Set<String> ks=new java.util.LinkedHashSet<>(um.keySet()); ks.addAll(am.keySet());
         StringBuilder sb=new StringBuilder("USEP\t").append(pl);
