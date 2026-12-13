@@ -12,7 +12,7 @@ BASE="-Xmx3g -XX:+UseParallelGC -XX:-DontCompileHugeMethods -Dsisko.breakLoops=t
 mkdir -p out/calib/values
 for D in "${DECKS[@]}"; do
   for p in 0 1 2 3; do
-    MODE=new; XF=""; [ $p -ge 2 ] && { MODE=old; XF="-Dsisko.remDeckHeuristics=false"; }
+    MODE=new; XF=""; [ $p -ge 2 ] && [ "${MODES:-both}" = both ] && { MODE=old; XF="-Dsisko.remDeckHeuristics=false"; }
     timeout ${MIN}m java $BASE $XF -Daudit=$D -Dstart=$((p*1000)) "-Dstrat=$D=@audit" -cp "$CP" Run $RES 100000 $((31000+p)) $GT nolog $(dk $D) $(dk "${POOL[@]}") > out/${D}_${MODE}_$p.log 2>out/${D}_${MODE}_$p.err &
   done; wait
 done
