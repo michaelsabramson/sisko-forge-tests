@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       minutes: { description: 'minutes per deck', default: '20' }
+      private: { description: 'decks include private database lists (EDH-/TD-/ARC-): fetch them from the backend, keep only the report', default: 'false' }
       sets: { description: 'deck groups, one runner each, separated by |', default: 'CHK-Ghave CHK-GhoulcallerGisa CHK-Zedruu|CHK-Obeka CHK-Omnath CHK-YurlokofScorchThrash|CHK-RuricThar CHK-Deadpool CHK-Winter' }
 permissions:
   contents: read
@@ -50,8 +51,13 @@ jobs:
           cp forge-core/target/forge-core-*.jar forge-game/target/forge-game-*.jar forge-ai/target/forge-ai-*.jar ../lib/
       - name: Compile runner
         run: mkdir -p runner-classes && javac -nowarn -cp "lib/*" -d runner-classes runner/Run.java
+      - name: Private decks
+        if: inputs.private == 'true'
+        env:
+          BACKEND_TOKEN: ${{ secrets.BACKEND_TOKEN }}
+        run: mkdir -p decks/ref && scripts/backend.sh clone >/dev/null && scripts/privdecks.sh stage
       - name: Check
         run: scripts/cmdcheck.sh "${{ inputs.minutes }}" "$(python3 -c "print('${{ inputs.sets }}'.split('|')[${{ matrix.idx }}])")"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && inputs.private != 'true'
         with: { name: "cmdcheck-${{ matrix.idx }}", path: out/, retention-days: 7 }

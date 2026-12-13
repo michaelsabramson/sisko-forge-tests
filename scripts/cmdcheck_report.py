@@ -5,7 +5,8 @@ L = ["## Commander check", "", "| Deck | Commander | AI | Games | Win % | Comman
      "|---|---|---|---|---|---|---|---|---|---|---|"]
 for d in os.environ["DECKS"].split():
     cmd = None
-    for l in open(f"decks/cmdcheck/{d}.dck"):
+    src = next(x for x in (f"decks/cmdcheck/{d}.dck", f"decks/ref/{d}.dck", f"decks/{d}.dck") if os.path.exists(x))
+    for l in open(src):
         if cmd == "": cmd = l.strip().split(" ", 1)[1]; break
         if l.strip() == "[Commander]": cmd = ""
     for mode, lab in (("new", "our fix"), ("old", "Forge's filter")):
