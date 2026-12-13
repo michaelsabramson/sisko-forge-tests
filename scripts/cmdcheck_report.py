@@ -49,6 +49,24 @@ for d in os.environ["DECKS"].split():
     for f in sorted(glob.glob(f"out/{d}_new_*.log"))[:1]:
         cz = next((l.strip() for l in open(f, errors="replace") if l.startswith(f"CZ\t{d}\t")), None)
         L.append(f"\n{d}: loaded commanders {cz.split(chr(9), 2)[2] if cz else 'none reported'}")
+# instants and sorceries (INST lines, -Dsisko.debugInstants): when and on what the pilot uses them, per test deck
+for d in os.environ["DECKS"].split():
+    rows = []
+    for f in glob.glob(f"out/{d}_new_*.log"):
+        rows += [l.rstrip("\n").split("\t") for l in open(f, errors="replace") if l.startswith(f"INST\t{d}\t")]
+    if not rows: continue
+    by = Counter()
+    for x in rows:
+        api, phase, turn, resp, tg = x[3], x[4], x[5], x[6], x[7] if len(x) > 7 else ""
+        when = "own main" if turn == "own" and phase.startswith("MAIN") else f"{turn} {phase.lower()}"
+        r = "responding to opp" if "~opp~" in resp else ("responding to own" if "~mine~" in resp else "")
+        tgt = "targets opp" if "~opp" in tg else ("targets mine" if "~mine" in tg else "")
+        by[(api, when, r, tgt)] += 1
+    L.append(f"\n{d}: {len(rows)} instants/sorceries cast — effect | when | responding | targets: count")
+    for k, v in by.most_common(15): L.append(f"- {' | '.join(i for i in k if i)}: {v}")
+    ctr = [x for x in rows if x[3] == "Counter"]
+    if ctr:
+        L.append("  countered: " + "; ".join(f"{t}" for t in Counter(x[7].split(";")[0] for x in ctr if len(x) > 7).most_common(8)))
 # diagnostics: a sample of what the logs hold for the first deck (players named in USEP lines, one line)
 for f in sorted(glob.glob("out/*_new_0.log"))[:1]:
     us = [l for l in open(f, errors="replace") if l.startswith(("CMDR", "POD", "G"))][:6]

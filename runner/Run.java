@@ -272,6 +272,22 @@ public class Run {
             seenP.computeIfAbsent(o,k->new LinkedHashMap<>()).putIfAbsent(c.getName(),turnP.getOrDefault(o,0));
           if(z==forge.game.zone.ZoneType.Battlefield || z==forge.game.zone.ZoneType.Stack)
             usedP.computeIfAbsent(o,k->new LinkedHashMap<>()).putIfAbsent(c.getName(),turnP.getOrDefault(o,0)); }
+        @com.google.common.eventbus.Subscribe public void pInst(forge.game.event.GameEventSpellAbilityCast e){
+          // -Dsisko.debugInstants (Dec 13, 2026): every instant and sorcery the audited deck casts, with timing and targets,
+          // to see how the pilot uses interaction: INST deck card api phase ownTurn respondingTo targets
+          if(!Boolean.getBoolean("sisko.debugInstants") || auditDeck==null || e.sa()==null || !e.sa().isSpell() || e.sa().getHostCard()==null) return;
+          forge.game.spellability.SpellAbility sa=null; forge.game.spellability.SpellAbility other=null;
+          for(var si:game.getStack()){ var x=si.getSpellAbility(); if(x==null) continue;
+            if(sa==null && x.getId()==e.sa().getId()) sa=x; else if(other==null) other=x; }
+          if(sa==null || sa.getHostCard()==null) return;
+          forge.game.card.Card c=sa.getHostCard(); if(c.getOwner()==null || !c.getOwner().getName().equals(auditDeck) || !(c.isInstant() || c.isSorcery())) return;
+          Player me=c.getOwner(); var ph=game.getPhaseHandler(); StringBuilder t=new StringBuilder();
+          for(forge.game.spellability.SpellAbility s2=sa; s2!=null; s2=s2.getSubAbility()){
+            for(forge.game.card.Card x:s2.getTargets().getTargetCards()) t.append(x.getName()).append("~").append(x.getController()==me?"mine":"opp").append("~mv").append(x.getCMC()).append("~p").append(x.isCreature()?x.getNetPower():-1).append(";");
+            for(Player x:s2.getTargets().getTargetPlayers()) t.append("player~").append(x==me?"mine":"opp").append(";");
+            for(forge.game.spellability.SpellAbility x:s2.getTargets().getTargetSpells()) t.append("spell:").append(x.getHostCard()==null?"?":x.getHostCard().getName()).append("~").append(x.getActivatingPlayer()==me?"mine":"opp").append("~mv").append(x.getPayCosts()==null?0:x.getPayCosts().getTotalMana().getCMC()).append(";"); }
+          String resp="none"; if(other!=null && other.getHostCard()!=null) resp=other.getHostCard().getName()+"~"+(other.getActivatingPlayer()==me?"mine":"opp")+"~"+other.getApi();
+          System.out.println("INST\t"+auditDeck+"\t"+c.getName()+"\t"+sa.getApi()+"\t"+ph.getPhase()+"\t"+(ph.isPlayerTurn(me)?"own":"opp")+"\t"+resp+"\t"+t); }
         @com.google.common.eventbus.Subscribe public void pCmdr(forge.game.event.GameEventSpellAbilityCast e){
           // commanders (left out of USEP, which is about the 99): casts, first cast turn and ability activations, per game
           if(e.sa()==null || e.sa().getHostCard()==null) return;
