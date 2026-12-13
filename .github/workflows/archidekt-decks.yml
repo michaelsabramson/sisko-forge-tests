@@ -1,0 +1,47 @@
+name: archidekt-decks
+# Priors-database decks from Archidekt (scripts/archidekt_decks.py): slow, cached reads of public Commander decks.
+# Deck data from Archidekt. Chains itself (one ~5.5-hour job at a time) until every target commander is done.
+on:
+  workflow_dispatch:
+    inputs:
+      minutes: { description: 'minutes per job', default: '330' }
+      top: { description: 'top commanders that get the larger cap', default: '500' }
+      per_top: { description: 'lists per top commander', default: '15' }
+      per_rest: { description: 'lists per other commander', default: '5' }
+      chain: { description: 'start another job while commanders are left', default: 'true' }
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: archidekt-decks
+  cancel-in-progress: false
+jobs:
+  decks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Private backend
+        env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
+        run: scripts/backend.sh clone
+      - name: Pull
+        env:
+          MINUTES: ${{ inputs.minutes }}
+          TOP: ${{ inputs.top }}
+          PER_TOP: ${{ inputs.per_top }}
+          PER_REST: ${{ inputs.per_rest }}
+        run: PYTHONPATH=scripts python3 scripts/archidekt_decks.py | tee -a $GITHUB_STEP_SUMMARY
+      - name: Save to the backend
+        if: always()
+        env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
+        run: |
+          mkdir -p tests; echo '{"name": "Archidekt pull"}' > tests/request.json
+          scripts/backend.sh save
+      - name: Next job
+        if: ${{ success() && inputs.chain == 'true' }}
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          left=$(cat backend/archidekt/left.txt 2>/dev/null || echo 0)
+          echo "commanders left: $left"
+          [ "$left" -gt 0 ] && gh workflow run archidekt-decks.yml -R ${{ github.repository }} --ref ${{ github.ref_name }} \
+            -f minutes=${{ inputs.minutes }} -f top=${{ inputs.top }} -f per_top=${{ inputs.per_top }} -f per_rest=${{ inputs.per_rest }} -f chain=true || true

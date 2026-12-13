@@ -504,7 +504,7 @@ const poolDecks = () => Object.values(ACTIVE_POOLS()).flatMap(p => p.decks);
 const deckBracket = n => S.lab.decks.find(d => d.name === n)?.bracket || 3;
 function poolOf(opps) {
   // a Ranking against the database pool (hundreds of real lists, TD- / EDH-) is a bracket 3 ranking: par = the database par
-  if ((opps || []).length > 100 && opps.filter(x => /^(TD|EDH)-/.test(x)).length > 0.9 * opps.length) return '3';
+  if ((opps || []).length > 100 && opps.filter(x => /^(TD|EDH|ARC)-/.test(x)).length > 0.9 * opps.length) return '3';
   const o = [...(opps || OPP_DEFAULT)].sort().join('|');
   for (const [b, p] of Object.entries(POOLS())) if ([...p.decks].sort().join('|') === o) return b;
   return 'custom';
