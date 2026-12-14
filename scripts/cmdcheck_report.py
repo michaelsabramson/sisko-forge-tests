@@ -1,3 +1,4 @@
+import os
 """Summarise scripts/cmdcheck.sh: per test deck and mode, games, win rate, how often the commander was cast and how
 often its abilities were activated (USEP lines), and Java errors."""
 import glob, os, re
@@ -58,6 +59,10 @@ for d in os.environ["DECKS"].split():
         tgt = "targets opp" if "~opp" in tg else ("targets mine" if "~mine" in tg else "")
         by[(api, when, r, tgt)] += 1
     L.append(f"\n{d}: {len(rows)} instants/sorceries cast — by card: " + ", ".join(f"{k} x{v}" for k, v in Counter(x[2] for x in rows).most_common(14)))
+    watch = [w.strip() for w in os.environ.get("WATCH", "").split(";") if w.strip()]
+    if watch:
+        cnt = Counter(x[2] for x in rows)
+        L.append(f"{d}: watched casts: " + ", ".join(f"{w} x{cnt.get(w, 0)}" for w in watch))
     L.append(f"{d}: effect | when | responding | targets: count")
     for k, v in by.most_common(15): L.append(f"- {' | '.join(i for i in k if i)}: {v}")
     # removal and counters against the table (ctx field): share aimed at the leader, at the biggest creature, at attackers
