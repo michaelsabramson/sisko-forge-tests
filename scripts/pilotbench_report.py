@@ -3,11 +3,14 @@ with a two-proportion z for the win rate difference (pilot - main)."""
 import glob, re, math, collections
 T = collections.defaultdict(lambda: [0, 0, 0, 0])   # (deck, arm) -> games, wins, ms, errors
 RD = collections.defaultdict(list)   # arm -> game lengths in rounds (Dec 13, 2026: rule changes that shift how players attack also shift game length)
+PG = {}   # (arm, deck, process) -> {game number: won}: both arms play the same pods game by game (same seeds)
 for f in glob.glob("res/**/*.log", recursive=True):
-    arm, d = re.match(r"(main|pilot)_(.+)_\d+\.log", f.split("/")[-1]).groups()
+    arm, d, proc = re.match(r"(main|pilot)_(.+)_(\d+)\.log", f.split("/")[-1]).groups()
     for l in open(f, errors="replace"):
-        m = re.match(r"G\d+ winner=(\S+) turn=\d+ \(round ([\d.]+)\) (\d+)ms", l)
-        if m: r = T[(d, arm)]; r[0] += 1; r[1] += m.group(1) == d; r[2] += int(m.group(3)); RD[arm].append(float(m.group(2)))
+        m = re.match(r"G(\d+) winner=(\S+) turn=\d+ \(round ([\d.]+)\) (\d+)ms", l)
+        if m:
+            r = T[(d, arm)]; r[0] += 1; r[1] += m.group(2) == d; r[2] += int(m.group(4)); RD[arm].append(float(m.group(3)))
+            PG.setdefault((arm, d, proc), {})[int(m.group(1))] = m.group(2) == d
     e = f[:-4] + ".err"
     T[(d, arm)][3] += sum(1 for l in open(e, errors="replace") if "Exception" in l) if glob.glob(e) else 0
 L = ["## Pilot bench: main engine vs pilot engine", "", "| Deck | Engine | Games | Win % | s per game | Errors |", "|---|---|---|---|---|---|"]
@@ -45,3 +48,34 @@ if RD.get("main") and RD.get("pilot"):
 txt = "\n".join(L); print(txt)
 import os
 if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a").write(txt + "\n")
+
+
+# paired: only the games both arms finished (same deck, process and game number = same pod and seed). The slower arm
+# finishes fewer games, so the unpaired totals compare different sets of games; this compares the same ones.
+_pw = [0, 0, 0, 0]   # games, main wins, pilot wins, pilot-only minus main-only
+_ad = {}
+for (arm, d, proc), gm in PG.items():
+    if arm != "main" or ("pilot", d, proc) not in PG: continue
+    gp = PG[("pilot", d, proc)]
+    for g in gm.keys() & gp.keys():
+        _pw[0] += 1; _pw[1] += gm[g]; _pw[2] += gp[g]
+        a = _ad.setdefault(d, [0, 0, 0]); a[0] += 1; a[1] += gm[g]; a[2] += gp[g]
+        if gm[g] != gp[g]: _pw[3] += 1
+if _pw[0]:
+    _n = _pw[0]; _diff = _pw[2] - _pw[1]
+    _z = _diff / math.sqrt(_pw[3]) if _pw[3] else 0.0   # McNemar: only the games the arms split count
+    _pt = f"\n### Paired (same games in both arms)\n\n{_n} games: main {100*_pw[1]/_n:.1f}%, pilot {100*_pw[2]/_n:.1f}%, difference {100*_diff/_n:+.1f} (z {_z:+.2f}; {_pw[3]} games won by one arm only)"
+    try:
+        import json as _jj
+        _AR = {dd: k for k, v in _jj.load(open("bench/archetypes.json")).items() if not k.startswith("_") for dd in v}
+        _agg = {}
+        for d, a in _ad.items():
+            k = _AR.get(d)
+            if k: b = _agg.setdefault(k, [0, 0, 0]); b[0] += a[0]; b[1] += a[1]; b[2] += a[2]
+        if _agg:
+            _pt += "\n\n| Archetype | Paired games | Win % main | Win % pilot | Difference |\n|---|---|---|---|---|\n"
+            _pt += "\n".join(f"| {k} | {v[0]} | {100*v[1]/v[0]:.1f} | {100*v[2]/v[0]:.1f} | {100*(v[2]-v[1])/v[0]:+.1f} |" for k, v in sorted(_agg.items()))
+    except Exception:
+        pass
+    print(_pt)
+    if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a").write(_pt + "\n")
