@@ -9,7 +9,8 @@ payoff (Zulaport Cutthroat, Blood Artist, ...) as combos of their own, and those
 Format, one combo per line, tab-separated: id, result, mana cost ({W}{U}... symbols only), pieces (name@zones[!flags]
 joined by ';', zones from B H G C, flags: u = untapped, s = no summoning sickness), hate cards (';'), description of
 the result, prerequisites (';'-joined checks from Spellbook's prerequisite text: sick:names, life:N, opp:N, extra:N,
-combat, power:N, attach:A>B, colors:XY, islands:N, islandsany:N, count10:kinds)."""
+combat, power:N, attach:A>B, colors:XY, islands:N, islandsany:N, count10:kinds, rockmana:N). Zone E: the piece is exiled
+(imprinted), added Dec 13, 2026 (Isochron Scepter + Dramatic Reversal had been left out)."""
 import collections, json, re
 
 WINS = ["Infinite damage", "Near-infinite damage", "Infinite lifeloss", "Near-infinite lifeloss", "Infinite combat phases",
@@ -56,6 +57,8 @@ def prereqs(v, pieces):
         m = re.search(r"at least (\w+) islands between", low)
         if m: req["islandsany"] = {"three": 3, "four": 4}.get(m.group(1), 3)
         elif (m := re.search(r"you control at least (\w+) islands", low)): req["islands"] = {"three": 3, "four": 4}.get(m.group(1), 4)
+        m = re.search(r"nonland permanents you control (?:can )?tap (?:to produce|for) at least \{(\d+)\}", low)
+        if m: req["rockmana"] = int(m.group(1))   # Isochron Scepter + Dramatic Reversal: rocks and dorks making {3}+
         if "ten in any combination of lands and/or treasure" in low: req["count10"] = "land+treasure"
         if "ten in any combination of treasures and/or creatures" in low: req["count10"] = "treasure+creature"
     return req
@@ -104,7 +107,7 @@ for v in c:
     if not k: continue
     pieces = []; ok = True
     for u in v["uses"]:
-        zones = [z for z in (u.get("zones") or []) if z in "BHGC"]
+        zones = [z for z in (u.get("zones") or []) if z in "BHGCE"]   # E: exiled (imprinted under Isochron Scepter and the like), Dec 13, 2026
         st = (u.get("state") if "state" in u else u.get("battlefieldState") or "").strip()
         if not zones or st not in ("", "untapped", "without summoning sickness"): ok = False; break
         flags = ("s" if st == "without summoning sickness" else "")

@@ -102,6 +102,15 @@ for d in os.environ["DECKS"].split():
     if tot:
         comb = sum(int(x[2]) for x in DM if x[3] == "combat")
         L.append(f"  damage taken: {tot} in all, {100 * comb / tot:.0f}% combat, {100 * sum(int(x[2]) for x in DM if x[1] == 'self') / tot:.0f}% self-inflicted")
+# combos the tested deck went off with (ComboShortcut COMBO lines), per test deck
+for d in os.environ["DECKS"].split():
+    went, fail = Counter(), 0
+    for f in glob.glob(f"out/{d}_new_*.log"):
+        for l in open(f, errors="replace"):
+            if l.startswith(f"COMBO {d} |"): went[l.split("|")[1].strip()[:80]] += 1
+            elif l.startswith(f"COMBOFAIL {d} |"): fail += 1
+    if went or fail:
+        L.append(f"\n{d}: combos gone off {sum(went.values())} (broken in response {fail}): " + "; ".join(f"{k} x{v}" for k, v in went.most_common(5)))
 # diagnostics: a sample of what the logs hold for the first deck (players named in USEP lines, one line)
 for f in sorted(glob.glob("out/*_new_0.log"))[:1]:
     us = [l for l in open(f, errors="replace") if l.startswith(("CMDR", "POD", "G"))][:6]
