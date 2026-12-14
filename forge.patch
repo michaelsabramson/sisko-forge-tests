@@ -3438,6 +3438,27 @@ index a8615e74..c1dc7c88 100644
          List<String> keyCards = player.getRegisteredPlayer().getDeck().getKeyCards();
          String position = sa.getParamOrDefault("LibraryPosition", null);
          // Focus on the keycards I don't already have access to
+diff --git a/forge-ai/src/main/java/forge/ai/ability/ChangeZoneAllAi.java b/forge-ai/src/main/java/forge/ai/ability/ChangeZoneAllAi.java
+index 4b929bc9..c839511a 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/ChangeZoneAllAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/ChangeZoneAllAi.java
+@@ -158,6 +158,16 @@ public class ChangeZoneAllAi extends SpellAbilityAi {
+             // mass zone change for creatures: if in dire danger, do it; otherwise, only do it if the opponent's
+             // creatures are better in value
+             if (CardLists.getNotType(oppType, "Creature").isEmpty() && CardLists.getNotType(computerType, "Creature").isEmpty()) {
++                // Aetherize and the like (only attacking creatures go): in multiplayer, a big hit at us is reason enough
++                if (FogAi.SURVIVE && ai.getOpponents().size() >= 2 && game.getCombat() != null
++                        && sa.getParamOrDefault("ChangeType", "").contains("attacking")
++                        && game.getPhaseHandler().is(PhaseType.COMBAT_DECLARE_BLOCKERS)
++                        && game.getPhaseHandler().getPlayerTurn().isOpponentOf(ai)) {
++                    final int dmg = ai.getLife() - ComputerUtilCombat.lifeThatWouldRemain(ai, game.getCombat());
++                    if (dmg >= Math.max(8, ai.getLife() / 4)) {
++                        return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++                    }
++                }
+                 if (game.getCombat() != null && ComputerUtilCombat.lifeInSeriousDanger(ai, game.getCombat())) {
+                     if (game.getPhaseHandler().is(PhaseType.COMBAT_DECLARE_BLOCKERS)
+                             && game.getPhaseHandler().getPlayerTurn().isOpponentOf(ai)) {
 diff --git a/forge-ai/src/main/java/forge/ai/ability/CharmAi.java b/forge-ai/src/main/java/forge/ai/ability/CharmAi.java
 index 6b36e381..8942a710 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/CharmAi.java
@@ -3668,6 +3689,31 @@ index c9b595b9..16940733 100644
 +        return harmful;
      }
  }
+diff --git a/forge-ai/src/main/java/forge/ai/ability/FogAi.java b/forge-ai/src/main/java/forge/ai/ability/FogAi.java
+index b2446624..1e1c261e 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/FogAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/FogAi.java
+@@ -68,6 +68,11 @@ public class FogAi extends SpellAbilityAi {
+             return new AiAbilityDecision(100, AiPlayDecision.Tempo);
+         }
+ 
++        // multiplayer (Dec 13, 2026): a fog drawn was cast a third of the time; a big hit is worth one at any life total
++        if (SURVIVE && ai.getOpponents().size() >= 2 && dmg >= Math.max(8, ai.getLife() / 4)) {
++            return new AiAbilityDecision(100, AiPlayDecision.Tempo);
++        }
++
+         if ("SeriousDamage".equals(sa.getParam("AILogic"))) {
+             if (dmg > ai.getLife() / 4) {
+                 return new AiAbilityDecision(100, AiPlayDecision.Tempo);
+@@ -85,6 +90,8 @@ public class FogAi extends SpellAbilityAi {
+         return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+     }
+ 
++    public static final boolean SURVIVE = !"false".equals(System.getProperty("sisko.survive"));
++
+     private boolean handleMemoryCheck(Player ai, SpellAbility sa) {
+         Card hostCard = sa.getHostCard();
+         Game game = ai.getGame();
 diff --git a/forge-ai/src/main/java/forge/ai/ability/ManaAi.java b/forge-ai/src/main/java/forge/ai/ability/ManaAi.java
 index 05fad177..a2ce0d20 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/ManaAi.java
