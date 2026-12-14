@@ -633,10 +633,10 @@ index 00000000..0631162c
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComboShortcut.java b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
 new file mode 100644
-index 00000000..90da077c
+index 00000000..32c34f7a
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
-@@ -0,0 +1,952 @@
+@@ -0,0 +1,1000 @@
 +package forge.ai;
 +
 +import java.io.BufferedReader;
@@ -981,6 +981,7 @@ index 00000000..90da077c
 +                case 'H': zone = ZoneType.Hand; break;
 +                case 'G': zone = ZoneType.Graveyard; break;
 +                case 'C': zone = ZoneType.Command; break;
++                case 'E': zone = ZoneType.Exile; break;   // imprinted (Isochron Scepter), Dec 13, 2026
 +                default: continue;
 +            }
 +            for (Card c : p.getCardsIn(zone)) {
@@ -1124,6 +1125,28 @@ index 00000000..90da077c
 +                return false;
 +            }
 +        }
++        if (r.containsKey("rockmana")) {   // Isochron Scepter + Dramatic Reversal: nonland mana sources make {N}+ together
++            int mana = 0;
++            for (Card c : p.getCardsIn(ZoneType.Battlefield)) {
++                if (c.isLand() || c.getManaAbilities().isEmpty() || c.isCreature() && c.isSick()) {
++                    continue;
++                }
++                int best = 0;
++                for (forge.game.spellability.SpellAbility ma : c.getManaAbilities()) {
++                    int amt = 1;
++                    if (ma.hasParam("Amount")) {
++                        amt = num(ma.getParam("Amount"), 1);
++                    } else if (ma.hasParam("Produced")) {
++                        amt = Math.max(1, ma.getParam("Produced").trim().split("\\s+").length);
++                    }
++                    best = Math.max(best, amt);
++                }
++                mana += best;
++            }
++            if (mana < num(r.get("rockmana"), 3)) {
++                return false;
++            }
++        }
 +        if (r.containsKey("count10")) {
 +            final boolean creaturesCount = r.get("count10").contains("creature");
 +            int n = 0;
@@ -1173,6 +1196,31 @@ index 00000000..90da077c
 +     * For a tutor: a card among the choices that is the one piece still missing from a known winning combo (every other
 +     * piece already in hand, on the battlefield or in the command zone), or null.
 +     */
++    /**
++     * The card to imprint on host (Isochron Scepter): one that a combo of ours needs exiled ("@E") next to host, Dec 13, 2026.
++     */
++    public static Card imprintPiece(final Player ai, final Card host, final Iterable<Card> choices) {
++        if (!Boolean.getBoolean("sisko.comboShortcut") || host == null) {
++            return null;
++        }
++        for (final Combo combo : combos(ai)) {
++            boolean withHost = false;
++            for (Piece piece : combo.pieces) {
++                if (nameMatches(host, piece.name)) withHost = true;
++            }
++            if (!withHost) continue;
++            for (Piece piece : combo.pieces) {
++                if (!piece.zones.contains("E")) continue;
++                for (Card c : choices) {
++                    if (nameMatches(c, piece.name)) {
++                        return c;
++                    }
++                }
++            }
++        }
++        return null;
++    }
++
 +    public static Card missingPiece(final Player ai, final Iterable<Card> choices) {
 +        if (!Boolean.getBoolean("sisko.comboShortcut")) {
 +            return null;
@@ -3421,14 +3469,21 @@ index 60a19966..340ff459 100644
              c = attachAIPumpPreference(ai, sa, prefList, mandatory, attachSource);
          } else if ("Curiosity".equals(logic)) {
 diff --git a/forge-ai/src/main/java/forge/ai/ability/ChangeZoneAi.java b/forge-ai/src/main/java/forge/ai/ability/ChangeZoneAi.java
-index a8615e74..c1dc7c88 100644
+index a8615e74..8eb646c8 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/ChangeZoneAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/ChangeZoneAi.java
-@@ -1573,6 +1573,13 @@ public class ChangeZoneAi extends SpellAbilityAi {
+@@ -1573,6 +1573,20 @@ public class ChangeZoneAi extends SpellAbilityAi {
          if (player.isOpponentOf(decider) && ZoneType.Hand.equals(destination) && origin.contains(ZoneType.Sideboard)) {
              return ComputerUtilCard.getWorstAI(fetchList);
          }
 +        // local testing patch: a tutor fetches the missing piece of a known winning combo (ComboShortcut)
++        // ... and an imprint (Isochron Scepter) exiles the card that completes a combo with it (Dramatic Reversal), Dec 13, 2026
++        if (player == decider && ZoneType.Exile.equals(destination) && sa.hasParam("Imprint")) {
++            final Card piece = forge.ai.ComboShortcut.imprintPiece(player, sa.getHostCard(), fetchList);
++            if (piece != null) {
++                return piece;
++            }
++        }
 +        if (player == decider && (ZoneType.Hand.equals(destination) || ZoneType.Battlefield.equals(destination))) {
 +            final Card piece = forge.ai.ComboShortcut.missingPiece(player, fetchList);
 +            if (piece != null) {
