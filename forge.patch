@@ -2537,10 +2537,10 @@ index 00000000..668a925a
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/SmartCombat.java b/forge-ai/src/main/java/forge/ai/SmartCombat.java
 new file mode 100644
-index 00000000..68c98309
+index 00000000..7bea3018
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/SmartCombat.java
-@@ -0,0 +1,724 @@
+@@ -0,0 +1,743 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -2791,8 +2791,27 @@ index 00000000..68c98309
 +    }
 +
 +    /** an attack no blocker of o can punish: every blocker that could block it dies or bounces off without killing it */
++    /**
++     * -Dsisko.openManaDeter (Dec 13, 2026): a player with mana up and cards in hand is not an open target. Real players think
++     * twice before sending a valuable creature into three untapped mana and a hand (removal, a flash blocker, a fog); the
++     * pilot sent every attacker at whoever had no blockers, so low-creature decks were knocked out first a third of the time.
++     * Tokens and small creatures still attack freely.
++     */
++    static final boolean DETER = !"false".equals(System.getProperty("sisko.openManaDeter"));
++
++    static boolean deterred(Card a, Player o) {
++        if (!DETER || a.isToken() || ComputerUtilCard.evaluateCreature(a) < 160) return false;
++        if (o.getCardsIn(forge.game.zone.ZoneType.Hand).size() < 2) return false;
++        int open = 0;
++        for (Card c : o.getCardsIn(forge.game.zone.ZoneType.Battlefield)) {
++            if (c.isUntapped() && !c.getManaAbilities().isEmpty() && !c.isCreature()) open++;
++        }
++        return open >= 3;
++    }
++
 +    static boolean free(Card a, Player o, List<Card> obl) {
 +        if (!canAttack(a, o)) return false;
++        if (deterred(a, o)) return false;
 +        if (CTX.get() == null) return judging(a.getController(), o, () -> free(a, o, obl));
 +        for (Card b : obl) {
 +            boolean can;
