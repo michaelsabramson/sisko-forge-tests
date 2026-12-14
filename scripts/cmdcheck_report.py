@@ -57,7 +57,8 @@ for d in os.environ["DECKS"].split():
         r = "responding to opp" if "~opp~" in resp else ("responding to own" if "~mine~" in resp else "")
         tgt = "targets opp" if "~opp" in tg else ("targets mine" if "~mine" in tg else "")
         by[(api, when, r, tgt)] += 1
-    L.append(f"\n{d}: {len(rows)} instants/sorceries cast — effect | when | responding | targets: count")
+    L.append(f"\n{d}: {len(rows)} instants/sorceries cast — by card: " + ", ".join(f"{k} x{v}" for k, v in Counter(x[2] for x in rows).most_common(14)))
+    L.append(f"{d}: effect | when | responding | targets: count")
     for k, v in by.most_common(15): L.append(f"- {' | '.join(i for i in k if i)}: {v}")
     # removal and counters against the table (ctx field): share aimed at the leader, at the biggest creature, at attackers
     ctx = [x[8] for x in rows if len(x) > 8 and x[8]]
