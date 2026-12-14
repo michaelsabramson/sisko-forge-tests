@@ -11,7 +11,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: pilotbench
+  group: pilotbench-${{ github.ref }}   # one queue per branch: GitHub keeps only one waiting run per group and cancelled the rest (Dec 13, 2026)
   cancel-in-progress: false
 jobs:
   plan:
