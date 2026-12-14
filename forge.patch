@@ -1966,7 +1966,7 @@ index 00000000..b21b7749
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
-index b509bc65..de60776b 100644
+index b509bc65..1fe86ce6 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 +++ b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 @@ -466,7 +466,17 @@ public class PlayerControllerAi extends PlayerController {
@@ -2035,6 +2035,18 @@ index b509bc65..de60776b 100644
          if (SpellApiToAi.Converter.get(sa).willPayUnlessCost(player, sa, cost, alreadyPaid, allPayers)) {
              if (!ComputerUtilCost.canPayCost(cost, sa, player, true)) {
                  return false;
+@@ -1620,8 +1663,9 @@ public class PlayerControllerAi extends PlayerController {
+ 
+     @Override
+     public TargetChoices chooseNewTargetsFor(SpellAbility ability, Predicate<GameObject> filter, boolean optional) {
+-        // AI currently can't do this. But when it can it will need to be based on Ability API
+-        return null;
++        // Dec 13, 2026 (Deflecting Swat, Bolt Bend, Redirect Lightning): an opponent's spell or ability aimed at us or our
++        // permanent goes to an opponent's instead, the caster's own best if it can, else the best of another opponent's
++        return forge.ai.ability.ChangeTargetsAi.redirectAway(player, ability, filter);
+     }
+ 
+     @Override
 diff --git a/forge-ai/src/main/java/forge/ai/ProtectAll.java b/forge-ai/src/main/java/forge/ai/ProtectAll.java
 new file mode 100644
 index 00000000..fc7ba25d
@@ -3420,6 +3432,82 @@ index 60a19966..340ff459 100644
          } else if ("Pump".equals(logic) || logic.startsWith("Move")) {
              c = attachAIPumpPreference(ai, sa, prefList, mandatory, attachSource);
          } else if ("Curiosity".equals(logic)) {
+diff --git a/forge-ai/src/main/java/forge/ai/ability/ChangeTargetsAi.java b/forge-ai/src/main/java/forge/ai/ability/ChangeTargetsAi.java
+index 211e23c0..8b4901ea 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/ChangeTargetsAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/ChangeTargetsAi.java
+@@ -35,6 +35,15 @@ public class ChangeTargetsAi extends SpellAbilityAi {
+             return doSpellMagnet(sa, topSa, ai);
+         }
+ 
++        // Dec 13, 2026: an opponent's spell or ability aimed at us or our permanent (single target, not divided) is turned
++        // on an opponent's instead; before, the AI never cast Deflecting Swat, Bolt Bend or Redirect Lightning
++        if (REDIRECT && topSa != null && !sa.hasParam("DefinedMagnet") && aimedAtUs(ai, topSa) && hasOtherTarget(ai, topSa)
++                && sa.canTarget(topSa)) {
++            sa.resetTargets();
++            sa.getTargets().add(topSa);
++            return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++        }
++
+         // The AI can't otherwise play this ability, but should at least not
+         // miss mandatory activations (e.g. triggers).
+         if (sa.isMandatory()) {
+@@ -43,6 +52,55 @@ public class ChangeTargetsAi extends SpellAbilityAi {
+         return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+     }
+ 
++    public static final boolean REDIRECT = !"false".equals(System.getProperty("sisko.redirect"));
++
++    /** An opponent's spell or ability with a single target that is us or ours. */
++    static boolean aimedAtUs(final Player ai, final SpellAbility top) {
++        if (top.getActivatingPlayer() == null || !top.getActivatingPlayer().isOpponentOf(ai) || !top.usesTargeting()
++                || top.isDividedAsYouChoose() || top.getTargets().size() != 1) {
++            return false;
++        }
++        for (Card c : top.getTargets().getTargetCards()) if (c.getController() == ai) return true;
++        for (Player p : top.getTargets().getTargetPlayers()) if (p == ai) return true;
++        return false;
++    }
++
++    static boolean hasOtherTarget(final Player ai, final SpellAbility top) {
++        return best(ai, top, null) != null;
++    }
++
++    private static forge.game.GameEntity best(final Player ai, final SpellAbility top, final java.util.function.Predicate<forge.game.GameObject> filter) {
++        final forge.game.spellability.TargetRestrictions tr = top.getTargetRestrictions();
++        if (tr == null) return null;
++        final Player caster = top.getActivatingPlayer();
++        forge.game.GameEntity best = null; int bestScore = Integer.MIN_VALUE;
++        for (final forge.game.GameEntity e : tr.getAllCandidates(top)) {
++            if (filter != null && !filter.test(e)) continue;
++            int sc;
++            if (e instanceof Player p) {
++                if (!p.isOpponentOf(ai)) continue;
++                sc = (p == caster ? 1000 : 0) - p.getLife();
++            } else if (e instanceof Card c) {
++                if (c.getController() == null || !c.getController().isOpponentOf(ai)) continue;
++                sc = (c.getController() == caster ? 1000 : 0) + (c.isCreature() ? ComputerUtilCard.evaluateCreature(c) / 2 : 30 * c.getCMC());
++            } else {
++                continue;
++            }
++            if (sc > bestScore) { bestScore = sc; best = e; }
++        }
++        return best;
++    }
++
++    /** New target for a spell or ability we redirect: away from us, onto an opponent's (null: leave it). */
++    public static TargetChoices redirectAway(final Player ai, final SpellAbility ability, final java.util.function.Predicate<forge.game.GameObject> filter) {
++        if (!REDIRECT || !aimedAtUs(ai, ability)) return null;
++        final forge.game.GameEntity to = best(ai, ability, filter);
++        if (to == null) return null;
++        ability.resetTargets();
++        ability.getTargets().add(to);
++        return ability.getTargets();
++    }
++
+     private AiAbilityDecision doSpellMagnet(SpellAbility sa, SpellAbility topSa, Player aiPlayer) {
+         // For cards like Spellskite that retarget spells to itself
+         if (topSa == null) {
 diff --git a/forge-ai/src/main/java/forge/ai/ability/ChangeZoneAi.java b/forge-ai/src/main/java/forge/ai/ability/ChangeZoneAi.java
 index a8615e74..c1dc7c88 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/ChangeZoneAi.java
