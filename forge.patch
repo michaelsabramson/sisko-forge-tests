@@ -4071,10 +4071,25 @@ index 05fad177..a2ce0d20 100644
          if (ComputerUtil.activateForCost(sa, ai)) {
              return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
 diff --git a/forge-ai/src/main/java/forge/ai/ability/PumpAi.java b/forge-ai/src/main/java/forge/ai/ability/PumpAi.java
-index 3bdee0c4..d4fc8bed 100644
+index 3bdee0c4..74f72849 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/PumpAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/PumpAi.java
-@@ -638,6 +638,13 @@ public class PumpAi extends PumpAiBase {
+@@ -284,7 +284,13 @@ public class PumpAi extends PumpAiBase {
+                 attack = root.getXManaCostPaid();
+             }
+         } else {
+-            // TODO add Double
++            if ("Double".equals(numAttack)) {
++                // "double target creature's power" (Bulk Up, Dec 14, 2026): worth our biggest creature's power; the
++                // pump logic then weighs it like any +X/+0 (before, "Double" counted as +0 and the card was never cast)
++                int best = 0;
++                for (final Card c : ai.getCreaturesInPlay()) best = Math.max(best, c.getNetPower());
++                attack = best;
++            } else
+             attack = AbilityUtils.calculateAmount(sa.getHostCard(), numAttack, sa);
+             if (numAttack.contains("X") && sa.getSVar("X").equals("Count$CardsInYourHand") && source.isInZone(ZoneType.Hand)) {
+                 attack--; // the card will be spent casting the spell, so actual power is 1 less
+@@ -638,6 +644,13 @@ public class PumpAi extends PumpAiBase {
              if (mandatory) {
                  return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
              }
@@ -4089,7 +4104,7 @@ index 3bdee0c4..d4fc8bed 100644
          }
  
 diff --git a/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java b/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java
-index e84d70da..9a57fdc2 100644
+index e84d70da..6302877f 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/PumpAllAi.java
 @@ -25,6 +25,40 @@ public class PumpAllAi extends PumpAiBase {
@@ -4133,7 +4148,25 @@ index e84d70da..9a57fdc2 100644
      @Override
      protected AiAbilityDecision checkApiLogic(final Player ai, final SpellAbility sa) {
          final Card source = sa.getHostCard();
-@@ -47,6 +81,14 @@ public class PumpAllAi extends PumpAiBase {
+@@ -33,6 +67,17 @@ public class PumpAllAi extends PumpAiBase {
+         final Cost abCost = sa.getPayCosts();
+         final String logic = sa.getParamOrDefault("AILogic", "");
+ 
++        // firebending for our creatures (Sozin's Comet, Dec 14, 2026): worth it before combat with two or more creatures
++        // that can attack, since each one adds its red mana on attack; never cast before (the keyword had no value here)
++        if (sa.getParamOrDefault("KW", "").contains("Firebending") && sa.getParamOrDefault("ValidCards", "").contains("YouCtrl")) {
++            if (!game.getPhaseHandler().isPlayerTurn(ai) || !game.getPhaseHandler().getPhase().isBefore(PhaseType.COMBAT_DECLARE_ATTACKERS)) {
++                return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++            }
++            int attackers = 0;
++            for (final Card c : ai.getCreaturesInPlay()) if (forge.game.combat.CombatUtil.canAttack(c)) attackers++;
++            return attackers >= 2 ? new AiAbilityDecision(100, AiPlayDecision.WillPlay) : new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++        }
++
+         if (logic.equals("UntapCombatTrick")) {
+             PhaseHandler ph = ai.getGame().getPhaseHandler();
+             if (!(ph.is(PhaseType.COMBAT_DECLARE_BLOCKERS, ai)
+@@ -47,6 +92,14 @@ public class PumpAllAi extends PumpAiBase {
              }
          }
          
@@ -4148,7 +4181,7 @@ index e84d70da..9a57fdc2 100644
          final Player opp = ai.getStrongestOpponent();
  
          if (sa.usesTargeting()) {
-@@ -123,13 +165,50 @@ public class PumpAllAi extends PumpAiBase {
+@@ -123,13 +176,50 @@ public class PumpAllAi extends PumpAiBase {
              return result ? new AiAbilityDecision(100, AiPlayDecision.WillPlay) : new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
          } // end Curse
  
@@ -4199,7 +4232,7 @@ index e84d70da..9a57fdc2 100644
          if (!result && sa.isSpell() && sa.getHostCard().hasKeyword(Keyword.CASCADE)
                  && (!(ai.getController() instanceof PlayerControllerAi)
                  || ((PlayerControllerAi) ai.getController()).getAi().deckPlan(ai).combos.mayCascadeForTheFreeSpell(ai))) {
-@@ -160,6 +239,14 @@ public class PumpAllAi extends PumpAiBase {
+@@ -160,6 +250,14 @@ public class PumpAllAi extends PumpAiBase {
          return decision;
      }
  
@@ -5952,6 +5985,19 @@ index eeff719b..035bb867 100644
  Oracle:At the beginning of your first main phase, choose one or more —\n• Sell Contraband — Create a Treasure token. You lose 1 life.\n• Buy Information — Draw a card. You lose 2 life.\n• Hire a Mercenary — Create a 3/2 colorless Shapeshifter creature token with changeling. You lose 3 life.
 +SVar:PlayMain1:ALWAYS
 +SVar:AIPriorityModifier:10
+diff --git a/forge-gui/res/cardsfolder/b/borne_upon_a_wind.txt b/forge-gui/res/cardsfolder/b/borne_upon_a_wind.txt
+index 11752576..ee428621 100644
+--- a/forge-gui/res/cardsfolder/b/borne_upon_a_wind.txt
++++ b/forge-gui/res/cardsfolder/b/borne_upon_a_wind.txt
+@@ -1,7 +1,7 @@
+ Name:Borne Upon a Wind
+ ManaCost:1 U
+ Types:Instant
+-A:SP$ Effect | StaticAbilities$ QuickSpell | SubAbility$ DBDraw | SpellDescription$ You may cast spells this turn as though they had flash.
++A:SP$ Effect | StaticAbilities$ QuickSpell | SubAbility$ DBDraw | AILogic$ Main2 | SpellDescription$ You may cast spells this turn as though they had flash.
+ SVar:QuickSpell:Mode$ CastWithFlash | ValidCard$ Card | ValidSA$ Spell | Caster$ You | Description$ You may cast spells this turn as though they had flash.
+ SVar:DBDraw:DB$ Draw | SpellDescription$ Draw a card.
+ Oracle:You may cast spells this turn as though they had flash.\nDraw a card.
 diff --git a/forge-gui/res/cardsfolder/c/caesar_legions_emperor.txt b/forge-gui/res/cardsfolder/c/caesar_legions_emperor.txt
 index 1a47ba4f..ee2b91aa 100644
 --- a/forge-gui/res/cardsfolder/c/caesar_legions_emperor.txt
