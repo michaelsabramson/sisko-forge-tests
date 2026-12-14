@@ -174,7 +174,7 @@ index ea08de6a..a5ee8044 100644
          ATTACHED_THIS_TURN, // These equipments were attached to something already this turn
          ANIMATED_THIS_TURN, // These cards had their AF Animate effect activated this turn
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index 2d74bcf6..823e0877 100644
+index 2d74bcf6..511c8a23 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -87,6 +87,7 @@ import static java.lang.Math.max;
@@ -440,7 +440,17 @@ index 2d74bcf6..823e0877 100644
                      || (flatMc && LoopRunner.held(player, spellAbility))
                      || (flatMc && SurpriseEntry.isEntryAbility(spellAbility) && !SurpriseEntry.offered(player, spellAbility))
                      || (flatMc && FlatMonteCarloPicker.needlessTrick(player, spellAbility))
-@@ -3078,9 +3222,31 @@ public class AiController {
+@@ -2867,6 +3011,9 @@ public class AiController {
+         if (isFlashPermanentOnOwnTurn(sa)) {
+             return false;
+         }
++        if (SpellChain.hold(player, sa)) {
++            return false; // fuel kept for the big spell turn (SpellChain): not for the rollouts either
++        }
+         if (opinion == AiPlayDecision.BadEtbEffects && sa.isSpell() && hasTargetedEtb(sa.getHostCard())) {
+             return false; // an exile or removal on entering with nothing worth aiming at: the heuristics found no target
+         }
+@@ -3078,9 +3225,31 @@ public class AiController {
                      }
                      // PhaseHandler ph = game.getPhaseHandler();
                      // System.out.printf("Ai thinks '%s' of %s -> %s @ %s %s >>> \n", opinion, sa.getHostCard(), sa, Lang.getInstance().getPossesive(ph.getPlayerTurn().getName()), ph.getPhase());
@@ -473,7 +483,7 @@ index 2d74bcf6..823e0877 100644
                          if (extrasOut != null && isLegalDiscovery(sa, opinion)) {
                              extrasOut.add(sa);
                          }
-@@ -3115,6 +3281,9 @@ public class AiController {
+@@ -3115,6 +3284,9 @@ public class AiController {
          t.start();
          try {
              // wait only for what is left of the shared deadline (not a fresh full timeout per call)
@@ -1811,6 +1821,68 @@ index 7802d28a..15957df7 100644
      public static CardCollection chooseCollectEvidence(final Player ai, CostCollectEvidence cost, final Card activate, int amount, SpellAbility sa, final boolean effect) {
          CardCollection typeList = CardLists.filter(ai.getCardsIn(ZoneType.Graveyard), CardPredicates.canExiledBy(sa, effect));
  
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
+index c70eb965..f7541537 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
+@@ -178,12 +178,38 @@ public class ComputerUtilAbility {
+         }
+     }
+ 
++    public static final boolean ENABLERS_FIRST = !"false".equals(System.getProperty("sisko.enablersFirst"));
++
++    /** How much host's static cost reduction takes off casting cast (0 when it doesn't apply). */
++    public static int reduction(final Card host, final Card cast) {
++        if (host == null || cast == null || host == cast) return 0;
++        int r = 0;
++        for (final forge.game.staticability.StaticAbility st : host.getStaticAbilities()) {
++            if (!st.checkMode(forge.game.staticability.StaticAbilityMode.ReduceCost)) continue;
++            if (!"Spell".equals(st.getParamOrDefault("Type", "Spell"))) continue;
++            final String act = st.getParamOrDefault("Activator", "You");
++            if (!act.startsWith("You")) continue;
++            final String valid = st.getParamOrDefault("ValidCard", "Card");
++            try {
++                if (!cast.isValid(valid.split(","), host.getController(), host, null)) continue;
++                r += Math.max(1, Integer.parseInt(st.getParamOrDefault("Amount", "1").trim()));
++            } catch (final RuntimeException e) {
++                r += 1;
++            }
++        }
++        return r;
++    }
++
+     public static boolean paysOffFor(final SpellAbility payoff, final SpellAbility spell) {
+         final Card host = payoff.getHostCard();
+         final Card cast = spell.getHostCard();
+         if (!spell.isSpell() || cast == null || cast == host) {
+             return false;
+         }
++        // a cost reducer for this kind of spell (Baral, Goblin Electromancer, Ral) pays off too (Dec 13, 2026)
++        if (ENABLERS_FIRST && reduction(host, cast) > 0) {
++            return true;
++        }
+         for (final Trigger t : host.getTriggers()) {
+             if (t.getMode() != TriggerType.SpellCast || !"You".equals(t.getParam("ValidActivatingPlayer"))
+                     || !t.hasParam("TriggerZones") || !t.getParam("TriggerZones").contains("Battlefield")) {
+@@ -310,7 +336,9 @@ public class ComputerUtilAbility {
+             final Card host = sa.getHostCard();
+             freeSpellFirst = host != null && host.hasSVar("FreeSpellAI") ? 0 : 1;
+             // a cheap permanent that rewards casting big spells (Up the Beanstalk) goes before the big spell it pays off on (#4278)
+-            enablerFirst = sa.isSpell() && rewardsBigSpellInHand(sa) ? 0 : 1;
++            enablerFirst = sa.isSpell() && (rewardsBigSpellInHand(sa) || ENABLERS_FIRST && host != null && host.isPermanent()
++                    && host.getController() != null && host.isInZone(ZoneType.Hand)
++                    && forge.ai.ability.PermanentAi.paysOffForSpellInHand(host.getController(), sa)) ? 0 : 1;
+ 
+             int s = cmc + getSpellAbilityPriority(sa);
+             // if both are creature spells sort them after
+@@ -407,6 +435,7 @@ public class ComputerUtilAbility {
+                 if (source.isCreature()) {
+                     p += 1;
+                 }
++                p += SpellChain.orderBonus(ai, sa);   // spell decks: draw and rituals first, burn last
+                 if (ComputerUtilCard.isCardRemAIDeck(sa.getOriginalHost() != null ? sa.getOriginalHost() : source)) {
+                     p -= 10;
+                 }
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
 index 2c1a1b0d..5b95f002 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
@@ -2068,6 +2140,122 @@ index 00000000..b21b7749
 +            }
 +        }
 +        return false;
++    }
++}
+diff --git a/forge-ai/src/main/java/forge/ai/GraveFuel.java b/forge-ai/src/main/java/forge/ai/GraveFuel.java
+new file mode 100644
+index 00000000..8843d64f
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/GraveFuel.java
+@@ -0,0 +1,110 @@
++package forge.ai;
++
++import java.util.ArrayList;
++import java.util.List;
++
++import forge.game.ability.ApiType;
++import forge.game.card.Card;
++import forge.game.phase.PhaseHandler;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.zone.ZoneType;
++
++/**
++ * Graveyard recursion for spells (Dec 13, 2026). The database showed these sitting in hand: Past in Flames cast 3% of the
++ * times it was drawn, Sevinne's Reclamation 0%, Mission Briefing 28%, Mizzix's Mastery 35%. Their AI logic has no idea of
++ * a graveyard full of spells as a resource. Here, in our own main phase:
++ *  - a spell that gives the graveyard's instants and sorceries flashback (Past in Flames) goes when the mana left after it
++ *    recasts at least two of them;
++ *  - a spell that lets us cast one from the graveyard this turn (Mission Briefing) goes when one is there that the mana
++ *    left can pay for;
++ *  - a spell that casts a graveyard spell for free (Mizzix's Mastery) aims at the most expensive one, mana value 3 or more
++ *    (overloaded: three or more spells there);
++ *  - a spell that returns a permanent from the graveyard to the battlefield (Sevinne's Reclamation) takes the best one.
++ * Everything else about these cards (costs, other conditions) is left to the usual checks. -Dsisko.graveFuel=false: off.
++ */
++public final class GraveFuel {
++    public static final boolean ON = !"false".equals(System.getProperty("sisko.graveFuel"));
++
++    private GraveFuel() { }
++
++    private static List<Card> graveSpells(final Player ai) {
++        final List<Card> out = new ArrayList<>();
++        for (final Card c : ai.getCardsIn(ZoneType.Graveyard)) {
++            if (c.isInstant() || c.isSorcery()) out.add(c);
++        }
++        out.sort((a, b) -> Integer.compare(a.getCMC(), b.getCMC()));
++        return out;
++    }
++
++    private static boolean mentionsSpells(final String s) {
++        return s != null && (s.contains("Instant") || s.contains("Sorcery"));
++    }
++
++    /** A decision for one of these spells, or null when the spell is not one of them (or the rule is off). */
++    public static AiAbilityDecision decide(final Player ai, final SpellAbility sa) {
++        if (!ON || sa == null || !sa.isSpell() || sa.getHostCard() == null || sa.getApi() == null) return null;
++        final PhaseHandler ph = ai.getGame().getPhaseHandler();
++        final int cost = sa.getPayCosts() == null ? 0 : sa.getPayCosts().getTotalMana().getCMC();
++        final int left = ComputerUtilMana.getAvailableManaEstimate(ai) - cost;
++        final boolean myMain = ph.isPlayerTurn(ai) && ph.getPhase().isMain() && ai.getGame().getStack().isEmpty();
++
++        // Past in Flames: flashback for the graveyard's instants and sorceries
++        if (sa.getApi() == ApiType.PumpAll && "Graveyard".equals(sa.getParam("PumpZone"))
++                && sa.getParamOrDefault("KW", "").contains("Flashback") && mentionsSpells(sa.getParam("ValidCards"))) {
++            if (!myMain) return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++            int n = 0, mana = left;
++            for (final Card c : graveSpells(ai)) {
++                if (c == sa.getHostCard()) continue;
++                if (c.getCMC() > mana) break;
++                mana -= c.getCMC(); n++;
++            }
++            return n >= 2 ? new AiAbilityDecision(100, AiPlayDecision.WillPlay) : new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++        }
++        // Mission Briefing: choose a graveyard spell to cast this turn
++        for (SpellAbility s = sa.getSubAbility(); s != null; s = s.getSubAbility()) {
++            if (s.getApi() == ApiType.ChooseCard && "Graveyard".equals(s.getParam("ChoiceZone")) && mentionsSpells(s.getParam("Choices"))) {
++                if (!myMain) return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++                for (final Card c : graveSpells(ai)) {
++                    if (c.getCMC() >= 2 && c.getCMC() <= left) return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++                }
++                return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++            }
++        }
++        if (sa.getApi() == ApiType.ChangeZone && "Graveyard".equals(sa.getParam("Origin"))) {
++            final String dest = sa.getParamOrDefault("Destination", "");
++            // Mizzix's Mastery: exile a graveyard spell and cast a copy for free
++            if ("Exile".equals(dest) && mentionsSpells(sa.getParam("ValidTgts")) && sa.getSubAbility() != null
++                    && sa.getSubAbility().getApi() == ApiType.Play) {
++                if (!myMain) return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++                if (!sa.usesTargeting()) {   // overloaded: every spell there
++                    return graveSpells(ai).size() >= 3 ? new AiAbilityDecision(100, AiPlayDecision.WillPlay)
++                            : new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++                }
++                Card best = null;
++                for (final Card c : graveSpells(ai)) {
++                    if (c.getCMC() >= 3 && sa.canTarget(c) && (best == null || c.getCMC() > best.getCMC())) best = c;
++                }
++                if (best == null) return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++                sa.resetTargets();
++                sa.getTargets().add(best);
++                return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++            }
++            // Sevinne's Reclamation: a permanent card back onto the battlefield
++            if ("Battlefield".equals(dest) && sa.usesTargeting() && sa.getParamOrDefault("ValidTgts", "").startsWith("Permanent")) {
++                if (!myMain) return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++                Card best = null; int bestV = -1;
++                for (final Card c : ai.getCardsIn(ZoneType.Graveyard)) {
++                    if (!c.isPermanent() || !sa.canTarget(c)) continue;
++                    final int v = c.isCreature() ? ComputerUtilCard.evaluateCreature(c) : c.isLand() ? 120 : 100 + 30 * c.getCMC();
++                    if (v > bestV) { bestV = v; best = c; }
++                }
++                if (best == null) return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++                sa.resetTargets();
++                sa.getTargets().add(best);
++                return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++            }
++        }
++        return null;
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
@@ -3265,6 +3453,246 @@ index 00000000..68c98309
 +        return ok;
 +    }
 +}
+diff --git a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
+index 06ff492c..d2cffcb2 100644
+--- a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
++++ b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
+@@ -81,6 +81,20 @@ public abstract class SpellAbilityAi extends SpellAbilityEffect {
+     private AiAbilityDecision canPlayWithoutRestrict(final Player ai, final SpellAbility sa) {
+         final Card source = sa.getHostCard();
+ 
++        // spellslinger as a combo (SpellChain): proactive spells wait for a big turn through the deck's payoffs
++        if (SpellChain.hold(ai, sa)) {
++            return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++        }
++
++        // graveyard recursion for spells (GraveFuel): Past in Flames, Mission Briefing, Mizzix's Mastery, Sevinne's Reclamation
++        final AiAbilityDecision grave = GraveFuel.decide(ai, sa);
++        if (grave != null) {
++            if (grave.willingToPlay() && sa.getPayCosts() != null && !willPayCosts(ai, sa, sa.getPayCosts(), source)) {
++                return new AiAbilityDecision(0, AiPlayDecision.CostNotAcceptable);
++            }
++            return grave;
++        }
++
+         if (sa.hasParam("AILogic")) {
+             final String logic = sa.getParam("AILogic");
+             final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
+diff --git a/forge-ai/src/main/java/forge/ai/SpellChain.java b/forge-ai/src/main/java/forge/ai/SpellChain.java
+new file mode 100644
+index 00000000..7b83fb71
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/SpellChain.java
+@@ -0,0 +1,209 @@
++package forge.ai;
++
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Map;
++import java.util.WeakHashMap;
++
++import forge.game.ability.ApiType;
++import forge.game.card.Card;
++import forge.game.phase.PhaseHandler;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.staticability.StaticAbility;
++import forge.game.staticability.StaticAbilityMode;
++import forge.game.trigger.Trigger;
++import forge.game.trigger.TriggerType;
++import forge.game.zone.ZoneType;
++
++/**
++ * Spellslinger as a combo (Dec 13, 2026): a deck built on instants and sorceries wins with one big turn of spells through
++ * its payoffs (Guttersnipe, Storm-Kiln Artist, Talrand, magecraft and prowess creatures, cost reducers, a copying commander),
++ * not by firing one small spell a turn. The pilot cast 1-2 spells every turn as they came. With this on, a spell-heavy deck
++ * holds its proactive instants and sorceries (card draw, card selection, rituals, burn at players, token and copy spells)
++ * until a payoff is on the battlefield and three or more of them can be cast this turn; then they all go. Answers
++ * (removal, counterspells, wipes, protection) and ramp are never held. Released anyway when the hand would overflow, when
++ * the deck is in danger, or after holding through two of its turns. -Dsisko.spellChain=false: off.
++ */
++public final class SpellChain {
++    public static final boolean ON = !"false".equals(System.getProperty("sisko.spellChain"));
++    private static final int SPELL_DECK = 25;   // instants and sorceries in the whole deck to count as a spellslinger deck
++    private static final int CHAIN = 3;         // spells castable this turn that make a big turn
++    private static final int MAX_WAIT = 2;      // own turns held at most
++    private static final Map<Player, int[]> waited = new WeakHashMap<>();   // player -> {own turns held, last turn seen}
++
++    private SpellChain() { }
++
++    static boolean instantOrSorcery(final Card c) {
++        return c != null && (c.isInstant() || c.isSorcery());
++    }
++
++    /** A permanent that rewards casting instants and sorceries (or any spell): cast triggers, or a cost reduction for them. */
++    static boolean isPayoff(final Card c) {
++        for (final Trigger t : c.getTriggers()) {
++            if ((t.getMode() == TriggerType.SpellCast || t.getMode() == TriggerType.SpellCastOrCopy)
++                    && "You".equals(t.getParam("ValidActivatingPlayer"))) {
++                final String v = t.getParamOrDefault("ValidCard", "Card");
++                if (v.contains("Instant") || v.contains("Sorcery") || v.startsWith("Card") && !v.contains("Creature")) {
++                    return true;
++                }
++            }
++        }
++        for (final StaticAbility st : c.getStaticAbilities()) {
++            if (st.checkMode(StaticAbilityMode.ReduceCost) && st.getParamOrDefault("ValidCard", "").matches(".*(Instant|Sorcery).*")) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    static boolean spellDeck(final Player ai) {
++        int n = 0;
++        for (final ZoneType z : new ZoneType[] {ZoneType.Library, ZoneType.Hand, ZoneType.Graveyard, ZoneType.Exile, ZoneType.Battlefield}) {
++            for (final Card c : ai.getCardsIn(z)) {
++                if (instantOrSorcery(c)) n++;
++            }
++        }
++        return n >= SPELL_DECK;
++    }
++
++    /** Fuel for the big turn: a proactive spell that answers nothing. */
++    static boolean fuel(final SpellAbility sa) {
++        if (sa.usesTargeting()) {
++            // burn or a pump aimed at players only is fuel; anything aimed at a permanent or a spell is an answer
++            if (!sa.getTargets().getTargetCards().isEmpty() || sa.getTargets().getTargetSpells().iterator().hasNext()) return false;
++        }
++        final ApiType a = sa.getApi();
++        if (a == null) return false;
++        switch (a) {
++            case Draw: case Dig: case DigUntil: case Scry: case Surveil: case Mana: case Token: case CopySpellAbility:
++            case LoseLife: case Mill: case RearrangeTopOfLibrary: case Explore: case Discard:
++                return true;
++            case DealDamage:
++                return !sa.usesTargeting() || sa.getTargetRestrictions() != null && sa.getParamOrDefault("ValidTgts", "").contains("Player")
++                        && !sa.getParamOrDefault("ValidTgts", "").contains("Creature") && !sa.getParamOrDefault("ValidTgts", "").contains("Any");
++            default:
++                return false;
++        }
++    }
++
++    /** How many fuel spells in hand can be cast one after another with the mana we have (cheapest first). */
++    static int castableFuel(final Player ai) {
++        final List<Integer> costs = new ArrayList<>();
++        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
++            if (!instantOrSorcery(c)) continue;
++            for (final SpellAbility s : c.getSpellAbilities()) {
++                if (s.isSpell() && fuel(s)) { costs.add(c.getCMC()); break; }
++            }
++        }
++        costs.sort(Integer::compare);
++        int mana = ComputerUtilMana.getAvailableManaEstimate(ai), n = 0;
++        int reduce = 0;
++        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) if (isPayoff(c)) {
++            for (final StaticAbility st : c.getStaticAbilities()) if (st.checkMode(StaticAbilityMode.ReduceCost)) reduce = Math.max(reduce, 1);
++        }
++        for (final int cost : costs) {
++            final int pay = Math.max(cost > 0 ? 1 : 0, cost - reduce);
++            if (pay > mana) break;
++            mana -= pay; n++;
++        }
++        return n;
++    }
++
++    /** Hold this proactive spell for a big turn? */
++    public static boolean hold(final Player ai, final SpellAbility sa) {
++        if (!ON || sa == null || !sa.isSpell() || !instantOrSorcery(sa.getHostCard())) return false;
++        final PhaseHandler ph = ai.getGame().getPhaseHandler();
++        if (!ph.isPlayerTurn(ai) || !ai.getGame().getStack().isEmpty()) return false;
++        if (!fuel(sa) || !spellDeck(ai)) return false;
++        if (ai.getCardsIn(ZoneType.Hand).size() >= ai.getMaxHandSize() && !ai.isUnlimitedHandSize()) return false;   // would discard
++        if (ComputerUtil.aiLifeInDanger(ai, false, 0)) return false;
++        boolean payoffOut = false;
++        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) if (isPayoff(c)) { payoffOut = true; break; }
++        boolean payoffComing = false;
++        if (!payoffOut) {
++            for (final Card c : ai.getCardsIn(ZoneType.Hand)) if (c.isPermanent() && isPayoff(c)) { payoffComing = true; break; }
++            for (final Card c : ai.getCardsIn(ZoneType.Command)) if (c.isPermanent() && isPayoff(c)) { payoffComing = true; break; }
++            if (!payoffComing) return false;   // nothing to build up to: play the spells as usual
++        }
++        if (payoffOut) {
++            final int n = castableFuel(ai);
++            if (n >= CHAIN) return false;   // the big turn: go
++            if (LETHAL && n >= 1 && lethalNow(ai, n)) return false;   // the spells in hand kill someone through the payoffs: go
++        }
++        // count the own turns held, and give up after MAX_WAIT of them
++        final int turn = ai.getGame().getPhaseHandler().getTurn();
++        final int[] w = waited.computeIfAbsent(ai, k -> new int[] {0, -1});
++        if (w[1] != turn) { w[1] = turn; w[0]++; }
++        if (w[0] > MAX_WAIT) { w[0] = 0; return false; }
++        return true;
++    }
++
++    public static final boolean LETHAL = !"false".equals(System.getProperty("sisko.spellLethal"));
++
++    /** Damage (or life loss) a payoff's cast trigger deals to one opponent per spell: Guttersnipe 2, Firebrand Archer 1. */
++    static int damagePerSpell(final Card c) {
++        int d = 0;
++        for (final Trigger t : c.getTriggers()) {
++            if (t.getMode() != TriggerType.SpellCast && t.getMode() != TriggerType.SpellCastOrCopy) continue;
++            if (!"You".equals(t.getParam("ValidActivatingPlayer"))) continue;
++            final SpellAbility ex = t.ensureAbility();
++            for (SpellAbility s = ex; s != null; s = s.getSubAbility()) {
++                final ApiType a = s.getApi();
++                final String def = s.getParamOrDefault("Defined", s.getParamOrDefault("ValidTgts", ""));
++                if (!def.contains("Opponent") && !def.contains("Player") && !def.contains("Any")) continue;
++                try {
++                    if (a == ApiType.DealDamage) d += Integer.parseInt(s.getParamOrDefault("NumDmg", "0").trim());
++                    else if (a == ApiType.LoseLife) d += Integer.parseInt(s.getParamOrDefault("LifeAmount", "0").trim());
++                } catch (NumberFormatException e) {
++                    d += 1;   // X or a count: at least one
++                }
++            }
++        }
++        return d;
++    }
++
++    /** Fuel burn in hand that can hit a player: its own damage. */
++    static int burnInHand(final Player ai) {
++        int d = 0;
++        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
++            if (!instantOrSorcery(c)) continue;
++            for (final SpellAbility s : c.getSpellAbilities()) {
++                if (s.isSpell() && s.getApi() == ApiType.DealDamage && fuel(s)) {
++                    try { d += Integer.parseInt(s.getParamOrDefault("NumDmg", "0").trim()); } catch (NumberFormatException e) { d += 2; }
++                    break;
++                }
++            }
++        }
++        return d;
++    }
++
++    /** Do n spells through the payoffs on board (plus the burn among them) kill the opponent with the lowest life? */
++    static boolean lethalNow(final Player ai, final int n) {
++        int per = 0;
++        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) per += damagePerSpell(c);
++        if (per <= 0) return false;
++        int low = Integer.MAX_VALUE;
++        for (final Player o : ai.getOpponents()) if (!o.hasLost() && o.canLoseLife()) low = Math.min(low, o.getLife());
++        return low != Integer.MAX_VALUE && per * n + burnInHand(ai) >= low;
++    }
++
++    /**
++     * In a spell deck's turn, card draw, selection and rituals go before the damage: they find and pay for more spells,
++     * and the burn lands once the payoffs have counted everything (SortKey priority).
++     */
++    public static int orderBonus(final Player ai, final SpellAbility sa) {
++        if (!ON || ai == null || sa == null || !sa.isSpell() || !instantOrSorcery(sa.getHostCard())) return 0;
++        if (!ai.getGame().getPhaseHandler().isPlayerTurn(ai) || !spellDeck(ai)) return 0;
++        final ApiType a = sa.getApi();
++        if (a == ApiType.Mana || a == ApiType.Draw || a == ApiType.Dig || a == ApiType.Scry || a == ApiType.Surveil) return 3;
++        if (a == ApiType.DealDamage || a == ApiType.LoseLife) return -2;
++        return 0;
++    }
++
++    /** A big turn happened (or the hold was given up): start counting afresh. */
++    public static void released(final Player ai) {
++        final int[] w = waited.get(ai);
++        if (w != null) w[0] = 0;
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/ValueSac.java b/forge-ai/src/main/java/forge/ai/ValueSac.java
 new file mode 100644
 index 00000000..01a43095
@@ -3811,6 +4239,19 @@ index 05fad177..a2ce0d20 100644
          // TODO check if it would be worth it to keep mana open for opponents turn anyway
          if (ComputerUtil.activateForCost(sa, ai)) {
              return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
+diff --git a/forge-ai/src/main/java/forge/ai/ability/PermanentAi.java b/forge-ai/src/main/java/forge/ai/ability/PermanentAi.java
+index 586717ea..368ab92c 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/PermanentAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/PermanentAi.java
+@@ -54,7 +54,7 @@ public class PermanentAi extends SpellAbilityAi {
+             }
+             for (final SpellAbility other : inHand.getSpellAbilities()) {
+                 if (other.isSpell() && ComputerUtilAbility.paysOffFor(sa, other)
+-                        && host.getCMC() + inHand.getCMC() <= mana) {
++                        && host.getCMC() + Math.max(0, inHand.getCMC() - ComputerUtilAbility.reduction(host, inHand)) <= mana) {
+                     return true;
+                 }
+             }
 diff --git a/forge-ai/src/main/java/forge/ai/ability/PumpAi.java b/forge-ai/src/main/java/forge/ai/ability/PumpAi.java
 index 3bdee0c4..d4fc8bed 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/PumpAi.java
