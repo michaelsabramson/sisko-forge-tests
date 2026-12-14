@@ -11,7 +11,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: cmdcheck
+  group: cmdcheck-${{ github.ref }}   # one queue per branch (a shared queue cancelled waiting runs)
   cancel-in-progress: false
 jobs:
   plan:
