@@ -297,6 +297,26 @@ public class Run {
           forge.game.card.Card src=e.source()==null?null:game.findById(e.source().getId());
           String who=src==null||src.getController()==null?"?":(src.getController().getName().equals(auditDeck)?"self":"opp");
           System.out.println("DMG\t"+auditDeck+"\t"+tSpells[2]+"\t"+who+"\t"+e.amount()+"\t"+(e.combat()?"combat":"noncombat")+"\t"+(src==null?"?":src.isCreature()?"creature":"other")); }
+        // -Dsisko.debugInstants (Dec 13, 2026): an opponent's board wipe or big spell (MV 5+) cast while the audited deck holds
+        // an answer: THREAT deck kind spell untappedManaSources answersInHand (counterspells / protection, by name)
+        @com.google.common.eventbus.Subscribe public void pThreat(forge.game.event.GameEventSpellAbilityCast e){
+          if(!Boolean.getBoolean("sisko.debugInstants") || auditDeck==null || e.sa()==null || !e.sa().isSpell() || e.sa().getHostCard()==null) return;
+          forge.game.spellability.SpellAbility sa=null;
+          for(var si:game.getStack()){ var x=si.getSpellAbility(); if(x!=null && x.getId()==e.sa().getId()){ sa=x; break; } }
+          if(sa==null || sa.getHostCard()==null || sa.getActivatingPlayer()==null || sa.getActivatingPlayer().getName().equals(auditDeck)) return;
+          Player me=null; for(Player p:game.getPlayers()) if(p.getName().equals(auditDeck)) me=p; if(me==null) return;
+          var api=sa.getApi(); boolean wipe=api==forge.game.ability.ApiType.DestroyAll || api==forge.game.ability.ApiType.DamageAll || api==forge.game.ability.ApiType.SacrificeAll || api==forge.game.ability.ApiType.ChangeZoneAll;
+          int mv=sa.getHostCard().getCMC(); if(!wipe && mv<5) return;
+          int mine=0; for(var c:me.getCardsIn(forge.game.zone.ZoneType.Battlefield)) if(c.isCreature()) mine++;
+          if(wipe && mine==0) return;
+          int open=0; for(var c:me.getCardsIn(forge.game.zone.ZoneType.Battlefield)) if(c.isUntapped() && !c.getManaAbilities().isEmpty()) open++;
+          StringBuilder ans=new StringBuilder();
+          for(var c:me.getCardsIn(forge.game.zone.ZoneType.Hand)) if(c.isInstant() || c.hasKeyword(forge.game.keyword.Keyword.FLASH)) for(var s2:c.getSpellAbilities()){
+            var a2=s2.getApi(); if(a2==null) continue;
+            boolean counter=a2==forge.game.ability.ApiType.Counter, protect=wipe && (a2==forge.game.ability.ApiType.PumpAll || a2==forge.game.ability.ApiType.Phases || a2==forge.game.ability.ApiType.Effect || a2==forge.game.ability.ApiType.Pump);
+            if((counter || protect) && c.getCMC()<=open){ ans.append(c.getName()).append(counter?"~counter":"~protect").append(";"); break; } }
+          if(ans.length()>0) System.out.println("THREAT\t"+auditDeck+"\t"+(wipe?"wipe":"big")+"\t"+sa.getHostCard().getName()+"\t"+open+"\t"+ans);
+        }
         @com.google.common.eventbus.Subscribe public void pInst(forge.game.event.GameEventSpellAbilityCast e){
           // -Dsisko.debugInstants (Dec 13, 2026): every instant and sorcery the audited deck casts, with timing and targets,
           // to see how the pilot uses interaction: INST deck card api phase ownTurn respondingTo targets

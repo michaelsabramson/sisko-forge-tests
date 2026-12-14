@@ -71,6 +71,14 @@ for d in os.environ["DECKS"].split():
     if lost:
         held = Counter(c for x in lost for c in (x[4].split(";") if len(x) > 4 else []) if c)
         L.append(f"  when it lost ({len(lost)} games): {sum(int(x[3]) for x in lost) / len(lost):.1f} cards in hand, instants still held: " + ", ".join(f"{k} x{v}" for k, v in held.most_common(8)))
+    # answers held while an opponent's wipe or big spell went on the stack (THREAT), and whether one was cast in response
+    th = []
+    for f in glob.glob(f"out/{d}_new_*.log"):
+        th += [l.rstrip("\n").split("\t") for l in open(f, errors="replace") if l.startswith(f"THREAT\t{d}\t")]
+    if th:
+        resp = Counter(x[6].split("~")[0] for x in rows if len(x) > 6 and x[6] != "none")
+        L.append(f"  opponents' wipes/big spells while it held an answer and the mana: {len(th)} ({sum(x[2] == 'wipe' for x in th)} wipes); its casts in response to an opponent's spell, by that spell: " + ", ".join(f"{k} x{v}" for k, v in resp.most_common(6)))
+        L.append("    held answers: " + ", ".join(f"{k} x{v}" for k, v in Counter(a.split('~')[0] for x in th for a in x[5].split(';') if a).most_common(8)))
     ctr = [x for x in rows if x[3] == "Counter"]
     if ctr:
         L.append("  countered: " + "; ".join(f"{t}" for t in Counter(x[7].split(";")[0] for x in ctr if len(x) > 7).most_common(8)))
