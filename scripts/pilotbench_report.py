@@ -45,3 +45,24 @@ if RD.get("main") and RD.get("pilot"):
 txt = "\n".join(L); print(txt)
 import os
 if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a").write(txt + "\n")
+
+
+# lookahead per decision type (-Dsisko.mcDecisionLog=true): the last cumulative MCDEC block of every log, per arm
+import glob as _g, re as _re
+_dec = {}
+for _f in _g.glob("res/**/*.log", recursive=True):
+    _arm = _f.split("/")[-1].split("_")[0]
+    _last = {}
+    for _l in open(_f, errors="replace"):
+        if _l.startswith("MCDEC "):
+            _p = _l.split()
+            if len(_p) >= 6: _last[_p[1]] = [int(x) for x in _p[2:7]] + [0] * (5 - len(_p[2:7]))
+    for _t, _v in _last.items():
+        _a = _dec.setdefault((_arm, _t), [0] * 5)
+        for _i in range(5): _a[_i] += _v[_i]
+if _dec:
+    print("\n### Lookahead by decision type\n")
+    print("| Engine | Decision | Count | Close calls | Searched again | Choice changed | ms per decision |")
+    print("|---|---|---|---|---|---|---|")
+    for (_arm, _t), _v in sorted(_dec.items()):
+        print(f"| {_arm} | {_t} | {_v[0]} | {100*_v[4]/max(1,_v[0]):.0f}% | {_v[1]} | {_v[2]} | {_v[3]/max(1,_v[0]):.0f} |")
