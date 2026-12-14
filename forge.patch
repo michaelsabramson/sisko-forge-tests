@@ -1716,6 +1716,18 @@ index 7802d28a..15957df7 100644
      public static CardCollection chooseCollectEvidence(final Player ai, CostCollectEvidence cost, final Card activate, int amount, SpellAbility sa, final boolean effect) {
          CardCollection typeList = CardLists.filter(ai.getCardsIn(ZoneType.Graveyard), CardPredicates.canExiledBy(sa, effect));
  
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
+index c70eb965..fc7dad0e 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
+@@ -407,6 +407,7 @@ public class ComputerUtilAbility {
+                 if (source.isCreature()) {
+                     p += 1;
+                 }
++                p += SpellChain.orderBonus(ai, sa);   // spell decks: draw and rituals first, burn last
+                 if (ComputerUtilCard.isCardRemAIDeck(sa.getOriginalHost() != null ? sa.getOriginalHost() : source)) {
+                     p -= 10;
+                 }
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
 index 2c1a1b0d..5b95f002 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
@@ -3188,10 +3200,10 @@ index 06ff492c..3b797c6d 100644
              final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
 diff --git a/forge-ai/src/main/java/forge/ai/SpellChain.java b/forge-ai/src/main/java/forge/ai/SpellChain.java
 new file mode 100644
-index 00000000..345d9b6a
+index 00000000..7b83fb71
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/SpellChain.java
-@@ -0,0 +1,143 @@
+@@ -0,0 +1,209 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -3320,13 +3332,79 @@ index 00000000..345d9b6a
 +            for (final Card c : ai.getCardsIn(ZoneType.Command)) if (c.isPermanent() && isPayoff(c)) { payoffComing = true; break; }
 +            if (!payoffComing) return false;   // nothing to build up to: play the spells as usual
 +        }
-+        if (payoffOut && castableFuel(ai) >= CHAIN) return false;   // the big turn: go
++        if (payoffOut) {
++            final int n = castableFuel(ai);
++            if (n >= CHAIN) return false;   // the big turn: go
++            if (LETHAL && n >= 1 && lethalNow(ai, n)) return false;   // the spells in hand kill someone through the payoffs: go
++        }
 +        // count the own turns held, and give up after MAX_WAIT of them
 +        final int turn = ai.getGame().getPhaseHandler().getTurn();
 +        final int[] w = waited.computeIfAbsent(ai, k -> new int[] {0, -1});
 +        if (w[1] != turn) { w[1] = turn; w[0]++; }
 +        if (w[0] > MAX_WAIT) { w[0] = 0; return false; }
 +        return true;
++    }
++
++    public static final boolean LETHAL = !"false".equals(System.getProperty("sisko.spellLethal"));
++
++    /** Damage (or life loss) a payoff's cast trigger deals to one opponent per spell: Guttersnipe 2, Firebrand Archer 1. */
++    static int damagePerSpell(final Card c) {
++        int d = 0;
++        for (final Trigger t : c.getTriggers()) {
++            if (t.getMode() != TriggerType.SpellCast && t.getMode() != TriggerType.SpellCastOrCopy) continue;
++            if (!"You".equals(t.getParam("ValidActivatingPlayer"))) continue;
++            final SpellAbility ex = t.ensureAbility();
++            for (SpellAbility s = ex; s != null; s = s.getSubAbility()) {
++                final ApiType a = s.getApi();
++                final String def = s.getParamOrDefault("Defined", s.getParamOrDefault("ValidTgts", ""));
++                if (!def.contains("Opponent") && !def.contains("Player") && !def.contains("Any")) continue;
++                try {
++                    if (a == ApiType.DealDamage) d += Integer.parseInt(s.getParamOrDefault("NumDmg", "0").trim());
++                    else if (a == ApiType.LoseLife) d += Integer.parseInt(s.getParamOrDefault("LifeAmount", "0").trim());
++                } catch (NumberFormatException e) {
++                    d += 1;   // X or a count: at least one
++                }
++            }
++        }
++        return d;
++    }
++
++    /** Fuel burn in hand that can hit a player: its own damage. */
++    static int burnInHand(final Player ai) {
++        int d = 0;
++        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
++            if (!instantOrSorcery(c)) continue;
++            for (final SpellAbility s : c.getSpellAbilities()) {
++                if (s.isSpell() && s.getApi() == ApiType.DealDamage && fuel(s)) {
++                    try { d += Integer.parseInt(s.getParamOrDefault("NumDmg", "0").trim()); } catch (NumberFormatException e) { d += 2; }
++                    break;
++                }
++            }
++        }
++        return d;
++    }
++
++    /** Do n spells through the payoffs on board (plus the burn among them) kill the opponent with the lowest life? */
++    static boolean lethalNow(final Player ai, final int n) {
++        int per = 0;
++        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) per += damagePerSpell(c);
++        if (per <= 0) return false;
++        int low = Integer.MAX_VALUE;
++        for (final Player o : ai.getOpponents()) if (!o.hasLost() && o.canLoseLife()) low = Math.min(low, o.getLife());
++        return low != Integer.MAX_VALUE && per * n + burnInHand(ai) >= low;
++    }
++
++    /**
++     * In a spell deck's turn, card draw, selection and rituals go before the damage: they find and pay for more spells,
++     * and the burn lands once the payoffs have counted everything (SortKey priority).
++     */
++    public static int orderBonus(final Player ai, final SpellAbility sa) {
++        if (!ON || ai == null || sa == null || !sa.isSpell() || !instantOrSorcery(sa.getHostCard())) return 0;
++        if (!ai.getGame().getPhaseHandler().isPlayerTurn(ai) || !spellDeck(ai)) return 0;
++        final ApiType a = sa.getApi();
++        if (a == ApiType.Mana || a == ApiType.Draw || a == ApiType.Dig || a == ApiType.Scry || a == ApiType.Surveil) return 3;
++        if (a == ApiType.DealDamage || a == ApiType.LoseLife) return -2;
++        return 0;
 +    }
 +
 +    /** A big turn happened (or the hold was given up): start counting afresh. */
