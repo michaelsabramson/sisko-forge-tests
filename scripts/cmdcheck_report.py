@@ -109,6 +109,17 @@ for d in os.environ["DECKS"].split():
         for l in open(f, errors="replace"):
             if l.startswith(f"COMBO {d} |"): went[l.split("|")[1].strip()[:80]] += 1
             elif l.startswith(f"COMBOFAIL {d} |"): fail += 1
+    bh = []
+    for f in glob.glob(f"out/{d}_new_*.log"):
+        bh += [l.rstrip("\n").split(" | ") for l in open(f, errors="replace") if l.startswith(f"BAREHAND {d} |")]
+    if bh:
+        cards = Counter(c for x in bh for c in (x[3].split(";") if len(x) > 3 else []) if c)
+        L.append(f"  after a loop with no payoff ({len(bh)}): hand {sum(len([c for c in x[3].split(';') if c]) for x in bh if len(x) > 3) / len(bh):.1f} cards; most held: " + ", ".join(f"{k} x{v}" for k, v in cards.most_common(12)))
+    dig = []
+    for f in glob.glob(f"out/{d}_new_*.log"):
+        dig += [l for l in open(f, errors="replace") if l.startswith(f"COMBODIG {d} |")]
+    if dig:
+        L.append(f"  dug for a finisher after a loop: {len(dig)} times")
     if went or fail:
         L.append(f"\n{d}: combos gone off {sum(went.values())} (broken in response {fail}): " + "; ".join(f"{k} x{v}" for k, v in went.most_common(5)))
 # diagnostics: a sample of what the logs hold for the first deck (players named in USEP lines, one line)

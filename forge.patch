@@ -633,10 +633,10 @@ index 00000000..0631162c
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComboShortcut.java b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
 new file mode 100644
-index 00000000..90da077c
+index 00000000..4a55acaa
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
-@@ -0,0 +1,952 @@
+@@ -0,0 +1,1057 @@
 +package forge.ai;
 +
 +import java.io.BufferedReader;
@@ -981,6 +981,7 @@ index 00000000..90da077c
 +                case 'H': zone = ZoneType.Hand; break;
 +                case 'G': zone = ZoneType.Graveyard; break;
 +                case 'C': zone = ZoneType.Command; break;
++                case 'E': zone = ZoneType.Exile; break;   // imprinted (Isochron Scepter), Dec 13, 2026
 +                default: continue;
 +            }
 +            for (Card c : p.getCardsIn(zone)) {
@@ -1124,6 +1125,28 @@ index 00000000..90da077c
 +                return false;
 +            }
 +        }
++        if (r.containsKey("rockmana")) {   // Isochron Scepter + Dramatic Reversal: nonland mana sources make {N}+ together
++            int mana = 0;
++            for (Card c : p.getCardsIn(ZoneType.Battlefield)) {
++                if (c.isLand() || c.getManaAbilities().isEmpty() || c.isCreature() && c.isSick()) {
++                    continue;
++                }
++                int best = 0;
++                for (forge.game.spellability.SpellAbility ma : c.getManaAbilities()) {
++                    int amt = 1;
++                    if (ma.hasParam("Amount")) {
++                        amt = num(ma.getParam("Amount"), 1);
++                    } else if (ma.hasParam("Produced")) {
++                        amt = Math.max(1, ma.getParam("Produced").trim().split("\\s+").length);
++                    }
++                    best = Math.max(best, amt);
++                }
++                mana += best;
++            }
++            if (mana < num(r.get("rockmana"), 3)) {
++                return false;
++            }
++        }
 +        if (r.containsKey("count10")) {
 +            final boolean creaturesCount = r.get("count10").contains("creature");
 +            int n = 0;
@@ -1173,6 +1196,31 @@ index 00000000..90da077c
 +     * For a tutor: a card among the choices that is the one piece still missing from a known winning combo (every other
 +     * piece already in hand, on the battlefield or in the command zone), or null.
 +     */
++    /**
++     * The card to imprint on host (Isochron Scepter): one that a combo of ours needs exiled ("@E") next to host, Dec 13, 2026.
++     */
++    public static Card imprintPiece(final Player ai, final Card host, final Iterable<Card> choices) {
++        if (!Boolean.getBoolean("sisko.comboShortcut") || host == null) {
++            return null;
++        }
++        for (final Combo combo : combos(ai)) {
++            boolean withHost = false;
++            for (Piece piece : combo.pieces) {
++                if (nameMatches(host, piece.name)) withHost = true;
++            }
++            if (!withHost) continue;
++            for (Piece piece : combo.pieces) {
++                if (!piece.zones.contains("E")) continue;
++                for (Card c : choices) {
++                    if (nameMatches(c, piece.name)) {
++                        return c;
++                    }
++                }
++            }
++        }
++        return null;
++    }
++
 +    public static Card missingPiece(final Player ai, final Iterable<Card> choices) {
 +        if (!Boolean.getBoolean("sisko.comboShortcut")) {
 +            return null;
@@ -1544,6 +1592,58 @@ index 00000000..90da077c
 +        }
 +    }
 +
++    static final boolean DIG = !"false".equals(System.getProperty("sisko.digForPayoff"));
++
++    /**
++     * A loop with no payoff in reach, and a draw ability on the battlefield that the loop's mana (and untaps) can run again
++     * and again (Sensei's Divining Top, an activated draw): draw until a payoff this engine wins with is in hand, the way a
++     * player turns infinite mana into the finisher (Dec 13, 2026: loops went off with no finisher in hand and didn't win).
++     * The composed engine + payoff combo then goes off at the next priority. -Dsisko.digForPayoff=false: off.
++     */
++    private static void digForPayoff(final Player me, final Combo bare) {
++        if (!DIG) return;
++        final String base = bare.id.endsWith("+bare") ? bare.id.substring(0, bare.id.length() - 5) : bare.id;
++        final java.util.Set<String> payoffs = new java.util.HashSet<>();
++        for (final Combo c : combos(me)) {
++            if (c.id.startsWith(base + "+") && !c.id.endsWith("+bare") && "win".equals(c.kind)) {
++                payoffs.add(c.id.substring(base.length() + 1));
++            }
++        }
++        if (payoffs.isEmpty()) return;
++        boolean drawEngine = false;
++        for (final Card c : me.getCardsIn(ZoneType.Battlefield)) {
++            for (final SpellAbility a : c.getSpellAbilities()) {
++                if (!a.isActivatedAbility() || a.getApi() == null) continue;
++                if (a.getApi() != forge.game.ability.ApiType.Draw && a.getApi() != forge.game.ability.ApiType.Dig) continue;
++                final Cost cost = a.getPayCosts();
++                if (cost != null && (cost.hasSpecificCostType(forge.game.cost.CostSacrifice.class)
++                        || cost.hasSpecificCostType(forge.game.cost.CostDiscard.class)
++                        || cost.hasSpecificCostType(forge.game.cost.CostExile.class))) continue;
++                drawEngine = true;
++            }
++        }
++        if (!drawEngine) return;
++        boolean inLibrary = false;   // only dig for a finisher that is there to find
++        for (final Card c : me.getCardsIn(ZoneType.Library)) {
++            for (final String n : payoffs) if (nameMatches(c, n)) inLibrary = true;
++        }
++        if (!inLibrary) return;
++        int drawn = 0;
++        while (me.getCardsIn(ZoneType.Library).size() > 3) {
++            boolean have = false;
++            for (final Card c : me.getCardsIn(ZoneType.Hand)) {
++                for (final String n : payoffs) if (nameMatches(c, n)) have = true;
++            }
++            for (final Card c : me.getCardsIn(ZoneType.Battlefield)) {
++                for (final String n : payoffs) if (nameMatches(c, n)) have = true;
++            }
++            if (have) break;
++            me.drawCards(1);
++            drawn++;
++        }
++        System.out.println("COMBODIG " + me.getName() + " | drew " + drawn + " looking for " + String.join(", ", payoffs));
++    }
++
 +    private static SpellAbility ability(final Card host, final Player ai, final Combo combo) {
 +        final Cost cost = new Cost(costString(combo.mana), true);
 +        final SpellAbility sa = new ComboAbility(host, cost, combo) {
@@ -1567,6 +1667,11 @@ index 00000000..90da077c
 +                        + me.getGame().getPhaseHandler().getTurn());
 +                if (combo.kind.startsWith("bare:")) {
 +                    bareResult(me, getHostCard(), combo.kind.substring(5).split(","), combo);
++                    digForPayoff(me, combo);
++                    // what the deck has to cash the loop in with (Dec 13, 2026): hand, and how many cards are left in library
++                    final StringBuilder h = new StringBuilder();
++                    for (Card c : me.getCardsIn(ZoneType.Hand)) h.append(c.getName()).append(';');
++                    System.out.println("BAREHAND " + me.getName() + " | " + combo.kind.substring(5) + " | library " + me.getCardsIn(ZoneType.Library).size() + " | " + h);
 +                    return;
 +                }
 +                Player strongest = null;
@@ -3421,14 +3526,21 @@ index 60a19966..340ff459 100644
              c = attachAIPumpPreference(ai, sa, prefList, mandatory, attachSource);
          } else if ("Curiosity".equals(logic)) {
 diff --git a/forge-ai/src/main/java/forge/ai/ability/ChangeZoneAi.java b/forge-ai/src/main/java/forge/ai/ability/ChangeZoneAi.java
-index a8615e74..c1dc7c88 100644
+index a8615e74..8eb646c8 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/ChangeZoneAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/ChangeZoneAi.java
-@@ -1573,6 +1573,13 @@ public class ChangeZoneAi extends SpellAbilityAi {
+@@ -1573,6 +1573,20 @@ public class ChangeZoneAi extends SpellAbilityAi {
          if (player.isOpponentOf(decider) && ZoneType.Hand.equals(destination) && origin.contains(ZoneType.Sideboard)) {
              return ComputerUtilCard.getWorstAI(fetchList);
          }
 +        // local testing patch: a tutor fetches the missing piece of a known winning combo (ComboShortcut)
++        // ... and an imprint (Isochron Scepter) exiles the card that completes a combo with it (Dramatic Reversal), Dec 13, 2026
++        if (player == decider && ZoneType.Exile.equals(destination) && sa.hasParam("Imprint")) {
++            final Card piece = forge.ai.ComboShortcut.imprintPiece(player, sa.getHostCard(), fetchList);
++            if (piece != null) {
++                return piece;
++            }
++        }
 +        if (player == decider && (ZoneType.Hand.equals(destination) || ZoneType.Battlefield.equals(destination))) {
 +            final Card piece = forge.ai.ComboShortcut.missingPiece(player, fetchList);
 +            if (piece != null) {
