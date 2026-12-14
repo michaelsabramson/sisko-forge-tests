@@ -362,7 +362,7 @@ public class Run {
           for(Player o:game.getPlayers()){ if(o==me) continue; int pw=0; for(var cr:o.getCreaturesInPlay()){ pw+=Math.max(0,cr.getNetPower()); if(big==null || cr.getNetPower()>big.getNetPower()) big=cr; } if(pw>lp){ lp=pw; lead=o; } }
           String ctx="";
           for(forge.game.spellability.SpellAbility s2=sa; s2!=null; s2=s2.getSubAbility()){
-            for(forge.game.card.Card x:s2.getTargets().getTargetCards()) if(x.getController()!=me) ctx+=(x.getController()==lead?"leader":"other")+(x==big?"+biggest":"")+(x.isCreature()?"+creature":"+noncreature")+(x.isAttacking()?"+attacking":"")+";";
+            for(forge.game.card.Card x:s2.getTargets().getTargetCards()) if(x.getController()!=me) ctx+=(x.getController()==lead?"leader":"other")+(x==big?"+biggest":"")+(x.isCreature()?"+creature":"+noncreature")+(game.getCombat()!=null && game.getCombat().isAttacking(x)?"+attacking":"")+";";
             for(forge.game.spellability.SpellAbility x:s2.getTargets().getTargetSpells()) if(x.getActivatingPlayer()!=me) ctx+=(x.getActivatingPlayer()==lead?"leader":"other")+"+spell;"; }
           System.out.println("INST\t"+auditDeck+"\t"+c.getName()+"\t"+sa.getApi()+"\t"+ph.getPhase()+"\t"+(ph.isPlayerTurn(me)?"own":"opp")+"\t"+resp+"\t"+t+"\t"+ctx); }
         @com.google.common.eventbus.Subscribe public void pCmdr(forge.game.event.GameEventSpellAbilityCast e){
