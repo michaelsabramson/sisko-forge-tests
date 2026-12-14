@@ -1,4 +1,3 @@
-import os
 """Summarise scripts/cmdcheck.sh: per test deck and mode, games, win rate, how often the commander was cast and how
 often its abilities were activated (USEP lines), and Java errors."""
 import glob, os, re
