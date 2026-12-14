@@ -87,6 +87,18 @@ public class Run {
       b.append(" ").append(p.getName()).append(p.hasLost()?"(out)":"").append(": life ").append(p.getLife()).append(", ").append(cr).append(" creatures (").append(tok).append(" tokens), power ").append(pow).append(", ").append(perm).append(" permanents;"); } }catch(Throwable x){ b.append(" ?"); }
     return b.toString();
   }
+  // mana a spell adds this turn minus its cost (Sol Ring +1, Dark Ritual +2; Signets, dorks without haste and tapped rocks 0):
+  // the same rule as forge.ai.ManaFirst, here so the turn log measures it on any engine (Dec 14, 2026)
+  static int produced(forge.game.spellability.SpellAbility m){
+    if(m.hasParam("Amount")) try{ return Integer.parseInt(m.getParam("Amount").trim()); }catch(NumberFormatException e){ return 1; }
+    String p=m.getParamOrDefault("Produced",""); if(p.isEmpty()) return 0; if(p.startsWith("Combo")||p.startsWith("Any")) return 1; return p.trim().split("\\s+").length; }
+  static int netMana(forge.game.spellability.SpellAbility sa){
+    var c=sa.getHostCard(); if(c==null) return 0; int cost=c.getCMC();
+    if(c.isInstant()||c.isSorcery()){ int add=0; for(var s=sa; s!=null; s=s.getSubAbility()) if(s.getApi()==forge.game.ability.ApiType.Mana) add+=produced(s); return add-cost; }
+    if(!c.isPermanent()||c.isLand()||c.isCreature()&&!c.hasKeyword(forge.game.keyword.Keyword.HASTE)) return 0;
+    String txt=c.getOracleText()==null?"":c.getOracleText().toLowerCase(); if(txt.contains("enters tapped")||txt.contains("enters the battlefield tapped")) return 0;
+    int best=0; for(var m:c.getManaAbilities()){ if(m.getPayCosts()!=null && m.getPayCosts().getTotalMana()!=null && m.getPayCosts().getTotalMana().getCMC()>0) continue; best=Math.max(best,produced(m)); }
+    return best-cost; }
   public static void main(String[] a) throws Exception {
     String res=a[0]; int n=Integer.parseInt(a[1]); long seed=Long.parseLong(a[2]); int timeout=Integer.parseInt(a[3]); boolean log=a[4].equals("log");
     List<String> decks=Arrays.asList(a).subList(5,a.length);
@@ -299,7 +311,7 @@ public class Run {
           int manaMissed=0;
           if(ph.isPlayerTurn(me)){ int sources=0; for(var c:me.getCardsIn(forge.game.zone.ZoneType.Battlefield)) if(!c.getManaAbilities().isEmpty()) sources++;
             for(var hc:me.getCardsIn(forge.game.zone.ZoneType.Hand)) for(var hs:hc.getSpellAbilities()) if(hs.isSpell()){
-              int net=0; try{ net=(int)Class.forName("forge.ai.ManaFirst").getMethod("netMana",forge.game.spellability.SpellAbility.class).invoke(null,hs); }catch(Exception ex){}
+              int net=netMana(hs);
               if(net>0 && hc.getCMC()<=sources) for(var other:me.getCardsIn(forge.game.zone.ZoneType.Hand)) if(other!=hc && !other.isLand() && other.getCMC()>sources && other.getCMC()<=sources+net){ manaMissed=1; break; }
               break; } }
           if(ph.isPlayerTurn(me)) System.out.println("TURN\t"+auditDeck+"\t"+tSpells[2]+"\t"+me.getLife()+"\t"+hand+"\t"+lands+"\t"+untapped+"\t"+cr+"\t"+tSpells[0]+"\t"+tSpells[1]+"\t"+stuck+"\t"+castable+"\t"+manaMissed);
