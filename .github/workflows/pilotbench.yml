@@ -1,5 +1,8 @@
 name: pilot-bench
 # Strength and speed of the pilot engine (this branch's forge.patch) against main's (scripts/pilotbench.sh).
+# Seeds: both engines share them within a run (a paired comparison), and every run draws new ones (Dec 13, 2026: with fixed
+# seeds the main engine's number for a deck was the same single sample every time, so a lucky one looked like a loss
+# under every change).
 on:
   workflow_dispatch:
     inputs:
@@ -59,7 +62,7 @@ jobs:
       - name: Compile runner
         run: mkdir -p runner-classes && javac -nowarn -cp "lib-pilot/*" -d runner-classes runner/Run.java
       - name: Bench
-        run: mkdir -p out && scripts/pilotbench.sh $((41000 + ${{ strategy.job-index }} * 10)) "${{ inputs.minutes }}" "${{ matrix.deck }}"
+        run: mkdir -p out && scripts/pilotbench.sh $(( ${{ github.run_id }} % 1000000 * 100 + ${{ strategy.job-index }} * 10 )) "${{ inputs.minutes }}" "${{ matrix.deck }}"
       - name: Trim
         if: always()
         run: for f in out/*.log; do grep -aE '^(G[0-9]|CMDR	|BURN	)' "$f" > "$f.t" && mv "$f.t" "$f"; done; for f in out/*.err; do grep -a Exception "$f" | head -200 > "$f.t"; mv "$f.t" "$f"; done
