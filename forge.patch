@@ -505,6 +505,182 @@ index ecf09ec1..9352555b 100644
              return false;
          }
          Logger.warn("AvailableActions: heuristic timed out after {}ms; returning true.", timeoutMs);
+diff --git a/forge-ai/src/main/java/forge/ai/CardUsage.java b/forge-ai/src/main/java/forge/ai/CardUsage.java
+new file mode 100644
+index 00000000..abf526ea
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/CardUsage.java
+@@ -0,0 +1,170 @@
++package forge.ai;
++
++import forge.game.Game;
++import forge.game.ability.ApiType;
++import forge.game.card.Card;
++import forge.game.card.CardCollection;
++import forge.game.phase.PhaseHandler;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.zone.ZoneType;
++
++/**
++ * Smarter card usage (Dec 13, 2026), each rule behind its own switch. From the database: cards drawn but almost never cast.
++ *  1 shields (-Dsisko.wipeShield): protection spells (Heroic Intervention, Teferi's Protection, Flare of Fortitude, Dawn's
++ *    Truce, Clever Concealment) in response to an opponent's board wipe or removal aimed at a valuable permanent of ours
++ *  2 kill shots (-Dsisko.killShot): burn in hand that kills an opponent this turn goes at that opponent first
++ *  4 spare discards (-Dsisko.spareDiscard): a discard cost (Big Score, Unexpected Windfall, Thrill of Possibility) is paid
++ *    with a surplus land, or the worst card from a full hand
++ *  5 own copies (-Dsisko.copyOwn): copy spells (Narset's Reversal, Reverberate, Twincast) copy our own big draw, burn or
++ *    token spell on the stack, not only opponents'
++ */
++public final class CardUsage {
++    public static final boolean SHIELD = !"false".equals(System.getProperty("sisko.wipeShield"));
++    public static final boolean KILL = !"false".equals(System.getProperty("sisko.killShot"));
++    public static final boolean SPARE = !"false".equals(System.getProperty("sisko.spareDiscard"));
++    public static final boolean COPY_OWN = !"false".equals(System.getProperty("sisko.copyOwn"));
++
++    private CardUsage() { }
++
++    // ---- 1 shields ----
++
++    /** What a protection spell does: 0 none, 1 indestructible/hexproof for our permanents, 2 phasing or protection from everything. */
++    static int shield(final SpellAbility sa) {
++        int k = 0;
++        for (SpellAbility s = sa; s != null; s = s.getSubAbility()) {
++            final ApiType a = s.getApi();
++            if (a == null) continue;
++            final String kw = s.getParamOrDefault("KW", "");
++            final String ours = s.getParamOrDefault("ValidCards", "") + s.getParamOrDefault("Defined", "") + s.getParamOrDefault("ValidTgts", "");
++            if ((a == ApiType.PumpAll || a == ApiType.Pump) && (ours.contains("YouCtrl") || ours.contains("You"))) {
++                if (kw.contains("Protection from everything")) k = Math.max(k, 2);
++                else if (kw.contains("Indestructible") || kw.contains("Hexproof") || kw.contains("Shroud")) k = Math.max(k, 1);
++            }
++            if (a == ApiType.Phases && ours.contains("YouCtrl")) k = Math.max(k, 2);
++        }
++        return k;
++    }
++
++    static int ourValue(final Player ai) {
++        int v = 0;
++        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
++            if (c.isLand()) continue;
++            v += c.isCreature() ? ComputerUtilCard.evaluateCreature(c) : 60 + 25 * c.getCMC();
++        }
++        return v;
++    }
++
++    /** Cast this shield now? null: not a shield (or the rule is off). */
++    public static AiAbilityDecision shieldNow(final Player ai, final SpellAbility sa) {
++        if (!SHIELD || sa == null || !sa.isSpell() || sa.getHostCard() == null) return null;
++        final int k = shield(sa);
++        if (k == 0) return null;
++        final Game game = ai.getGame();
++        if (game.getStack().isEmpty()) return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++        final SpellAbility top = game.getStack().peekAbility();
++        if (top == null || top.getActivatingPlayer() == null || !top.getActivatingPlayer().isOpponentOf(ai)) {
++            return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++        }
++        boolean worth = false;
++        for (SpellAbility s = top; s != null && !worth; s = s.getSubAbility()) {
++            final ApiType a = s.getApi();
++            if (a == ApiType.DestroyAll || a == ApiType.DamageAll) worth = ourValue(ai) >= 300;
++            else if (a == ApiType.SacrificeAll || a == ApiType.ChangeZoneAll && "Battlefield".equals(s.getParam("Origin"))) worth = k == 2 && ourValue(ai) >= 300;
++            else if (a == ApiType.Destroy || a == ApiType.DealDamage || a == ApiType.ChangeZone && "Battlefield".equals(s.getParam("Origin"))) {
++                for (final Card c : s.getTargets().getTargetCards()) {
++                    if (c.getController() == ai && (c.isCommander() || c.isCreature() && ComputerUtilCard.evaluateCreature(c) >= 220
++                            || !c.isCreature() && c.getCMC() >= 4)) worth = true;
++                }
++            }
++        }
++        if (!worth) return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++        if (sa.usesTargeting() && sa.getApi() == ApiType.Phases) {   // Clever Concealment: phase out our best permanents
++            sa.resetTargets();
++            final CardCollection mine = new CardCollection();
++            for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) if (!c.isLand() && sa.canTarget(c)) mine.add(c);
++            if (mine.isEmpty()) return new AiAbilityDecision(0, AiPlayDecision.TargetingFailed);
++            for (final Card c : mine) { if (!sa.canAddMoreTarget()) break; sa.getTargets().add(c); }
++        }
++        return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++    }
++
++    // ---- 2 kill shots ----
++
++    static int damage(final SpellAbility s, final Player ai) {
++        final String n = s.getParamOrDefault("NumDmg", "0").trim();
++        try {
++            return Integer.parseInt(n);
++        } catch (NumberFormatException e) {
++            if ("X".equals(n) && s.getRootAbility().costHasManaX()) {
++                return Math.max(0, ComputerUtilMana.getAvailableManaEstimate(ai) - s.getHostCard().getCMC());
++            }
++            return 0;
++        }
++    }
++
++    static boolean hitsPlayers(final SpellAbility s) {
++        if (s.getApi() != ApiType.DealDamage || !s.usesTargeting()) return false;
++        final String v = s.getParamOrDefault("ValidTgts", "");
++        return v.contains("Any") || v.contains("Player") || v.contains("Opponent");
++    }
++
++    /** Burn that can kill an opponent this turn: aim it there and cast it. null: not a burn spell, or no kill. */
++    public static AiAbilityDecision killShot(final Player ai, final SpellAbility sa) {
++        if (!KILL || sa == null || !sa.isSpell() || !hitsPlayers(sa) || sa.isDividedAsYouChoose()) return null;
++        final int mine = damage(sa, ai);
++        if (mine <= 0) return null;
++        // all the burn in hand that can be cast with the mana we have, cheapest first
++        int total = 0, mana = ComputerUtilMana.getAvailableManaEstimate(ai);
++        final java.util.List<Card> burn = new java.util.ArrayList<>();
++        for (final Card c : ai.getCardsIn(ZoneType.Hand)) for (final SpellAbility s : c.getSpellAbilities()) if (s.isSpell() && hitsPlayers(s)) { burn.add(c); break; }
++        burn.sort((x, y) -> Integer.compare(x.getCMC(), y.getCMC()));
++        for (final Card c : burn) {
++            if (c.getCMC() > mana) break;
++            mana -= c.getCMC();
++            for (final SpellAbility s : c.getSpellAbilities()) if (s.isSpell() && hitsPlayers(s)) { total += damage(s, ai); break; }
++        }
++        Player target = null;
++        for (final Player o : ai.getOpponents()) {
++            if (o.hasLost() || !o.canLoseLife() || o.cantLoseForZeroOrLessLife() || !sa.canTarget(o)) continue;
++            if (o.getLife() <= total && (target == null || o.getLife() < target.getLife())) target = o;
++        }
++        if (target == null) return null;
++        sa.resetTargets();
++        sa.getTargets().add(target);
++        return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++    }
++
++    // ---- 4 spare discards ----
++
++    public static Card spareDiscard(final Player ai, final Card source, final CardCollection choices) {
++        if (!SPARE || choices == null || choices.isEmpty()) return null;
++        final int lands = ai.getLandsInPlay().size();
++        final CardCollection handLands = new CardCollection();
++        for (final Card c : choices) if (c.isLand() && c != source) handLands.add(c);
++        if (!handLands.isEmpty() && (lands >= 5 || handLands.size() >= 2)) return handLands.getFirst();
++        if (ai.getCardsIn(ZoneType.Hand).size() >= 6) {
++            final CardCollection rest = new CardCollection(choices);
++            rest.remove(source);
++            if (!rest.isEmpty()) return ComputerUtilCard.getWorstAI(rest);
++        }
++        return null;
++    }
++
++    // ---- 5 own copies ----
++
++    /** Copy our own spell on top of the stack? Big draw/dig, burn at an opponent, tokens: yes. */
++    public static boolean copyOwnWorth(final Player ai, final SpellAbility top) {
++        if (!COPY_OWN || top == null || top.getActivatingPlayer() != ai || !top.isSpell() || top.getHostCard() == null) return false;
++        if (!(top.getHostCard().isInstant() || top.getHostCard().isSorcery())) return false;
++        final ApiType a = top.getApi();
++        if (a == ApiType.Draw || a == ApiType.Dig || a == ApiType.Token || a == ApiType.ChangeZone && "Library".equals(top.getParam("Origin"))) {
++            return top.getHostCard().getCMC() >= 3;
++        }
++        if (a == ApiType.DealDamage) {
++            for (final Player p : top.getTargets().getTargetPlayers()) if (p.isOpponentOf(ai)) return true;
++            return damage(top, ai) >= 3;
++        }
++        return false;
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/Clamp.java b/forge-ai/src/main/java/forge/ai/Clamp.java
 new file mode 100644
 index 00000000..0631162c
@@ -1828,7 +2004,7 @@ index 2c1a1b0d..5b95f002 100644
              return null;
          }
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCost.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCost.java
-index 288f00aa..2d2629ee 100644
+index 288f00aa..e91c2df4 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilCost.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtilCost.java
 @@ -165,6 +165,15 @@ public class ComputerUtilCost {
@@ -1847,7 +2023,17 @@ index 288f00aa..2d2629ee 100644
                          // a card that cannot be cast any time soon is worth more as its own ability (Waker of Waves, seven
                          // mana with three lands); cycling has its own decision
                          if (sa != null && !sa.isCycling() && source.isInZone(ZoneType.Hand) && !source.isLand()
-@@ -805,7 +814,7 @@ public class ComputerUtilCost {
+@@ -181,6 +190,9 @@ public class ComputerUtilCost {
+                 }
+                 for (int i = 0; i < num; i++) {
+                     Card pref = ComputerUtil.getCardPreference(ai, source, "DiscardCost", typeList);
++                    if (pref == null) {
++                        pref = CardUsage.spareDiscard(ai, source, typeList);   // a surplus land is a fine discard (Big Score)
++                    }
+                     if (pref == null) {
+                         return false;
+                     }
+@@ -805,7 +817,7 @@ public class ComputerUtilCost {
              }
          }
  
@@ -3265,6 +3451,27 @@ index 00000000..68c98309
 +        return ok;
 +    }
 +}
+diff --git a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
+index 06ff492c..3e00b7f4 100644
+--- a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
++++ b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
+@@ -81,6 +81,16 @@ public abstract class SpellAbilityAi extends SpellAbilityEffect {
+     private AiAbilityDecision canPlayWithoutRestrict(final Player ai, final SpellAbility sa) {
+         final Card source = sa.getHostCard();
+ 
++        // smarter card usage (CardUsage): protection in response to wipes and removal, burn that kills an opponent
++        AiAbilityDecision use = CardUsage.shieldNow(ai, sa);
++        if (use == null) use = CardUsage.killShot(ai, sa);
++        if (use != null) {
++            if (use.willingToPlay() && sa.getPayCosts() != null && !willPayCosts(ai, sa, sa.getPayCosts(), source)) {
++                return new AiAbilityDecision(0, AiPlayDecision.CostNotAcceptable);
++            }
++            return use;
++        }
++
+         if (sa.hasParam("AILogic")) {
+             final String logic = sa.getParam("AILogic");
+             final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
 diff --git a/forge-ai/src/main/java/forge/ai/ValueSac.java b/forge-ai/src/main/java/forge/ai/ValueSac.java
 new file mode 100644
 index 00000000..01a43095
@@ -3666,6 +3873,20 @@ index 6b36e381..8942a710 100644
 +        return perToken * tokens;
 +    }
  }
+diff --git a/forge-ai/src/main/java/forge/ai/ability/CopySpellAbilityAi.java b/forge-ai/src/main/java/forge/ai/ability/CopySpellAbilityAi.java
+index e22b1063..517c043b 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/CopySpellAbilityAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/CopySpellAbilityAi.java
+@@ -46,6 +46,9 @@ public class CopySpellAbilityAi extends SpellAbilityAi {
+         if (top.getActivatingPlayer().isOpponentOf(aiPlayer)) {
+             chance = 100; // currently the AI will always copy the opponent's spell if viable
+         }
++        if (CardUsage.copyOwnWorth(aiPlayer, top)) {
++            chance = 100; // our own big draw, burn or token spell (CardUsage, Dec 13, 2026)
++        }
+ 
+         if (!MyRandom.percentTrue(chance)
+                 && !"Always".equals(logic)
 diff --git a/forge-ai/src/main/java/forge/ai/ability/CounterAi.java b/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
 index 8597aaa6..0da82c2b 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
