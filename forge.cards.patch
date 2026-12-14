@@ -1,8 +1,8 @@
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index ed86a96d..5e6eaf95 100644
+index 823e0877..83219a3c 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
-@@ -1041,9 +1041,10 @@ public class AiController {
+@@ -1050,9 +1050,10 @@ public class AiController {
          }
  
          try {
@@ -14,7 +14,7 @@ index ed86a96d..5e6eaf95 100644
              return dd;
          } finally {
              // in addition to engine some AI api can also switch host
-@@ -1118,8 +1119,12 @@ public class AiController {
+@@ -1146,8 +1147,12 @@ public class AiController {
          return false;
      }
  
@@ -27,7 +27,7 @@ index ed86a96d..5e6eaf95 100644
              return AiPlayDecision.CantPlayAi; // it could not be put on the stack earlier this turn
          }
          if (deckPlan(player).combos.outletMustWait(player, sa)) {
-@@ -1132,6 +1137,7 @@ public class AiController {
+@@ -1160,6 +1165,7 @@ public class AiController {
              return AiPlayDecision.AnotherTime; // Breakthrough without the Diamond and a dredger only empties the hand
          }
          if (!checkAiSpecificRestrictions(sa)) {
@@ -35,7 +35,7 @@ index ed86a96d..5e6eaf95 100644
              return AiPlayDecision.CantPlayAi;
          }
          if (ComputerUtil.cannotPayPact(player, sa)) {
-@@ -1176,6 +1182,9 @@ public class AiController {
+@@ -1204,6 +1210,9 @@ public class AiController {
              Sentry.removeExtra("SA");
  
              if (!canPlay) {
@@ -76,10 +76,10 @@ index c70eb965..80417917 100644
          return spellAbilities;
      }
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
-index b509bc65..9ab4006d 100644
+index de60776b..5d4a7ca4 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 +++ b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
-@@ -1620,6 +1620,13 @@ public class PlayerControllerAi extends PlayerController {
+@@ -1663,6 +1663,13 @@ public class PlayerControllerAi extends PlayerController {
  
      @Override
      public TargetChoices chooseNewTargetsFor(SpellAbility ability, Predicate<GameObject> filter, boolean optional) {
@@ -121,7 +121,7 @@ index 06ff492c..8cfe8bff 100644
  
      /**
 diff --git a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
-index 803cd2f0..de166f9a 100644
+index 340ff459..356857d2 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
 @@ -1125,6 +1125,24 @@ public class AttachAi extends SpellAbilityAi {
@@ -149,7 +149,7 @@ index 803cd2f0..de166f9a 100644
          if ("SplinterTwin".equals(attachSource.getSVar("AttachAIPick"))) {
              return attachAICopyEnabler(ai, list);
          }
-@@ -1392,6 +1410,10 @@ public class AttachAi extends SpellAbilityAi {
+@@ -1400,6 +1418,10 @@ public class AttachAi extends SpellAbilityAi {
                      .or(card -> ComputerUtilCard.isUselessCreature(aiPlayer, card.getAttachedTo())));
  
              return !list.isEmpty() ? ComputerUtilCard.getBestAI(list) : null;
@@ -394,6 +394,18 @@ index 7b248856..3109b991 100644
  SVar:DigLand:DB$ DigUntil | Valid$ Card.Land | ValidDescription$ land | FoundDestination$ Hand | RevealedDestination$ Library | RevealedLibraryPosition$ -1 | RevealRandomOrder$ True | SpellDescription$ Land
  SVar:DigNonland:DB$ DigUntil | Valid$ Card.nonLand | ValidDescription$ nonland | FoundDestination$ Hand | RevealedDestination$ Library | RevealedLibraryPosition$ -1 | RevealRandomOrder$ True | SpellDescription$ Nonland
  AI:RemoveDeck:All
+diff --git a/forge-gui/res/cardsfolder/b/bolt_bend.txt b/forge-gui/res/cardsfolder/b/bolt_bend.txt
+index db59e0f7..7aa9c1d2 100644
+--- a/forge-gui/res/cardsfolder/b/bolt_bend.txt
++++ b/forge-gui/res/cardsfolder/b/bolt_bend.txt
+@@ -2,6 +2,6 @@ Name:Bolt Bend
+ ManaCost:3 R
+ Types:Instant
+ S:Mode$ ReduceCost | ValidCard$ Card.Self | Type$ Spell | Amount$ 3 | EffectZone$ All | IsPresent$ Creature.YouCtrl+powerGE4 | Description$ This spell costs {3} less to cast if you control a creature with power 4 or greater.
+-A:SP$ ChangeTargets | TargetType$ SpellAbility.singleTarget | ValidTgts$ Card,Emblem | TgtPrompt$ Select target spell or ability with a single target | SpellDescription$ Change the target of target spell or ability with a single target.
++A:SP$ ChangeTargets | TargetType$ SpellAbility.singleTarget | ValidTgts$ Card,Emblem | TgtPrompt$ Select target spell or ability with a single target | AILogic$ Redirect | SpellDescription$ Change the target of target spell or ability with a single target.
+ AI:RemoveDeck:All
+ Oracle:This spell costs {3} less to cast if you control a creature with power 4 or greater.\nChange the target of target spell or ability with a single target.
 diff --git a/forge-gui/res/cardsfolder/d/deflecting_swat.txt b/forge-gui/res/cardsfolder/d/deflecting_swat.txt
 index 68de13b3..4e326582 100644
 --- a/forge-gui/res/cardsfolder/d/deflecting_swat.txt
@@ -418,6 +430,19 @@ index e37abc97..2e919dcf 100644
  SVar:DBToken:DB$ Token | TokenAmount$ X | TokenScript$ ub_1_1_faerie_flying | SubAbility$ DBCleanup
  SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
  SVar:X:Count$RememberedSize
+diff --git a/forge-gui/res/cardsfolder/i/imps_mischief.txt b/forge-gui/res/cardsfolder/i/imps_mischief.txt
+index 2cf7f8ab..e4219bba 100644
+--- a/forge-gui/res/cardsfolder/i/imps_mischief.txt
++++ b/forge-gui/res/cardsfolder/i/imps_mischief.txt
+@@ -1,7 +1,7 @@
+ Name:Imp's Mischief
+ ManaCost:1 B
+ Types:Instant
+-A:SP$ ChangeTargets | TargetType$ Spell.singleTarget | ValidTgts$ Card | TgtPrompt$ Select target spell with a single target | SubAbility$ DBLoseLife | SpellDescription$ Change the target of target spell with a single target. You lose life equal to that spell's mana value.
++A:SP$ ChangeTargets | TargetType$ Spell.singleTarget | ValidTgts$ Card | TgtPrompt$ Select target spell with a single target | SubAbility$ DBLoseLife | AILogic$ Redirect | SpellDescription$ Change the target of target spell with a single target. You lose life equal to that spell's mana value.
+ SVar:DBLoseLife:DB$ LoseLife | LifeAmount$ X
+ SVar:X:Targeted$CardManaCost
+ AI:RemoveDeck:All
 diff --git a/forge-gui/res/cardsfolder/m/maelstrom_pulse.txt b/forge-gui/res/cardsfolder/m/maelstrom_pulse.txt
 index 70250879..fa2c3a63 100644
 --- a/forge-gui/res/cardsfolder/m/maelstrom_pulse.txt
@@ -431,6 +456,18 @@ index 70250879..fa2c3a63 100644
 +A:SP$ Destroy | ValidTgts$ Permanent.nonLand | AITgts$ Permanent.OppCtrl | TgtPrompt$ Select target nonland permanent | SubAbility$ DestroyAll | SpellDescription$ Destroy target nonland permanent and all other permanents with the same name as that permanent.
 +SVar:DestroyAll:DB$ DestroyAll | ValidCards$ Permanent.NotDefinedTargeted+sharesNameWith Targeted
  Oracle:Destroy target nonland permanent and all other permanents with the same name as that permanent.
+diff --git a/forge-gui/res/cardsfolder/m/misdirection.txt b/forge-gui/res/cardsfolder/m/misdirection.txt
+index 38f848fa..0242ac59 100644
+--- a/forge-gui/res/cardsfolder/m/misdirection.txt
++++ b/forge-gui/res/cardsfolder/m/misdirection.txt
+@@ -2,6 +2,6 @@ Name:Misdirection
+ ManaCost:3 U U
+ Types:Instant
+ S:Mode$ AlternativeCost | ValidSA$ Spell.Self | EffectZone$ All | Cost$ ExileFromHand<1/Card.Blue+Other> | Description$ You may exile a blue card from your hand rather than pay this spell's mana cost.
+-A:SP$ ChangeTargets | TargetType$ Spell.singleTarget | ValidTgts$ Card | TgtPrompt$ Select target spell with a single target | SpellDescription$ Change the target of target spell with a single target.
++A:SP$ ChangeTargets | TargetType$ Spell.singleTarget | ValidTgts$ Card | TgtPrompt$ Select target spell with a single target | AILogic$ Redirect | SpellDescription$ Change the target of target spell with a single target.
+ AI:RemoveDeck:All
+ Oracle:You may exile a blue card from your hand rather than pay this spell's mana cost.\nChange the target of target spell with a single target.
 diff --git a/forge-gui/res/cardsfolder/m/moonlit_meditation.txt b/forge-gui/res/cardsfolder/m/moonlit_meditation.txt
 index 6aceb764..5dbc1bca 100644
 --- a/forge-gui/res/cardsfolder/m/moonlit_meditation.txt
@@ -443,3 +480,51 @@ index 6aceb764..5dbc1bca 100644
  DeckHints:Type$Creature|Artifact
  R:Event$ CreateToken | ActiveZones$ Battlefield | CheckSVar$ X | SVarCompare$ EQ0 | ValidPlayer$ You | Optional$ True | Layer$ Copy | ReplaceWith$ DBCopy | Description$ The first time you would create one or more tokens each turn, you may instead create that many tokens that are copies of enchanted permanent.
  SVar:DBCopy:DB$ ReplaceToken | Type$ ReplaceToken | ValidChoices$ Card.EnchantedBy | TokenScript$ Chosen
+diff --git a/forge-gui/res/cardsfolder/r/redirect.txt b/forge-gui/res/cardsfolder/r/redirect.txt
+index 0020e91c..915ed42a 100644
+--- a/forge-gui/res/cardsfolder/r/redirect.txt
++++ b/forge-gui/res/cardsfolder/r/redirect.txt
+@@ -1,6 +1,6 @@
+ Name:Redirect
+ ManaCost:U U
+ Types:Instant
+-A:SP$ ChangeTargets | TargetType$ Spell | Optional$ True | ValidTgts$ Card | SpellDescription$ You may choose new targets for target spell.
++A:SP$ ChangeTargets | TargetType$ Spell | Optional$ True | ValidTgts$ Card | AILogic$ Redirect | SpellDescription$ You may choose new targets for target spell.
+ AI:RemoveDeck:All
+ Oracle:You may choose new targets for target spell.
+diff --git a/forge-gui/res/cardsfolder/r/redirect_lightning.txt b/forge-gui/res/cardsfolder/r/redirect_lightning.txt
+index b0cd02c1..e6dbda7f 100644
+--- a/forge-gui/res/cardsfolder/r/redirect_lightning.txt
++++ b/forge-gui/res/cardsfolder/r/redirect_lightning.txt
+@@ -2,5 +2,5 @@ Name:Redirect Lightning
+ ManaCost:R
+ Types:Instant Lesson
+ K:AlternateAdditionalCost:PayLife<5>:2
+-A:SP$ ChangeTargets | TargetType$ SpellAbility.singleTarget | ValidTgts$ Card,Emblem | TgtPrompt$ Select target spell or ability with a single target | SpellDescription$ Change the target of target spell or ability with a single target.
++A:SP$ ChangeTargets | TargetType$ SpellAbility.singleTarget | ValidTgts$ Card,Emblem | TgtPrompt$ Select target spell or ability with a single target | AILogic$ Redirect | SpellDescription$ Change the target of target spell or ability with a single target.
+ Oracle:As an additional cost to cast this spell, pay 5 life or pay {2}.\nChange the target of target spell or ability with a single target.
+diff --git a/forge-gui/res/cardsfolder/s/swerve.txt b/forge-gui/res/cardsfolder/s/swerve.txt
+index 49a1cd16..a57f5723 100644
+--- a/forge-gui/res/cardsfolder/s/swerve.txt
++++ b/forge-gui/res/cardsfolder/s/swerve.txt
+@@ -1,6 +1,6 @@
+ Name:Swerve
+ ManaCost:U R
+ Types:Instant
+-A:SP$ ChangeTargets | TargetType$ Spell.singleTarget | ValidTgts$ Card | TgtPrompt$ Select target spell with a single target | SpellDescription$ Change the target of target spell with a single target.
++A:SP$ ChangeTargets | TargetType$ Spell.singleTarget | ValidTgts$ Card | TgtPrompt$ Select target spell with a single target | AILogic$ Redirect | SpellDescription$ Change the target of target spell with a single target.
+ AI:RemoveDeck:All
+ Oracle:Change the target of target spell with a single target.
+diff --git a/forge-gui/res/cardsfolder/w/wild_ricochet.txt b/forge-gui/res/cardsfolder/w/wild_ricochet.txt
+index 9900441f..497bb22d 100644
+--- a/forge-gui/res/cardsfolder/w/wild_ricochet.txt
++++ b/forge-gui/res/cardsfolder/w/wild_ricochet.txt
+@@ -1,7 +1,7 @@
+ Name:Wild Ricochet
+ ManaCost:2 R R
+ Types:Instant
+-A:SP$ ChangeTargets | TargetType$ Spell | Optional$ True | ValidTgts$ Instant,Sorcery | SubAbility$ DBCopy | SpellDescription$ You may choose new targets for target instant or sorcery spell. Then copy that spell. You may choose new targets for the copy.
++A:SP$ ChangeTargets | TargetType$ Spell | Optional$ True | ValidTgts$ Instant,Sorcery | SubAbility$ DBCopy | AILogic$ Redirect | SpellDescription$ You may choose new targets for target instant or sorcery spell. Then copy that spell. You may choose new targets for the copy.
+ SVar:DBCopy:DB$ CopySpellAbility | Defined$ Targeted | Controller$ You | MayChooseTarget$ True
+ AI:RemoveDeck:All
+ Oracle:You may choose new targets for target instant or sorcery spell. Then copy that spell. You may choose new targets for the copy.
