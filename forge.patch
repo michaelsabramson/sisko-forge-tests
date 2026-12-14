@@ -1811,6 +1811,60 @@ index 7802d28a..15957df7 100644
      public static CardCollection chooseCollectEvidence(final Player ai, CostCollectEvidence cost, final Card activate, int amount, SpellAbility sa, final boolean effect) {
          CardCollection typeList = CardLists.filter(ai.getCardsIn(ZoneType.Graveyard), CardPredicates.canExiledBy(sa, effect));
  
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
+index c70eb965..9261a9ea 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
+@@ -178,12 +178,38 @@ public class ComputerUtilAbility {
+         }
+     }
+ 
++    public static final boolean ENABLERS_FIRST = !"false".equals(System.getProperty("sisko.enablersFirst"));
++
++    /** How much host's static cost reduction takes off casting cast (0 when it doesn't apply). */
++    public static int reduction(final Card host, final Card cast) {
++        if (host == null || cast == null || host == cast) return 0;
++        int r = 0;
++        for (final forge.game.staticability.StaticAbility st : host.getStaticAbilities()) {
++            if (!st.checkMode(forge.game.staticability.StaticAbilityMode.ReduceCost)) continue;
++            if (!"Spell".equals(st.getParamOrDefault("Type", "Spell"))) continue;
++            final String act = st.getParamOrDefault("Activator", "You");
++            if (!act.startsWith("You")) continue;
++            final String valid = st.getParamOrDefault("ValidCard", "Card");
++            try {
++                if (!cast.isValid(valid.split(","), host.getController(), host, null)) continue;
++                r += Math.max(1, Integer.parseInt(st.getParamOrDefault("Amount", "1").trim()));
++            } catch (final RuntimeException e) {
++                r += 1;
++            }
++        }
++        return r;
++    }
++
+     public static boolean paysOffFor(final SpellAbility payoff, final SpellAbility spell) {
+         final Card host = payoff.getHostCard();
+         final Card cast = spell.getHostCard();
+         if (!spell.isSpell() || cast == null || cast == host) {
+             return false;
+         }
++        // a cost reducer for this kind of spell (Baral, Goblin Electromancer, Ral) pays off too (Dec 13, 2026)
++        if (ENABLERS_FIRST && reduction(host, cast) > 0) {
++            return true;
++        }
+         for (final Trigger t : host.getTriggers()) {
+             if (t.getMode() != TriggerType.SpellCast || !"You".equals(t.getParam("ValidActivatingPlayer"))
+                     || !t.hasParam("TriggerZones") || !t.getParam("TriggerZones").contains("Battlefield")) {
+@@ -310,7 +336,9 @@ public class ComputerUtilAbility {
+             final Card host = sa.getHostCard();
+             freeSpellFirst = host != null && host.hasSVar("FreeSpellAI") ? 0 : 1;
+             // a cheap permanent that rewards casting big spells (Up the Beanstalk) goes before the big spell it pays off on (#4278)
+-            enablerFirst = sa.isSpell() && rewardsBigSpellInHand(sa) ? 0 : 1;
++            enablerFirst = sa.isSpell() && (rewardsBigSpellInHand(sa) || ENABLERS_FIRST && host != null && host.isPermanent()
++                    && host.getController() != null && host.isInZone(ZoneType.Hand)
++                    && forge.ai.ability.PermanentAi.paysOffForSpellInHand(host.getController(), sa)) ? 0 : 1;
+ 
+             int s = cmc + getSpellAbilityPriority(sa);
+             // if both are creature spells sort them after
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
 index 2c1a1b0d..5b95f002 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
@@ -3811,6 +3865,19 @@ index 05fad177..a2ce0d20 100644
          // TODO check if it would be worth it to keep mana open for opponents turn anyway
          if (ComputerUtil.activateForCost(sa, ai)) {
              return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
+diff --git a/forge-ai/src/main/java/forge/ai/ability/PermanentAi.java b/forge-ai/src/main/java/forge/ai/ability/PermanentAi.java
+index 586717ea..368ab92c 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/PermanentAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/PermanentAi.java
+@@ -54,7 +54,7 @@ public class PermanentAi extends SpellAbilityAi {
+             }
+             for (final SpellAbility other : inHand.getSpellAbilities()) {
+                 if (other.isSpell() && ComputerUtilAbility.paysOffFor(sa, other)
+-                        && host.getCMC() + inHand.getCMC() <= mana) {
++                        && host.getCMC() + Math.max(0, inHand.getCMC() - ComputerUtilAbility.reduction(host, inHand)) <= mana) {
+                     return true;
+                 }
+             }
 diff --git a/forge-ai/src/main/java/forge/ai/ability/PumpAi.java b/forge-ai/src/main/java/forge/ai/ability/PumpAi.java
 index 3bdee0c4..d4fc8bed 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/PumpAi.java
