@@ -2070,6 +2070,122 @@ index 00000000..b21b7749
 +        return false;
 +    }
 +}
+diff --git a/forge-ai/src/main/java/forge/ai/GraveFuel.java b/forge-ai/src/main/java/forge/ai/GraveFuel.java
+new file mode 100644
+index 00000000..8843d64f
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/GraveFuel.java
+@@ -0,0 +1,110 @@
++package forge.ai;
++
++import java.util.ArrayList;
++import java.util.List;
++
++import forge.game.ability.ApiType;
++import forge.game.card.Card;
++import forge.game.phase.PhaseHandler;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.zone.ZoneType;
++
++/**
++ * Graveyard recursion for spells (Dec 13, 2026). The database showed these sitting in hand: Past in Flames cast 3% of the
++ * times it was drawn, Sevinne's Reclamation 0%, Mission Briefing 28%, Mizzix's Mastery 35%. Their AI logic has no idea of
++ * a graveyard full of spells as a resource. Here, in our own main phase:
++ *  - a spell that gives the graveyard's instants and sorceries flashback (Past in Flames) goes when the mana left after it
++ *    recasts at least two of them;
++ *  - a spell that lets us cast one from the graveyard this turn (Mission Briefing) goes when one is there that the mana
++ *    left can pay for;
++ *  - a spell that casts a graveyard spell for free (Mizzix's Mastery) aims at the most expensive one, mana value 3 or more
++ *    (overloaded: three or more spells there);
++ *  - a spell that returns a permanent from the graveyard to the battlefield (Sevinne's Reclamation) takes the best one.
++ * Everything else about these cards (costs, other conditions) is left to the usual checks. -Dsisko.graveFuel=false: off.
++ */
++public final class GraveFuel {
++    public static final boolean ON = !"false".equals(System.getProperty("sisko.graveFuel"));
++
++    private GraveFuel() { }
++
++    private static List<Card> graveSpells(final Player ai) {
++        final List<Card> out = new ArrayList<>();
++        for (final Card c : ai.getCardsIn(ZoneType.Graveyard)) {
++            if (c.isInstant() || c.isSorcery()) out.add(c);
++        }
++        out.sort((a, b) -> Integer.compare(a.getCMC(), b.getCMC()));
++        return out;
++    }
++
++    private static boolean mentionsSpells(final String s) {
++        return s != null && (s.contains("Instant") || s.contains("Sorcery"));
++    }
++
++    /** A decision for one of these spells, or null when the spell is not one of them (or the rule is off). */
++    public static AiAbilityDecision decide(final Player ai, final SpellAbility sa) {
++        if (!ON || sa == null || !sa.isSpell() || sa.getHostCard() == null || sa.getApi() == null) return null;
++        final PhaseHandler ph = ai.getGame().getPhaseHandler();
++        final int cost = sa.getPayCosts() == null ? 0 : sa.getPayCosts().getTotalMana().getCMC();
++        final int left = ComputerUtilMana.getAvailableManaEstimate(ai) - cost;
++        final boolean myMain = ph.isPlayerTurn(ai) && ph.getPhase().isMain() && ai.getGame().getStack().isEmpty();
++
++        // Past in Flames: flashback for the graveyard's instants and sorceries
++        if (sa.getApi() == ApiType.PumpAll && "Graveyard".equals(sa.getParam("PumpZone"))
++                && sa.getParamOrDefault("KW", "").contains("Flashback") && mentionsSpells(sa.getParam("ValidCards"))) {
++            if (!myMain) return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++            int n = 0, mana = left;
++            for (final Card c : graveSpells(ai)) {
++                if (c == sa.getHostCard()) continue;
++                if (c.getCMC() > mana) break;
++                mana -= c.getCMC(); n++;
++            }
++            return n >= 2 ? new AiAbilityDecision(100, AiPlayDecision.WillPlay) : new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++        }
++        // Mission Briefing: choose a graveyard spell to cast this turn
++        for (SpellAbility s = sa.getSubAbility(); s != null; s = s.getSubAbility()) {
++            if (s.getApi() == ApiType.ChooseCard && "Graveyard".equals(s.getParam("ChoiceZone")) && mentionsSpells(s.getParam("Choices"))) {
++                if (!myMain) return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++                for (final Card c : graveSpells(ai)) {
++                    if (c.getCMC() >= 2 && c.getCMC() <= left) return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++                }
++                return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++            }
++        }
++        if (sa.getApi() == ApiType.ChangeZone && "Graveyard".equals(sa.getParam("Origin"))) {
++            final String dest = sa.getParamOrDefault("Destination", "");
++            // Mizzix's Mastery: exile a graveyard spell and cast a copy for free
++            if ("Exile".equals(dest) && mentionsSpells(sa.getParam("ValidTgts")) && sa.getSubAbility() != null
++                    && sa.getSubAbility().getApi() == ApiType.Play) {
++                if (!myMain) return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++                if (!sa.usesTargeting()) {   // overloaded: every spell there
++                    return graveSpells(ai).size() >= 3 ? new AiAbilityDecision(100, AiPlayDecision.WillPlay)
++                            : new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++                }
++                Card best = null;
++                for (final Card c : graveSpells(ai)) {
++                    if (c.getCMC() >= 3 && sa.canTarget(c) && (best == null || c.getCMC() > best.getCMC())) best = c;
++                }
++                if (best == null) return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++                sa.resetTargets();
++                sa.getTargets().add(best);
++                return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++            }
++            // Sevinne's Reclamation: a permanent card back onto the battlefield
++            if ("Battlefield".equals(dest) && sa.usesTargeting() && sa.getParamOrDefault("ValidTgts", "").startsWith("Permanent")) {
++                if (!myMain) return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++                Card best = null; int bestV = -1;
++                for (final Card c : ai.getCardsIn(ZoneType.Graveyard)) {
++                    if (!c.isPermanent() || !sa.canTarget(c)) continue;
++                    final int v = c.isCreature() ? ComputerUtilCard.evaluateCreature(c) : c.isLand() ? 120 : 100 + 30 * c.getCMC();
++                    if (v > bestV) { bestV = v; best = c; }
++                }
++                if (best == null) return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++                sa.resetTargets();
++                sa.getTargets().add(best);
++                return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
++            }
++        }
++        return null;
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 index b509bc65..de60776b 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
@@ -3265,6 +3381,26 @@ index 00000000..68c98309
 +        return ok;
 +    }
 +}
+diff --git a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
+index 06ff492c..cab20a66 100644
+--- a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
++++ b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
+@@ -81,6 +81,15 @@ public abstract class SpellAbilityAi extends SpellAbilityEffect {
+     private AiAbilityDecision canPlayWithoutRestrict(final Player ai, final SpellAbility sa) {
+         final Card source = sa.getHostCard();
+ 
++        // graveyard recursion for spells (GraveFuel): Past in Flames, Mission Briefing, Mizzix's Mastery, Sevinne's Reclamation
++        final AiAbilityDecision grave = GraveFuel.decide(ai, sa);
++        if (grave != null) {
++            if (grave.willingToPlay() && sa.getPayCosts() != null && !willPayCosts(ai, sa, sa.getPayCosts(), source)) {
++                return new AiAbilityDecision(0, AiPlayDecision.CostNotAcceptable);
++            }
++            return grave;
++        }
++
+         if (sa.hasParam("AILogic")) {
+             final String logic = sa.getParam("AILogic");
+             final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
 diff --git a/forge-ai/src/main/java/forge/ai/ValueSac.java b/forge-ai/src/main/java/forge/ai/ValueSac.java
 new file mode 100644
 index 00000000..01a43095
