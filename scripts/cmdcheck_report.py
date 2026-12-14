@@ -107,6 +107,9 @@ for d in os.environ["DECKS"].split():
     st_ = [t for t in T if len(t) > 9]
     if st_:
         L.append(f"  own turns ending with a spell the untapped mana could pay by amount but not by color: {100 * sum(t[8] > 0 for t in st_) / len(st_):.0f}%; with a spell it could pay and didn't cast: {100 * sum(t[9] > 0 for t in st_) / len(st_):.0f}%")
+    mm = [t for t in T if len(t) > 10]
+    if mm:
+        L.append(f"  own turns ending with a mana-positive spell (Sol Ring, a ritual) in hand that would have paid for another spell in hand: {100 * sum(t[10] > 0 for t in mm) / len(mm):.1f}%")
     full = [t for t in T if t[2] >= 8]
     held = [h for h in H if h[2] >= 4]
     L.append(f"  own turns ending with 8+ cards in hand: {100 * len(full) / len(T):.0f}%; rounds where 3+ mana sources stayed untapped all the way to our next turn: {100 * sum(1 for h in held if h[1] >= 3) / max(1, len(held)):.0f}% (of rounds with 4+ lands)")

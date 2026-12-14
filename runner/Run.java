@@ -294,7 +294,15 @@ public class Run {
           int stuck=0, castable=0;
           if(ph.isPlayerTurn(me)) for(var hc:me.getCardsIn(forge.game.zone.ZoneType.Hand)){ if(hc.isLand() || hc.getCMC()>untapped || hc.getCMC()==0) continue;
             for(var hs:hc.getSpellAbilities()) if(hs.isSpell()){ hs.setActivatingPlayer(me); try{ if(forge.ai.ComputerUtilMana.canPayManaCost(hs,me,0,false)) castable++; else stuck++; }catch(RuntimeException ex){} break; } }
-          if(ph.isPlayerTurn(me)) System.out.println("TURN\t"+auditDeck+"\t"+tSpells[2]+"\t"+me.getLife()+"\t"+hand+"\t"+lands+"\t"+untapped+"\t"+cr+"\t"+tSpells[0]+"\t"+tSpells[1]+"\t"+stuck+"\t"+castable);
+          // a mana-positive spell (Sol Ring, a ritual) still in hand that would have paid for another spell in hand this turn:
+          // sources = every mana source we control; cast first, it would have taken us to sources+net (Dec 14, 2026)
+          int manaMissed=0;
+          if(ph.isPlayerTurn(me)){ int sources=0; for(var c:me.getCardsIn(forge.game.zone.ZoneType.Battlefield)) if(!c.getManaAbilities().isEmpty()) sources++;
+            for(var hc:me.getCardsIn(forge.game.zone.ZoneType.Hand)) for(var hs:hc.getSpellAbilities()) if(hs.isSpell()){
+              int net=0; try{ net=(int)Class.forName("forge.ai.ManaFirst").getMethod("netMana",forge.game.spellability.SpellAbility.class).invoke(null,hs); }catch(Exception ex){}
+              if(net>0 && hc.getCMC()<=sources) for(var other:me.getCardsIn(forge.game.zone.ZoneType.Hand)) if(other!=hc && !other.isLand() && other.getCMC()>sources && other.getCMC()<=sources+net){ manaMissed=1; break; }
+              break; } }
+          if(ph.isPlayerTurn(me)) System.out.println("TURN\t"+auditDeck+"\t"+tSpells[2]+"\t"+me.getLife()+"\t"+hand+"\t"+lands+"\t"+untapped+"\t"+cr+"\t"+tSpells[0]+"\t"+tSpells[1]+"\t"+stuck+"\t"+castable+"\t"+manaMissed);
           else if(ph.isPlayerNextTurn(me)) System.out.println("HELD\t"+auditDeck+"\t"+tSpells[2]+"\t"+untapped+"\t"+lands+"\t"+hand); }
         @com.google.common.eventbus.Subscribe public void tDmg(forge.game.event.GameEventPlayerDamaged e){
           if(!Boolean.getBoolean("sisko.debugTurns") || auditDeck==null || e.target()==null || !e.target().toString().contains(auditDeck)) return;
