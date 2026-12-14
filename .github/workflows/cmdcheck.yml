@@ -7,6 +7,7 @@ on:
       minutes: { description: 'minutes per deck', default: '20' }
       modes: { description: 'both = our fix and Forge filter side by side; new = all 4 processes with our fix', default: 'both' }
       private: { description: 'decks include private database lists (EDH-/TD-/ARC-): fetch them from the backend, keep only the report', default: 'false' }
+      watch: { description: 'card names to count exactly in every deck (separated by ;), e.g. Bulk Up;Sozin''s Comet', default: '' }
       sets: { description: 'deck groups, one runner each, separated by |', default: 'CHK-Ghave CHK-GhoulcallerGisa CHK-Zedruu|CHK-Obeka CHK-Omnath CHK-YurlokofScorchThrash|CHK-RuricThar CHK-Deadpool CHK-Winter' }
 permissions:
   contents: read
@@ -58,7 +59,7 @@ jobs:
           BACKEND_TOKEN: ${{ secrets.BACKEND_TOKEN }}
         run: mkdir -p decks/ref && scripts/backend.sh clone >/dev/null && scripts/privdecks.sh stage
       - name: Check
-        env: { MODES: "${{ inputs.modes }}" }
+        env: { MODES: "${{ inputs.modes }}", WATCH: "${{ inputs.watch }}" }
         run: scripts/cmdcheck.sh "${{ inputs.minutes }}" "$(python3 -c "print('${{ inputs.sets }}'.split('|')[${{ matrix.idx }}])")"
       - uses: actions/upload-artifact@v4
         if: always() && inputs.private != 'true'
