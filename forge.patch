@@ -174,7 +174,7 @@ index ea08de6a..a5ee8044 100644
          ATTACHED_THIS_TURN, // These equipments were attached to something already this turn
          ANIMATED_THIS_TURN, // These cards had their AF Animate effect activated this turn
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index 2d74bcf6..511c8a23 100644
+index 2d74bcf6..efd724b1 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -87,6 +87,7 @@ import static java.lang.Math.max;
@@ -444,7 +444,7 @@ index 2d74bcf6..511c8a23 100644
          if (isFlashPermanentOnOwnTurn(sa)) {
              return false;
          }
-+        if (SpellChain.hold(player, sa)) {
++        if (SpellChain.hold(player, sa) || SpellChain.holdForEot(player, sa)) {
 +            return false; // fuel kept for the big spell turn (SpellChain): not for the rollouts either
 +        }
          if (opinion == AiPlayDecision.BadEtbEffects && sa.isSpell() && hasTargetedEtb(sa.getHostCard())) {
@@ -3454,7 +3454,7 @@ index 00000000..68c98309
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
-index 06ff492c..d2cffcb2 100644
+index 06ff492c..e0bb85b2 100644
 --- a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
 +++ b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
 @@ -81,6 +81,20 @@ public abstract class SpellAbilityAi extends SpellAbilityEffect {
@@ -3462,7 +3462,7 @@ index 06ff492c..d2cffcb2 100644
          final Card source = sa.getHostCard();
  
 +        // spellslinger as a combo (SpellChain): proactive spells wait for a big turn through the deck's payoffs
-+        if (SpellChain.hold(ai, sa)) {
++        if (SpellChain.hold(ai, sa) || SpellChain.holdForEot(ai, sa)) {
 +            return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
 +        }
 +
@@ -3480,10 +3480,10 @@ index 06ff492c..d2cffcb2 100644
              final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
 diff --git a/forge-ai/src/main/java/forge/ai/SpellChain.java b/forge-ai/src/main/java/forge/ai/SpellChain.java
 new file mode 100644
-index 00000000..7b83fb71
+index 00000000..c41a6e4c
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/SpellChain.java
-@@ -0,0 +1,209 @@
+@@ -0,0 +1,227 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -3685,6 +3685,24 @@ index 00000000..7b83fb71
 +        if (a == ApiType.Mana || a == ApiType.Draw || a == ApiType.Dig || a == ApiType.Scry || a == ApiType.Surveil) return 3;
 +        if (a == ApiType.DealDamage || a == ApiType.LoseLife) return -2;
 +        return 0;
++    }
++
++    public static final boolean INSTANT_EOT = !"false".equals(System.getProperty("sisko.instantEot"));
++
++    /**
++     * Draw-go (Dec 13, 2026, the user's idea): in a spell-heavy deck, a proactive instant (card draw, selection, burn at
++     * players, tokens, rituals) waits for the end step of the opponent just before our turn. Until then the mana stays up
++     * for whatever more pressing comes along (a counterspell, removal, protection); what's left is spent there. Answers
++     * are never held by this, and nothing is held once our own end step would discard. -Dsisko.instantEot=false: off.
++     */
++    public static boolean holdForEot(final Player ai, final SpellAbility sa) {
++        if (!INSTANT_EOT || sa == null || !sa.isSpell() || sa.getHostCard() == null || !sa.getHostCard().isInstant()) return false;
++        if (!fuel(sa) || !spellDeck(ai) || sa.getApi() == ApiType.Mana) return false;   // rituals belong to the big turn
++        if (!ai.getGame().getStack().isEmpty()) return false;   // a response is a response
++        final PhaseHandler ph = ai.getGame().getPhaseHandler();
++        if (ph.is(forge.game.phase.PhaseType.END_OF_TURN) && ph.isPlayerNextTurn(ai)) return false;   // the moment: go
++        if (ComputerUtil.aiLifeInDanger(ai, false, 0)) return false;
++        return true;
 +    }
 +
 +    /** A big turn happened (or the hold was given up): start counting afresh. */
