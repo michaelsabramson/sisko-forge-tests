@@ -1826,6 +1826,79 @@ index 00000000..4a55acaa
 +        return sa;
 +    }
 +}
+diff --git a/forge-ai/src/main/java/forge/ai/CommanderFirst.java b/forge-ai/src/main/java/forge/ai/CommanderFirst.java
+new file mode 100644
+index 00000000..8af62fa0
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/CommanderFirst.java
+@@ -0,0 +1,67 @@
++package forge.ai;
++
++import forge.game.ability.ApiType;
++import forge.game.card.Card;
++import forge.game.phase.PhaseHandler;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.trigger.Trigger;
++import forge.game.trigger.TriggerType;
++import forge.game.zone.ZoneType;
++
++/**
++ * Commander-aware spell holding (Dec 14, 2026). A commander that rewards casting spells ("whenever you cast an instant or
++ * sorcery spell ...") gets nothing from the spells cast before it is on the battlefield, and the pilot fired its cheap
++ * proactive spells (draw, tokens, pumps, tutors) as soon as it could. Now, with such a commander in the command zone that
++ * we can cast this turn or next, those spells wait for it. Answers (removal, counters, bounce of opposing cards), rituals
++ * and anything cast as a response are untouched. -Dsisko.cmdFirst=false: off.
++ */
++public final class CommanderFirst {
++    public static final boolean ON = !"false".equals(System.getProperty("sisko.cmdFirst"));
++
++    private CommanderFirst() { }
++
++    private static boolean proactive(final SpellAbility sa) {
++        final ApiType api = sa.getApi();
++        if (api == null) return false;
++        switch (api) {
++            case Draw: case Dig: case DigUntil: case Token: case Pump: case PumpAll: case PutCounter: case PutCounterAll:
++            case Scry: case Surveil: case Explore: case CopyPermanent: case Investigate: case Mill: case Discover:
++                return true;
++            case ChangeZone: case ChangeZoneAll:
++                // tutors and recursion (our own cards), not removal
++                return sa.usesTargeting() ? false : !"Battlefield".equals(sa.getParam("Origin"));
++            default:
++                return false;
++        }
++    }
++
++    /** Does this commander trigger (or get cheaper/bigger) when we cast this spell? */
++    private static boolean rewards(final Card cmd, final Card spell, final Player ai) {
++        for (final Trigger t : cmd.getTriggers()) {
++            if (t.getMode() != TriggerType.SpellCast && t.getMode() != TriggerType.SpellCastOrCopy) continue;
++            final String who = t.getParamOrDefault("ValidActivatingPlayer", "");
++            if (!who.isEmpty() && !"You".equals(who)) continue;
++            final String valid = t.getParamOrDefault("ValidCard", "Card");
++            if (spell.isValid(valid.split(","), ai, cmd, null)) return true;
++        }
++        return false;
++    }
++
++    /** Our turn, main phase, empty stack, and a rewarding commander we can cast by next turn is in the command zone. */
++    public static boolean hold(final Player ai, final SpellAbility sa) {
++        if (!ON || sa == null || !sa.isSpell()) return false;
++        final Card spell = sa.getHostCard();
++        if (spell == null || spell.isCommander() || spell.isPermanent() && !spell.isAura()) return false;
++        if (!(spell.isInstant() || spell.isSorcery()) || !proactive(sa)) return false;
++        final PhaseHandler ph = ai.getGame().getPhaseHandler();
++        if (!ph.isPlayerTurn(ai) || !ph.getPhase().isMain() || !ai.getGame().getStack().isEmpty()) return false;
++        final int lands = ai.getLandsInPlay().size();
++        for (final Card cmd : ai.getCommanders()) {
++            if (!cmd.isInZone(ZoneType.Command) || !rewards(cmd, spell, ai)) continue;
++            final int cost = cmd.getManaCost().getCMC() + 2 * ai.getCommanderCast(cmd);
++            if (cost <= lands + 1) return true;   // castable this turn or next: the spell waits for it
++        }
++        return false;
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 index 7802d28a..15957df7 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
@@ -3485,14 +3558,18 @@ index 00000000..68c98309
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
-index 06ff492c..47aa645a 100644
+index 06ff492c..b336d49e 100644
 --- a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
 +++ b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
-@@ -81,6 +81,18 @@ public abstract class SpellAbilityAi extends SpellAbilityEffect {
+@@ -81,6 +81,22 @@ public abstract class SpellAbilityAi extends SpellAbilityEffect {
      private AiAbilityDecision canPlayWithoutRestrict(final Player ai, final SpellAbility sa) {
          final Card source = sa.getHostCard();
  
 +        // Fire Lord Azula and firebending (AttackWindow): instants wait for combat, then go while the creature attacks
++        // commander-aware holding (CommanderFirst): cheap proactive spells wait for a spell-rewarding commander
++        if (CommanderFirst.hold(ai, sa)) {
++            return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++        }
 +        if (AttackWindow.holdForCombat(ai, sa)) {
 +            return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
 +        }
