@@ -129,3 +129,14 @@ the declared attacks; fix 1-2 in the estimate; for 4, in a 1v1 attack to force c
 ## Deterministic game cut-off (option 2, undecided 2026-12-11)
 The game limit is real seconds (240 since 2026-12-11), so cut-offs vary with machine speed and break exact replays.
 Option: cut off on the simulated clock (SimClock) or a round cap instead. Engine change; revisit if cut-offs stay common at 240 s.
+
+## Spell ordering (Dec 14, 2026)
+Forge casts the most expensive affordable spell first. Mana-positive first (Sol Ring before the five-drop it pays for) is
+being tested on branch mana-first. Other ordering ideas, not built:
+- Card draw first only when it can change the turn: a cantrip before committing the rest of the mana, if mana is left to
+  use what it draws; otherwise draw at the end of the opponent's turn before ours (draw-go, on branch spell-package).
+- Bait before the real threat: into an opponent holding counter mana, cast the second-best spell first. Needs a guess at
+  the opponent's hand.
+- Spellslinger: about fifteen rules tested Dec 13-14 (timing, targeting, big turns, lethal checks, redirects, fogs,
+  graveyard recursion, enablers first, draw-go, card usage) all came out flat. Suspected simulator limit; consider
+  flagging spellslinger ratings in the app as possibly a few points low.
