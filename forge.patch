@@ -633,10 +633,10 @@ index 00000000..0631162c
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComboShortcut.java b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
 new file mode 100644
-index 00000000..32c34f7a
+index 00000000..660335c4
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
-@@ -0,0 +1,1000 @@
+@@ -0,0 +1,1004 @@
 +package forge.ai;
 +
 +import java.io.BufferedReader;
@@ -1615,6 +1615,10 @@ index 00000000..32c34f7a
 +                        + me.getGame().getPhaseHandler().getTurn());
 +                if (combo.kind.startsWith("bare:")) {
 +                    bareResult(me, getHostCard(), combo.kind.substring(5).split(","), combo);
++                    // what the deck has to cash the loop in with (Dec 13, 2026): hand, and how many cards are left in library
++                    final StringBuilder h = new StringBuilder();
++                    for (Card c : me.getCardsIn(ZoneType.Hand)) h.append(c.getName()).append(';');
++                    System.out.println("BAREHAND " + me.getName() + " | " + combo.kind.substring(5) + " | library " + me.getCardsIn(ZoneType.Library).size() + " | " + h);
 +                    return;
 +                }
 +                Player strongest = null;
