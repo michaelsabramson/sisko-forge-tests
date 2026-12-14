@@ -290,7 +290,11 @@ public class Run {
           int untapped=0; for(var c:me.getCardsIn(forge.game.zone.ZoneType.Battlefield)) if(c.isUntapped() && !c.getManaAbilities().isEmpty()) untapped++;
           int lands=me.getLandsInPlay().size(), hand=me.getCardsIn(forge.game.zone.ZoneType.Hand).size(), cr=me.getCreaturesInPlay().size();
           var ph=game.getPhaseHandler();
-          if(ph.isPlayerTurn(me)) System.out.println("TURN\t"+auditDeck+"\t"+tSpells[2]+"\t"+me.getLife()+"\t"+hand+"\t"+lands+"\t"+untapped+"\t"+cr+"\t"+tSpells[0]+"\t"+tSpells[1]);
+          // spells left in hand at the end of our turn that the untapped sources could pay by amount but not by color (mana tapping)
+          int stuck=0, castable=0;
+          if(ph.isPlayerTurn(me)) for(var hc:me.getCardsIn(forge.game.zone.ZoneType.Hand)){ if(hc.isLand() || hc.getCMC()>untapped || hc.getCMC()==0) continue;
+            for(var hs:hc.getSpellAbilities()) if(hs.isSpell()){ hs.setActivatingPlayer(me); try{ if(forge.ai.ComputerUtilMana.canPayManaCost(hs,me,0,false)) castable++; else stuck++; }catch(RuntimeException ex){} break; } }
+          if(ph.isPlayerTurn(me)) System.out.println("TURN\t"+auditDeck+"\t"+tSpells[2]+"\t"+me.getLife()+"\t"+hand+"\t"+lands+"\t"+untapped+"\t"+cr+"\t"+tSpells[0]+"\t"+tSpells[1]+"\t"+stuck+"\t"+castable);
           else if(ph.isPlayerNextTurn(me)) System.out.println("HELD\t"+auditDeck+"\t"+tSpells[2]+"\t"+untapped+"\t"+lands+"\t"+hand); }
         @com.google.common.eventbus.Subscribe public void tDmg(forge.game.event.GameEventPlayerDamaged e){
           if(!Boolean.getBoolean("sisko.debugTurns") || auditDeck==null || e.target()==null || !e.target().toString().contains(auditDeck)) return;
