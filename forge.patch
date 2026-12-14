@@ -174,7 +174,7 @@ index ea08de6a..a5ee8044 100644
          ATTACHED_THIS_TURN, // These equipments were attached to something already this turn
          ANIMATED_THIS_TURN, // These cards had their AF Animate effect activated this turn
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index 2d74bcf6..befe46f9 100644
+index 2d74bcf6..ee8e0d86 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -87,6 +87,7 @@ import static java.lang.Math.max;
@@ -467,7 +467,15 @@ index 2d74bcf6..befe46f9 100644
                      || (flatMc && LoopRunner.held(player, spellAbility))
                      || (flatMc && SurpriseEntry.isEntryAbility(spellAbility) && !SurpriseEntry.offered(player, spellAbility))
                      || (flatMc && FlatMonteCarloPicker.needlessTrick(player, spellAbility))
-@@ -3078,9 +3229,31 @@ public class AiController {
+@@ -2495,6 +2646,7 @@ public class AiController {
+             cfg.extraRounds = Math.min(cfg.extraRounds, 1);
+             cfg.opponentLookaheadPercent = 0;
+         }
++        cfg.applyTestSettings();   // -Dsisko.mcSet: one lookahead setting at a time (testing; no-op when unset)
+         final long left = cfg.turnBudgetNanos - flatMcTurnSpentNanos;
+         if (left <= 0 || cfg.budgetNanos <= 0) {
+             return null;
+@@ -3078,9 +3230,31 @@ public class AiController {
                      }
                      // PhaseHandler ph = game.getPhaseHandler();
                      // System.out.printf("Ai thinks '%s' of %s -> %s @ %s %s >>> \n", opinion, sa.getHostCard(), sa, Lang.getInstance().getPossesive(ph.getPlayerTurn().getName()), ph.getPhase());
@@ -500,7 +508,7 @@ index 2d74bcf6..befe46f9 100644
                          if (extrasOut != null && isLegalDiscovery(sa, opinion)) {
                              extrasOut.add(sa);
                          }
-@@ -3115,6 +3288,9 @@ public class AiController {
+@@ -3115,6 +3289,9 @@ public class AiController {
          t.start();
          try {
              // wait only for what is left of the shared deadline (not a fresh full timeout per call)
@@ -4455,7 +4463,7 @@ index 40a5ec37..4ff6c122 100644
          final CardCollectionView board = ai.getCardsIn(forge.game.zone.ZoneType.Battlefield);
          for (final Card c : pool) {
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
-index c6bb43a5..15d405f3 100644
+index c6bb43a5..2af617a5 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
 +++ b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
 @@ -20,6 +20,7 @@ import forge.game.trigger.TriggerType;
@@ -4477,7 +4485,45 @@ index c6bb43a5..15d405f3 100644
              throw new RolloutTooSlow();
          }
      }
-@@ -506,21 +509,23 @@ public final class FlatMonteCarloPicker {
+@@ -283,6 +286,37 @@ public final class FlatMonteCarloPicker {
+          * amount of search changes. The hard limits stay in force: the AI timeout still caps every decision and the
+          * circuit breaker still switches Monte Carlo off if it errors or cannot keep up.
+          */
++        /**
++         * Single lookahead settings for tests (Dec 14, 2026): -Dsisko.mcSet=cand=8,extra=5,broad=1,roll=8,rounds=6,
++         * play=10,combo=20,targets=3,dms=1500,tms=6000,opp=50 sets those values on top of the profile (or max), so a
++         * bench can find which part of the max search buys its strength. Unset: nothing changes.
++         */
++        public Config applyTestSettings() {
++            final String spec = System.getProperty("sisko.mcSet", "");
++            if (spec.isEmpty()) return this;
++            for (final String kv : spec.split(",")) {
++                final String[] p = kv.split("=");
++                if (p.length != 2) continue;
++                final int v;
++                try { v = Integer.parseInt(p[1].trim()); } catch (final NumberFormatException e) { continue; }
++                switch (p[0].trim()) {
++                    case "cand": maxCandidates = v; break;
++                    case "extra": extraCandidates = v; break;
++                    case "broad": broadDiscovery = v != 0; break;
++                    case "roll": rolloutsPerCandidate = v; break;
++                    case "rounds": extraRounds = v; break;
++                    case "play": maxPlayoutPlays = v; break;
++                    case "combo": comboPlayoutPlays = v; break;
++                    case "targets": targetVariants = v; break;
++                    case "dms": budgetNanos = TimeUnit.MILLISECONDS.toNanos(v); break;
++                    case "tms": turnBudgetNanos = TimeUnit.MILLISECONDS.toNanos(v); break;
++                    case "opp": opponentLookaheadPercent = v; break;
++                    default: break;
++                }
++            }
++            return this;
++        }
++
+         public Config maximized() {
+             if (constrainedHeap()) {
+                 return mobileLite(); // the desktop strength needs desktop memory
+@@ -506,21 +540,23 @@ public final class FlatMonteCarloPicker {
  
      public static Result choose(final Player player, final List<SpellAbility> approved, final List<SpellAbility> extras,
                                  final Config cfg, final Predicate<SpellAbility> revalidate, final Mode mode) {
@@ -4504,7 +4550,7 @@ index c6bb43a5..15d405f3 100644
          } finally {
              rolloutDeadlineNanos = Long.MAX_VALUE;
          }
-@@ -540,7 +545,7 @@ public final class FlatMonteCarloPicker {
+@@ -540,7 +576,7 @@ public final class FlatMonteCarloPicker {
          // smaller margin than a play that has to beat the heuristics' own favourite.
          final int bonus0 = approved.isEmpty() && prebuilt == null ? cfg.heuristicBonus / 4 : cfg.heuristicBonus;
          final List<Candidate> cands = prebuilt != null ? prebuilt : buildCandidates(player, approved, extras, cfg, revalidate, mode);
@@ -4513,7 +4559,7 @@ index c6bb43a5..15d405f3 100644
          if (cands.size() < 2) {
              return Result.keepHeuristic(heuristicChoice, "single-candidate");
          }
-@@ -591,7 +596,7 @@ public final class FlatMonteCarloPicker {
+@@ -591,7 +627,7 @@ public final class FlatMonteCarloPicker {
                      break; // nothing left to compare
                  }
                  // Only start another round if all of it fits, so that every candidate gets the same samples.
@@ -4522,7 +4568,7 @@ index c6bb43a5..15d405f3 100644
                      break;
                  }
              }
-@@ -603,7 +608,7 @@ public final class FlatMonteCarloPicker {
+@@ -603,7 +639,7 @@ public final class FlatMonteCarloPicker {
                  if (rollouts > 0) {
                      // The second candidate is what makes a comparison possible at all, so it may use the hard limit.
                      final long limit = r == 0 && c == 1 || r == 1 ? hardDeadline : softDeadline;
@@ -4531,7 +4577,7 @@ index c6bb43a5..15d405f3 100644
                          tooSlow = r == 0 && c < 2;
                          break rounds;
                      }
-@@ -612,15 +617,15 @@ public final class FlatMonteCarloPicker {
+@@ -612,15 +648,15 @@ public final class FlatMonteCarloPicker {
                      tooSlow = r == 0 && c < 2;
                      break rounds;
                  }
@@ -4550,7 +4596,7 @@ index c6bb43a5..15d405f3 100644
                              cfg.rolloutsPerCandidate, n));
                  }
                  if (value == null) {
-@@ -633,7 +638,7 @@ public final class FlatMonteCarloPicker {
+@@ -633,7 +669,7 @@ public final class FlatMonteCarloPicker {
                      if (value == WIN_VALUE && !cand.isHold()) {
                          // This line wins the game outright: nothing needs comparing, and waiting only wastes time.
                          return new Result(cand.sa, false, true, Math.max(evaluated, c + 1), rollouts,
@@ -4559,7 +4605,7 @@ index c6bb43a5..15d405f3 100644
                      }
                  }
                  if (r == 0) {
-@@ -645,7 +650,7 @@ public final class FlatMonteCarloPicker {
+@@ -645,7 +681,7 @@ public final class FlatMonteCarloPicker {
              }
          }
  
@@ -4568,7 +4614,7 @@ index c6bb43a5..15d405f3 100644
          if (elapsed > SLOW_DECISION_NANOS) {
              FlatMonteCarloStats.noteSlow(mode + " " + (elapsed / 1_000_000) + "ms: candidates=" + n + " evaluated=" + evaluated
                      + " rollouts=" + rollouts + " build=" + (buildNanos / 1_000_000) + "ms longestRollout="
-@@ -908,7 +913,10 @@ public final class FlatMonteCarloPicker {
+@@ -908,7 +944,10 @@ public final class FlatMonteCarloPicker {
                  seen.add(playKey(c.sa));
              }
          }
@@ -4580,7 +4626,7 @@ index c6bb43a5..15d405f3 100644
              if (extrasLeft <= 0) {
                  break;
              }
-@@ -1107,6 +1115,12 @@ public final class FlatMonteCarloPicker {
+@@ -1107,6 +1146,12 @@ public final class FlatMonteCarloPicker {
          if (isRemoveDeckCantrip(sa)) {
              return true;
          }
@@ -4593,7 +4639,7 @@ index c6bb43a5..15d405f3 100644
          if (isManaGrantingEffect(sa)) {
              return true;
          }
-@@ -1738,7 +1752,63 @@ public final class FlatMonteCarloPicker {
+@@ -1738,7 +1783,63 @@ public final class FlatMonteCarloPicker {
      private static Long rollout(final Player player, final Candidate cand, final long seed, final Config cfg,
                                  final int playoutPlays, final Mode mode) {
          TOTAL_ROLLOUTS.incrementAndGet();
@@ -4657,7 +4703,7 @@ index c6bb43a5..15d405f3 100644
          try {
              // MyRandom is global state; this is safe because the game thread is waiting for this AI decision.
              MyRandom.setRandom(new Random(seed));
-@@ -1826,7 +1896,7 @@ public final class FlatMonteCarloPicker {
+@@ -1826,7 +1927,7 @@ public final class FlatMonteCarloPicker {
       * @return the verdict; {@link Result#attackers} is the set to attack with when rollouts decided, otherwise null
       */
      public static Result chooseAttack(final Player player, final forge.game.combat.Combat combat, final Config cfg) {
@@ -4666,7 +4712,7 @@ index c6bb43a5..15d405f3 100644
          try {
              final List<Candidate> cands = buildAttackCandidates(player, combat);
              if (cands.size() < 2) {
-@@ -1834,10 +1904,10 @@ public final class FlatMonteCarloPicker {
+@@ -1834,10 +1935,10 @@ public final class FlatMonteCarloPicker {
              }
              return chooseImpl(player, new ArrayList<>(), new ArrayList<>(), cfg, null, start, Mode.ATTACK, cands);
          } catch (final AITimeoutTracker.Expired e) {
