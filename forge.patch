@@ -485,10 +485,10 @@ index 2d74bcf6..823e0877 100644
              e.printStackTrace();
 diff --git a/forge-ai/src/main/java/forge/ai/AttackWindow.java b/forge-ai/src/main/java/forge/ai/AttackWindow.java
 new file mode 100644
-index 00000000..9f078679
+index 00000000..0de04665
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/AttackWindow.java
-@@ -0,0 +1,80 @@
+@@ -0,0 +1,99 @@
 +package forge.ai;
 +
 +import forge.game.card.Card;
@@ -548,9 +548,28 @@ index 00000000..9f078679
 +        if (!ph.isPlayerTurn(ai) || !ph.getPhase().isBefore(PhaseType.COMBAT_DECLARE_ATTACKERS)) return false;
 +        if (!ai.getGame().getStack().isEmpty()) return false;   // a response is a response
 +        for (final Card c : ai.getCreaturesInPlay()) {
-+            if (rewardsCastingWhileAttacking(c) && CombatUtil.canAttack(c)) {
++            if (rewardsCastingWhileAttacking(c) && CombatUtil.canAttack(c) && safeAttack(ai, c)) {
 +                return true;
 +            }
++        }
++        return false;
++    }
++
++    /**
++     * Will it attack? Hold the instants only if some opponent it can attack has no untapped creature that could block it
++     * and kill it (power at least its toughness, or deathtouch). Otherwise it probably stays home, and the instants are
++     * cast as usual (Dec 14, 2026).
++     */
++    static boolean safeAttack(final Player ai, final Card c) {
++        if (c.hasKeyword(forge.game.keyword.Keyword.INDESTRUCTIBLE)) return true;
++        for (final Player o : ai.getOpponents()) {
++            if (o.hasLost() || !CombatUtil.canAttack(c, o)) continue;
++            boolean danger = false;
++            for (final Card b : o.getCreaturesInPlay()) {
++                if (!b.isUntapped() || !CombatUtil.canBlock(c, b)) continue;
++                if (b.getNetPower() >= c.getNetToughness() || b.hasKeyword(forge.game.keyword.Keyword.DEATHTOUCH)) { danger = true; break; }
++            }
++            if (!danger) return true;
 +        }
 +        return false;
 +    }
