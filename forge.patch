@@ -174,7 +174,7 @@ index ea08de6a..a5ee8044 100644
          ATTACHED_THIS_TURN, // These equipments were attached to something already this turn
          ANIMATED_THIS_TURN, // These cards had their AF Animate effect activated this turn
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index 2d74bcf6..823e0877 100644
+index 2d74bcf6..befe46f9 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -87,6 +87,7 @@ import static java.lang.Math.max;
@@ -201,7 +201,16 @@ index 2d74bcf6..823e0877 100644
      public boolean flatMonteCarloActive() {
          return (flatMcOverride != null ? flatMcOverride : game.getAIFlatMonteCarlo()) && !flatMcOff()
                  && simMode == null && getBoolProperty(AiProps.FLAT_MC_ENABLED);
-@@ -307,6 +317,48 @@ public class AiController {
+@@ -290,6 +300,8 @@ public class AiController {
+         return false;
+     }
+ 
++    public static final boolean COMMANDER_ETB = !"false".equals(System.getProperty("sisko.commanderEtb"));
++
+     public boolean checkETBEffects(final Card card, final SpellAbility sa, final ApiType api) {
+         boolean reset = false;
+         if (card.getCastSA() == null) {
+@@ -307,6 +319,48 @@ public class AiController {
          }
      }
  
@@ -250,7 +259,7 @@ index 2d74bcf6..823e0877 100644
      private boolean checkETBEffectsPreparedCard(final Card card, final SpellAbility sa, final ApiType api) {
          final Player activator = sa.getActivatingPlayer();
  
-@@ -344,13 +396,18 @@ public class AiController {
+@@ -344,13 +398,18 @@ public class AiController {
              if (!re.requirementsCheck(game)) {
                  continue;
              }
@@ -270,7 +279,7 @@ index 2d74bcf6..823e0877 100644
                      return false;
                  }
              }
-@@ -437,7 +494,7 @@ public class AiController {
+@@ -437,7 +496,7 @@ public class AiController {
  
              // Run non-mandatory trigger.
              // These checks only work if the Executing SpellAbility is an Ability_Sub.
@@ -279,7 +288,7 @@ index 2d74bcf6..823e0877 100644
                  // AI would not run this trigger if given the chance
                  if (api == null && card.isCreature() && !ComputerUtilAbility.isFullyTargetable(exSA) &&
                          (ComputerUtil.aiLifeInDanger(activator, true, 0) || "BadETB".equals(tr.getParam("AILogic")))) {
-@@ -898,6 +955,9 @@ public class AiController {
+@@ -898,6 +957,9 @@ public class AiController {
                      // TODO bail if profile chance 0 anyway
                      memSet = AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_MAIN2;
                      break;
@@ -289,7 +298,7 @@ index 2d74bcf6..823e0877 100644
                  case COMBAT_DECLARE_BLOCKERS:
                      memSet = enemy ? AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_ENEMY_DECLBLK
                              : AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_DECLBLK;
-@@ -990,7 +1050,10 @@ public class AiController {
+@@ -990,7 +1052,10 @@ public class AiController {
          }
  
          try {
@@ -301,7 +310,7 @@ index 2d74bcf6..823e0877 100644
          } finally {
              // in addition to engine some AI api can also switch host
              if (sa.getHostCard() != host) {
-@@ -1010,13 +1073,32 @@ public class AiController {
+@@ -1010,13 +1075,32 @@ public class AiController {
              return AiPlayDecision.NeedsToPlayCriteriaNotMet;
          }
  
@@ -335,7 +344,25 @@ index 2d74bcf6..823e0877 100644
          if (!ComputerUtilCost.canPayCost(sa, player, sa.isTrigger())) {
              // for dependent costs with X, e.g. Repeal, which require a valid target to be specified before a decision can be made
              // on whether the cost can be paid, this can only be checked late after canPlaySa has been run (or the AI will misplay)
-@@ -1683,6 +1765,11 @@ public class AiController {
+@@ -1217,10 +1301,15 @@ public class AiController {
+                     return AiPlayDecision.BadEtbEffects;
+                 }
+             }
+-            if (!sa.isLandAbility() && sa.isSpell() && LegalityGuard.etbWithoutTarget(player, card)) {
++            // our own commander is cast for what it is, not held for its entering effect: an effect with nothing to aim at
++            // fizzles, one the AI would not choose to run is still part of the deck's plan (Thor, God of Thunder with no
++            // equipment or spell in the graveyard; Gilgamesh's dig; The Most Dangerous Gamer's Attraction: all never cast
++            // before, Dec 13, 2026). Harm to us (the damage check above) still blocks it. -Dsisko.commanderEtb=false: off
++            final boolean ownCommander = COMMANDER_ETB && sa.isSpell() && card.isCommander() && card.getOwner() == player && !card.isInPlay();
++            if (!ownCommander && !sa.isLandAbility() && sa.isSpell() && LegalityGuard.etbWithoutTarget(player, card)) {
+                 return AiPlayDecision.BadEtbEffects; // Journey to Nowhere, Oblivion Ring, Necromancy ... with nothing to aim at
+             }
+-            if (!sa.isLandAbility() && !checkETBEffects(card, sa, null)) {
++            if (!ownCommander && !sa.isLandAbility() && !checkETBEffects(card, sa, null)) {
+                 return AiPlayDecision.BadEtbEffects;
+             }
+         }
+@@ -1683,6 +1772,11 @@ public class AiController {
          }
      }
  
@@ -347,7 +374,7 @@ index 2d74bcf6..823e0877 100644
      public void declareAttackers(Player attacker, Combat combat) {
          if (attackOverride != null) {
              declareOverriddenAttackers(combat);
-@@ -1696,7 +1783,12 @@ public class AiController {
+@@ -1696,7 +1790,12 @@ public class AiController {
          Object limit = null;
          try {
              limit = AITimeoutTracker.arm(AITimeoutTracker.deadlineNanos(id, timeoutNanos), false);
@@ -361,7 +388,7 @@ index 2d74bcf6..823e0877 100644
  
              aiAtk.reinforceWithBanding(combat);
              // a creature for this attack commited
-@@ -1717,6 +1809,22 @@ public class AiController {
+@@ -1717,6 +1816,22 @@ public class AiController {
          // Correctness-critical and cheap, so it also runs when the deadline fired (outside the armed region).
          removeUnpayableAttackers(attacker, combat);
  
@@ -384,7 +411,7 @@ index 2d74bcf6..823e0877 100644
          // if invalid: just try an attack declaration that we know to be legal
          if (!CombatUtil.validateAttackers(combat)) {
              // only this player's attackers are replaced, so a teammate's part of a team attack stays (CR 805.10b)
-@@ -1856,10 +1964,46 @@ public class AiController {
+@@ -1856,10 +1971,46 @@ public class AiController {
          // Reset priority mana reservation that's meant to work for one spell only
          memory.clearMemorySet(AiCardMemory.MemorySet.HELD_MANA_SOURCES_FOR_NEXT_SPELL);
  
@@ -431,7 +458,7 @@ index 2d74bcf6..823e0877 100644
          if (usesFullSimulation()) {
              return singleSpellAbilityList(simPicker.chooseSpellAbilityToPlay(null));
          }
-@@ -2161,7 +2305,7 @@ public class AiController {
+@@ -2161,7 +2312,7 @@ public class AiController {
                  return true;
              }
              final Card h = spellAbility.getHostCard();
@@ -440,7 +467,7 @@ index 2d74bcf6..823e0877 100644
                      || (flatMc && LoopRunner.held(player, spellAbility))
                      || (flatMc && SurpriseEntry.isEntryAbility(spellAbility) && !SurpriseEntry.offered(player, spellAbility))
                      || (flatMc && FlatMonteCarloPicker.needlessTrick(player, spellAbility))
-@@ -3078,9 +3222,31 @@ public class AiController {
+@@ -3078,9 +3229,31 @@ public class AiController {
                      }
                      // PhaseHandler ph = game.getPhaseHandler();
                      // System.out.printf("Ai thinks '%s' of %s -> %s @ %s %s >>> \n", opinion, sa.getHostCard(), sa, Lang.getInstance().getPossesive(ph.getPlayerTurn().getName()), ph.getPhase());
@@ -473,7 +500,7 @@ index 2d74bcf6..823e0877 100644
                          if (extrasOut != null && isLegalDiscovery(sa, opinion)) {
                              extrasOut.add(sa);
                          }
-@@ -3115,6 +3281,9 @@ public class AiController {
+@@ -3115,6 +3288,9 @@ public class AiController {
          t.start();
          try {
              // wait only for what is left of the shared deadline (not a fresh full timeout per call)
@@ -483,6 +510,111 @@ index 2d74bcf6..823e0877 100644
              return future.get(Math.max(0, deadlineNanos - System.nanoTime()), TimeUnit.NANOSECONDS);
          } catch (InterruptedException | ExecutionException | TimeoutException e) {
              e.printStackTrace();
+diff --git a/forge-ai/src/main/java/forge/ai/AttackWindow.java b/forge-ai/src/main/java/forge/ai/AttackWindow.java
+new file mode 100644
+index 00000000..0de04665
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/AttackWindow.java
+@@ -0,0 +1,99 @@
++package forge.ai;
++
++import forge.game.card.Card;
++import forge.game.combat.CombatUtil;
++import forge.game.phase.PhaseHandler;
++import forge.game.phase.PhaseType;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.trigger.Trigger;
++import forge.game.trigger.TriggerType;
++
++/**
++ * Cards that reward casting spells while they attack (Fire Lord Azula: "Whenever you cast a spell while Fire Lord Azula is
++ * attacking, copy that spell"; Dec 13, 2026). The pilot casts its spells in the main phase, so such a card never pays off.
++ * With one on the battlefield that can attack this turn, instants wait in the first main phase; once it is attacking, the
++ * instants' usual timing rules are set aside until combat damage, so they are cast while it attacks (with its firebending
++ * mana). Sorceries can't be cast in combat and are untouched. -Dsisko.attackWindow=false: off.
++ */
++public final class AttackWindow {
++    public static final boolean ON = !"false".equals(System.getProperty("sisko.attackWindow"));
++
++    private AttackWindow() { }
++
++    /**
++     * A creature of ours with firebending: when it attacks it adds red mana that lasts only until end of combat (Dec 14,
++     * 2026). The pilot cast its spells in the main phase, so that mana was always wasted; with one attacking, instants go
++     * during combat, paid with the firebending mana first.
++     */
++    static boolean firebends(final Card c) {
++        return FIREBENDING && c.hasStartOfKeyword("Firebending");
++    }
++
++    public static final boolean FIREBENDING = !"false".equals(System.getProperty("sisko.firebending"));
++
++    /** A creature of ours with a "whenever you cast a spell while this is attacking" trigger, or firebending. */
++    static boolean rewardsCastingWhileAttacking(final Card c) {
++        if (firebends(c)) return true;
++        for (final Trigger t : c.getTriggers()) {
++            if (t.getMode() == TriggerType.SpellCast && "You".equals(t.getParam("ValidActivatingPlayer"))) {
++                final String p = t.getParamOrDefault("IsPresent", "");
++                if (p.contains("Self") && p.contains("attacking")) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++
++    private static boolean instantSpell(final SpellAbility sa) {
++        return sa != null && sa.isSpell() && sa.getHostCard() != null && sa.getHostCard().isInstant();
++    }
++
++    /** Our turn, before combat, and a payoff creature can attack: keep the instant for combat. */
++    public static boolean holdForCombat(final Player ai, final SpellAbility sa) {
++        if (!ON || !instantSpell(sa)) return false;
++        final PhaseHandler ph = ai.getGame().getPhaseHandler();
++        if (!ph.isPlayerTurn(ai) || !ph.getPhase().isBefore(PhaseType.COMBAT_DECLARE_ATTACKERS)) return false;
++        if (!ai.getGame().getStack().isEmpty()) return false;   // a response is a response
++        for (final Card c : ai.getCreaturesInPlay()) {
++            if (rewardsCastingWhileAttacking(c) && CombatUtil.canAttack(c) && safeAttack(ai, c)) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    /**
++     * Will it attack? Hold the instants only if some opponent it can attack has no untapped creature that could block it
++     * and kill it (power at least its toughness, or deathtouch). Otherwise it probably stays home, and the instants are
++     * cast as usual (Dec 14, 2026).
++     */
++    static boolean safeAttack(final Player ai, final Card c) {
++        if (c.hasKeyword(forge.game.keyword.Keyword.INDESTRUCTIBLE)) return true;
++        for (final Player o : ai.getOpponents()) {
++            if (o.hasLost() || !CombatUtil.canAttack(c, o)) continue;
++            boolean danger = false;
++            for (final Card b : o.getCreaturesInPlay()) {
++                if (!b.isUntapped() || !CombatUtil.canBlock(c, b)) continue;
++                if (b.getNetPower() >= c.getNetToughness() || b.hasKeyword(forge.game.keyword.Keyword.DEATHTOUCH)) { danger = true; break; }
++            }
++            if (!danger) return true;
++        }
++        return false;
++    }
++
++    /** Our combat, attackers declared, a payoff creature attacking: instants go now, whatever their usual timing. */
++    public static boolean open(final Player ai, final SpellAbility sa) {
++        if (!ON || !instantSpell(sa)) return false;
++        final PhaseHandler ph = ai.getGame().getPhaseHandler();
++        if (!ph.isPlayerTurn(ai) || !ph.inCombat()) return false;
++        if (ph.getPhase().isBefore(PhaseType.COMBAT_DECLARE_ATTACKERS) || ph.getPhase().isAfter(PhaseType.COMBAT_DECLARE_BLOCKERS)) return false;
++        for (final Card c : ai.getCreaturesInPlay()) {
++            if (c.isAttacking() && rewardsCastingWhileAttacking(c)) {
++                return true;
++            }
++        }
++        return false;
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/AvailableActions.java b/forge-ai/src/main/java/forge/ai/AvailableActions.java
 index ecf09ec1..9352555b 100644
 --- a/forge-ai/src/main/java/forge/ai/AvailableActions.java
@@ -3265,6 +3397,29 @@ index 00000000..68c98309
 +        return ok;
 +    }
 +}
+diff --git a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
+index 06ff492c..47aa645a 100644
+--- a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
++++ b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
+@@ -81,6 +81,18 @@ public abstract class SpellAbilityAi extends SpellAbilityEffect {
+     private AiAbilityDecision canPlayWithoutRestrict(final Player ai, final SpellAbility sa) {
+         final Card source = sa.getHostCard();
+ 
++        // Fire Lord Azula and firebending (AttackWindow): instants wait for combat, then go while the creature attacks
++        if (AttackWindow.holdForCombat(ai, sa)) {
++            return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
++        }
++        if (AttackWindow.open(ai, sa)) {
++            AiAbilityDecision d = checkApiLogic(ai, sa);
++            if (d.willingToPlay() && !sa.isTrigger() && sa.getPayCosts() != null && !willPayCosts(ai, sa, sa.getPayCosts(), source)) {
++                return new AiAbilityDecision(0, AiPlayDecision.CostNotAcceptable);
++            }
++            return d;
++        }
++
+         if (sa.hasParam("AILogic")) {
+             final String logic = sa.getParam("AILogic");
+             final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
 diff --git a/forge-ai/src/main/java/forge/ai/ValueSac.java b/forge-ai/src/main/java/forge/ai/ValueSac.java
 new file mode 100644
 index 00000000..01a43095
@@ -3695,6 +3850,23 @@ index 8597aaa6..0da82c2b 100644
              } else if ("NullBrooch".equals(logic)) {
                  if (!SpecialCardAi.NullBrooch.consider(ai, sa)) {
                      return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+diff --git a/forge-ai/src/main/java/forge/ai/ability/CountersPutAi.java b/forge-ai/src/main/java/forge/ai/ability/CountersPutAi.java
+index a1491c6b..9db97456 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/CountersPutAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/CountersPutAi.java
+@@ -1282,7 +1282,11 @@ public class CountersPutAi extends CountersAi {
+             CardCollection blockerList = CardLists.filter(canTap, CardPredicates.possibleBlockerForAtLeastOne(nextTurnAttackers));
+ 
+             if (numCharge < maxStation) {
+-                if (blockerList.isEmpty() || ComputerUtil.predictNextCombatsRemainingLife(ai, false, true, 0, blockerList) > ai.getStartingLife() * 2 / 3) {
++                // a life floor of two thirds of the starting life is right at 20 life, but at 40 (Commander) it keeps the AI
++                // from ever stationing once the game is under way (Hearthhull): there, a third. -Dsisko.stationFloor=false: old floor
++                final int floor = !"false".equals(System.getProperty("sisko.stationFloor")) && ai.getStartingLife() >= 30
++                        ? ai.getStartingLife() / 3 : ai.getStartingLife() * 2 / 3;
++                if (blockerList.isEmpty() || ComputerUtil.predictNextCombatsRemainingLife(ai, false, true, 0, blockerList) > floor) {
+                     return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
+                 }
+             }
 diff --git a/forge-ai/src/main/java/forge/ai/ability/DigAi.java b/forge-ai/src/main/java/forge/ai/ability/DigAi.java
 index 265d1549..635e4fb4 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/DigAi.java
