@@ -11,5 +11,6 @@ BASE="-Xmx3g -XX:+UseParallelGC -XX:-DontCompileHugeMethods -Dsisko.breakLoops=t
 mkdir -p out/calib/values
 OPP=$(dk $(printf '%s\n' "${POOL[@]}" | grep -vx "$D"))
 for p in 0 1; do for arm in main pilot; do
-  timeout ${MIN}m java $BASE -Daudit=$D -Dstart=$((p*1000)) "-Dstrat=$D=@audit" -cp "runner-classes:lib-$arm/*" Run $RES 100000 $((SB+p)) $GT nolog $(dk $D) $OPP > out/${arm}_${D}_$p.log 2>out/${arm}_${D}_$p.err &
+  X=""; [ $arm = pilot ] && X="${PILOT_FLAGS:-}"   # settings tried on the pilot arm only (e.g. -Dsisko.mc=max), Dec 14, 2026
+  timeout ${MIN}m java $BASE $X -Daudit=$D -Dstart=$((p*1000)) "-Dstrat=$D=@audit" -cp "runner-classes:lib-$arm/*" Run $RES 100000 $((SB+p)) $GT nolog $(dk $D) $OPP > out/${arm}_${D}_$p.log 2>out/${arm}_${D}_$p.err &
 done; done; wait

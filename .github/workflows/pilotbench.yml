@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       minutes: { description: 'minutes per runner', default: '60' }
+      pilot_flags: { description: 'extra JVM flags for the pilot arm only (a settings test: dispatch on main with e.g. -Dsisko.mc=max)', default: '' }
       decks: { description: 'tested decks, one runner each (space-separated); "archetypes" = every deck in bench/archetypes.json', default: 'SiskoFinal Ironman NorinB3 Kess' }
 permissions:
   contents: read
@@ -62,7 +63,7 @@ jobs:
       - name: Compile runner
         run: mkdir -p runner-classes && javac -nowarn -cp "lib-pilot/*" -d runner-classes runner/Run.java
       - name: Bench
-        run: mkdir -p out && scripts/pilotbench.sh $(( ${{ github.run_id }} % 1000000 * 100 + ${{ strategy.job-index }} * 10 )) "${{ inputs.minutes }}" "${{ matrix.deck }}"
+        run: mkdir -p out && PILOT_FLAGS="${{ inputs.pilot_flags }}" scripts/pilotbench.sh $(( ${{ github.run_id }} % 1000000 * 100 + ${{ strategy.job-index }} * 10 )) "${{ inputs.minutes }}" "${{ matrix.deck }}"
       - name: Trim
         if: always()
         run: for f in out/*.log; do grep -aE '^(G[0-9]|CMDR	|BURN	)' "$f" > "$f.t" && mv "$f.t" "$f"; done; for f in out/*.err; do grep -a Exception "$f" | head -200 > "$f.t"; mv "$f.t" "$f"; done
