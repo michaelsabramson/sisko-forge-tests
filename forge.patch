@@ -1943,6 +1943,19 @@ index 7802d28a..15957df7 100644
      public static CardCollection chooseCollectEvidence(final Player ai, CostCollectEvidence cost, final Card activate, int amount, SpellAbility sa, final boolean effect) {
          CardCollection typeList = CardLists.filter(ai.getCardsIn(ZoneType.Graveyard), CardPredicates.canExiledBy(sa, effect));
  
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
+index c70eb965..2a4dbdb1 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
+@@ -310,7 +310,7 @@ public class ComputerUtilAbility {
+             final Card host = sa.getHostCard();
+             freeSpellFirst = host != null && host.hasSVar("FreeSpellAI") ? 0 : 1;
+             // a cheap permanent that rewards casting big spells (Up the Beanstalk) goes before the big spell it pays off on (#4278)
+-            enablerFirst = sa.isSpell() && rewardsBigSpellInHand(sa) ? 0 : 1;
++            enablerFirst = sa.isSpell() && (rewardsBigSpellInHand(sa) || ManaFirst.first(sa)) ? 0 : 1;   // ManaFirst: Sol Ring before the five-drop it pays for
+ 
+             int s = cmc + getSpellAbilityPriority(sa);
+             // if both are creature spells sort them after
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
 index 2c1a1b0d..5b95f002 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
@@ -2198,6 +2211,80 @@ index 00000000..b21b7749
 +            if (s.trim().equals(p.getName())) {
 +                return true;
 +            }
++        }
++        return false;
++    }
++}
+diff --git a/forge-ai/src/main/java/forge/ai/ManaFirst.java b/forge-ai/src/main/java/forge/ai/ManaFirst.java
+new file mode 100644
+index 00000000..3c1b5a5f
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/ManaFirst.java
+@@ -0,0 +1,68 @@
++package forge.ai;
++
++import forge.game.ability.ApiType;
++import forge.game.card.Card;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.zone.ZoneType;
++
++/**
++ * Mana-positive first (Dec 14, 2026). The pilot casts the most expensive spell it can afford first, so with four mana,
++ * Sol Ring and a five-drop in hand it casts a four-drop and leaves Sol Ring for later. A spell that makes more mana this
++ * turn than it costs (Sol Ring, Mana Crypt, Moxen, Lotus Petal, Dark Ritual and other rituals) goes first when the mana
++ * it adds lets us cast a spell in hand we can't afford now. -Dsisko.manaFirst=false: off.
++ */
++public final class ManaFirst {
++    public static final boolean ON = !"false".equals(System.getProperty("sisko.manaFirst"));
++
++    private ManaFirst() { }
++
++    /** Mana a spell adds this turn once cast, minus what it costs (0 or less: not mana-positive). */
++    public static int netMana(final SpellAbility sa) {
++        final Card c = sa.getHostCard();
++        if (c == null) return 0;
++        final int cost = c.getCMC();
++        if (c.isInstant() || c.isSorcery()) {   // rituals
++            int add = 0;
++            for (SpellAbility s = sa; s != null; s = s.getSubAbility()) if (s.getApi() == ApiType.Mana) add += produced(s);
++            return add - cost;
++        }
++        if (!c.isPermanent() || c.isLand() || c.isCreature() && !c.hasKeyword(forge.game.keyword.Keyword.HASTE)) return 0;
++        final String text = c.getOracleText() == null ? "" : c.getOracleText().toLowerCase();
++        if (text.contains("enters tapped") || text.contains("enters the battlefield tapped")) return 0;
++        int best = 0;
++        for (final SpellAbility m : c.getManaAbilities()) {
++            if (m.getPayCosts() != null && m.getPayCosts().getTotalMana() != null && m.getPayCosts().getTotalMana().getCMC() > 0) continue;   // Signets: {1},{T}
++            best = Math.max(best, produced(m));
++        }
++        return best - cost;
++    }
++
++    static int produced(final SpellAbility m) {
++        if (m.hasParam("Amount")) {
++            try { return Integer.parseInt(m.getParam("Amount").trim()); } catch (NumberFormatException e) { return 1; }
++        }
++        final String p = m.getParamOrDefault("Produced", "");
++        if (p.isEmpty()) return 0;
++        if (p.startsWith("Combo") || p.startsWith("Any")) return 1;
++        return p.trim().split("\\s+").length;
++    }
++
++    /** Cast this mana source ahead of everything else now? */
++    public static boolean first(final SpellAbility sa) {
++        if (!ON || sa == null || !sa.isSpell() || sa.getHostCard() == null) return false;
++        final Card host = sa.getHostCard();
++        final Player ai = host.getController();
++        if (ai == null || !host.isInZone(ZoneType.Hand)) return false;
++        final int net = netMana(sa);
++        if (net <= 0) return false;
++        final int have = ComputerUtilMana.getAvailableManaEstimate(ai);
++        if (host.getCMC() > have) return false;
++        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
++            if (c == host || c.isLand()) continue;
++            final int cmc = c.getCMC();
++            if (cmc > have && cmc <= have + net) return true;   // the extra mana unlocks it this turn
 +        }
 +        return false;
 +    }
