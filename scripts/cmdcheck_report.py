@@ -77,7 +77,8 @@ for d in os.environ["DECKS"].split():
         th += [l.rstrip("\n").split("\t") for l in open(f, errors="replace") if l.startswith(f"THREAT\t{d}\t")]
     if th:
         resp = Counter(x[6].split("~")[0] for x in rows if len(x) > 6 and x[6] != "none")
-        L.append(f"  opponents' wipes/big spells while it held an answer and the mana: {len(th)} ({sum(x[2] == 'wipe' for x in th)} wipes); its casts in response to an opponent's spell, by that spell: " + ", ".join(f"{k} x{v}" for k, v in resp.most_common(6)))
+        answered = sum(1 for x in th if resp.get(x[3], 0) > 0)
+        L.append(f"  opponents' wipes/big spells while it held an answer and the mana: {len(th)} ({sum(x[2] == 'wipe' for x in th)} wipes); answered (approx., by name) {answered}")
         L.append("    held answers: " + ", ".join(f"{k} x{v}" for k, v in Counter(a.split('~')[0] for x in th for a in x[5].split(';') if a).most_common(8)))
     ctr = [x for x in rows if x[3] == "Counter"]
     if ctr:
