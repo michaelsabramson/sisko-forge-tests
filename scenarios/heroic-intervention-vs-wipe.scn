@@ -1,8 +1,7 @@
-# Heroic Intervention in response to an opponent's Damnation (card-usage branch: wipe shields; not on main)
+# Heroic Intervention in response to an opponent's Damnation (passes on main, Dec 15, 2026)
 [expect]
 players=2
 turns=1
-known=gap
 cast=Heroic Intervention
 has=p0:battlefield:Craterhoof Behemoth
 [state]

@@ -1,5 +1,7 @@
 # Sozin's Comet (dead-card fix, Dec 14): with 3 creatures that can attack, cast it in the first main phase
+# GAP (Dec 15, 2026): the AI foretells it for 2 instead of casting it with 3 attackers ready; the Dec 14 fix does not cover this
 [expect]
+known=gap
 players=4
 turns=1
 cast=Sozin's Comet

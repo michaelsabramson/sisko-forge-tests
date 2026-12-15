@@ -43,8 +43,9 @@ public class Scenario {
         try{ why=runOne(Files.readAllLines(Paths.get(a[i])), 1000+r); }catch(Throwable t){ why="error: "+t; t.printStackTrace(); }
         if(why!=null && repeat>1) why=why+" (run "+(r+1)+" of "+repeat+")";
       }
-      if(gap){ System.out.println(why==null ? "SCN FIXED "+name+" (marked as a known gap, now passes: remove known=gap)" : "SCN GAP "+name+": "+why); gaps++; continue; }
+      if(gap){ System.out.println(why==null ? "SCN FIXED "+name+" (marked as a known gap, now passes: remove known=gap)" : "SCN GAP "+name+": "+why); gaps++; if(why!=null) System.out.print(lastLog); continue; }
       System.out.println(why==null ? "SCN PASS "+name : "SCN FAIL "+name+": "+why);
+      if(why!=null) System.out.print(lastLog);
       if(why!=null) fails++;
     }
     System.out.println("SCN SUMMARY "+(a.length-1-fails-gaps)+" passed, "+fails+" failed, "+gaps+" known gaps");
@@ -84,9 +85,10 @@ public class Scenario {
     Future<?> f=ex.submit(()->mc.startGame(game, ()->{ gs.applyToGame(game); start[0]=stateTurn; }));
     try{ f.get(Integer.getInteger("scn.seconds",240),TimeUnit.SECONDS); }catch(TimeoutException te){ try{ game.setGameOver(GameEndReason.Draw);}catch(Throwable x){} return "timed out"; }
     finally{ ex.shutdownNow(); }
-    if(Boolean.getBoolean("scn.debug")){ var L=game.getGameLog().getLogEntries(null); Collections.reverse(L);
-      System.out.println("  start turn "+start[0]+", ended turn "+game.getPhaseHandler().getTurn()+" "+game.getPhaseHandler().getPhase()+", log:");
-      for(var e:L) System.out.println("  | "+e.type()+" "+e.message()); }
+    { var L=game.getGameLog().getLogEntries(null); Collections.reverse(L); StringBuilder sb=new StringBuilder();
+      sb.append("  played from turn ").append(start[0]).append(" to turn ").append(game.getPhaseHandler().getTurn()).append(", game log:\n");
+      for(var e:L) if(e.type()!=forge.game.GameLogEntryType.MULLIGAN && e.type()!=forge.game.GameLogEntryType.PHASE) sb.append("  | ").append(e.message()).append('\n');
+      lastLog=sb.toString(); }
     // what p0 cast: the game log's stack entries ("p0 cast X ...")
     List<String> cast=new ArrayList<>();
     for(var e:game.getGameLog().getLogEntries(null)){ if(e.type()!=forge.game.GameLogEntryType.STACK_ADD) continue; String m=e.message(); if(m.startsWith("p0 ")) cast.add(m); }
@@ -102,5 +104,6 @@ public class Scenario {
     if(pl==null) return false; forge.game.zone.ZoneType z=forge.game.zone.ZoneType.smartValueOf(p[1]);
     return pl.getCardsIn(z).stream().anyMatch(c->c.getName().equals(p[2]));
   }
+  static String lastLog="";
   static String shortList(List<String> l){ String s=String.join(" | ",l); return s.length()>300?s.substring(0,300)+"…":s.isEmpty()?"nothing":s; }
 }
