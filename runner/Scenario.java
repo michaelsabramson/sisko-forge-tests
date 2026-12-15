@@ -82,7 +82,10 @@ public class Scenario {
       int t=game.getPhaseHandler().getTurn(); if(start[0]<0) return;
       if(!done[0] && t>=start[0]+turns){ done[0]=true; try{ game.setGameOver(GameEndReason.Draw);}catch(Throwable x){} } } });
     ExecutorService ex=Executors.newSingleThreadExecutor();
-    Future<?> f=ex.submit(()->mc.startGame(game, ()->{ gs.applyToGame(game); start[0]=stateTurn; }));
+    // apply the state on the game thread itself, synchronously: applyToGame() hands it to another thread, which then
+    // races the game loop (ConcurrentModificationException in Tracker.unfreeze, Dec 15, 2026)
+    final java.lang.reflect.Method apply=GameState.class.getDeclaredMethod("applyGameOnThread", Game.class); apply.setAccessible(true);
+    Future<?> f=ex.submit(()->mc.startGame(game, ()->{ try{ apply.invoke(gs, game); }catch(Exception x){ throw new RuntimeException(x); } start[0]=stateTurn; }));
     try{ f.get(Integer.getInteger("scn.seconds",240),TimeUnit.SECONDS); }catch(TimeoutException te){ try{ game.setGameOver(GameEndReason.Draw);}catch(Throwable x){} return "timed out"; }
     finally{ ex.shutdownNow(); }
     { var L=game.getGameLog().getLogEntries(null); Collections.reverse(L); StringBuilder sb=new StringBuilder();
