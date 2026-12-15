@@ -110,7 +110,7 @@ jobs:
         env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
         run: |
           mkdir -p dpush; cp -r dout/states dpush/ 2>/dev/null || true; cp dout/*.tsv dpush/ 2>/dev/null || true
-          scripts/backend_push.sh dpush "decisions/${{ inputs.states }}/tmp/${{ github.run_id }}/${{ strategy.job-index }}" "Decisions ${{ inputs.states }}: ${{ inputs.mode }} part ${{ strategy.job-index }}"
+          scripts/backend_push.sh dpush "decisions/${{ inputs.states }}/tmp/${{ github.run_id }}/${{ strategy.job-index }}" "Decisions ${{ inputs.states }}: ${{ inputs.mode }} part ${{ strategy.job-index }}" "dec/${{ github.run_id }}/${{ strategy.job-index }}"
   save:
     needs: [plan, work]
     if: always() && needs.plan.result == 'success'
@@ -121,7 +121,12 @@ jobs:
         env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
         run: |
           scripts/backend.sh clone >/dev/null; [ -d backend/.git ] || { echo "no backend"; exit 1; }
-          D=backend/decisions/${{ inputs.states }}; res=$D/tmp/${{ github.run_id }}; mkdir -p final/states final/tests
+          D=backend/decisions/${{ inputs.states }}; res=$D/tmp/${{ github.run_id }}; mkdir -p final/states final/tests $res
+          # each runner pushed to its own branch dec/<run>/<job>: collect their files, then delete the branches
+          cd backend && for b in $(git ls-remote --heads origin "dec/${{ github.run_id }}/*" | awk '{print $2}' | sed 's#refs/heads/##'); do
+            git fetch -q --depth 1 origin "$b" && git archive FETCH_HEAD "decisions/${{ inputs.states }}/tmp/${{ github.run_id }}" | tar x && echo "collected $b"
+          done; cd ..
+          N=$(find $res -type f | wc -l); echo "runner files collected: $N"; [ "$N" -gt 0 ] || { echo "::error::no runner output saved for this run"; exit 1; }
           [ -d $res ] || { echo "::error::no runner output in the backend for this run"; exit 1; }
           case "${{ inputs.mode }}" in
             capture)   find $res -name '*.state' -exec cp {} final/states/ \; ; echo "$(ls final/states | wc -l) new decision points in ${{ inputs.states }}" | tee -a $GITHUB_STEP_SUMMARY ;;
@@ -130,3 +135,4 @@ jobs:
                        cp report.md "final/tests/$(basename ${{ inputs.spec }} .json).md" ;;
           esac
           scripts/backend_push.sh final "decisions/${{ inputs.states }}" "Decisions ${{ inputs.states }}: ${{ inputs.mode }}"
+          cd backend && for b in $(git ls-remote --heads origin "dec/${{ github.run_id }}/*" | awk '{print $2}'); do git push -q origin --delete "$b" 2>/dev/null || true; done
