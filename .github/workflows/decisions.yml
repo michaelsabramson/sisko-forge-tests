@@ -109,11 +109,8 @@ jobs:
         if: always()
         env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
         run: |
-          T=backend/decisions/${{ inputs.states }}/tmp/${{ github.run_id }}/${{ strategy.job-index }}; mkdir -p $T
-          cp -r dout/states $T/ 2>/dev/null; cp dout/*.tsv $T/ 2>/dev/null; true
-          cd backend && git config user.name "swaptest-bot" && git config user.email "actions@users.noreply.github.com"
-          git add -A && git commit -qm "Decisions ${{ inputs.states }}: ${{ inputs.mode }} part ${{ strategy.job-index }}" || exit 0
-          for t in 1 2 3 4 5 6; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((RANDOM % 20 + 5)); done; exit 1
+          mkdir -p dpush && cp -r dout/states dpush/ 2>/dev/null; cp dout/*.tsv dpush/ 2>/dev/null; true
+          scripts/backend_push.sh dpush "decisions/${{ inputs.states }}/tmp/${{ github.run_id }}/${{ strategy.job-index }}" "Decisions ${{ inputs.states }}: ${{ inputs.mode }} part ${{ strategy.job-index }}"
   save:
     needs: [plan, work]
     if: always() && needs.plan.result == 'success'
@@ -124,13 +121,12 @@ jobs:
         env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
         run: |
           scripts/backend.sh clone >/dev/null; [ -d backend/.git ] || { echo "no backend"; exit 1; }
-          D=backend/decisions/${{ inputs.states }}; mkdir -p $D/states $D/tests; res=$D/tmp/${{ github.run_id }}
+          D=backend/decisions/${{ inputs.states }}; res=$D/tmp/${{ github.run_id }}; mkdir -p final/states final/tests
+          [ -d $res ] || { echo "::error::no runner output in the backend for this run"; exit 1; }
           case "${{ inputs.mode }}" in
-            capture)   find $res -name '*.state' -exec cp {} $D/states/ \; ; echo "$(ls $D/states | wc -l) decision points in ${{ inputs.states }}" | tee -a $GITHUB_STEP_SUMMARY ;;
-            reference) cat $res/*/ref.tsv > $D/reference.tsv; echo "reference: $(wc -l < $D/reference.tsv) replays" | tee -a $GITHUB_STEP_SUMMARY ;;
+            capture)   find $res -name '*.state' -exec cp {} final/states/ \; ; echo "$(ls final/states | wc -l) new decision points in ${{ inputs.states }}" | tee -a $GITHUB_STEP_SUMMARY ;;
+            reference) cat $res/*/ref.tsv > final/reference.tsv; echo "reference: $(wc -l < final/reference.tsv) replays" | tee -a $GITHUB_STEP_SUMMARY ;;
             test)      python3 scripts/decisions_report.py "${{ inputs.spec }}" $D/reference.tsv $res > report.md && cat report.md >> $GITHUB_STEP_SUMMARY
-                       cp report.md "$D/tests/$(basename ${{ inputs.spec }} .json).md" ;;
+                       cp report.md "final/tests/$(basename ${{ inputs.spec }} .json).md" ;;
           esac
-          rm -rf $res
-          cd backend && git config user.name "swaptest-bot" && git config user.email "actions@users.noreply.github.com"
-          git add -A && git commit -qm "Decisions ${{ inputs.states }}: ${{ inputs.mode }}" && for t in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 7; done
+          scripts/backend_push.sh final "decisions/${{ inputs.states }}" "Decisions ${{ inputs.states }}: ${{ inputs.mode }}"
