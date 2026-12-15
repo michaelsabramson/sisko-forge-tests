@@ -35,9 +35,10 @@ jobs:
       - name: Scenarios
         run: |
           set -o pipefail
-          java -Xmx3g $(grep -v '^#' scripts/ai_flags.txt) -cp "rc:lib/*" Scenario forge/forge-gui/res scenarios/*.scn 2>scn.err | tee scn.out
+          java -Xmx3g -Dscn.debug=true -Dscn.repeat=1 $(grep -v '^#' scripts/ai_flags.txt) -cp "rc:lib/*" Scenario forge/forge-gui/res scenarios/*.scn 2>scn.err | tee scn.out
       - name: Summary
         if: always()
         run: |
           { echo "## Scenarios"; echo; echo "| Result | Scenario |"; echo "|---|---|"; grep "^SCN [A-Z]* " scn.out | grep -v SUMMARY | sed -E 's/^SCN ([A-Z]+) (.*)$/| \1 | \2 |/'; echo; grep "^SCN SUMMARY" scn.out | sed 's/^SCN SUMMARY/**Total:**/'; } >> $GITHUB_STEP_SUMMARY
-          grep -a Exception scn.err | head -20 || true
+          grep -a -A6 Exception scn.err | head -60 || true
+          grep -a '^  ' scn.out | head -150 || true
