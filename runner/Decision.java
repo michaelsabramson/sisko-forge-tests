@@ -61,7 +61,7 @@ public class Decision {
     List<String> acts=new ArrayList<>(); String first="nothing";
     var L=game.getGameLog().getLogEntries(null); Collections.reverse(L);
     for(var e:L){ String m=e.message(); if(!m.startsWith(me+" ")) continue;
-      if(e.type()==forge.game.GameLogEntryType.STACK_ADD){ String act=m.substring(me.length()+1).replaceAll(" \\(\\d+\\)",""); acts.add(act); if(first.equals("nothing")) first=act.replaceAll(" targeting .*",""); }
+      if(e.type()==forge.game.GameLogEntryType.STACK_ADD){ String act=m.substring(me.length()+1).replaceAll(" \\(\\d+\\)",""); acts.add(act); if(first.equals("nothing") && (act.startsWith("cast ") || act.startsWith("activated "))) first=act.replaceAll(" targeting .*","");   // triggers are not choices }
       else if(e.type()==forge.game.GameLogEntryType.LAND){ acts.add(m.substring(me.length()+1).replaceAll(" \\(\\d+\\)","")); } }
     return new String[]{first, String.join(" | ", acts)};
   }
