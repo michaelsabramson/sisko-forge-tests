@@ -31,7 +31,7 @@ jobs:
           mvn -B -q -Dmaven.wagon.http.retryHandler.count=3 -pl forge-ai -am package dependency:copy-dependencies -DoutputDirectory=$GITHUB_WORKSPACE/lib -DincludeScope=runtime -DskipTests -Dcheckstyle.skip=true -Dmaven.javadoc.skip=true
           rm -f ../lib/forge-core-*.jar ../lib/forge-game-*.jar ../lib/forge-ai-*.jar
           cp forge-core/target/forge-core-*.jar forge-game/target/forge-game-*.jar forge-ai/target/forge-ai-*.jar ../lib/
-          cd .. && mkdir -p rc && javac -nowarn -cp "lib/*" -d rc runner/Scenario.java
+          cd .. && mkdir -p rc && javac -nowarn -cp "lib/*" -d rc runner/Scenario.java runner/Decision.java runner/Run.java
       - name: Scenarios
         run: |
           set -o pipefail
