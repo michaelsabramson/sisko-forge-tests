@@ -1,0 +1,16 @@
+# Counterspell open on an opponent's turn: counter a game-winning creature (Craterhoof Behemoth with a wide board)
+[expect]
+players=2
+turns=1
+cast=Counterspell
+[state]
+turn=7
+activeplayer=p1
+activephase=MAIN1
+p0hand=Counterspell
+p0battlefield=Island;Island;Island
+p0library=Island;Island;Island
+p0life=12
+p1hand=Craterhoof Behemoth
+p1battlefield=Forest;Forest;Forest;Forest;Llanowar Elves;Llanowar Elves;Llanowar Elves;Llanowar Elves
+p1library=Forest;Forest;Forest

@@ -1,0 +1,17 @@
+# Heroic Intervention in response to an opponent's Damnation (card-usage branch: wipe shields; not on main)
+[expect]
+players=2
+turns=1
+known=gap
+cast=Heroic Intervention
+has=p0:battlefield:Craterhoof Behemoth
+[state]
+turn=7
+activeplayer=p1
+activephase=MAIN1
+p0hand=Heroic Intervention
+p0battlefield=Forest;Forest;Forest;Craterhoof Behemoth;Grizzly Bears;Grizzly Bears
+p0library=Forest;Forest;Forest
+p1hand=Damnation
+p1battlefield=Swamp;Swamp;Swamp;Swamp
+p1library=Swamp;Swamp;Swamp

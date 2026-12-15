@@ -1,0 +1,43 @@
+name: scenarios
+# Scenario tests (EXPERIMENTS.md, layer 1): build one engine and play every scenarios/*.scn on it (runner/Scenario.java).
+# Runs on every push that touches the engine, the card patches, the runner or the scenarios, on any branch.
+on:
+  push:
+    paths: [forge.patch, forge.cards.patch, runner/**, scenarios/**, .github/workflows/scenarios.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scenarios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  scenarios:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ hashFiles('FORGE_COMMIT') }}
+          restore-keys: maven-
+      - name: Build the engine (this branch's patches)
+        run: |
+          git init -q forge && cd forge && git remote add origin https://github.com/Card-Forge/forge
+          GIT_LFS_SKIP_SMUDGE=1 git fetch -q --depth 1 origin $(cat ../FORGE_COMMIT) && git -c advice.detachedHead=false checkout -q FETCH_HEAD
+          git apply ../forge.patch; [ -s ../forge.cards.patch ] && git apply ../forge.cards.patch
+          mvn -B -q -Dmaven.wagon.http.retryHandler.count=3 -pl forge-ai -am package dependency:copy-dependencies -DoutputDirectory=$GITHUB_WORKSPACE/lib -DincludeScope=runtime -DskipTests -Dcheckstyle.skip=true -Dmaven.javadoc.skip=true
+          rm -f ../lib/forge-core-*.jar ../lib/forge-game-*.jar ../lib/forge-ai-*.jar
+          cp forge-core/target/forge-core-*.jar forge-game/target/forge-game-*.jar forge-ai/target/forge-ai-*.jar ../lib/
+          cd .. && mkdir -p rc && javac -nowarn -cp "lib/*" -d rc runner/Scenario.java
+      - name: Scenarios
+        run: |
+          set -o pipefail
+          java -Xmx3g $(grep -v '^#' scripts/ai_flags.txt) -cp "rc:lib/*" Scenario forge/forge-gui/res scenarios/*.scn 2>scn.err | tee scn.out
+      - name: Summary
+        if: always()
+        run: |
+          { echo "## Scenarios"; echo; echo "| Result | Scenario |"; echo "|---|---|"; grep "^SCN [A-Z]* " scn.out | grep -v SUMMARY | sed -E 's/^SCN ([A-Z]+) (.*)$/| \1 | \2 |/'; echo; grep "^SCN SUMMARY" scn.out | sed 's/^SCN SUMMARY/**Total:**/'; } >> $GITHUB_STEP_SUMMARY
+          grep -a Exception scn.err | head -20 || true

@@ -1,0 +1,15 @@
+# Bulk Up (dead-card fix, Dec 14): an unblocked 5-power haste attacker against an opponent at 10 life: double it for the kill
+[expect]
+players=2
+turns=1
+cast=Bulk Up
+lost=p1
+[state]
+turn=6
+activeplayer=p0
+activephase=MAIN1
+p0hand=Bulk Up
+p0battlefield=Mountain;Mountain;Mountain;Charging Monstrosaur
+p0library=Mountain;Mountain;Mountain
+p1life=10
+p1library=Island;Island;Island

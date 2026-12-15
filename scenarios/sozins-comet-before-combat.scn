@@ -1,0 +1,15 @@
+# Sozin's Comet (dead-card fix, Dec 14): with 3 creatures that can attack, cast it in the first main phase
+[expect]
+players=4
+turns=1
+cast=Sozin's Comet
+[state]
+turn=6
+activeplayer=p0
+activephase=MAIN1
+p0hand=Sozin's Comet
+p0battlefield=Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Grizzly Bears;Grizzly Bears;Hill Giant
+p0library=Mountain;Mountain;Mountain;Mountain;Mountain
+p1life=30
+p2life=30
+p3life=30
