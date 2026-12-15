@@ -542,6 +542,8 @@ public class Run {
       { int T=tick[0]+1; for(Player p:game.getRegisteredPlayers()) if(p.hasLost()) outAt.putIfAbsent(p.getName(),T);
         StringBuilder sb=new StringBuilder("PLACE "); for(Player p:game.getRegisteredPlayers()){ Integer o=outAt.get(p.getName()); sb.append(p.getName()).append(":").append(o==null?"alive":o).append(":").append(p.getLife()).append(" "); } System.out.println(sb); }
       System.out.println("OFF "+offs); if(dmgHook[0]!=null) dmgHook[0].run(); if(strat!=null) System.out.println("STRAT band="+band[0]+" pos="+pos[0]); if(pe!=null) System.out.println("PACTEXIT ok="+exits[0]+" fail="+exits[1]); System.out.println("DIL "+dil+" GROSS "+gross[0]); { StringBuilder sb=new StringBuilder("SEEN "); for(var en:seen.entrySet()) sb.append(en.getKey()).append("@").append(en.getValue()).append(";"); System.out.println(sb); }
+      /* lookahead health after every game (cumulative for this process): decisions, decided by rollouts, rollouts, failures */
+      try{ String st=forge.ai.simulation.FlatMonteCarloStats.summary(); int k=st.indexOf('\n'); System.out.println(k>0?st.substring(0,k):st); }catch(Throwable x){}
       if(log){ var L=game.getGameLog().getLogEntries(null); Collections.reverse(L); for(var l:L) System.out.println("  | "+l); }
       System.out.flush();
     }
