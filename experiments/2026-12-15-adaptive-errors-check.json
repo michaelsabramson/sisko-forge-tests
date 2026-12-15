@@ -1,0 +1,8 @@
+{
+ "id": "2026-12-15-adaptive-errors-check",
+ "question": "Framework check (not a result): what are the Java errors in the adaptive-lookahead engine?",
+ "baseline": {"label": "normal lookahead", "ref": "main", "flags": ""},
+ "variants": [{"label": "close calls searched again at max", "ref": "mc-adaptive", "flags": "-Dsisko.mcEscalate=max -Dsisko.mcDecisionLog=true"}],
+ "decks": ["TD-Okaun", "TD-Narset2-b"],
+ "minutes": 10
+}

@@ -98,7 +98,9 @@ jobs:
         run: bash scripts/experiment.sh $(( ${{ github.run_id }} % 1000000 * 100 + ${{ strategy.job-index }} * 10 )) "${{ needs.plan.outputs.minutes }}" "${{ matrix.deck }}"
       - name: Trim
         if: always()
-        run: for f in out/*.log; do grep -aE '^(G[0-9]|MCDEC )' "$f" > "$f.t" && mv "$f.t" "$f"; done; for f in out/*.err; do grep -a Exception "$f" | head -200 > "$f.t"; mv "$f.t" "$f"; done
+        run: |
+          for f in out/*.err; do n=$(grep -ac Exception "$f"); [ "$n" -gt 0 ] && { echo "== $f: $n errors"; grep -a -m1 -A12 Exception "$f"; }; done || true
+          for f in out/*.log; do grep -aE '^(G[0-9]|MCDEC )' "$f" > "$f.t" && mv "$f.t" "$f"; done; for f in out/*.err; do grep -a Exception "$f" | head -200 > "$f.t"; mv "$f.t" "$f"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "games-${{ strategy.job-index }}", path: out/, retention-days: 7 }
