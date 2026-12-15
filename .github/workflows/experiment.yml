@@ -15,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       id: ${{ steps.p.outputs.id }}
+      design: ${{ steps.p.outputs.design }}
       minutes: ${{ steps.p.outputs.minutes }}
       decks: ${{ steps.p.outputs.decks }}
       refs: ${{ steps.p.outputs.refs }}
@@ -95,12 +96,15 @@ jobs:
         run: mkdir -p decks/ref && scripts/backend.sh clone >/dev/null && scripts/privdecks.sh stage && [ -d backend/decks ]
       - name: Games
         env: { ARMS: "${{ needs.plan.outputs.arms }}" }
-        run: bash scripts/experiment.sh $(( ${{ github.run_id }} % 1000000 * 100 + ${{ strategy.job-index }} * 10 )) "${{ needs.plan.outputs.minutes }}" "${{ matrix.deck }}"
+        run: |
+          SB=$(( ${{ github.run_id }} % 1000000 * 100 + ${{ strategy.job-index }} * 10 ))
+          if [ "${{ needs.plan.outputs.design }}" = even-table ]; then bash scripts/experiment_even.sh $SB "${{ needs.plan.outputs.minutes }}" "${{ strategy.job-index }}"
+          else bash scripts/experiment.sh $SB "${{ needs.plan.outputs.minutes }}" "${{ matrix.deck }}"; fi
       - name: Trim
         if: always()
         run: |
           for f in out/*.err; do n=$(grep -ac Exception "$f"); [ "$n" -gt 0 ] && { echo "== $f: $n errors"; grep -a -m1 -A12 Exception "$f"; }; done || true
-          for f in out/*.log; do grep -aE '^(G[0-9]|MCDEC |FLATMC-STATS )' "$f" > "$f.t" && mv "$f.t" "$f"; done; for f in out/*.err; do grep -a Exception "$f" | head -200 > "$f.t"; mv "$f.t" "$f"; done
+          for f in out/*.log; do grep -aE '^(G[0-9]|POD |MCDEC |FLATMC-STATS )' "$f" > "$f.t" && mv "$f.t" "$f"; done; for f in out/*.err; do grep -a Exception "$f" | head -200 > "$f.t"; mv "$f.t" "$f"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "games-${{ strategy.job-index }}", path: out/, retention-days: 7 }
@@ -112,7 +116,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { pattern: "games-*", path: res }
-      - run: python3 scripts/experiment_report.py "${{ inputs.spec }}" res
+      - name: "Archetype labels (even-table design, from the backend)"
+        if: needs.plan.outputs.design == 'even-table'
+        env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
+        run: scripts/backend.sh clone >/dev/null && [ -f backend/combined/archetypes.json ]
+      - run: |
+          if [ "${{ needs.plan.outputs.design }}" = even-table ]; then python3 scripts/experiment_report_even.py "${{ inputs.spec }}" res backend/combined/archetypes.json
+          else python3 scripts/experiment_report.py "${{ inputs.spec }}" res; fi
       - name: Ledger (backend/experiments)
         env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
         run: |

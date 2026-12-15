@@ -1,0 +1,13 @@
+{
+ "id": "2026-12-15-even-table-lookahead",
+ "design": "even-table",
+ "question": "If every seat at the table gets the better AI (as the database build would), how does each archetype's share of wins move, and what does it cost?",
+ "baseline": {"label": "rules only (today's database)", "ref": "main", "flags": ""},
+ "variants": [
+  {"label": "normal lookahead, every seat", "ref": "main", "flags": "-Dsisko.oppMc=on"},
+  {"label": "max lookahead, every seat", "ref": "main", "flags": "-Dsisko.oppMc=max"}
+ ],
+ "decks": "database",
+ "runners": 24,
+ "minutes": 75
+}

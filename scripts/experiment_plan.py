@@ -32,13 +32,25 @@ for i, a in enumerate([s["baseline"]] + s["variants"]):
 if len({a["label"] for a in arms}) != len(arms): fail("arm labels must differ")
 if len({(a["ref"], a["flags"]) for a in arms}) != len(arms): fail("two arms are identical (same ref and flags)")
 
+design = s.get("design", "tested-deck")
+if design not in ("tested-deck", "even-table"): fail("design: 'tested-deck' (default) or 'even-table'")
+if design == "even-table":
+    # every seat plays the arm's AI: lookahead is set with -Dsisko.oppMc (with no fixed deck, every seat is an "opponent")
+    if s["decks"] != "database": fail("even-table: decks must be 'database' (pods are drawn from the database pool)")
+    for a in arms:
+        if "-Dsisko.mc=" in a["flags"]: fail(f"even-table, arm {a['label']}: use -Dsisko.oppMc (every seat), not -Dsisko.mc")
+    runners = int(s.get("runners", 20))
+    if not 1 <= runners <= 40: fail("runners: 1 to 40")
+    decks = [f"shard{i}" for i in range(runners)]
 sets = json.load(open("bench/sets.json"))
-if isinstance(s["decks"], str):
+if design == "even-table":
+    pass
+elif isinstance(s["decks"], str):
     if s["decks"] not in sets or s["decks"].startswith("_"): fail(f"decks: unknown set '{s['decks']}' (bench/sets.json)")
     decks = sets[s["decks"]]["decks"]
 else:
     decks = list(s["decks"])
-if not decks or len(decks) > 40: fail("decks: 1 to 40 tested decks")
+if not decks or len(decks) > 40: fail("decks: 1 to 40 tested decks (or runners)")
 
 refs = sorted({a["ref"] for a in arms})
 if os.environ.get("GITHUB_ACTIONS"):
@@ -49,7 +61,7 @@ if os.environ.get("GITHUB_ACTIONS"):
 if "--check" in sys.argv:
     print(f"ok: {s['id']}: {len(arms)} arms, {len(decks)} tested decks, refs {refs}"); sys.exit(0)
 out = os.environ.get("GITHUB_OUTPUT")
-lines = [f"id={s['id']}", f"minutes={mins}", "decks=" + json.dumps(decks), "refs=" + json.dumps(refs), "arms=" + json.dumps(arms)]
+lines = [f"id={s['id']}", f"design={design}", f"minutes={mins}", "decks=" + json.dumps(decks), "refs=" + json.dumps(refs), "arms=" + json.dumps(arms)]
 if out:
     open(out, "a").write("\n".join(lines) + "\n")
 print("\n".join(lines))
