@@ -174,7 +174,7 @@ index ea08de6a..a5ee8044 100644
          ATTACHED_THIS_TURN, // These equipments were attached to something already this turn
          ANIMATED_THIS_TURN, // These cards had their AF Animate effect activated this turn
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index 2d74bcf6..03e7bdba 100644
+index 2d74bcf6..4f1417d9 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -87,6 +87,7 @@ import static java.lang.Math.max;
@@ -487,7 +487,24 @@ index 2d74bcf6..03e7bdba 100644
                      || (flatMc && LoopRunner.held(player, spellAbility))
                      || (flatMc && SurpriseEntry.isEntryAbility(spellAbility) && !SurpriseEntry.offered(player, spellAbility))
                      || (flatMc && FlatMonteCarloPicker.needlessTrick(player, spellAbility))
-@@ -2495,6 +2649,7 @@ public class AiController {
+@@ -2476,6 +2630,16 @@ public class AiController {
+                 && (ph.is(PhaseType.MAIN1) || ph.is(PhaseType.MAIN2));
+     }
+ 
++    /**
++     * Broad discovery (more of the plays the heuristics ranked low are compared): the profile, max mode, or the test
++     * setting -Dsisko.mcSet=broad=1 (Dec 15, 2026: the test setting used to change only the config's flag, which the
++     * candidate gathering never read, so "width" tests compared no extra plays).
++     */
++    private boolean broadDiscovery() {
++        return getBoolProperty(AiProps.FLAT_MC_BROAD_DISCOVERY) || isFlatMonteCarloMax()
++                || System.getProperty("sisko.mcSet", "").matches(".*\\bbroad=1\\b.*");
++    }
++
+     private FlatMonteCarloPicker.Config flatMonteCarloConfig() {
+         final int turn = game.getPhaseHandler().getTurn();
+         if (turn != flatMcTurn) {
+@@ -2495,6 +2659,7 @@ public class AiController {
              cfg.extraRounds = Math.min(cfg.extraRounds, 1);
              cfg.opponentLookaheadPercent = 0;
          }
@@ -495,7 +512,7 @@ index 2d74bcf6..03e7bdba 100644
          final long left = cfg.turnBudgetNanos - flatMcTurnSpentNanos;
          if (left <= 0 || cfg.budgetNanos <= 0) {
              return null;
-@@ -2683,7 +2838,7 @@ public class AiController {
+@@ -2683,7 +2848,7 @@ public class AiController {
  
      /** Mulligans and bottoms cards by the deck plan: asked for in the profile, or part of maximum strength. */
      public boolean useSmartMulligan() {
@@ -504,7 +521,16 @@ index 2d74bcf6..03e7bdba 100644
                  || isFlatMonteCarloMax() && (flatMcOverride != null ? flatMcOverride : game.getAIFlatMonteCarlo());
      }
  
-@@ -3078,9 +3233,31 @@ public class AiController {
+@@ -2910,7 +3075,7 @@ public class AiController {
+         final ComboPlan combos = deckPlan(player).combos;
+         final PhaseHandler discoveryPhase = game.getPhaseHandler();
+         final boolean afterBlocks = discoveryPhase.is(PhaseType.COMBAT_DECLARE_BLOCKERS);
+-        if (!FlatMonteCarloPicker.isDiscoverable(sa, getBoolProperty(AiProps.FLAT_MC_BROAD_DISCOVERY) || isFlatMonteCarloMax())
++        if (!FlatMonteCarloPicker.isDiscoverable(sa, broadDiscovery())
+                 && !(afterBlocks && FlatMonteCarloPicker.isCombatTrick(sa))
+                 && !FlatMonteCarloPicker.enablesGoodBlock(player, sa)
+                 && !FlatMonteCarloPicker.enablesEvasion(player, sa)
+@@ -3078,9 +3243,31 @@ public class AiController {
                      }
                      // PhaseHandler ph = game.getPhaseHandler();
                      // System.out.printf("Ai thinks '%s' of %s -> %s @ %s %s >>> \n", opinion, sa.getHostCard(), sa, Lang.getInstance().getPossesive(ph.getPlayerTurn().getName()), ph.getPhase());
@@ -518,7 +544,7 @@ index 2d74bcf6..03e7bdba 100644
 +                            guard = ActivationGuard.problem(player, sa);
 +                            disc = isLegalDiscovery(sa, opinion);
 +                            discoverable = FlatMonteCarloPicker.isDiscoverable(sa,
-+                                    getBoolProperty(AiProps.FLAT_MC_BROAD_DISCOVERY) || isFlatMonteCarloMax());
++                                    broadDiscovery());
 +                        } catch (final RuntimeException e) {
 +                            guard = "error:" + e.getClass().getSimpleName();
 +                            disc = false;
@@ -537,7 +563,7 @@ index 2d74bcf6..03e7bdba 100644
                          if (extrasOut != null && isLegalDiscovery(sa, opinion)) {
                              extrasOut.add(sa);
                          }
-@@ -3115,6 +3292,9 @@ public class AiController {
+@@ -3115,6 +3302,9 @@ public class AiController {
          t.start();
          try {
              // wait only for what is left of the shared deadline (not a fresh full timeout per call)
