@@ -22,18 +22,7 @@ import forge.util.*; import java.io.File; import java.nio.file.*; import java.ut
  *  exit code 1 if any failed. Runs each scenario -Dscn.repeat times (default 3, different seeds): every run must pass. */
 public class Scenario {
   public static void main(String[] a) throws Exception {
-    String res=a[0];
-    Lang.createInstance("en-US");
-    try { Localizer.getInstance().initialize("en-US", res+"/languages"); } catch(Throwable t){ System.err.println("loc "+t); }
-    { var contents = FileSection.parseSections(FileUtil.readFile(res+"/lists/TypeLists.txt"));
-      for (String s: contents.keySet()) forge.card.CardType.Helper.parseTypes(s, contents.get(s));
-      forge.card.CardType.Constant.LOADED.set();
-      for (String s: FileUtil.readFile(res+"/lists/NonStackingKWList.txt")) if (s.length()>1) forge.game.card.CardUtil.NON_STACKING_LIST.add(s); }
-    new StaticData(new CardStorageReader(res+"/cardsfolder",null,false), new CardStorageReader(res+"/tokenscripts",null,false), null,null,
-       res+"/editions", Files.createTempDirectory("ce").toString(), res+"/blockdata", res+"/setlookup", "Latest Art All Editions", true,false,false,false,null);
-    AiProfileUtil.loadAllProfiles(res+"/ai");
-    final String LD=res+"/lists/";
-    forge.ai.simulation.AiCardLists.configure(() -> FileUtil.readFile(LD+"ai-card-roles.txt"), () -> FileUtil.readFile(LD+"commander-bracket-combos.txt"), () -> FileUtil.readFile(LD+"ai-commander-combos.txt"));
+    String res=a[0]; init(res);
     int fails=0, gaps=0; final int repeat=Integer.getInteger("scn.repeat",3);
     for(int i=1;i<a.length;i++){
       String name=new File(a[i]).getName().replace(".scn","");
@@ -50,6 +39,21 @@ public class Scenario {
     }
     System.out.println("SCN SUMMARY "+(a.length-1-fails-gaps)+" passed, "+fails+" failed, "+gaps+" known gaps");
     System.exit(fails==0?0:1);
+  }
+
+  /** Forge's static card data, AI profiles and card lists (once per process) */
+  static void init(String res) throws Exception {
+    Lang.createInstance("en-US");
+    try { Localizer.getInstance().initialize("en-US", res+"/languages"); } catch(Throwable t){ System.err.println("loc "+t); }
+    { var contents = FileSection.parseSections(FileUtil.readFile(res+"/lists/TypeLists.txt"));
+      for (String s: contents.keySet()) forge.card.CardType.Helper.parseTypes(s, contents.get(s));
+      forge.card.CardType.Constant.LOADED.set();
+      for (String s: FileUtil.readFile(res+"/lists/NonStackingKWList.txt")) if (s.length()>1) forge.game.card.CardUtil.NON_STACKING_LIST.add(s); }
+    new StaticData(new CardStorageReader(res+"/cardsfolder",null,false), new CardStorageReader(res+"/tokenscripts",null,false), null,null,
+       res+"/editions", Files.createTempDirectory("ce").toString(), res+"/blockdata", res+"/setlookup", "Latest Art All Editions", true,false,false,false,null);
+    AiProfileUtil.loadAllProfiles(res+"/ai");
+    final String LD=res+"/lists/";
+    forge.ai.simulation.AiCardLists.configure(() -> FileUtil.readFile(LD+"ai-card-roles.txt"), () -> FileUtil.readFile(LD+"commander-bracket-combos.txt"), () -> FileUtil.readFile(LD+"ai-commander-combos.txt"));
   }
 
   /** null = passed, else why it failed */

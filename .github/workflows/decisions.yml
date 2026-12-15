@@ -1,0 +1,136 @@
+name: decisions
+# Decision tests (EXPERIMENTS.md, layer 2). Three modes:
+#   capture:   play games of a deck set against the database field (baseline settings) and save decision points
+#              (game states at the tested deck's first main phase) to backend/decisions/<states>/states/
+#   reference: replay every saved decision point with a very deep search, 3 times; save backend/decisions/<states>/reference.tsv
+#   test:      replay every decision point with each arm of an experiment spec; report how often each arm makes the
+#              reference's choice, and its time per decision (backend/decisions/<states>/tests/<spec id>.md)
+on:
+  workflow_dispatch:
+    inputs:
+      mode: { description: 'capture | reference | test', required: true }
+      states: { description: 'name of the decision set (e.g. archetypes-v1)', required: true }
+      decks: { description: 'capture: deck set from bench/sets.json', default: 'archetypes' }
+      minutes: { description: 'capture: minutes per runner', default: '30' }
+      spec: { description: 'test: experiments/<id>.json (its arms are replayed)', default: '' }
+      shards: { description: 'reference/test: runners to split the decision points over', default: '20' }
+permissions:
+  contents: read
+concurrency:
+  group: decisions-${{ inputs.states }}-${{ inputs.mode }}
+  cancel-in-progress: false
+env:
+  # the reference: a far deeper search than any arm we test (cand/extra = options, roll/rounds = samples, play/combo = depth)
+  REFERENCE_REF: mc-adaptive
+  REFERENCE_FLAGS: -Dsisko.mc=max -Dsisko.mcSet=cand=10,extra=6,broad=1,roll=24,rounds=8,play=12,combo=24,targets=3,dms=8000,tms=40000
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      refs: ${{ steps.p.outputs.refs }}
+      arms: ${{ steps.p.outputs.arms }}
+      matrix: ${{ steps.p.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: p
+        run: |
+          case "${{ inputs.mode }}" in
+            capture) echo 'arms=[{"name":"base","label":"normal lookahead","ref":"main","flags":""}]' >> $GITHUB_OUTPUT
+                     echo 'refs=["main"]' >> $GITHUB_OUTPUT
+                     echo "matrix=$(jq -c --arg s '${{ inputs.decks }}' '.[$s].decks' bench/sets.json)" >> $GITHUB_OUTPUT ;;
+            reference) echo "arms=[{\"name\":\"ref\",\"label\":\"reference\",\"ref\":\"$REFERENCE_REF\",\"flags\":\"$REFERENCE_FLAGS\"}]" >> $GITHUB_OUTPUT
+                     echo "refs=[\"$REFERENCE_REF\"]" >> $GITHUB_OUTPUT
+                     echo "matrix=$(python3 -c "print(list(range(int('${{ inputs.shards }}'))))")" >> $GITHUB_OUTPUT ;;
+            test)    python3 scripts/experiment_plan.py "${{ inputs.spec }}" > /tmp/plan.txt
+                     grep -E '^(arms|refs)=' /tmp/plan.txt >> $GITHUB_OUTPUT
+                     echo "matrix=$(python3 -c "print(list(range(int('${{ inputs.shards }}'))))")" >> $GITHUB_OUTPUT ;;
+            *) echo "mode must be capture, reference or test"; exit 1 ;;
+          esac
+  build:
+    needs: plan
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: true
+      matrix: { ref: "${{ fromJson(needs.plan.outputs.refs) }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ hashFiles('FORGE_COMMIT') }}
+          restore-keys: maven-
+      - name: "Build the engine of ${{ matrix.ref }} (its patches; runners from main)"
+        run: |
+          R=$(echo "${{ matrix.ref }}" | tr '/' '_'); E=$GITHUB_WORKSPACE/eng-$R; mkdir -p $E/lib $E/runner
+          git show origin/${{ matrix.ref }}:forge.patch > /tmp/f.patch; git show origin/${{ matrix.ref }}:forge.cards.patch > /tmp/c.patch
+          git init -q forge && cd forge && git remote add origin https://github.com/Card-Forge/forge
+          GIT_LFS_SKIP_SMUDGE=1 git fetch -q --depth 1 origin $(cat ../FORGE_COMMIT) && git -c advice.detachedHead=false checkout -q FETCH_HEAD
+          git apply /tmp/f.patch; [ -s /tmp/c.patch ] && git apply /tmp/c.patch
+          mvn -B -q -Dmaven.wagon.http.retryHandler.count=3 -pl forge-ai -am package dependency:copy-dependencies -DoutputDirectory=$E/lib -DincludeScope=runtime -DskipTests -Dcheckstyle.skip=true -Dmaven.javadoc.skip=true
+          rm -f $E/lib/forge-core-*.jar $E/lib/forge-game-*.jar $E/lib/forge-ai-*.jar
+          cp forge-core/target/forge-core-*.jar forge-game/target/forge-game-*.jar forge-ai/target/forge-ai-*.jar $E/lib/
+          cd .. && javac -nowarn -cp "$E/lib/*" -d $E/runner runner/Run.java runner/Scenario.java runner/Decision.java
+          echo "R=$R" >> $GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        with: { name: "eng-${{ env.R }}", path: "eng-${{ env.R }}/", retention-days: 3 }
+  work:
+    needs: [plan, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: { item: "${{ fromJson(needs.plan.outputs.matrix) }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "eng-*", path: "." }
+      - name: Card data of every engine
+        run: |
+          for ref in $(echo '${{ needs.plan.outputs.refs }}' | jq -r '.[]'); do
+            R=$(echo "$ref" | tr '/' '_'); git show origin/$ref:forge.patch > /tmp/f.patch; git show origin/$ref:forge.cards.patch > /tmp/c.patch
+            git init -q forge-$R && cd forge-$R && git remote add origin https://github.com/Card-Forge/forge
+            GIT_LFS_SKIP_SMUDGE=1 git fetch -q --depth 1 origin $(cat ../FORGE_COMMIT) && git -c advice.detachedHead=false checkout -q FETCH_HEAD
+            git apply /tmp/f.patch; [ -s /tmp/c.patch ] && git apply /tmp/c.patch; cd ..
+          done
+      - name: Backend (database field, private decks, saved decision points)
+        env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
+        run: mkdir -p decks/ref && scripts/backend.sh clone >/dev/null && scripts/privdecks.sh stage && [ -d backend/decks ]
+      - name: Work
+        env: { ARMS: "${{ needs.plan.outputs.arms }}" }
+        run: bash scripts/decisions.sh "${{ inputs.mode }}" "${{ inputs.states }}" "${{ matrix.item }}" "${{ inputs.shards }}" "${{ inputs.minutes }}" $(( ${{ github.run_id }} % 1000000 * 100 + ${{ strategy.job-index }} * 10 ))
+      - name: "Push this runner's output to the backend (never to artifacts, since decision points hold private decklists)"
+        if: always()
+        env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
+        run: |
+          T=backend/decisions/${{ inputs.states }}/tmp/${{ github.run_id }}/${{ strategy.job-index }}; mkdir -p $T
+          cp -r dout/states $T/ 2>/dev/null; cp dout/*.tsv $T/ 2>/dev/null; true
+          cd backend && git config user.name "swaptest-bot" && git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -qm "Decisions ${{ inputs.states }}: ${{ inputs.mode }} part ${{ strategy.job-index }}" || exit 0
+          for t in 1 2 3 4 5 6; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((RANDOM % 20 + 5)); done; exit 1
+  save:
+    needs: [plan, work]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Save to the backend (and report a test)
+        env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
+        run: |
+          scripts/backend.sh clone >/dev/null; [ -d backend/.git ] || { echo "no backend"; exit 1; }
+          D=backend/decisions/${{ inputs.states }}; mkdir -p $D/states $D/tests; res=$D/tmp/${{ github.run_id }}
+          case "${{ inputs.mode }}" in
+            capture)   find $res -name '*.state' -exec cp {} $D/states/ \; ; echo "$(ls $D/states | wc -l) decision points in ${{ inputs.states }}" | tee -a $GITHUB_STEP_SUMMARY ;;
+            reference) cat $res/*/ref.tsv > $D/reference.tsv; echo "reference: $(wc -l < $D/reference.tsv) replays" | tee -a $GITHUB_STEP_SUMMARY ;;
+            test)      python3 scripts/decisions_report.py "${{ inputs.spec }}" $D/reference.tsv $res > report.md && cat report.md >> $GITHUB_STEP_SUMMARY
+                       cp report.md "$D/tests/$(basename ${{ inputs.spec }} .json).md" ;;
+          esac
+          rm -rf $res
+          cd backend && git config user.name "swaptest-bot" && git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -qm "Decisions ${{ inputs.states }}: ${{ inputs.mode }}" && for t in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 7; done

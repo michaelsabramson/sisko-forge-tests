@@ -496,6 +496,19 @@ public class Run {
       game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void tb(forge.game.event.GameEventTurnBegan e){ tick[0]++;
           for(Player p:game.getRegisteredPlayers()) if(p.hasLost()) outAt.putIfAbsent(p.getName(),tick[0]); } });
       if(System.getProperty("dbg")!=null) game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void on(forge.game.event.GameEventTurnBegan e){ for(Player p:game.getPlayers()) if(p.getName().equals(System.getProperty("dbg")) && e.turnOwner().toString().contains(p.getName())) System.out.println("  DBG T"+e.turnNumber()+" life="+p.getLife()+" hand="+p.getCardsIn(forge.game.zone.ZoneType.Hand)+" bf="+p.getCardsIn(forge.game.zone.ZoneType.Battlefield)); } });
+      /* decision points for decision tests (EXPERIMENTS.md, layer 2): -Dsisko.dumpStates=DIR writes the whole game state
+         at the start of the tested deck's first main phase, from turn 3 on, with chance -Dsisko.dumpRate (default 0.2),
+         as Forge game-state text plus a "# tested=pN" line naming the tested seat. */
+      { final String dumpDir=System.getProperty("sisko.dumpStates"); final double rate=Double.parseDouble(System.getProperty("sisko.dumpRate","0.2"));
+        final Random dr=new Random(seed*31L+g); final int gNo=g;
+        if(dumpDir!=null) game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void dump(forge.game.event.GameEventTurnPhase e){
+          try{ var ph=game.getPhaseHandler(); Player pt=ph.getPlayerTurn();
+            if(ph.getPhase()!=forge.game.phase.PhaseType.MAIN1 || pt==null || !trackedNames.contains(pt.getName()) || ph.getTurn()<=2*game.getPlayers().size() || dr.nextDouble()>=rate) return;
+            GameState gs=new GameState(); gs.initFromGame(game);
+            String head="# tested=p"+game.getPlayers().indexOf(pt)+"\n# deck="+pt.getName()+"\n# seed="+seed+" game="+gNo+" turn="+ph.getTurn()+"\n# players="+game.getPlayers().size()+"\n";
+            new File(dumpDir).mkdirs();
+            java.nio.file.Files.writeString(java.nio.file.Paths.get(dumpDir, pt.getName()+"_"+seed+"_"+gNo+"_"+ph.getTurn()+".state"), head+gs);
+          }catch(Throwable x){ System.err.println("dumpStates: "+x); } } }); }
       long s=System.currentTimeMillis(); String res2;
       ExecutorService ex=Executors.newSingleThreadExecutor(); Future<?> f=ex.submit(()->mc.startGame(game));
       // slow games: a board summary at 3 and 7.5 minutes and at the cut ("SLOW" lines, diagnostics only)
