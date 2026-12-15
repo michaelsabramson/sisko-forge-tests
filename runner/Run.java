@@ -112,6 +112,9 @@ public class Run {
     new StaticData(new CardStorageReader(res+"/cardsfolder",null,false), new CardStorageReader(res+"/tokenscripts",null,false), null,null,
        res+"/editions", java.nio.file.Files.createTempDirectory("ce").toString(), res+"/blockdata", res+"/setlookup", "Latest Art All Editions", true,false,false,false,null);
     AiProfileUtil.loadAllProfiles(res+"/ai");
+    // card picture folders (Dec 15, 2026): never used headless, but copying a game for a lookahead rollout looks a card's
+    // picture up (CardDb.getCardFromSet -> PaperCard.hasImage); unset, that threw and the rollout fell back to the rules
+    { String t=java.nio.file.Files.createTempDirectory("pics").toString(); ImageKeys.initializeDirs(t, new HashMap<>(), t, t, t, t, t, t, t); }
     final String LD=res+"/lists/";
     forge.ai.simulation.AiCardLists.configure(() -> FileUtil.readFile(LD+"ai-card-roles.txt"), () -> FileUtil.readFile(LD+"commander-bracket-combos.txt"), () -> FileUtil.readFile(LD+"ai-commander-combos.txt"));
     forge.ai.simulation.ComboCatalog.configure(() -> FileUtil.readFile(LD+"ai-combos.txt"));
