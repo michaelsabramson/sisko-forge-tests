@@ -8,6 +8,7 @@ on:
     inputs:
       minutes: { description: 'minutes per runner', default: '60' }
       pilot_flags: { description: 'extra JVM flags for the pilot arm only (a settings test: dispatch on main with e.g. -Dsisko.mc=max)', default: '' }
+      field: { description: 'opponents: database (the prior database pool, as in database runs) or pool (the old 10-deck bracket 3 pool)', default: 'database' }
       decks: { description: 'tested decks, one runner each (space-separated); "archetypes" = every deck in bench/archetypes.json', default: 'SiskoFinal Ironman NorinB3 Kess' }
 permissions:
   contents: read
@@ -59,14 +60,15 @@ jobs:
         env:
           BACKEND_TOKEN: ${{ secrets.BACKEND_TOKEN }}
         run: |
-          case "${{ matrix.deck }}" in EDH-*|TD-*|ARC-*) mkdir -p decks/ref && scripts/backend.sh clone >/dev/null && scripts/privdecks.sh stage ;; esac
+          if [ "${{ inputs.field }}" != pool ]; then mkdir -p decks/ref && scripts/backend.sh clone >/dev/null && scripts/privdecks.sh stage; else
+          case "${{ matrix.deck }}" in EDH-*|TD-*|ARC-*) mkdir -p decks/ref && scripts/backend.sh clone >/dev/null && scripts/privdecks.sh stage ;; esac; fi
       - name: Compile runner
         run: mkdir -p runner-classes && javac -nowarn -cp "lib-pilot/*" -d runner-classes runner/Run.java
       - name: Bench
-        run: mkdir -p out && PILOT_FLAGS="${{ inputs.pilot_flags }}" scripts/pilotbench.sh $(( ${{ github.run_id }} % 1000000 * 100 + ${{ strategy.job-index }} * 10 )) "${{ inputs.minutes }}" "${{ matrix.deck }}"
+        run: mkdir -p out && PILOT_FLAGS="${{ inputs.pilot_flags }}" FIELD="${{ inputs.field }}" scripts/pilotbench.sh $(( ${{ github.run_id }} % 1000000 * 100 + ${{ strategy.job-index }} * 10 )) "${{ inputs.minutes }}" "${{ matrix.deck }}"
       - name: Trim
         if: always()
-        run: for f in out/*.log; do grep -aE '^(G[0-9]|CMDR	|BURN	)' "$f" > "$f.t" && mv "$f.t" "$f"; done; for f in out/*.err; do grep -a Exception "$f" | head -200 > "$f.t"; mv "$f.t" "$f"; done
+        run: for f in out/*.log; do grep -aE '^(G[0-9]|CMDR	|BURN	|MCDEC )' "$f" > "$f.t" && mv "$f.t" "$f"; done; for f in out/*.err; do grep -a Exception "$f" | head -200 > "$f.t"; mv "$f.t" "$f"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "pilotbench-${{ strategy.job-index }}", path: out/, retention-days: 7 }
