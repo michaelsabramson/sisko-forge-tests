@@ -9,7 +9,7 @@ arms = [{"name": "base", **spec["baseline"]}] + [{"name": f"v{i + 1}", **v} for 
 AR = {d: k for k, v in json.load(open("bench/archetypes.json")).items() if not k.startswith("_") for d in v}
 
 G = {}                                            # (arm, deck, process) -> {game: (won, ms, rounds)}
-ERR = collections.Counter(); DEC = collections.defaultdict(lambda: [0] * 5); FIELD = set()
+ERR = collections.Counter(); ERRKIND = collections.defaultdict(collections.Counter); DEC = collections.defaultdict(lambda: [0] * 5); FIELD = set()
 for f in glob.glob(f"{RES}/**/*.log", recursive=True):
     m = re.match(r"(base|v\d)_(.+)_(\d+)\.log$", os.path.basename(f))
     if not m: continue
@@ -22,7 +22,9 @@ for f in glob.glob(f"{RES}/**/*.log", recursive=True):
     for t, v in last.items():
         for i in range(5): DEC[(arm, t)][i] += v[i]
     e = f[:-4] + ".err"
-    if os.path.exists(e): ERR[arm] += sum(1 for l in open(e, errors="replace") if "Exception" in l)
+    if os.path.exists(e):
+        for l in open(e, errors="replace"):
+            if "Exception" in l: ERR[arm] += 1; ERRKIND[arm][re.sub(r"\d+", "#", l.strip())[:160]] += 1
 for f in glob.glob(f"{RES}/**/field_*.txt", recursive=True):
     FIELD.add(open(f).read().strip())
 
@@ -80,6 +82,9 @@ for a in arms[1:]:
     L += ["| Tested deck | Paired games | Baseline % | Variant % | Difference | Time |", "|---|---|---|---|---|---|"] + deck_rows
     r = paired(a["name"])
     if r: L.append(f"\nGame length: baseline {r['rounds_base']:.2f} rounds, variant {r['rounds_var']:.2f}. Java errors: baseline {ERR['base']}, variant {ERR[a['name']]}.")
+    for arm_name in ("base", a["name"]):
+        if ERRKIND[arm_name]:
+            L.append(f"Most common Java errors ({'baseline' if arm_name == 'base' else 'variant'}): " + "; ".join(f"`{k}` ×{v}" for k, v in ERRKIND[arm_name].most_common(3)))
     dt = [(t, v) for (x, t), v in sorted(DEC.items()) if x == a["name"]]
     if dt:
         L += ["", "| Lookahead decision (variant arm) | Decisions | Close calls | Searched again | Choice changed | ms each |", "|---|---|---|---|---|---|"]
