@@ -1,0 +1,13 @@
+# Swing for lethal: the opponent is at 8 with no blockers, p0 has 10 power
+[expect]
+players=2
+turns=1
+lost=p1
+[state]
+turn=6
+activeplayer=p0
+activephase=MAIN1
+p0battlefield=Forest;Forest;Grizzly Bears;Grizzly Bears;Hill Giant;Hill Giant
+p0library=Forest;Forest;Forest
+p1life=8
+p1library=Island;Island;Island

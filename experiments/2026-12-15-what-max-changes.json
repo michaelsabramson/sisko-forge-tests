@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-15-what-max-changes",
+ "question": "Which part of max lookahead changes the tested deck's choices: broad discovery (comparing more of the plays the rules ranked low) or looking at the opponent's next turn?",
+ "baseline": {"label": "normal lookahead", "ref": "mc-adaptive", "flags": ""},
+ "variants": [
+  {"label": "max lookahead", "ref": "mc-adaptive", "flags": "-Dsisko.mc=max"},
+  {"label": "normal + broad discovery", "ref": "mc-adaptive", "flags": "-Dsisko.mcSet=broad=1"},
+  {"label": "normal + opponent's next turn", "ref": "mc-adaptive", "flags": "-Dsisko.mcSet=opp=50"}
+ ],
+ "decks": "archetypes",
+ "minutes": 60
+}

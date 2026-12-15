@@ -1,0 +1,14 @@
+# Borne Upon a Wind (dead-card fix, Dec 14): with spare mana and nothing else to do, cast it to draw a card
+# GAP (Dec 15, 2026): not cast at all with nothing else to do; the Dec 14 AILogic$ Main2 hint does not make it cast
+[expect]
+known=gap
+players=4
+turns=1
+cast=Borne Upon a Wind
+[state]
+turn=6
+activeplayer=p0
+activephase=MAIN1
+p0hand=Borne Upon a Wind
+p0battlefield=Island;Island;Island;Island
+p0library=Island;Island;Island;Island

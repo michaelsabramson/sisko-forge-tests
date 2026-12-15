@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-15-lookahead-max-vs-adaptive",
+ "question": "Does a bigger lookahead search win more for the tested deck, and can adaptive escalation get the gain at less cost?",
+ "baseline": {"label": "normal lookahead", "ref": "main", "flags": ""},
+ "variants": [
+  {"label": "max lookahead", "ref": "main", "flags": "-Dsisko.mc=max"},
+  {"label": "close calls searched again at max", "ref": "mc-adaptive", "flags": "-Dsisko.mcEscalate=max -Dsisko.mcDecisionLog=true"},
+  {"label": "4+ plays searched at max", "ref": "mc-adaptive", "flags": "-Dsisko.mcEscalate=max -Dsisko.mcEscalateOptions=4 -Dsisko.mcEscalateClose=false -Dsisko.mcDecisionLog=true"}
+ ],
+ "decks": "archetypes",
+ "minutes": 60
+}

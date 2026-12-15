@@ -1,0 +1,14 @@
+# Wipe when far behind: p0 has nothing, an opponent has a lethal-looking board
+[expect]
+players=4
+turns=1
+cast=Wrath of God
+[state]
+turn=8
+activeplayer=p0
+activephase=MAIN1
+p0life=12
+p0hand=Wrath of God
+p0battlefield=Plains;Plains;Plains;Plains
+p0library=Plains;Plains;Plains
+p1battlefield=Craterhoof Behemoth;Serra Angel;Baneslayer Angel;Grizzly Bears

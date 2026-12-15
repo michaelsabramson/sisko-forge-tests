@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-15-rollout-crash-fix",
+ "question": "Lookahead rollouts were failing on card copies (picture-folder NullPointerException) and falling back to the rules. With that fixed: how many rollout errors remain, and does the tested deck win more, with normal and with max lookahead?",
+ "baseline": {"label": "normal lookahead, current runner", "ref": "main", "flags": ""},
+ "variants": [
+  {"label": "normal lookahead, rollouts fixed", "ref": "fix-rollout-crash", "flags": ""},
+  {"label": "max lookahead, current runner", "ref": "main", "flags": "-Dsisko.mc=max"},
+  {"label": "max lookahead, rollouts fixed", "ref": "fix-rollout-crash", "flags": "-Dsisko.mc=max"}
+ ],
+ "decks": "archetypes",
+ "minutes": 60
+}

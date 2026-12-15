@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-15-what-max-buys",
+ "question": "Max lookahead wins more but escalating single decisions does not. Is the gain from max's attack search (off in normal mode) rather than deeper searches of each play?",
+ "baseline": {"label": "normal lookahead", "ref": "mc-adaptive", "flags": ""},
+ "variants": [
+  {"label": "max lookahead", "ref": "mc-adaptive", "flags": "-Dsisko.mc=max"},
+  {"label": "normal + attack search", "ref": "mc-adaptive", "flags": "-Dsisko.mcAttack=true"},
+  {"label": "max without attack search", "ref": "mc-adaptive", "flags": "-Dsisko.mc=max -Dsisko.mcAttack=false"}
+ ],
+ "decks": "archetypes",
+ "minutes": 60
+}

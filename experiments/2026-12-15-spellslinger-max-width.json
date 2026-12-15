@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-15-spellslinger-max-width",
+ "question": "On spellslinger decks alone: does max lookahead win more than normal, and does more width (more options compared) do it on its own?",
+ "baseline": {"label": "normal lookahead", "ref": "mc-adaptive", "flags": ""},
+ "variants": [
+  {"label": "max lookahead", "ref": "mc-adaptive", "flags": "-Dsisko.mc=max"},
+  {"label": "width only (8 options, 5 extra, broad)", "ref": "mc-adaptive", "flags": "-Dsisko.mcSet=cand=8,extra=5,broad=1"},
+  {"label": "width + max time budget", "ref": "mc-adaptive", "flags": "-Dsisko.mcSet=cand=8,extra=5,broad=1,dms=1500,tms=6000"}
+ ],
+ "decks": "spellslingers",
+ "minutes": 60
+}

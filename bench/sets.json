@@ -1,0 +1,52 @@
+{
+ "_about": "Named sets of tested decks for experiments (EXPERIMENTS.md). Deck names only: the lists are private (backend).",
+ "archetypes": {
+  "about": "2-3 lists per archetype, closest to the archetype's median win rate, plus 2 cEDH-style lists (bench/archetypes.json)",
+  "decks": [
+   "TD-Rev",
+   "TD-Arnyn",
+   "TD-Kinnan-b",
+   "TD-Jhoira2",
+   "TD-Hakbal2",
+   "TD-Zurgo2-c",
+   "TD-Dyadrine-b",
+   "TD-Minsc",
+   "TD-Fynn-b",
+   "TD-Nelly",
+   "TD-Zell",
+   "EDH-Hearthhull-3",
+   "TD-Pia-c",
+   "TD-Jin",
+   "TD-Phelia2",
+   "TD-Sidisi",
+   "TD-Alania2",
+   "TD-Crystal",
+   "TD-Iron",
+   "TD-Hazel-c",
+   "TD-Shelob-b",
+   "TD-Dwalin",
+   "TD-Kestia"
+  ]
+ },
+ "spellslingers": {
+  "about": "16 spellslinger lists used for the Dec 13-14, 2026 spellslinger work",
+  "decks": [
+   "TD-Narset2-b",
+   "TD-Iron",
+   "TD-Imodane-b",
+   "TD-Okaun",
+   "TD-Sanar",
+   "TD-Adeliz",
+   "TD-Talrand-b",
+   "EDH-Azula-1",
+   "TD-The41",
+   "TD-Crystal",
+   "TD-Electro-b",
+   "TD-Alania-b",
+   "TD-Bria-b",
+   "TD-NivMizzet5",
+   "TD-Storm-b",
+   "TD-Alania2"
+  ]
+ }
+}

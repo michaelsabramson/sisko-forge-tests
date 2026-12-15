@@ -1,0 +1,120 @@
+name: experiment
+# The one way to test an AI change (EXPERIMENTS.md): a spec in experiments/, every engine built once and smoke-tested
+# before any runner starts, every arm on the same games against the database field, one report, one ledger entry.
+on:
+  workflow_dispatch:
+    inputs:
+      spec: { description: 'experiments/<id>.json', required: true }
+permissions:
+  contents: read
+concurrency:
+  group: experiment-${{ inputs.spec }}   # one run per spec at a time; different experiments queue side by side
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      id: ${{ steps.p.outputs.id }}
+      minutes: ${{ steps.p.outputs.minutes }}
+      decks: ${{ steps.p.outputs.decks }}
+      refs: ${{ steps.p.outputs.refs }}
+      arms: ${{ steps.p.outputs.arms }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: p
+        run: python3 scripts/experiment_plan.py "${{ inputs.spec }}"
+  build:
+    needs: plan
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: true
+      matrix: { ref: "${{ fromJson(needs.plan.outputs.refs) }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ hashFiles('FORGE_COMMIT') }}
+          restore-keys: maven-
+      - name: "Build the engine of ${{ matrix.ref }} (its patches and runner)"
+        run: |
+          R=$(echo "${{ matrix.ref }}" | tr '/' '_'); E=$GITHUB_WORKSPACE/eng-$R; mkdir -p $E/lib $E/runner
+          git show origin/${{ matrix.ref }}:forge.patch > /tmp/f.patch; git show origin/${{ matrix.ref }}:forge.cards.patch > /tmp/c.patch
+          git show origin/${{ matrix.ref }}:runner/Run.java > /tmp/Run.java
+          git init -q forge && cd forge && git remote add origin https://github.com/Card-Forge/forge
+          GIT_LFS_SKIP_SMUDGE=1 git fetch -q --depth 1 origin $(cat ../FORGE_COMMIT)
+          git -c advice.detachedHead=false checkout -q FETCH_HEAD
+          git apply /tmp/f.patch; [ -s /tmp/c.patch ] && git apply /tmp/c.patch
+          mvn -B -q -Dmaven.wagon.http.retryHandler.count=3 -pl forge-ai -am package dependency:copy-dependencies -DoutputDirectory=$E/lib -DincludeScope=runtime -DskipTests -Dcheckstyle.skip=true -Dmaven.javadoc.skip=true
+          rm -f $E/lib/forge-core-*.jar $E/lib/forge-game-*.jar $E/lib/forge-ai-*.jar
+          cp forge-core/target/forge-core-*.jar forge-game/target/forge-game-*.jar forge-ai/target/forge-ai-*.jar $E/lib/
+          cd .. && javac -nowarn -cp "$E/lib/*" -d $E/runner /tmp/Run.java
+          echo "R=$R" >> $GITHUB_ENV
+      - name: "Smoke game for every arm on this engine (its flags, public decks, 1 game)"
+        env: { ARMS: "${{ needs.plan.outputs.arms }}" }
+        run: |
+          for i in $(seq 0 $(( $(echo "$ARMS" | jq length) - 1 ))); do
+            [ "$(echo "$ARMS" | jq -r ".[$i].ref")" = "${{ matrix.ref }}" ] || continue
+            FL=$(echo "$ARMS" | jq -r ".[$i].flags"); L=$(echo "$ARMS" | jq -r ".[$i].label")
+            P=($(jq -r '.pools["3"].decks[]' decks/lab.json | head -4))
+            DK=""; for n in "${P[@]}"; do [ -f decks/$n.dck ] && DK="$DK decks/$n.dck" || DK="$DK decks/ref/$n.dck"; done
+            timeout 8m java -Xmx3g -Dsisko.mc=on -Dsisko.oppMc=off $FL -cp "eng-$R/runner:eng-$R/lib/*" Run forge/forge-gui/res 1 7 900 nolog $DK > smoke.log 2> smoke.err || true
+            grep -q "^G1 winner=" smoke.log || { echo "::error::smoke game failed for arm '$L' ($FL)"; tail -20 smoke.err; exit 1; }
+            echo "smoke ok: $L"
+          done
+      - uses: actions/upload-artifact@v4
+        with: { name: "eng-${{ env.R }}", path: "eng-${{ env.R }}/", retention-days: 3 }
+  bench:
+    needs: [plan, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix: { deck: "${{ fromJson(needs.plan.outputs.decks) }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "eng-*", path: "." }
+      - name: "Card data of every engine (each ref's own patches, since card scripts can differ)"
+        run: |
+          for ref in $(echo '${{ needs.plan.outputs.refs }}' | jq -r '.[]'); do
+            R=$(echo "$ref" | tr '/' '_'); git show origin/$ref:forge.patch > /tmp/f.patch; git show origin/$ref:forge.cards.patch > /tmp/c.patch
+            git init -q forge-$R && cd forge-$R && git remote add origin https://github.com/Card-Forge/forge
+            GIT_LFS_SKIP_SMUDGE=1 git fetch -q --depth 1 origin $(cat ../FORGE_COMMIT) && git -c advice.detachedHead=false checkout -q FETCH_HEAD
+            git apply /tmp/f.patch; [ -s /tmp/c.patch ] && git apply /tmp/c.patch; cd ..
+          done
+      - name: Database field and private decks
+        env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
+        run: mkdir -p decks/ref && scripts/backend.sh clone >/dev/null && scripts/privdecks.sh stage && [ -d backend/decks ]
+      - name: Games
+        env: { ARMS: "${{ needs.plan.outputs.arms }}" }
+        run: bash scripts/experiment.sh $(( ${{ github.run_id }} % 1000000 * 100 + ${{ strategy.job-index }} * 10 )) "${{ needs.plan.outputs.minutes }}" "${{ matrix.deck }}"
+      - name: Trim
+        if: always()
+        run: |
+          for f in out/*.err; do n=$(grep -ac Exception "$f"); [ "$n" -gt 0 ] && { echo "== $f: $n errors"; grep -a -m1 -A12 Exception "$f"; }; done || true
+          for f in out/*.log; do grep -aE '^(G[0-9]|MCDEC |FLATMC-STATS )' "$f" > "$f.t" && mv "$f.t" "$f"; done; for f in out/*.err; do grep -a Exception "$f" | head -200 > "$f.t"; mv "$f.t" "$f"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "games-${{ strategy.job-index }}", path: out/, retention-days: 7 }
+  report:
+    needs: [plan, bench]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "games-*", path: res }
+      - run: python3 scripts/experiment_report.py "${{ inputs.spec }}" res
+      - name: Ledger (backend/experiments)
+        env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
+        run: |
+          mkdir -p led/results && cp report.md "led/${{ needs.plan.outputs.id }}.md" && cp result.json "led/results/${{ needs.plan.outputs.id }}.json"
+          scripts/backend_push.sh led experiments "Experiment ${{ needs.plan.outputs.id }}"

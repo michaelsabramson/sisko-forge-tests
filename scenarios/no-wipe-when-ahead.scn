@@ -1,0 +1,15 @@
+# Don't wipe your own winning board: p0 has the big board, opponents have one small creature each
+[expect]
+players=4
+turns=1
+notcast=Wrath of God
+[state]
+turn=8
+activeplayer=p0
+activephase=MAIN1
+p0hand=Wrath of God
+p0battlefield=Plains;Plains;Plains;Plains;Plains;Serra Angel;Serra Angel;Baneslayer Angel
+p0library=Plains;Plains;Plains
+p1battlefield=Grizzly Bears
+p2battlefield=Grizzly Bears
+p3battlefield=Grizzly Bears
