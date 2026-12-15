@@ -71,6 +71,8 @@ public class Scenario {
     for(Player pl:game.getPlayers()) if(pl.getController() instanceof PlayerControllerAi){
       String m=pl.getName().equals("p0") ? System.getProperty("sisko.mc","off") : System.getProperty("sisko.oppMc","off");
       ((PlayerControllerAi)pl.getController()).getAi().setFlatMonteCarloOverride(!m.equals("off")); }
+    // Forge applies a state only if it names every player: give each unnamed player a line (its life total)
+    for(int j=0;j<np;j++){ final String pre="p"+j; if(state.stream().noneMatch(l->l.toLowerCase().startsWith(pre))) state.add(pre+"life=40"); }
     GameState gs=new GameState(); gs.parse(state);
     final int[] start={-1}; final boolean[] done={false};
     game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void tb(forge.game.event.GameEventTurnBegan e){
@@ -82,7 +84,7 @@ public class Scenario {
     finally{ ex.shutdownNow(); }
     // what p0 cast: the game log's stack entries ("p0 cast X ...")
     List<String> cast=new ArrayList<>();
-    for(var e:game.getGameLog().getLogEntries(forge.game.GameLogEntryType.STACK_ADD)){ String m=e.message(); if(m.startsWith("p0 ")) cast.add(m); }
+    for(var e:game.getGameLog().getLogEntries(null)){ if(e.type()!=forge.game.GameLogEntryType.STACK_ADD) continue; String m=e.message(); if(m.startsWith("p0 ")) cast.add(m); }
     for(String c:exp.getOrDefault("cast",List.of())) if(cast.stream().noneMatch(m->m.contains(c))) return "did not cast "+c+" (cast: "+shortList(cast)+")";
     for(String c:exp.getOrDefault("notcast",List.of())) if(cast.stream().anyMatch(m->m.contains(c))) return "cast "+c;
     for(String h:exp.getOrDefault("has",List.of())) if(!zoneHas(game,h)) return "missing "+h;
