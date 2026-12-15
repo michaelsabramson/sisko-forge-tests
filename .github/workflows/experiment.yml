@@ -116,8 +116,5 @@ jobs:
       - name: Ledger (backend/experiments)
         env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
         run: |
-          scripts/backend.sh clone >/dev/null; [ -d backend/.git ] || exit 0
-          mkdir -p backend/experiments && cp report.md "backend/experiments/${{ needs.plan.outputs.id }}.md"
-          python3 -c "import json;print(json.dumps(json.load(open('result.json'))))" >> backend/experiments/ledger.jsonl
-          cd backend && git config user.name "swaptest-bot" && git config user.email "actions@users.noreply.github.com"
-          git add -A && git commit -qm "Experiment ${{ needs.plan.outputs.id }}" && for t in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 7; done
+          mkdir -p led/results && cp report.md "led/${{ needs.plan.outputs.id }}.md" && cp result.json "led/results/${{ needs.plan.outputs.id }}.json"
+          scripts/backend_push.sh led experiments "Experiment ${{ needs.plan.outputs.id }}"

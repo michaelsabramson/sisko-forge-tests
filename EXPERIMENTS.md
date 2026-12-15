@@ -38,7 +38,7 @@ per test except what the spec says.
 3. Checks before any game: the spec is valid, every ref exists, every engine builds, and every arm plays one smoke game
    with its flags. Any failure stops the run within minutes.
 4. The report job writes the report (step summary) and saves it to the backend ledger
-   (`backend/experiments/ledger.jsonl` and `backend/experiments/<id>.md`).
+   (`backend/experiments/<id>.md` and `backend/experiments/results/<id>.json`; results from before the framework are in `backend/experiments/ledger.jsonl`, marked as such).
 
 ## Reading a report
 
