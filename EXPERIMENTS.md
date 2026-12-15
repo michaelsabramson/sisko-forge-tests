@@ -53,3 +53,21 @@ variant %, difference with 95% interval, verdict, cost. Then archetype and deck 
   for every test, and say so in the ledger.
 - An id is used once. A rerun gets a new id (e.g. `-r2`) so the ledger keeps both.
 - Experiments on the old pool or the old `pilot-bench` workflow (before Dec 15, 2026) are not comparable with these.
+
+## The three layers (fastest first)
+
+1. **Scenario tests** (`scenarios/*.scn`, `runner/Scenario.java`, workflow **scenarios**): a fixed board and hands; the AI
+   plays on and we check what it cast, what is on the board, or who lost. Run automatically on every push that touches
+   the engine, the card patches, the runner or the scenarios. `known=gap` marks behaviour we know is missing (reported,
+   not counted as a failure; it says FIXED once it passes). Every claim that "the AI now plays card X" gets a scenario.
+2. **Decision tests** (workflow **decisions**, `runner/Decision.java`): saved decision points (the tested deck's first
+   main phase in database-field games) are replayed; each arm's first spell or ability is compared with a reference
+   choice from a far deeper search. Minutes per test, no game-to-game luck. Steps, once per decision set:
+   `mode=capture` (save points), `mode=reference` (deep search, 3 replays each), then any number of `mode=test` runs
+   with an experiment spec. Decision points hold private decklists, so they live only in the backend
+   (`backend/decisions/<set>/`), never in artifacts. Limits: Forge's game-state text does not carry everything (commander
+   tax, some counters and effects), and a matching first action is not the same as winning; decision tests pick
+   candidates, win-rate experiments confirm them.
+3. **Win-rate experiments** (workflow **experiment**, above): the final word, for finalists.
+
+The AI settings all three use are in `scripts/ai_flags.txt` (one place).
