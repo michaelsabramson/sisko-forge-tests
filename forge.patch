@@ -4473,7 +4473,7 @@ index 40a5ec37..4ff6c122 100644
          final CardCollectionView board = ai.getCardsIn(forge.game.zone.ZoneType.Battlefield);
          for (final Card c : pool) {
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
-index c6bb43a5..28550213 100644
+index c6bb43a5..8e81b25b 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
 +++ b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
 @@ -20,6 +20,7 @@ import forge.game.trigger.TriggerType;
@@ -4495,7 +4495,7 @@ index c6bb43a5..28550213 100644
              throw new RolloutTooSlow();
          }
      }
-@@ -283,6 +286,40 @@ public final class FlatMonteCarloPicker {
+@@ -283,6 +286,45 @@ public final class FlatMonteCarloPicker {
           * amount of search changes. The hard limits stay in force: the AI timeout still caps every decision and the
           * circuit breaker still switches Monte Carlo off if it errors or cannot keep up.
           */
@@ -4504,6 +4504,11 @@ index c6bb43a5..28550213 100644
 +         * play=10,combo=20,targets=3,dms=1500,tms=6000,opp=50 sets those values on top of the profile (or max), so a
 +         * bench can find which part of the max search buys its strength. Unset: nothing changes.
 +         */
++        /** A copy of this configuration (escalation changes the copy only). */
++        Config copy() throws CloneNotSupportedException {
++            return (Config) clone();
++        }
++
 +        /** Set on the bigger configuration of an escalated decision, so it is not escalated again. */
 +        public boolean escalated;
 +
@@ -4536,7 +4541,7 @@ index c6bb43a5..28550213 100644
          public Config maximized() {
              if (constrainedHeap()) {
                  return mobileLite(); // the desktop strength needs desktop memory
-@@ -340,6 +377,57 @@ public final class FlatMonteCarloPicker {
+@@ -340,6 +382,67 @@ public final class FlatMonteCarloPicker {
      }
  
      /** What {@link #choose} decided, with enough detail for tests and debugging. */
@@ -4548,6 +4553,10 @@ index c6bb43a5..28550213 100644
 +    public static final String ESCALATE_SPEC = System.getProperty("sisko.mcEscalate", "");
 +    public static final boolean ESCALATE = !ESCALATE_SPEC.isEmpty();
 +    static final int ESCALATE_GAP = Integer.getInteger("sisko.mcEscalateGap", -1);
++    /** Escalate every decision with at least this many possible plays (0 = off; -Dsisko.mcEscalateOptions). */
++    static final int ESCALATE_OPTIONS = Integer.getInteger("sisko.mcEscalateOptions", 0);
++    /** Escalate close calls (default on; -Dsisko.mcEscalateClose=false to escalate on play count only). */
++    static final boolean ESCALATE_CLOSE = !"false".equals(System.getProperty("sisko.mcEscalateClose"));
 +
 +    static double escalateGap(final Config cfg) {
 +        return ESCALATE_GAP >= 0 ? ESCALATE_GAP : Math.max(1, cfg.heuristicBonus);
@@ -4555,7 +4564,7 @@ index c6bb43a5..28550213 100644
 +
 +    static Config escalatedConfig(final Config cfg) {
 +        try {
-+            final Config big = (Config) cfg.clone();
++            final Config big = cfg.copy();
 +            if ("max".equals(ESCALATE_SPEC)) {
 +                big.maximized();
 +            } else {
@@ -4580,6 +4589,12 @@ index c6bb43a5..28550213 100644
 +        synchronized (a) { a[0]++; if (escalated) a[1]++; if (changed) a[2]++; a[3] += nanos; if (close) a[4]++; }
 +    }
 +
++    /** Logs the decision under its type and under its number of possible plays (plays:1-2, plays:3-4, plays:5-7, plays:8+). */
++    static void noteBoth(final String type, final int options, final boolean close, final boolean escalated, final boolean changed, final long nanos) {
++        noteDecision(type, close, escalated, changed, nanos);
++        noteDecision(options <= 2 ? "plays:1-2" : options <= 4 ? "plays:3-4" : options <= 7 ? "plays:5-7" : "plays:8+", close, escalated, changed, nanos);
++    }
++
 +    /** One line per decision type: MCDEC type decisions escalated changed ms close. */
 +    public static String decisionSummary() {
 +        final StringBuilder sb = new StringBuilder();
@@ -4594,7 +4609,7 @@ index c6bb43a5..28550213 100644
      public static final class Result {
          /** The chosen play, or null when {@link #hold} is set. */
          public final SpellAbility choice;
-@@ -358,6 +446,10 @@ public final class FlatMonteCarloPicker {
+@@ -358,6 +461,10 @@ public final class FlatMonteCarloPicker {
          public final GameObject target;
          /** For {@link Mode#ATTACK}: the attack set rollouts chose (empty = no attack), else null. */
          public Map<Card, GameEntity> attackers;
@@ -4605,7 +4620,7 @@ index c6bb43a5..28550213 100644
  
          Result(final SpellAbility choice, final boolean hold, final boolean decidedByRollouts,
                 final int candidatesEvaluated, final int rollouts, final long elapsedNanos, final String reason) {
-@@ -506,21 +598,37 @@ public final class FlatMonteCarloPicker {
+@@ -506,21 +613,48 @@ public final class FlatMonteCarloPicker {
  
      public static Result choose(final Player player, final List<SpellAbility> approved, final List<SpellAbility> extras,
                                  final Config cfg, final Predicate<SpellAbility> revalidate, final Mode mode) {
@@ -4616,9 +4631,20 @@ index c6bb43a5..28550213 100644
          try {
 -            final Result result = chooseImpl(player, approved, extras, cfg, revalidate, start, mode);
 +            final long wall0 = System.nanoTime();
++            final int options = approved.size() + (extras == null ? 0 : extras.size());
 +            final String type = mode == Mode.MAIN && !approved.isEmpty() && approved.get(0).isLandAbility() ? "LAND" : mode.toString();
++            if (ESCALATE && !cfg.escalated && ESCALATE_OPTIONS > 0 && options >= ESCALATE_OPTIONS) {
++                // many possible plays: search with the bigger settings from the start (sisko.mcEscalateOptions)
++                final Config big = escalatedConfig(cfg);
++                if (big != null) {
++                    final Result r = chooseImpl(player, approved, extras, big, revalidate, start, mode);
++                    r.escalated = true;
++                    noteBoth(type, options, r.close, true, false, System.nanoTime() - wall0);
++                    return r;
++                }
++            }
 +            Result result = chooseImpl(player, approved, extras, cfg, revalidate, start, mode);
-+            if (ESCALATE && !cfg.escalated && result.close && result.decidedByRollouts) {
++            if (ESCALATE && ESCALATE_CLOSE && !cfg.escalated && result.close && result.decidedByRollouts) {
 +                // a close call: search it again with the bigger settings (sisko.mcEscalate), the rest stay cheap
 +                final Config big = escalatedConfig(cfg);
 +                if (big != null) {
@@ -4626,10 +4652,10 @@ index c6bb43a5..28550213 100644
 +                    final Result again = chooseImpl(player, approved, extras, big, revalidate, SimClock.now(), mode);
 +                    again.escalated = true;
 +                    again.close = true;
-+                    noteDecision(type, true, true, again.choice != first, System.nanoTime() - wall0);
++                    noteBoth(type, options, true, true, again.choice != first, System.nanoTime() - wall0);
 +                    result = again;
-+                } else noteDecision(type, true, false, false, System.nanoTime() - wall0);
-+            } else noteDecision(type, result.close, false, false, System.nanoTime() - wall0);
++                } else noteBoth(type, options, true, false, false, System.nanoTime() - wall0);
++            } else noteBoth(type, options, result.close, false, false, System.nanoTime() - wall0);
 +            if (STATS) statRecord(player.getGame().getPhaseHandler().getTurn(), TOTAL_ROLLOUTS.get() - statRoll0, System.nanoTime() - statNs0);
              if (DEBUG) {
                  System.err.println(player + " " + result);
@@ -4647,7 +4673,7 @@ index c6bb43a5..28550213 100644
          } finally {
              rolloutDeadlineNanos = Long.MAX_VALUE;
          }
-@@ -540,7 +648,7 @@ public final class FlatMonteCarloPicker {
+@@ -540,7 +674,7 @@ public final class FlatMonteCarloPicker {
          // smaller margin than a play that has to beat the heuristics' own favourite.
          final int bonus0 = approved.isEmpty() && prebuilt == null ? cfg.heuristicBonus / 4 : cfg.heuristicBonus;
          final List<Candidate> cands = prebuilt != null ? prebuilt : buildCandidates(player, approved, extras, cfg, revalidate, mode);
@@ -4656,7 +4682,7 @@ index c6bb43a5..28550213 100644
          if (cands.size() < 2) {
              return Result.keepHeuristic(heuristicChoice, "single-candidate");
          }
-@@ -591,7 +699,7 @@ public final class FlatMonteCarloPicker {
+@@ -591,7 +725,7 @@ public final class FlatMonteCarloPicker {
                      break; // nothing left to compare
                  }
                  // Only start another round if all of it fits, so that every candidate gets the same samples.
@@ -4665,7 +4691,7 @@ index c6bb43a5..28550213 100644
                      break;
                  }
              }
-@@ -603,7 +711,7 @@ public final class FlatMonteCarloPicker {
+@@ -603,7 +737,7 @@ public final class FlatMonteCarloPicker {
                  if (rollouts > 0) {
                      // The second candidate is what makes a comparison possible at all, so it may use the hard limit.
                      final long limit = r == 0 && c == 1 || r == 1 ? hardDeadline : softDeadline;
@@ -4674,7 +4700,7 @@ index c6bb43a5..28550213 100644
                          tooSlow = r == 0 && c < 2;
                          break rounds;
                      }
-@@ -612,15 +720,15 @@ public final class FlatMonteCarloPicker {
+@@ -612,15 +746,15 @@ public final class FlatMonteCarloPicker {
                      tooSlow = r == 0 && c < 2;
                      break rounds;
                  }
@@ -4693,7 +4719,7 @@ index c6bb43a5..28550213 100644
                              cfg.rolloutsPerCandidate, n));
                  }
                  if (value == null) {
-@@ -633,7 +741,7 @@ public final class FlatMonteCarloPicker {
+@@ -633,7 +767,7 @@ public final class FlatMonteCarloPicker {
                      if (value == WIN_VALUE && !cand.isHold()) {
                          // This line wins the game outright: nothing needs comparing, and waiting only wastes time.
                          return new Result(cand.sa, false, true, Math.max(evaluated, c + 1), rollouts,
@@ -4702,7 +4728,7 @@ index c6bb43a5..28550213 100644
                      }
                  }
                  if (r == 0) {
-@@ -645,7 +753,7 @@ public final class FlatMonteCarloPicker {
+@@ -645,7 +779,7 @@ public final class FlatMonteCarloPicker {
              }
          }
  
@@ -4711,7 +4737,7 @@ index c6bb43a5..28550213 100644
          if (elapsed > SLOW_DECISION_NANOS) {
              FlatMonteCarloStats.noteSlow(mode + " " + (elapsed / 1_000_000) + "ms: candidates=" + n + " evaluated=" + evaluated
                      + " rollouts=" + rollouts + " build=" + (buildNanos / 1_000_000) + "ms longestRollout="
-@@ -681,6 +789,13 @@ public final class FlatMonteCarloPicker {
+@@ -681,6 +815,13 @@ public final class FlatMonteCarloPicker {
              }
          }
  
@@ -4725,7 +4751,7 @@ index c6bb43a5..28550213 100644
          if (best != 0 && count[best] > 0 && count[0] > 0) {
              // Overriding the heuristics needs more than a higher mean: the line must also win a majority of the
              // paired rounds (same seed = same hidden cards), or one lucky sample could talk the AI out of a fine play.
-@@ -745,6 +860,7 @@ public final class FlatMonteCarloPicker {
+@@ -745,6 +886,7 @@ public final class FlatMonteCarloPicker {
          }
          final Result decided = new Result(chosen.sa, chosen.isHold(), true, evaluated, rollouts, elapsed, reason, prunedCount, chosen.target);
          decided.attackers = chosen.attackers;
@@ -4733,7 +4759,7 @@ index c6bb43a5..28550213 100644
          return decided;
      }
  
-@@ -908,7 +1024,10 @@ public final class FlatMonteCarloPicker {
+@@ -908,7 +1050,10 @@ public final class FlatMonteCarloPicker {
                  seen.add(playKey(c.sa));
              }
          }
@@ -4745,7 +4771,7 @@ index c6bb43a5..28550213 100644
              if (extrasLeft <= 0) {
                  break;
              }
-@@ -1107,6 +1226,12 @@ public final class FlatMonteCarloPicker {
+@@ -1107,6 +1252,12 @@ public final class FlatMonteCarloPicker {
          if (isRemoveDeckCantrip(sa)) {
              return true;
          }
@@ -4758,7 +4784,7 @@ index c6bb43a5..28550213 100644
          if (isManaGrantingEffect(sa)) {
              return true;
          }
-@@ -1738,7 +1863,63 @@ public final class FlatMonteCarloPicker {
+@@ -1738,7 +1889,63 @@ public final class FlatMonteCarloPicker {
      private static Long rollout(final Player player, final Candidate cand, final long seed, final Config cfg,
                                  final int playoutPlays, final Mode mode) {
          TOTAL_ROLLOUTS.incrementAndGet();
@@ -4822,7 +4848,7 @@ index c6bb43a5..28550213 100644
          try {
              // MyRandom is global state; this is safe because the game thread is waiting for this AI decision.
              MyRandom.setRandom(new Random(seed));
-@@ -1826,7 +2007,7 @@ public final class FlatMonteCarloPicker {
+@@ -1826,7 +2033,7 @@ public final class FlatMonteCarloPicker {
       * @return the verdict; {@link Result#attackers} is the set to attack with when rollouts decided, otherwise null
       */
      public static Result chooseAttack(final Player player, final forge.game.combat.Combat combat, final Config cfg) {
@@ -4831,7 +4857,7 @@ index c6bb43a5..28550213 100644
          try {
              final List<Candidate> cands = buildAttackCandidates(player, combat);
              if (cands.size() < 2) {
-@@ -1834,10 +2015,10 @@ public final class FlatMonteCarloPicker {
+@@ -1834,10 +2041,10 @@ public final class FlatMonteCarloPicker {
              }
              return chooseImpl(player, new ArrayList<>(), new ArrayList<>(), cfg, null, start, Mode.ATTACK, cands);
          } catch (final AITimeoutTracker.Expired e) {
