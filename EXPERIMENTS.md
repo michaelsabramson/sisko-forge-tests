@@ -21,6 +21,17 @@ per test except what the spec says.
 - **Tested decks:** a named set from `bench/sets.json` (one runner per deck), or an explicit list.
 - **Length:** fixed minutes per runner (default 60).
 
+## The even-table design (spec: `"design": "even-table"`, `"decks": "database"`)
+
+The fixed design above answers "how does this deck do with a given pilot against a rules-only field" (Rankings and lab
+tests work that way). The database build works differently: every game seats 4 decks drawn at random from the pool,
+**every seat plays the same AI** (today: rules only), and all four results count. The even-table design reproduces that:
+- Each runner draws 121 database-pool decks from its seed; every game seats 4 of them; every arm plays the same pods.
+- Every seat uses the arm's AI. Lookahead is set with `-Dsisko.oppMc` (with no fixed deck, every seat is an "opponent").
+- Per arm: each archetype's win rate = wins / seats (the average over all seats is 25%, so archetypes only gain from each
+  other); per variant, the paired change on the same pods with a 95% interval, the spread between archetypes, and cost.
+- Archetype = the deck's first tag in `backend/combined/archetypes.json` (cEDH lists as cedh).
+
 ## The statistics (never change between tests)
 
 - Per game: d = (variant won) − (baseline won), so d is −1, 0 or +1. The **difference** is the mean of d in points,
