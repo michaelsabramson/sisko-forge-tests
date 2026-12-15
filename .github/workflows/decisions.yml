@@ -109,7 +109,7 @@ jobs:
         if: always()
         env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
         run: |
-          mkdir -p dpush && cp -r dout/states dpush/ 2>/dev/null; cp dout/*.tsv dpush/ 2>/dev/null; true
+          mkdir -p dpush; cp -r dout/states dpush/ 2>/dev/null || true; cp dout/*.tsv dpush/ 2>/dev/null || true
           scripts/backend_push.sh dpush "decisions/${{ inputs.states }}/tmp/${{ github.run_id }}/${{ strategy.job-index }}" "Decisions ${{ inputs.states }}: ${{ inputs.mode }} part ${{ strategy.job-index }}"
   save:
     needs: [plan, work]
