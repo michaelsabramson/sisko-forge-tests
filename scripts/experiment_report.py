@@ -9,7 +9,7 @@ arms = [{"name": "base", **spec["baseline"]}] + [{"name": f"v{i + 1}", **v} for 
 AR = {d: k for k, v in json.load(open("bench/archetypes.json")).items() if not k.startswith("_") for d in v}
 
 G = {}                                            # (arm, deck, process) -> {game: (won, ms, rounds)}
-ERR = collections.Counter(); ERRKIND = collections.defaultdict(collections.Counter); DEC = collections.defaultdict(lambda: [0] * 5); FIELD = set()
+HEALTH = {}; ERR = collections.Counter(); ERRKIND = collections.defaultdict(collections.Counter); DEC = collections.defaultdict(lambda: [0] * 5); FIELD = set()
 for f in glob.glob(f"{RES}/**/*.log", recursive=True):
     m = re.match(r"(base|v\d)_(.+)_(\d+)\.log$", os.path.basename(f))
     if not m: continue
@@ -17,6 +17,9 @@ for f in glob.glob(f"{RES}/**/*.log", recursive=True):
     for l in open(f, errors="replace"):
         x = re.match(r"G(\d+) winner=(\S+) turn=\d+ \(round ([\d.]+)\) (\d+)ms", l)
         if x: g[int(x.group(1))] = (x.group(2) == d, int(x.group(4)), float(x.group(3)))
+        elif l.startswith("FLATMC-STATS "):
+            kv = dict(x.split("=", 1) for x in l.split()[1:] if "=" in x)
+            HEALTH[(arm, d, p)] = [int(kv.get(k, 0)) for k in ("decisions", "byRollouts", "rollouts", "failures")]   # cumulative: keep the last
         elif l.startswith("MCDEC "):
             q = l.split(); last[q[1]] = [int(v) for v in q[2:7]] + [0] * (7 - len(q))
     for t, v in last.items():
@@ -89,6 +92,14 @@ for a in arms[1:]:
     if dt:
         L += ["", "| Lookahead decision (variant arm) | Decisions | Close calls | Searched again | Choice changed | ms each |", "|---|---|---|---|---|---|"]
         L += [f"| {t} | {v[0]} | {100 * v[4] / max(1, v[0]):.0f}% | {v[1]} | {v[2]} | {v[3] / max(1, v[0]):.0f} |" for t, v in dt]
+hl = []
+for a in arms:
+    v = [sum(h[i] for (x, d, p), h in HEALTH.items() if x == a["name"]) for i in range(4)]
+    if v[0]: hl.append(f"| {a['label']} | {v[0]} | {100 * v[1] / v[0]:.0f}% | {v[2]} | {v[3]} | {100 * v[3] / max(1, v[0]):.1f}% |")
+if hl:
+    L += ["", "## Lookahead health (tested deck)", "",
+          "| Arm | Lookahead decisions | Decided by rollouts | Rollouts | Failures (fell back to the rules) | Failures per decision |",
+          "|---|---|---|---|---|---|"] + hl
 txt = "\n".join(L)
 open("report.md", "w").write(txt + "\n"); json.dump(result, open("result.json", "w"), indent=1)
 print(txt)
