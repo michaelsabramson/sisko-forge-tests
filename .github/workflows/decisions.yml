@@ -14,6 +14,7 @@ on:
       minutes: { description: 'capture: minutes per runner', default: '30' }
       spec: { description: 'test: experiments/<id>.json (its arms are replayed)', default: '' }
       shards: { description: 'reference/test: runners to split the decision points over', default: '20' }
+      limit: { description: 'reference/test: only this many points per runner (0 = all; a quick check)', default: '0' }
 permissions:
   contents: read
 concurrency:
@@ -103,7 +104,7 @@ jobs:
         env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
         run: mkdir -p decks/ref && scripts/backend.sh clone >/dev/null && scripts/privdecks.sh stage && [ -d backend/decks ]
       - name: Work
-        env: { ARMS: "${{ needs.plan.outputs.arms }}" }
+        env: { ARMS: "${{ needs.plan.outputs.arms }}", LIMIT: "${{ inputs.limit }}" }
         run: bash scripts/decisions.sh "${{ inputs.mode }}" "${{ inputs.states }}" "${{ matrix.item }}" "${{ inputs.shards }}" "${{ inputs.minutes }}" $(( ${{ github.run_id }} % 1000000 * 100 + ${{ strategy.job-index }} * 10 ))
       - name: "Push this runner's output to the backend (never to artifacts, since decision points hold private decklists)"
         if: always()

@@ -21,6 +21,7 @@ if [ "$MODE" = capture ]; then
 fi
 ALL=($(ls backend/decisions/$STATES/states/*.state | sort))
 MINE=(); for i in "${!ALL[@]}"; do [ $((i % SHARDS)) -eq $ITEM ] && MINE+=("${ALL[$i]}"); done
+[ -n "${LIMIT:-}" ] && [ "$LIMIT" -gt 0 ] && MINE=("${MINE[@]:0:$LIMIT}")   # a quick check on a few points
 echo "shard $ITEM: ${#MINE[@]} of ${#ALL[@]} decision points"
 REP=1; [ "$MODE" = reference ] && REP=3
 for i in $(seq 0 $(( $(echo "$ARMS" | jq length) - 1 ))); do
@@ -31,5 +32,6 @@ for i in $(seq 0 $(( $(echo "$ARMS" | jq length) - 1 ))); do
     java $JVM $FL -Ddec.repeat=$REP -cp "eng-$R/runner:eng-$R/lib/*" Decision forge-$R/forge-gui/res dout/${NAME}_$p.tsv "${PART[@]}" > dout/${NAME}_$p.log 2>dout/${NAME}_$p.err &
   done; wait
   cat dout/${NAME}_*.tsv > dout/$NAME.tsv 2>/dev/null; rm -f dout/${NAME}_*.tsv
+  E=$(cut -f2 dout/$NAME.tsv | grep -c '^ERROR$'); echo "$NAME: $E errors"; [ "$E" -gt 0 ] && { cut -f3 dout/$NAME.tsv | grep '^error' | sort | uniq -c | sort -rn | head -5; grep -a -m1 -A25 "decision point" dout/${NAME}_*.err | head -40; }
   echo "$NAME: $(wc -l < dout/$NAME.tsv) replays"
 done

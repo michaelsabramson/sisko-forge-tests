@@ -18,7 +18,9 @@ public class Decision {
       for(int i=2;i<a.length;i++) for(int r=0;r<repeat;r++){
         String name=new File(a[i]).getName().replace(".state","")+(repeat>1?"#"+r:"");
         long t0=System.currentTimeMillis(); String[] res;
-        try{ res=probe(Files.readAllLines(Paths.get(a[i])), 5000+r); }catch(Throwable t){ res=new String[]{"ERROR","error: "+t}; }
+        try{ res=probe(Files.readAllLines(Paths.get(a[i])), 5000+r); }catch(Throwable t){
+          Throwable c=t; while(c.getCause()!=null && c.getCause()!=c) c=c.getCause();   // the root cause, not the wrappers
+          res=new String[]{"ERROR","error: "+c}; System.err.println("decision point "+name+":"); t.printStackTrace(); }
         out.println(name+"\t"+res[0]+"\t"+res[1]+"\t"+(System.currentTimeMillis()-t0)); out.flush();
       }
     }
