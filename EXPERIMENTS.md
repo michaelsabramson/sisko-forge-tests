@@ -32,6 +32,16 @@ tests work that way). The database build works differently: every game seats 4 d
   other); per variant, the paired change on the same pods with a 95% interval, the spread between archetypes, and cost.
 - Archetype = the deck's first tag in `backend/combined/archetypes.json` (cEDH lists as cedh).
 
+## The card-swap design (spec: `"design": "card-swap"`, `pilots`, `swaps`, `ref`)
+
+What a group of cards is worth to real decks, and whether the pilot changes that worth (card values in the database
+come from rules-only games, so a pilot-dependent worth means the database misvalues those cards).
+- Each swap names a group of cards and real database decks that play 3+ of them; one runner per (swap, deck).
+- Four arms on the same games: pilot A with the cards, pilot A with every card of the group replaced by Wastes, pilot B
+  with, pilot B without. Opponents and field as in the fixed design.
+- Worth = win rate with − without (points, paired per game); pilot effect = worth under B − worth under A, with 95%
+  intervals per group and over all groups.
+
 ## The statistics (never change between tests)
 
 - Per game: d = (variant won) − (baseline won), so d is −1, 0 or +1. The **difference** is the mean of d in points,

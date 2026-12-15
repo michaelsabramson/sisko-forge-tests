@@ -16,6 +16,7 @@ jobs:
     outputs:
       id: ${{ steps.p.outputs.id }}
       design: ${{ steps.p.outputs.design }}
+      swaps: ${{ steps.p.outputs.swaps }}
       minutes: ${{ steps.p.outputs.minutes }}
       decks: ${{ steps.p.outputs.decks }}
       refs: ${{ steps.p.outputs.refs }}
@@ -99,6 +100,7 @@ jobs:
         run: |
           SB=$(( ${{ github.run_id }} % 1000000 * 100 + ${{ strategy.job-index }} * 10 ))
           if [ "${{ needs.plan.outputs.design }}" = even-table ]; then bash scripts/experiment_even.sh $SB "${{ needs.plan.outputs.minutes }}" "${{ strategy.job-index }}"
+          elif [ "${{ needs.plan.outputs.design }}" = card-swap ]; then SWAPS='${{ needs.plan.outputs.swaps }}' bash scripts/experiment.sh $SB "${{ needs.plan.outputs.minutes }}" "${{ matrix.deck }}"
           else bash scripts/experiment.sh $SB "${{ needs.plan.outputs.minutes }}" "${{ matrix.deck }}"; fi
       - name: Trim
         if: always()
@@ -122,6 +124,7 @@ jobs:
         run: scripts/backend.sh clone >/dev/null && [ -f backend/combined/archetypes.json ]
       - run: |
           if [ "${{ needs.plan.outputs.design }}" = even-table ]; then python3 scripts/experiment_report_even.py "${{ inputs.spec }}" res backend/combined/archetypes.json
+          elif [ "${{ needs.plan.outputs.design }}" = card-swap ]; then python3 scripts/experiment_report_swap.py "${{ inputs.spec }}" res
           else python3 scripts/experiment_report.py "${{ inputs.spec }}" res; fi
       - name: Ledger (backend/experiments)
         env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
