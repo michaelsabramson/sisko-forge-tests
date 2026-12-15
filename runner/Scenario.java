@@ -71,15 +71,17 @@ public class Scenario {
     for(Player pl:game.getPlayers()) if(pl.getController() instanceof PlayerControllerAi){
       String m=pl.getName().equals("p0") ? System.getProperty("sisko.mc","off") : System.getProperty("sisko.oppMc","off");
       ((PlayerControllerAi)pl.getController()).getAi().setFlatMonteCarloOverride(!m.equals("off")); }
-    // Forge applies a state only if it names every player: give each unnamed player a line (its life total)
-    for(int j=0;j<np;j++){ final String pre="p"+j; if(state.stream().noneMatch(l->l.toLowerCase().startsWith(pre))) state.add(pre+"life=40"); }
+    // Forge applies a state only if it names every player,
+    // and every player needs a life total (Forge's default is -1, an instant loss)
+    for(int j=0;j<np;j++){ final String pre="p"+j+"life="; if(state.stream().noneMatch(l->l.toLowerCase().replace(" ","").startsWith(pre))) state.add(pre+"40"); }
+    final int stateTurn=state.stream().filter(l->l.toLowerCase().startsWith("turn=")).map(l->Integer.parseInt(l.substring(5).trim())).findFirst().orElse(1);
     GameState gs=new GameState(); gs.parse(state);
     final int[] start={-1}; final boolean[] done={false};
     game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void tb(forge.game.event.GameEventTurnBegan e){
       int t=game.getPhaseHandler().getTurn(); if(start[0]<0) return;
       if(!done[0] && t>=start[0]+turns){ done[0]=true; try{ game.setGameOver(GameEndReason.Draw);}catch(Throwable x){} } } });
     ExecutorService ex=Executors.newSingleThreadExecutor();
-    Future<?> f=ex.submit(()->mc.startGame(game, ()->{ gs.applyToGame(game); start[0]=game.getPhaseHandler().getTurn(); }));
+    Future<?> f=ex.submit(()->mc.startGame(game, ()->{ gs.applyToGame(game); start[0]=stateTurn; }));
     try{ f.get(Integer.getInteger("scn.seconds",240),TimeUnit.SECONDS); }catch(TimeoutException te){ try{ game.setGameOver(GameEndReason.Draw);}catch(Throwable x){} return "timed out"; }
     finally{ ex.shutdownNow(); }
     if(Boolean.getBoolean("scn.debug")){ var L=game.getGameLog().getLogEntries(null); Collections.reverse(L);
