@@ -43,6 +43,9 @@ public class Scenario {
 
   /** Forge's static card data, AI profiles and card lists (once per process) */
   static void init(String res) throws Exception {
+    // card picture folders: never used headless, but Forge looks a card's picture up when it makes the card from a
+    // state (and in rollouts); unset, that throws (NullPointerException in ImageKeys.getSetFolder, Dec 15, 2026)
+    { String t=Files.createTempDirectory("pics").toString(); ImageKeys.initializeDirs(t, new HashMap<>(), t, t, t, t, t, t, t); }
     Lang.createInstance("en-US");
     try { Localizer.getInstance().initialize("en-US", res+"/languages"); } catch(Throwable t){ System.err.println("loc "+t); }
     { var contents = FileSection.parseSections(FileUtil.readFile(res+"/lists/TypeLists.txt"));
