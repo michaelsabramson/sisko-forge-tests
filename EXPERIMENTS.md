@@ -1,0 +1,55 @@
+# Experiments: the one way we test the AI
+
+Every AI change is tested the same way, with the same design, the same statistics and the same report. One spec file
+describes the test; one workflow runs it; one report answers it; one ledger keeps it. Nothing about the design is chosen
+per test except what the spec says.
+
+## The fixed design (never changes between tests)
+
+- **A game:** a 4-player Commander pod: the **tested deck** and **3 opponents** drawn at random from the opponent field.
+  Seats rotate game by game.
+- **Win rate:** the share of games the tested deck wins. 25% = as good as the average table.
+- **Opponent field:** the prior database pool (every real EDH-/TD-/ARC- list in the backend except held-out and rejected
+  ones; the same field as database runs and Ranks). Each runner draws 120 of them from its seed; every arm on that
+  runner gets the same 120. The old 10-deck pool is not used.
+- **Who thinks how:** the tested deck plays Forge's Default AI with our rules and normal lookahead. Opponents play the
+  Default AI with our rules and **no** lookahead. Opponents never change between arms.
+- **Arms:** the **baseline** (main's engine, normal settings, unless the spec says otherwise) and 1-3 **variants**. Only
+  the tested deck's engine/settings differ between arms.
+- **Paired games:** on a runner, every arm plays the same games: same seeds, so the same opponents, seats and shuffles,
+  game by game. A variant is compared with the baseline **only on games both finished** (the slower arm finishes fewer).
+- **Tested decks:** a named set from `bench/sets.json` (one runner per deck), or an explicit list.
+- **Length:** fixed minutes per runner (default 60).
+
+## The statistics (never change between tests)
+
+- Per game: d = (variant won) − (baseline won), so d is −1, 0 or +1. The **difference** is the mean of d in points,
+  with a **95% interval** (±1.96 standard errors of the mean) and z = mean / standard error.
+- **Verdict:** *better* if the whole interval is above 0, *worse* if it is all below 0, otherwise *no clear difference*.
+  An archetype row is never a verdict on its own (too few games); it only says where to look next.
+- **Cost:** seconds per game, variant ÷ baseline, over the same paired games.
+- Also reported: game length (rounds), Java errors per arm, and, when the variant logs them, lookahead decisions by type.
+
+## How to run one
+
+1. Write `experiments/<id>.json` (copy an existing one). Required: `id`, `question`, `baseline`, `variants`, `decks`.
+   Each arm: `label` (plain words), `ref` (branch), `flags` (JVM flags, may be empty).
+2. Dispatch the **experiment** workflow with `spec=experiments/<id>.json`.
+3. Checks before any game: the spec is valid, every ref exists, every engine builds, and every arm plays one smoke game
+   with its flags. Any failure stops the run within minutes.
+4. The report job writes the report (step summary) and saves it to the backend ledger
+   (`backend/experiments/ledger.jsonl` and `backend/experiments/<id>.md`).
+
+## Reading a report
+
+The report starts with the design in plain words generated from the spec ("Measured: win rate of each tested deck with
+*X* versus *Y*, against 3 opponents from the database pool, ..."), then one line per variant: paired games, baseline %,
+variant %, difference with 95% interval, verdict, cost. Then archetype and deck rows, then extras.
+
+## Rules
+
+- Never compare numbers from different experiments as if they were one test; compare arms inside one experiment.
+- Never change the field, the opponents' AI or the statistics for one test. If the design must change, change it here,
+  for every test, and say so in the ledger.
+- An id is used once. A rerun gets a new id (e.g. `-r2`) so the ledger keeps both.
+- Experiments on the old pool or the old `pilot-bench` workflow (before Dec 15, 2026) are not comparable with these.

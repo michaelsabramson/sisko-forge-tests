@@ -1,0 +1,9 @@
+{
+ "id": "2026-12-15-framework-check",
+ "question": "Framework check (not a result): does the experiment workflow build, smoke-test, run both arms on the database field and report?",
+ "baseline": {"label": "normal lookahead", "ref": "main", "flags": ""},
+ "variants": [{"label": "max lookahead", "ref": "main", "flags": "-Dsisko.mc=max"},
+              {"label": "close calls searched again at max", "ref": "mc-adaptive", "flags": "-Dsisko.mcEscalate=max -Dsisko.mcDecisionLog=true"}],
+ "decks": ["TD-Okaun", "TD-Iron"],
+ "minutes": 10
+}
