@@ -37,7 +37,7 @@ tests work that way). The database build works differently: every game seats 4 d
 What a group of cards is worth to real decks, and whether the pilot changes that worth (card values in the database
 come from rules-only games, so a pilot-dependent worth means the database misvalues those cards).
 - Each swap names a group of cards and real database decks that play 3+ of them; one runner per (swap, deck).
-- Four arms on the same games: pilot A with the cards, pilot A with every card of the group replaced by Wastes, pilot B
+- Four arms on the same games: pilot A with the cards, pilot A with every card of the group replaced by the replacement card (`replacement`, default **Test Blank**: no card type, cannot be cast or played; Wastes before Dec 16, 2026), pilot B
   with, pilot B without. Opponents and field as in the fixed design.
 - Worth = win rate with − without (points, paired per game); pilot effect = worth under B − worth under A, with 95%
   intervals per group and over all groups.

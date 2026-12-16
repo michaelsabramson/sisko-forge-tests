@@ -41,7 +41,7 @@ for (arm, item, p), g in G.items():
 
 L = [f"# Experiment {spec['id']} (card swap)", "", f"**Question:** {spec['question']}", "",
      f"**Measured:** for each group of cards, real database decks that play 3+ of them were played with the cards and with "
-     f"every one of them replaced by Wastes, under two pilots for the tested deck: *{A['label']}* and *{B['label']}*. "
+     f"every one of them replaced by {spec.get('replacement', 'Test Blank')}, under two pilots for the tested deck: *{A['label']}* and *{B['label']}*. "
      "Opponents: 3 per game from the database pool, rules-only AI, identical in every arm; every arm plays the same games. "
      f"**Worth** = win rate with the cards − without them (points). **Pilot effect** = worth under *{B['label']}* − worth under "
      f"*{A['label']}*: positive means the cards are worth more with the stronger pilot, so a {A['label']} database undervalues them.", "",
@@ -64,8 +64,8 @@ for si, w in enumerate(spec["swaps"]):
 if allD:
     na, ma, ha = stats(allA); nb, mb, hb = stats(allB); nd, md, hd = stats(allD)
     L.append(f"| **all groups** | | {nd} | | {ma:+.1f} (±{ha:.1f}) | {mb:+.1f} (±{hb:.1f}) | **{md:+.1f} (±{hd:.1f})** |")
-L += ["", "Bold: the 95% interval excludes 0. A worth near 0 can mean the AI gets little from those cards, or that Wastes "
-      "(colorless mana) nearly replaces them.", "", "### Pilot effect per deck (not verdicts: few games each)", "",
+L += ["", "Bold: the 95% interval excludes 0. A worth near 0 can mean the AI gets little from those cards, or that the replacement "
+      "nearly replaces them.", "", "### Pilot effect per deck (not verdicts: few games each)", "",
       "| Card group | Deck | Games | Pilot effect |", "|---|---|---|---|"]
 for si, w in enumerate(spec["swaps"]):
     for d, xs in sorted(per_deck[si].items()):

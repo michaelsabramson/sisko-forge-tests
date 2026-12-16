@@ -1,0 +1,89 @@
+{
+ "id": "2026-12-16-wipe-worth-by-rule",
+ "design": "card-swap",
+ "question": "With a neutral replacement (Test Blank) instead of Wastes: are board wipes worth anything to the rules-only AI, does the stricter wipe rule (about to lose, or one opponent far ahead) make them worth more, and does it win more?",
+ "ref": "wipe-gate",
+ "replacement": "Test Blank",
+ "pilots": [
+  {
+   "label": "stock wipe rule",
+   "flags": "-Dsisko.mc=off"
+  },
+  {
+   "label": "stricter wipe rule",
+   "flags": "-Dsisko.mc=off -Dsisko.wipeMode=threat"
+  }
+ ],
+ "swaps": [
+  {
+   "label": "board wipes",
+   "cards": [
+    "Wrath of God",
+    "Damnation",
+    "Blasphemous Act",
+    "Toxic Deluge",
+    "Cyclonic Rift",
+    "Farewell",
+    "Austere Command",
+    "Vanquish the Horde",
+    "Supreme Verdict",
+    "Day of Judgment",
+    "Damn",
+    "Sunfall",
+    "Depopulate",
+    "Evacuation",
+    "Massacre Wurm",
+    "Living Death",
+    "Chain Reaction",
+    "Crux of Fate",
+    "Hour of Revelation",
+    "Kindred Dominance",
+    "Pernicious Deed",
+    "Ruinous Ultimatum"
+   ],
+   "decks": [
+    "ARC-Commodore-6",
+    "ARC-Atraxa-6",
+    "ARC-Gisa-18",
+    "ARC-Tariel-4",
+    "ARC-Witchking-5",
+    "ARC-Rankle-5",
+    "ARC-Kira-5",
+    "ARC-Rodolf-5",
+    "ARC-Teneb-2",
+    "ARC-Cormela-2",
+    "ARC-Indominus-3",
+    "ARC-TheScarab-3",
+    "ARC-Shorikai-6",
+    "ARC-GoroGoro-8",
+    "ARC-Pramikon-7",
+    "ARC-Sigarda-7",
+    "ARC-Rankle-1",
+    "ARC-Rivaz-8",
+    "ARC-Sygg-7",
+    "TD-Atreus-c",
+    "ARC-Ezio-3",
+    "TD-The23-b",
+    "ARC-Tam-7",
+    "ARC-Anhelo-7",
+    "ARC-Shilgengar-12",
+    "ARC-Chainer-1",
+    "ARC-Atreus-6",
+    "ARC-Ertai-10",
+    "ARC-Balthor-3",
+    "ARC-Ob-22",
+    "ARC-Stella-7",
+    "ARC-Brimaz-6",
+    "ARC-Atris-5",
+    "TD-Ziatora",
+    "ARC-Faramir-3",
+    "ARC-Black-4",
+    "ARC-Endrek-4",
+    "ARC-Tomik-1",
+    "TD-The2-b",
+    "ARC-Tariel-2"
+   ]
+  }
+ ],
+ "minutes": 90
+}
