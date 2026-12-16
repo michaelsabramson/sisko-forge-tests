@@ -5228,10 +5228,10 @@ index 90e80e71..87e32aa7 100644
          final PlayerCollection players = getPlayers();
          final int playerCount = players.size();
 diff --git a/forge-game/src/main/java/forge/game/Match.java b/forge-game/src/main/java/forge/game/Match.java
-index d60456f4..daf5fc69 100644
+index d60456f4..984e58d1 100644
 --- a/forge-game/src/main/java/forge/game/Match.java
 +++ b/forge-game/src/main/java/forge/game/Match.java
-@@ -219,8 +219,26 @@ public class Match {
+@@ -219,8 +219,47 @@ public class Match {
          // iteration makes zone preparation a pure function of (deck, seed).
          List<Entry<PaperCard, Integer>> ordered = Lists.newArrayList(section);
          ordered.sort(Entry.comparingByKey());
@@ -5246,9 +5246,30 @@ index d60456f4..daf5fc69 100644
 +                slotSwap = p;
 +            }
 +        }
++        // local testing patch: blanking study (-Dsisko.slotBlank=Deck|Card A=Test Blank 01;Card B=Test Blank 02;...): each
++        // named card is replaced, in its own slot, by its numbered blank (same idea as slotSwap, many cards at once)
++        java.util.Map<String, String> slotBlank = null;
++        final String sb = System.getProperty("sisko.slotBlank");
++        if (sb != null && zoneType == ZoneType.Library) {
++            final int bar = sb.indexOf('|');
++            if (bar > 0 && sb.substring(0, bar).equals(player.getName())) {
++                slotBlank = new java.util.HashMap<>();
++                for (final String pair : sb.substring(bar + 1).split(";")) {
++                    final int eq = pair.lastIndexOf('=');
++                    if (eq > 0) slotBlank.put(pair.substring(0, eq), pair.substring(eq + 1));
++                }
++            }
++        }
          for (final Entry<PaperCard, Integer> stackOfCards : ordered) {
 -            final PaperCard cp = stackOfCards.getKey();
 +            PaperCard cp = stackOfCards.getKey();
++            if (slotBlank != null && slotBlank.containsKey(cp.getName())) {
++                final PaperCard in = forge.StaticData.instance().getCommonCards().getCard(slotBlank.get(cp.getName()));
++                if (in == null) {
++                    throw new RuntimeException("slot blank: no card named " + slotBlank.get(cp.getName()));
++                }
++                cp = in;
++            }
 +            if (slotSwap != null && cp.getName().equals(slotSwap[1])) {
 +                final PaperCard in = forge.StaticData.instance().getCommonCards().getCard(slotSwap[2]);
 +                if (in == null) {
