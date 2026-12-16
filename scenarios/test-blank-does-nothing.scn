@@ -1,0 +1,16 @@
+# Test Blank (Deck Lab's neutral card for card-worth tests): no type, cannot be cast or played. The AI keeps playing
+# normally around it (casts Grizzly Bears), never casts it, and it stays in hand.
+[expect]
+players=2
+turns=2
+cast=Grizzly Bears
+notcast=Test Blank
+has=p0:hand:Test Blank
+[state]
+turn=5
+activeplayer=p0
+activephase=MAIN1
+p0hand=Test Blank;Test Blank;Grizzly Bears
+p0battlefield=Forest;Forest;Forest
+p0library=Test Blank;Test Blank;Test Blank;Test Blank
+p1library=Island;Island;Island;Island

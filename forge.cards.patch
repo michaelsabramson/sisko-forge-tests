@@ -443,3 +443,27 @@ index 6aceb764..5dbc1bca 100644
  DeckHints:Type$Creature|Artifact
  R:Event$ CreateToken | ActiveZones$ Battlefield | CheckSVar$ X | SVarCompare$ EQ0 | ValidPlayer$ You | Optional$ True | Layer$ Copy | ReplaceWith$ DBCopy | Description$ The first time you would create one or more tokens each turn, you may instead create that many tokens that are copies of enchanted permanent.
  SVar:DBCopy:DB$ ReplaceToken | Type$ ReplaceToken | ValidChoices$ Card.EnchantedBy | TokenScript$ Chosen
+diff --git a/forge-gui/res/cardsfolder/t/test_blank.txt b/forge-gui/res/cardsfolder/t/test_blank.txt
+new file mode 100644
+index 00000000..d38acc59
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab testing only: the neutral replacement in card-worth tests.)
+diff --git a/forge-gui/res/editions/Deck Lab Test.txt b/forge-gui/res/editions/Deck Lab Test.txt
+new file mode 100644
+index 00000000..c58dc158
+--- /dev/null
++++ b/forge-gui/res/editions/Deck Lab Test.txt	
+@@ -0,0 +1,8 @@
++[metadata]
++Code=DLTEST
++Date=2026-12-15
++Name=Deck Lab Test
++Type=Other
++
++[cards]
++1 C Test Blank
