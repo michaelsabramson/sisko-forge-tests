@@ -1,0 +1,90 @@
+{
+ "id": "2026-12-16-pilot-worth-counterspells",
+ "design": "card-swap",
+ "question": "Does a stronger pilot (max lookahead vs rules-only) change what counterspells are worth to real decks? If yes, a rules-only database misvalues them.",
+ "ref": "fix-rollout-crash",
+ "replacement": "Test Blank",
+ "pilots": [
+  {
+   "label": "rules only",
+   "flags": "-Dsisko.mc=off"
+  },
+  {
+   "label": "max lookahead",
+   "flags": "-Dsisko.mc=max"
+  }
+ ],
+ "swaps": [
+  {
+   "label": "counterspells",
+   "cards": [
+    "Counterspell",
+    "Swan Song",
+    "Negate",
+    "Arcane Denial",
+    "Fierce Guardianship",
+    "Mana Drain",
+    "An Offer You Can't Refuse",
+    "Dovin's Veto",
+    "Delay",
+    "Mana Leak",
+    "Pact of Negation",
+    "Force of Will",
+    "Flusterstorm",
+    "Absorb",
+    "Didn't Say Please",
+    "Dispel",
+    "Spell Pierce",
+    "Force of Negation",
+    "Saw It Coming",
+    "Tale's End",
+    "Stern Scolding",
+    "Essence Scatter",
+    "Make Disappear"
+   ],
+   "decks": [
+    "ARC-JinGitaxias-3",
+    "ARC-Thranduil-5",
+    "ARC-TheScarab-10",
+    "ARC-Morophon-11",
+    "ARC-Queza-11",
+    "ARC-Belakor-6",
+    "ARC-Tatyova-2",
+    "TD-The15-c",
+    "ARC-Elminster-5",
+    "ARC-Urza-8",
+    "ARC-TheWatcher-3",
+    "ARC-Shao-4",
+    "ARC-Syr-35",
+    "ARC-Geralf-1",
+    "ARC-Satoru-8",
+    "ARC-EmetSelch-1",
+    "ARC-Sarkhan-2",
+    "ARC-Kellan-10",
+    "EDH-Bumbleflower-1",
+    "ARC-Lazav-13",
+    "ARC-Tetsuo-1",
+    "ARC-Tevesh-2",
+    "ARC-Vega-2",
+    "TD-Red2",
+    "ARC-Phenax-6",
+    "ARC-Jin-4",
+    "TD-Ghyrson",
+    "ARC-Tuvasa-5",
+    "ARC-Esior-2",
+    "ARC-Ezrim-3",
+    "ARC-TheCelestial-1",
+    "ARC-Kenessos-3",
+    "ARC-Xyris-12",
+    "TD-Tatyova-c",
+    "ARC-owyn-12",
+    "ARC-NivMizzet-2",
+    "ARC-JinGitaxias-10",
+    "ARC-Lady-2",
+    "ARC-Gor-2",
+    "ARC-NivMizzet-19"
+   ]
+  }
+ ],
+ "minutes": 90
+}
