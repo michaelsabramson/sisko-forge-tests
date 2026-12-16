@@ -1,8 +1,8 @@
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index ed86a96d..5e6eaf95 100644
+index befe46f9..58856e58 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
-@@ -1041,9 +1041,10 @@ public class AiController {
+@@ -1052,9 +1052,10 @@ public class AiController {
          }
  
          try {
@@ -14,7 +14,7 @@ index ed86a96d..5e6eaf95 100644
              return dd;
          } finally {
              // in addition to engine some AI api can also switch host
-@@ -1118,8 +1119,12 @@ public class AiController {
+@@ -1148,8 +1149,12 @@ public class AiController {
          return false;
      }
  
@@ -27,7 +27,7 @@ index ed86a96d..5e6eaf95 100644
              return AiPlayDecision.CantPlayAi; // it could not be put on the stack earlier this turn
          }
          if (deckPlan(player).combos.outletMustWait(player, sa)) {
-@@ -1132,6 +1137,7 @@ public class AiController {
+@@ -1162,6 +1167,7 @@ public class AiController {
              return AiPlayDecision.AnotherTime; // Breakthrough without the Diamond and a dredger only empties the hand
          }
          if (!checkAiSpecificRestrictions(sa)) {
@@ -35,7 +35,7 @@ index ed86a96d..5e6eaf95 100644
              return AiPlayDecision.CantPlayAi;
          }
          if (ComputerUtil.cannotPayPact(player, sa)) {
-@@ -1176,6 +1182,9 @@ public class AiController {
+@@ -1206,6 +1212,9 @@ public class AiController {
              Sentry.removeExtra("SA");
  
              if (!canPlay) {
@@ -46,7 +46,7 @@ index ed86a96d..5e6eaf95 100644
              }
              if (sa.isActivatedAbility() && !sa.isSpell() && !sa.isManaAbility() && sa.costHasManaX()) {
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
-index c70eb965..80417917 100644
+index 2a4dbdb1..2d0dd58b 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
 @@ -84,6 +84,8 @@ public class ComputerUtilAbility {
@@ -76,10 +76,10 @@ index c70eb965..80417917 100644
          return spellAbilities;
      }
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
-index b509bc65..9ab4006d 100644
+index de60776b..5d4a7ca4 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 +++ b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
-@@ -1620,6 +1620,13 @@ public class PlayerControllerAi extends PlayerController {
+@@ -1663,6 +1663,13 @@ public class PlayerControllerAi extends PlayerController {
  
      @Override
      public TargetChoices chooseNewTargetsFor(SpellAbility ability, Predicate<GameObject> filter, boolean optional) {
@@ -94,7 +94,7 @@ index b509bc65..9ab4006d 100644
          return null;
      }
 diff --git a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
-index 06ff492c..8cfe8bff 100644
+index 47aa645a..72ecb355 100644
 --- a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
 +++ b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
 @@ -56,6 +56,9 @@ public abstract class SpellAbilityAi extends SpellAbilityEffect {
@@ -121,7 +121,7 @@ index 06ff492c..8cfe8bff 100644
  
      /**
 diff --git a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
-index 803cd2f0..de166f9a 100644
+index 340ff459..356857d2 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
 @@ -1125,6 +1125,24 @@ public class AttachAi extends SpellAbilityAi {
@@ -149,7 +149,7 @@ index 803cd2f0..de166f9a 100644
          if ("SplinterTwin".equals(attachSource.getSVar("AttachAIPick"))) {
              return attachAICopyEnabler(ai, list);
          }
-@@ -1392,6 +1410,10 @@ public class AttachAi extends SpellAbilityAi {
+@@ -1400,6 +1418,10 @@ public class AttachAi extends SpellAbilityAi {
                      .or(card -> ComputerUtilCard.isUselessCreature(aiPlayer, card.getAttachedTo())));
  
              return !list.isEmpty() ? ComputerUtilCard.getBestAI(list) : null;
@@ -453,20 +453,6 @@ index 00000000..d38acc59
 +ManaCost:no cost
 +Types:
 +Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab testing only: the neutral replacement in card-worth tests.)
-diff --git a/forge-gui/res/editions/Deck Lab Test.txt b/forge-gui/res/editions/Deck Lab Test.txt
-new file mode 100644
-index 00000000..c58dc158
---- /dev/null
-+++ b/forge-gui/res/editions/Deck Lab Test.txt	
-@@ -0,0 +1,8 @@
-+[metadata]
-+Code=DLTEST
-+Date=2026-12-15
-+Name=Deck Lab Test
-+Type=Other
-+
-+[cards]
-+1 C Test Blank
 diff --git a/forge-gui/res/cardsfolder/t/test_blank_01.txt b/forge-gui/res/cardsfolder/t/test_blank_01.txt
 new file mode 100644
 index 00000000..4e1a1361
@@ -920,3 +906,17 @@ index 00000000..f61fcede
 +38 C Test Blank 38
 +39 C Test Blank 39
 +40 C Test Blank 40
+diff --git a/forge-gui/res/editions/Deck Lab Test.txt b/forge-gui/res/editions/Deck Lab Test.txt
+new file mode 100644
+index 00000000..c58dc158
+--- /dev/null
++++ b/forge-gui/res/editions/Deck Lab Test.txt	
+@@ -0,0 +1,8 @@
++[metadata]
++Code=DLTEST
++Date=2026-12-15
++Name=Deck Lab Test
++Type=Other
++
++[cards]
++1 C Test Blank
