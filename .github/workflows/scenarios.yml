@@ -5,6 +5,8 @@ on:
   push:
     paths: [forge.patch, forge.cards.patch, runner/**, scenarios/**, .github/workflows/scenarios.yml]
   workflow_dispatch:
+    inputs:
+      flags: { description: 'extra JVM flags (e.g. switch a branch rule off to see the old behaviour)', default: '' }
 permissions:
   contents: read
 concurrency:
@@ -33,9 +35,10 @@ jobs:
           cp forge-core/target/forge-core-*.jar forge-game/target/forge-game-*.jar forge-ai/target/forge-ai-*.jar ../lib/
           cd .. && mkdir -p rc && javac -nowarn -cp "lib/*" -d rc runner/Scenario.java runner/Decision.java runner/Run.java
       - name: Scenarios
+        env: { FL: "${{ inputs.flags }}" }
         run: |
           set -o pipefail
-          java -Xmx3g $(grep -v '^#' scripts/ai_flags.txt) -cp "rc:lib/*" Scenario forge/forge-gui/res scenarios/*.scn 2>scn.err | tee scn.out
+          java -Xmx3g $(grep -v '^#' scripts/ai_flags.txt) $FL -cp "rc:lib/*" Scenario forge/forge-gui/res scenarios/*.scn 2>scn.err | tee scn.out
       - name: Summary
         if: always()
         run: |
