@@ -23,8 +23,11 @@ if s.get("design") == "blanking":
         # one arm plays every game twice from the same seed: full deck, then a share of the spells that game reached blanked
         # (runner -Dsisko.blankReached; exact pairs need a deterministic pilot, so rules only unless pilot_flags say otherwise)
         pf = pf or "-Dsisko.mc=off"
-        s["baseline"] = {"label": f"full deck, then {round(100 * frac)}% of the reached spells blanked (same seed)", "ref": s["ref"],
-                         "flags": (pf + f" -Dsisko.blankReached={frac}").strip()}
+        cnt = int(s.get("count", 0))
+        if cnt < 0 or cnt > 10: fail("blanking: count 0 (use frac) to 10")
+        what = f"{cnt} reached spell{'s' if cnt > 1 else ''}" if cnt else f"{round(100 * frac)}% of the reached spells"
+        s["baseline"] = {"label": f"full deck, then {what} blanked (same seed)", "ref": s["ref"],
+                         "flags": (pf + f" -Dsisko.blankReached={frac}" + (f" -Dsisko.blankCount={cnt}" if cnt else "")).strip()}
         s["variants"] = []
     else:
         s["baseline"] = {"label": "full deck", "ref": s["ref"], "flags": pf}

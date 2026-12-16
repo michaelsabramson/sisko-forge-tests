@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-16-blanking-one",
+ "design": "blanking",
+ "reached": true,
+ "count": 1,
+ "question": "Additivity check for reached-mode blanking: with exactly one reached spell blanked per game (no other blanks, so the pair measures that card alone), do card worths match 2026-12-16-blanking-reached (15% of reached spells blanked, about 3-4 per game) within their intervals? If yes, the multi-blank design is not distorted and stays.",
+ "ref": "blanking",
+ "frac": 0.15,
+ "runners_per_deck": 13,
+ "decks": ["NorinB3", "SiskoFinal", "Ironman"],
+ "minutes": 120
+}

@@ -150,7 +150,8 @@ public class Run {
         if(bf>0 && fixedN>=1){ Deck td=ds.get(0); List<String> spells=new ArrayList<>();
           for(var en:td.getMain()){ var pc=en.getKey(); if(!pc.getRules().getType().isLand() && !spells.contains(pc.getName()) && (PASSES==1 || LAST_SEEN.contains(pc.getName()))) spells.add(pc.getName()); }
           Collections.sort(spells); Collections.shuffle(spells,new Random(seed*31337L+g));
-          int nb=PASSES==2 ? Math.max(spells.isEmpty()?0:1,(int)Math.round(bf*spells.size())) : (int)Math.round(bf*spells.size()); List<String> pick=new ArrayList<>(spells.subList(0,Math.min(nb,Math.min(40,spells.size())))); Collections.sort(pick);
+          int nb=PASSES==2 ? Math.max(spells.isEmpty()?0:1,(int)Math.round(bf*spells.size())) : (int)Math.round(bf*spells.size());
+          final int bc=Integer.getInteger("sisko.blankCount",0); if(bc>0) nb=Math.min(bc,spells.size());   // exactly N blanks per game (additivity check) List<String> pick=new ArrayList<>(spells.subList(0,Math.min(nb,Math.min(40,spells.size())))); Collections.sort(pick);
           StringBuilder prop=new StringBuilder(td.getName()).append("|"), line=new StringBuilder("BLANKED");
           for(int b=0;b<pick.size();b++){ String bn=String.format("Test Blank %02d",b+1); prop.append(b>0?";":"").append(pick.get(b)).append("=").append(bn); line.append("\t").append(pick.get(b)).append("=").append(bn); }
           System.setProperty("sisko.slotBlank",prop.toString()); System.out.println(line); } }

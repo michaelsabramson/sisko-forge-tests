@@ -1,0 +1,11 @@
+{
+ "id": "2026-12-16-blanking-reached",
+ "design": "blanking",
+ "reached": true,
+ "question": "Reached-mode blanking (rules only, every game twice from one seed: full deck, then 15% of the spells that game reached blanked): per-card worth with tighter intervals, and its agreement with today's when-seen Rank values. Compare with 2026-12-16-blanking-vs-when-seen (random 10% blanked, normal lookahead).",
+ "ref": "blanking",
+ "frac": 0.15,
+ "runners_per_deck": 13,
+ "decks": ["NorinB3", "SiskoFinal", "Ironman"],
+ "minutes": 120
+}
