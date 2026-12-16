@@ -2009,7 +2009,7 @@ index 00000000..4a55acaa
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
-index 7802d28a..c9b3e49e 100644
+index 7802d28a..e2987847 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 @@ -79,8 +79,27 @@ import java.util.stream.Collectors;
@@ -2129,7 +2129,57 @@ index 7802d28a..c9b3e49e 100644
      public static CardCollection chooseCollectEvidence(final Player ai, CostCollectEvidence cost, final Card activate, int amount, SpellAbility sa, final boolean effect) {
          CardCollection typeList = CardLists.filter(ai.getCardsIn(ZoneType.Graveyard), CardPredicates.canExiledBy(sa, effect));
  
-@@ -3359,11 +3433,27 @@ public class ComputerUtil {
+@@ -2948,11 +3022,49 @@ public class ComputerUtil {
+             }
+         }
+ 
++        // lands that hurt to tap (Manabarbs: "whenever a player taps a land for mana, 1 damage to that player"). NorinB3 at 2
++        // life cast Thought Vessel off two lands with its own Manabarbs out and died (Dec 16, 2026; deck testing). The lands
++        // it will tap: the mana value less what untapped nonland sources can pay. -Dsisko.landPain=false: off
++        if (LAND_PAIN && sa.getPayCosts() != null && sa.getPayCosts().hasManaCost()) {
++            int perLand = 0;
++            for (Trigger trigger : theTriggers) {
++                if (trigger.getMode() != TriggerType.TapsForMana || !trigger.getParamOrDefault("ValidCard", "").contains("Land")) {
++                    continue;
++                }
++                if (!trigger.zonesCheck(game.getZoneOf(trigger.getHostCard()))) {
++                    continue;
++                }
++                final SpellAbility trigSa = trigger.ensureAbility();
++                if (trigSa == null) {
++                    continue;
++                }
++                final String def = trigSa.getParamOrDefault("Defined", "");
++                if (trigSa.getApi() == ApiType.DealDamage && def.startsWith("Triggered") && trigSa.hasParam("NumDmg")) {
++                    perLand += AbilityUtils.calculateAmount(trigger.getHostCard(), trigSa.getParam("NumDmg"), trigSa);
++                } else if (trigSa.getApi() == ApiType.LoseLife && def.startsWith("Triggered") && trigSa.hasParam("LifeAmount")) {
++                    perLand += AbilityUtils.calculateAmount(trigger.getHostCard(), trigSa.getParam("LifeAmount"), trigSa);
++                }
++            }
++            if (perLand > 0) {
++                int other = 0;
++                for (final Card c : player.getCardsIn(ZoneType.Battlefield)) {
++                    if (!c.isLand() && c.isUntapped() && !c.getManaAbilities().isEmpty() && c != card) {
++                        other++;
++                    }
++                }
++                final int cost = sa.getPayCosts().getTotalMana().getCMC() + (sa.costHasManaX() ? Math.max(0, sa.getXManaCostPaid() == null ? 0 : sa.getXManaCostPaid()) : 0);
++                damage += perLand * Math.max(0, cost - other);
++            }
++        }
++
+         // TODO remember most painful card for priority removal
+ 
+         return damage;
+     }
+ 
++    /** -Dsisko.landPain=false: ignore Manabarbs-style land damage when judging a spell (see getDamageForPlaying) */
++    public static final boolean LAND_PAIN = !"false".equals(System.getProperty("sisko.landPain"));
++
+     public static int getDamageFromETB(final Player player, final Card permanent) {
+         int damage = 0;
+         final Game game = player.getGame();
+@@ -3359,11 +3471,27 @@ public class ComputerUtil {
  
          // TODO should also consider them as teams (with increased likelihood to be attacked by multiple if ai is biggest threat)
          // TODO worth it to sort by creature amount for chance to terminate earlier?
@@ -2746,6 +2796,87 @@ index 00000000..fc7ba25d
 +            }
 +        }
 +        return null;
++    }
++}
+diff --git a/forge-ai/src/main/java/forge/ai/RemovalHold.java b/forge-ai/src/main/java/forge/ai/RemovalHold.java
+new file mode 100644
+index 00000000..4dd1d351
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/RemovalHold.java
+@@ -0,0 +1,75 @@
++package forge.ai;
++
++import forge.game.ability.ApiType;
++import forge.game.card.Card;
++import forge.game.phase.PhaseHandler;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.zone.ZoneType;
++
++import java.util.EnumSet;
++import java.util.Set;
++
++/**
++ * Overall potential of spot removal (Dec 16, 2026; deck testing): a removal spell cast on our own turn, with nothing on
++ * the stack and no attack under way, at the best creature the opponents have, is held when that creature is not worth a
++ * card (below a vanilla 3/3, not a commander): the next real threat is what the card is for. Seen: SiskoFinal's Heartless
++ * Act on an Eternal Witness whose ETB was long spent; the blanking test found Heartless Act worth -11 to that deck.
++ * Never held when our life is in danger, when the hand is nearly full, or in response to anything.
++ * -Dsisko.removalHold=false: off; -Dsisko.removalHoldBelow=N: the value threshold (default 160, Hill Giant ~155).
++ */
++public final class RemovalHold {
++    private RemovalHold() { }
++
++    public static final boolean ON = !"false".equals(System.getProperty("sisko.removalHold"));
++    static final int BELOW = Integer.getInteger("sisko.removalHoldBelow", 160);
++
++    private static final Set<ApiType> REMOVAL = EnumSet.of(ApiType.Destroy, ApiType.ChangeZone, ApiType.DealDamage,
++            ApiType.Pump);
++
++    public static boolean hold(final Player ai, final SpellAbility sa) {
++        if (!ON || sa == null || !sa.isSpell() || sa.getHostCard() == null) {
++            return false;
++        }
++        final Card host = sa.getHostCard();
++        if (!(host.isInstant() || host.isSorcery())) {
++            return false;
++        }
++        final PhaseHandler ph = ai.getGame().getPhaseHandler();
++        if (!ph.isPlayerTurn(ai) || !ai.getGame().getStack().isEmpty() || !ph.getPhase().isMain()) {
++            return false; // in response, in combat or on an opponent's turn the rules' timing stands
++        }
++        if (ai.getCardsIn(ZoneType.Hand).size() >= ai.getMaxHandSize() - 1) {
++            return false;
++        }
++        Card target = null;
++        for (SpellAbility s = sa; s != null; s = s.getSubAbility()) {
++            if (s.getApi() == null || !REMOVAL.contains(s.getApi()) || !s.usesTargeting()) {
++                continue;
++            }
++            if (s.getApi() == ApiType.Pump && !s.getParamOrDefault("NumDef", "").startsWith("-")) {
++                continue; // only -X/-X pumps are removal
++            }
++            if (s.getApi() == ApiType.ChangeZone && "Battlefield".equals(s.getParam("Destination"))) {
++                continue;
++            }
++            for (final Object o : s.getTargets()) {
++                if (o instanceof Card c && c.isCreature() && c.isInPlay() && ai.isOpponentOf(c.getController())) {
++                    if (target != null) {
++                        return false; // several targets: not a single-threat decision
++                    }
++                    target = c;
++                } else {
++                    return false; // a player, a spell or our own card: not this rule
++                }
++            }
++        }
++        if (target == null || target.isCommander() || target.isAttacking()) {
++            return false;
++        }
++        if (ComputerUtilCard.evaluateCreature(target) >= BELOW) {
++            return false;
++        }
++        return !ComputerUtil.aiLifeInDanger(ai, false, 0);
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/RunawayWipe.java b/forge-ai/src/main/java/forge/ai/RunawayWipe.java

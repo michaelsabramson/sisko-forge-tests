@@ -1,0 +1,15 @@
+# Spot removal is held when the best target is not worth a card (a Grizzly Bears, no commander, no attack): the next
+# real threat is what it is for (SiskoFinal's Heartless Act on a spent Eternal Witness, Dec 16, 2026). Branch cast-triggers.
+[expect]
+players=2
+turns=1
+notcast=Murder
+[state]
+turn=7
+activeplayer=p0
+activephase=MAIN1
+p0hand=Murder
+p0battlefield=Swamp;Swamp;Swamp;Swamp;Swamp
+p0library=Swamp;Swamp;Swamp;Swamp;Swamp;Swamp;Swamp;Swamp;Swamp;Swamp
+p1battlefield=Forest;Forest;Forest;Grizzly Bears
+p1library=Forest;Forest;Forest;Forest;Forest;Forest

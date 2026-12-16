@@ -1,5 +1,5 @@
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index befe46f9..014ea953 100644
+index befe46f9..febb5a30 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -1052,9 +1052,10 @@ public class AiController {
@@ -35,7 +35,7 @@ index befe46f9..014ea953 100644
              return AiPlayDecision.CantPlayAi;
          }
          if (ComputerUtil.cannotPayPact(player, sa)) {
-@@ -1205,7 +1211,15 @@ public class AiController {
+@@ -1205,7 +1211,17 @@ public class AiController {
              Sentry.removeExtra("Card");
              Sentry.removeExtra("SA");
  
@@ -43,6 +43,8 @@ index befe46f9..014ea953 100644
 +                canPlay = true; // worth casting for our "whenever you cast" payoffs (Guttersnipe, Storm-Kiln Artist...)
 +            } else if (canPlay && CastTriggerValue.holdForPayoff(player, sa)) {
 +                return AiPlayDecision.AnotherTime; // a payoff for it can be cast by next turn: cast them in that order
++            } else if (canPlay && RemovalHold.hold(player, sa)) {
++                return AiPlayDecision.AnotherTime; // the best target is not worth the card: wait for a real threat
 +            }
              if (!canPlay) {
 +                if (WHY.get() == null) {

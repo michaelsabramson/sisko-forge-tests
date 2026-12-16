@@ -1,0 +1,17 @@
+# NorinB3 at 2 life with its own Manabarbs out cast Thought Vessel off two lands and died (Dec 16, 2026). Tapping lands
+# hurts under Manabarbs: don't cast what kills us. Branch cast-triggers (-Dsisko.landPain).
+[expect]
+players=2
+turns=1
+notcast=Thought Vessel
+alive=p0
+[state]
+turn=9
+activeplayer=p0
+activephase=MAIN1
+p0life=2
+p0hand=Thought Vessel
+p0battlefield=Mountain;Mountain;Mountain;Manabarbs
+p0library=Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Mountain
+p1battlefield=Plains;Plains
+p1library=Plains;Plains;Plains;Plains;Plains;Plains
