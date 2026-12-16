@@ -1,0 +1,10 @@
+{
+ "id": "2026-12-16-blanking-dryrun",
+ "design": "blanking",
+ "question": "Dry run (not a result): does the blanking design build, blank cards in their slots, log SEEN and BLANKED lines and report?",
+ "ref": "blanking",
+ "frac": 0.1,
+ "runners_per_deck": 2,
+ "decks": ["NorinB3"],
+ "minutes": 10
+}

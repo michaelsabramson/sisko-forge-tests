@@ -1,0 +1,93 @@
+{
+ "id": "2026-12-16-pilot-worth-spot-removal",
+ "design": "card-swap",
+ "question": "Does a stronger pilot (max lookahead vs rules-only) change what spot removal are worth to real decks? Negative pilot effect = lookahead misuses them (rules better); positive = rules misuse them (mine lookahead for a rule fix).",
+ "ref": "fix-rollout-crash",
+ "replacement": "Test Blank",
+ "pilots": [
+  {
+   "label": "rules only",
+   "flags": "-Dsisko.mc=off"
+  },
+  {
+   "label": "max lookahead",
+   "flags": "-Dsisko.mc=max"
+  }
+ ],
+ "swaps": [
+  {
+   "label": "spot removal",
+   "cards": [
+    "Swords to Plowshares",
+    "Path to Exile",
+    "Beast Within",
+    "Generous Gift",
+    "Chaos Warp",
+    "Assassin's Trophy",
+    "Anguished Unmaking",
+    "Infernal Grasp",
+    "Go for the Throat",
+    "Feed the Swarm",
+    "Rapid Hybridization",
+    "Pongify",
+    "Putrefy",
+    "Terminate",
+    "Murder",
+    "Fatal Push",
+    "Bitter Triumph",
+    "Deadly Rollick",
+    "Despark",
+    "Utter End",
+    "Abrade",
+    "Tragic Slip",
+    "Heartless Act",
+    "Stroke of Midnight",
+    "Get Lost",
+    "Reality Shift"
+   ],
+   "decks": [
+    "TD-Marina-c",
+    "ARC-Felothar-3",
+    "ARC-Wraith-1",
+    "ARC-Jaheira-2",
+    "ARC-Lorehold-12",
+    "ARC-Karona-1",
+    "ARC-Anhelo-6",
+    "ARC-Silverquill-8",
+    "TD-Gev",
+    "ARC-Kwia-2",
+    "ARC-Thalia-8",
+    "TD-Drana-b",
+    "ARC-Ketramose-3",
+    "ARC-Cosmic-4",
+    "ARC-Xantcha-3",
+    "ARC-Kwain-5",
+    "ARC-Zeriam-3",
+    "ARC-Hazezon-11",
+    "ARC-Lazav-2",
+    "ARC-Papalymo-3",
+    "ARC-Snapdax-3",
+    "EDH-Valgavoth-3",
+    "ARC-Umori-5",
+    "ARC-Kethek-1",
+    "ARC-Orah-4",
+    "ARC-Whtz-1",
+    "ARC-Grismold-2",
+    "ARC-Urza-25",
+    "TD-Invisible-b",
+    "ARC-Atreus-9",
+    "ARC-Florian-5",
+    "TD-Eshki",
+    "ARC-Cadira-4",
+    "ARC-Thranduil-6",
+    "ARC-Marneus-10",
+    "ARC-Nelly-4",
+    "TD-LightPaws-c",
+    "TD-Aloy",
+    "ARC-Ghoulcaller-2",
+    "ARC-Ezio-2"
+   ]
+  }
+ ],
+ "minutes": 90
+}

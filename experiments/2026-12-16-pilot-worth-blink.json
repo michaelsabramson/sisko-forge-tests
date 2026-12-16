@@ -1,0 +1,90 @@
+{
+ "id": "2026-12-16-pilot-worth-blink",
+ "design": "card-swap",
+ "question": "Does a stronger pilot (max lookahead vs rules-only) change what blink are worth to real decks? Negative pilot effect = lookahead misuses them (rules better); positive = rules misuse them (mine lookahead for a rule fix).",
+ "ref": "fix-rollout-crash",
+ "replacement": "Test Blank",
+ "pilots": [
+  {
+   "label": "rules only",
+   "flags": "-Dsisko.mc=off"
+  },
+  {
+   "label": "max lookahead",
+   "flags": "-Dsisko.mc=max"
+  }
+ ],
+ "swaps": [
+  {
+   "label": "blink",
+   "cards": [
+    "Ephemerate",
+    "Cloudshift",
+    "Restoration Angel",
+    "Conjurer's Closet",
+    "Thassa, Deep-Dwelling",
+    "Brago, King Eternal",
+    "Soulherder",
+    "Felidar Guardian",
+    "Flickerwisp",
+    "Deadeye Navigator",
+    "Displacer Kitten",
+    "Teleportation Circle",
+    "Charming Prince",
+    "Momentary Blink",
+    "Ghostly Flicker",
+    "Essence Flux",
+    "Yorion, Sky Nomad",
+    "Eerie Interlude",
+    "Long Road Home",
+    "Semester's End",
+    "Otherworldly Journey",
+    "Panharmonicon",
+    "Glorious Protector"
+   ],
+   "decks": [
+    "ARC-Celes-7",
+    "ARC-Dee-5",
+    "ARC-Ranar-1",
+    "TD-General4-b",
+    "ARC-Atraxa-15",
+    "ARC-TheBlue-4",
+    "ARC-Niko-11",
+    "ARC-Tivit-9",
+    "ARC-Aang-8",
+    "ARC-Nadaar-4",
+    "ARC-Hei-8",
+    "ARC-Fire-17",
+    "ARC-Marvo-13",
+    "ARC-Preston-1",
+    "ARC-Wan-3",
+    "ARC-Don-16",
+    "ARC-Elesh-11",
+    "TD-Yarok-c",
+    "TD-Abdel3",
+    "TD-Niko",
+    "TD-Gandalf2",
+    "ARC-Hei-6",
+    "ARC-Oji-2",
+    "ARC-Elesh-1",
+    "ARC-Commander-8",
+    "EDH-ReaperKing-2",
+    "ARC-Brago-7",
+    "ARC-Omega-2",
+    "TD-Kykar3-b",
+    "TD-Belakor",
+    "ARC-Aang-7",
+    "ARC-Satoru-15",
+    "ARC-Hei-10",
+    "ARC-Gavi-3",
+    "ARC-Reaper-7",
+    "ARC-Yarok-6",
+    "ARC-Crdan-1",
+    "ARC-Shiko-13",
+    "ARC-Rubinia-1",
+    "ARC-Celes-10"
+   ]
+  }
+ ],
+ "minutes": 90
+}

@@ -1,0 +1,8 @@
+{
+ "id": "2026-12-16-determinism-check",
+ "question": "Check (not a result): with the rules-only pilot, does the same seed give the same game twice? If every paired game matches, blanking pairs are exact until the blanked slot is reached.",
+ "baseline": {"label": "rules only, run A", "ref": "main", "flags": "-Dsisko.mc=off"},
+ "variants": [{"label": "rules only, run B", "ref": "main", "flags": "-Dsisko.mc=off -Dsisko.noop=1"}],
+ "decks": ["NorinB3", "SiskoFinal"],
+ "minutes": 15
+}

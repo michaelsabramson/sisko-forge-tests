@@ -1,0 +1,93 @@
+{
+ "id": "2026-12-16-pilot-worth-burn",
+ "design": "card-swap",
+ "question": "Does a stronger pilot (max lookahead vs rules-only) change what burn are worth to real decks? Negative pilot effect = lookahead misuses them (rules better); positive = rules misuse them (mine lookahead for a rule fix).",
+ "ref": "fix-rollout-crash",
+ "replacement": "Test Blank",
+ "pilots": [
+  {
+   "label": "rules only",
+   "flags": "-Dsisko.mc=off"
+  },
+  {
+   "label": "max lookahead",
+   "flags": "-Dsisko.mc=max"
+  }
+ ],
+ "swaps": [
+  {
+   "label": "burn",
+   "cards": [
+    "Lightning Bolt",
+    "Chain Lightning",
+    "Fireblast",
+    "Fiery Confluence",
+    "Comet Storm",
+    "Crackle with Power",
+    "Jaya's Greeting",
+    "Shock",
+    "Lightning Strike",
+    "Fire // Ice",
+    "Searing Spear",
+    "Banefire",
+    "Torment of Hailfire",
+    "Burst Lightning",
+    "Fiery Temper",
+    "Magma Jet",
+    "Skewer the Critics",
+    "Incinerate",
+    "Exquisite Firecraft",
+    "Flame Slash",
+    "Kazuul's Fury",
+    "Spikefield Hazard",
+    "Galvanic Blast",
+    "Lightning Helix",
+    "Stoke the Flames",
+    "Electrickery"
+   ],
+   "decks": [
+    "ARC-Melek-6",
+    "ARC-Heartless-5",
+    "ARC-Firesong-4",
+    "ARC-Zuko-4",
+    "ARC-Rosheen-7",
+    "ARC-Storm-12",
+    "ARC-Judith-3",
+    "TD-Torbran",
+    "ARC-Imodane-9",
+    "ARC-Rowan-5",
+    "TD-Imodane",
+    "ARC-Kalamax-12",
+    "ARC-Smaug-9",
+    "ARC-Thor-6",
+    "ARC-Fire-8",
+    "TD-Izzet",
+    "ARC-Varchild-1",
+    "ARC-Smaug-4",
+    "ARC-Imodane-2",
+    "ARC-Prismari-2",
+    "ARC-Marchesa-25",
+    "ARC-Prismari-8",
+    "TD-Obosh",
+    "ARC-Smaug-6",
+    "ARC-Indoraptor-7",
+    "ARC-Imodane-3",
+    "ARC-SpiderPunk-2",
+    "ARC-Fire-9",
+    "TD-NivMizzet2",
+    "ARC-Rem-4",
+    "TD-Judith-c",
+    "ARC-Storm-3",
+    "ARC-Auntie-14",
+    "ARC-Gandalf-14",
+    "ARC-Imodane-11",
+    "TD-Imodane-c",
+    "ARC-SpiderPunk-1",
+    "ARC-Loki-7",
+    "ARC-NivMizzet-15",
+    "ARC-Storm-5"
+   ]
+  }
+ ],
+ "minutes": 90
+}

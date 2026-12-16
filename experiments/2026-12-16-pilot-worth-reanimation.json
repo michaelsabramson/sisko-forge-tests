@@ -1,0 +1,87 @@
+{
+ "id": "2026-12-16-pilot-worth-reanimation",
+ "design": "card-swap",
+ "question": "Does a stronger pilot (max lookahead vs rules-only) change what reanimation are worth to real decks? Negative pilot effect = lookahead misuses them (rules better); positive = rules misuse them (mine lookahead for a rule fix).",
+ "ref": "fix-rollout-crash",
+ "replacement": "Test Blank",
+ "pilots": [
+  {
+   "label": "rules only",
+   "flags": "-Dsisko.mc=off"
+  },
+  {
+   "label": "max lookahead",
+   "flags": "-Dsisko.mc=max"
+  }
+ ],
+ "swaps": [
+  {
+   "label": "reanimation",
+   "cards": [
+    "Reanimate",
+    "Animate Dead",
+    "Necromancy",
+    "Dance of the Dead",
+    "Victimize",
+    "Exhume",
+    "Persist",
+    "Unburial Rites",
+    "Living Death",
+    "Dread Return",
+    "Stitch Together",
+    "Life // Death",
+    "Makeshift Mannequin",
+    "Karmic Guide",
+    "Sun Titan",
+    "Eternal Witness",
+    "Regrowth",
+    "Unearth",
+    "Zombify",
+    "Beacon of Unrest"
+   ],
+   "decks": [
+    "ARC-Avacyn-2",
+    "TD-Vanille-b",
+    "TD-Imotekh",
+    "TD-Abdel3",
+    "ARC-Mirko-3",
+    "TD-Chainer-b",
+    "ARC-Jarad-2",
+    "ARC-Imskir-2",
+    "ARC-Imotekh-5",
+    "ARC-Szarekh-2",
+    "ARC-Satoru-15",
+    "TD-Terra2",
+    "ARC-Coram-11",
+    "ARC-Shadowheart-2",
+    "TD-Terra2-b",
+    "ARC-Karador-8",
+    "ARC-Syr-24",
+    "TD-Glarb-c",
+    "ARC-Vohar-1",
+    "TD-Olivia2-b",
+    "ARC-Obeka-23",
+    "TD-Raffine",
+    "ARC-Ob-19",
+    "ARC-Symbiote-2",
+    "TD-Gollum2",
+    "ARC-Doctor-24",
+    "ARC-Scion-2",
+    "TD-Sauron-c",
+    "ARC-Mirko-6",
+    "ARC-Nethroi-2",
+    "ARC-Grist-2",
+    "ARC-Shadow-13",
+    "ARC-Karador-7",
+    "ARC-TheScarab-2",
+    "ARC-Henzie-12",
+    "TD-Imotekh-c",
+    "ARC-Raphael-2",
+    "ARC-TheEverChanging-4",
+    "ARC-Olinda-5",
+    "TD-Valgavoth2"
+   ]
+  }
+ ],
+ "minutes": 90
+}

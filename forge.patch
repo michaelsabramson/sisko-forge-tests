@@ -4679,6 +4679,31 @@ index c6bb43a5..15d405f3 100644
          } finally {
              rolloutDeadlineNanos = Long.MAX_VALUE;
          }
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+index bd4f2b2a..10d1d015 100644
+--- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
+@@ -160,8 +160,18 @@ public class GameCopier {
+ 
+         for (Player origPlayer : playerMap.keySet()) {
+             Player newPlayer = playerMap.get(origPlayer);
+-            origPlayer.copyCommandersToSnapshot(newPlayer, gameObjectMap::map);
+-            origPlayer.copyEffectCardsToSnapshot(newPlayer, gameObjectMap::map);
++            // A commander or effect card the copy did not take along (it left the game, or was never in a zone the
++            // copy covers) used to throw here and fail the whole rollout (Dec 15, 2026: about 1 rollout in 7). Both
++            // callers already handle "not in the copy" as null: give them null instead of the exception.
++            final java.util.function.Function<Card, Card> lenient = c -> {
++                try {
++                    return gameObjectMap.map(c);
++                } catch (final RuntimeException e) {
++                    return null;
++                }
++            };
++            origPlayer.copyCommandersToSnapshot(newPlayer, lenient);
++            origPlayer.copyEffectCardsToSnapshot(newPlayer, lenient);
+             ((PlayerZoneBattlefield) newPlayer.getZone(ZoneType.Battlefield)).setTriggers(true);
+         }
+         newGame.getTriggerHandler().clearSuppression(TriggerType.ChangesZone);
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/StormSolver.java b/forge-ai/src/main/java/forge/ai/simulation/StormSolver.java
 index d587f00f..dc988ae6 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/StormSolver.java

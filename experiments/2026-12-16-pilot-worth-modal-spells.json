@@ -1,0 +1,92 @@
+{
+ "id": "2026-12-16-pilot-worth-modal-spells",
+ "design": "card-swap",
+ "question": "Does a stronger pilot (max lookahead vs rules-only) change what modal spells are worth to real decks? Negative pilot effect = lookahead misuses them (rules better); positive = rules misuse them (mine lookahead for a rule fix).",
+ "ref": "fix-rollout-crash",
+ "replacement": "Test Blank",
+ "pilots": [
+  {
+   "label": "rules only",
+   "flags": "-Dsisko.mc=off"
+  },
+  {
+   "label": "max lookahead",
+   "flags": "-Dsisko.mc=max"
+  }
+ ],
+ "swaps": [
+  {
+   "label": "modal spells",
+   "cards": [
+    "Kolaghan's Command",
+    "Fiery Confluence",
+    "Mystic Confluence",
+    "Prismari Command",
+    "Abzan Charm",
+    "Atarka's Command",
+    "Silumgar's Command",
+    "Ojutai's Command",
+    "Boros Charm",
+    "Izzet Charm",
+    "Rakdos Charm",
+    "Simic Charm",
+    "Selesnya Charm",
+    "Azorius Charm",
+    "Dimir Charm",
+    "Gruul Charm",
+    "Austere Command",
+    "Cryptic Command",
+    "Primal Command",
+    "Lorehold Command",
+    "Witherbloom Command",
+    "Quandrix Command",
+    "Archmage's Charm",
+    "Brokers Charm",
+    "Riveteers Charm"
+   ],
+   "decks": [
+    "TD-Gandalf3",
+    "ARC-Quintorius-14",
+    "ARC-Ramos-2",
+    "ARC-Omnath-18",
+    "TD-Child-c",
+    "ARC-Vivi-4",
+    "ARC-Dragonlord-1",
+    "ARC-Omnath-24",
+    "ARC-Omnath-23",
+    "ARC-TheLocust-7",
+    "ARC-Captain-67",
+    "ARC-Riku-1",
+    "ARC-Urza-4",
+    "ARC-Eluge-1",
+    "ARC-Aragorn-10",
+    "ARC-Infinite-8",
+    "ARC-Kykar-6",
+    "ARC-Elsha-13",
+    "ARC-Omnath-22",
+    "ARC-Narset-11",
+    "ARC-NivMizzet-49",
+    "ARC-Eluge-9",
+    "TD-Aragorn",
+    "ARC-Zagorka-4",
+    "ARC-Ramos-10",
+    "ARC-Captain-68",
+    "ARC-Seven-5",
+    "ARC-NivMizzet-40",
+    "ARC-Keranos-3",
+    "TD-Mairsil",
+    "ARC-Wan-8",
+    "ARC-NivMizzet-42",
+    "ARC-Indoraptor-8",
+    "ARC-Kinnan-2",
+    "ARC-Cormela-1",
+    "ARC-Jeleva-1",
+    "ARC-Fire-1",
+    "ARC-Seven-4",
+    "ARC-Omnath-13",
+    "ARC-Riku-12"
+   ]
+  }
+ ],
+ "minutes": 90
+}

@@ -1,0 +1,10 @@
+{
+ "id": "2026-12-16-new-rules-archetypes",
+ "question": "Do the Dec 16 rule fixes raise win rates across archetypes when only the tested deck plays them? Which of the two riskiest (table crack-back: more blockers kept home; removal hold) carry or cost it?",
+ "baseline": {"label": "old rules (all new rules off)", "ref": "cast-triggers", "flags": "-Dsisko.newRulesOnly=-none-"},
+ "variants": [{"label": "all new rules, tested deck only", "ref": "cast-triggers", "flags": "-Dsisko.newRulesTracked=true"},
+              {"label": "all except table crack-back", "ref": "cast-triggers", "flags": "-Dsisko.newRulesTracked=true -Dsisko.tableCrackback=false"},
+              {"label": "all except removal hold", "ref": "cast-triggers", "flags": "-Dsisko.newRulesTracked=true -Dsisko.removalHold=false"}],
+ "decks": "archetypes",
+ "minutes": 90
+}

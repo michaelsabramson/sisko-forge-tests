@@ -1,0 +1,83 @@
+{
+ "id": "2026-12-16-pilot-worth-extra-turns-and-combats",
+ "design": "card-swap",
+ "question": "Does a stronger pilot (max lookahead vs rules-only) change what extra turns and combats are worth to real decks? Negative pilot effect = lookahead misuses them (rules better); positive = rules misuse them (mine lookahead for a rule fix).",
+ "ref": "fix-rollout-crash",
+ "replacement": "Test Blank",
+ "pilots": [
+  {
+   "label": "rules only",
+   "flags": "-Dsisko.mc=off"
+  },
+  {
+   "label": "max lookahead",
+   "flags": "-Dsisko.mc=max"
+  }
+ ],
+ "swaps": [
+  {
+   "label": "extra turns and combats",
+   "cards": [
+    "Relentless Assault",
+    "Seize the Day",
+    "Aggravated Assault",
+    "Hellkite Charger",
+    "Karlach, Fury of Avernus",
+    "World at War",
+    "Waves of Aggression",
+    "Combat Celebrant",
+    "Moraug, Fury of Akoum",
+    "Savage Beating",
+    "Godo, Bandit Warlord",
+    "Port Razer",
+    "Fury of the Horde",
+    "Scourge of the Throne",
+    "Aurelia, the Warleader",
+    "Lightning Runner"
+   ],
+   "decks": [
+    "ARC-Okaun-12",
+    "ARC-Karlach-2",
+    "ARC-Otharri-2",
+    "ARC-Ingris-6",
+    "ARC-Tetsuo-3",
+    "TD-Xenagos-b",
+    "ARC-Hans-4",
+    "TD-Cait",
+    "ARC-Karlach-5",
+    "ARC-Sethron-1",
+    "ARC-Wasitora-2",
+    "ARC-Lovisa-3",
+    "ARC-Rose-1",
+    "ARC-Gornog-4",
+    "TD-Captain4",
+    "ARC-Xenagos-11",
+    "ARC-TheInfamous-11",
+    "ARC-Ozai-6",
+    "ARC-Yusri-13",
+    "ARC-Valduk-1",
+    "ARC-Ilharg-3",
+    "TD-Isshin-c",
+    "ARC-Raiyuu-5",
+    "TD-Evereth-b",
+    "ARC-Moraug-5",
+    "ARC-Dragonhawk-3",
+    "ARC-Lovisa-5",
+    "ARC-Varchild-4",
+    "ARC-Narset-15",
+    "ARC-Eivor-1",
+    "ARC-Olivia-2",
+    "ARC-Lovisa-4",
+    "ARC-Duke-4",
+    "ARC-Moraug-3",
+    "ARC-Rootha-12",
+    "ARC-Rootha-4",
+    "TD-Raph",
+    "ARC-J-2",
+    "ARC-Raph-4",
+    "ARC-Shadowfax-3"
+   ]
+  }
+ ],
+ "minutes": 90
+}

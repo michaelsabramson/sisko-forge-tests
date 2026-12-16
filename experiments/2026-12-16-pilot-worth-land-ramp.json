@@ -1,0 +1,90 @@
+{
+ "id": "2026-12-16-pilot-worth-land-ramp",
+ "design": "card-swap",
+ "question": "Does a stronger pilot (max lookahead vs rules-only) change what land ramp are worth to real decks? Negative pilot effect = lookahead misuses them (rules better); positive = rules misuse them (mine lookahead for a rule fix).",
+ "ref": "fix-rollout-crash",
+ "replacement": "Test Blank",
+ "pilots": [
+  {
+   "label": "rules only",
+   "flags": "-Dsisko.mc=off"
+  },
+  {
+   "label": "max lookahead",
+   "flags": "-Dsisko.mc=max"
+  }
+ ],
+ "swaps": [
+  {
+   "label": "land ramp",
+   "cards": [
+    "Cultivate",
+    "Kodama's Reach",
+    "Rampant Growth",
+    "Nature's Lore",
+    "Three Visits",
+    "Farseek",
+    "Skyshroud Claim",
+    "Explosive Vegetation",
+    "Harrow",
+    "Sakura-Tribe Elder",
+    "Into the North",
+    "Search for Tomorrow",
+    "Circuitous Route",
+    "Roiling Regrowth",
+    "Growth Spiral",
+    "Exploration",
+    "Burgeoning",
+    "Dryad of the Ilysian Grove",
+    "Azusa, Lost but Seeking",
+    "Oracle of Mul Daya",
+    "Tireless Provisioner",
+    "Springbloom Druid",
+    "Entish Restoration"
+   ],
+   "decks": [
+    "ARC-Zagorka-5",
+    "ARC-Kydele-1",
+    "ARC-Yasova-1",
+    "ARC-Sliver-17",
+    "ARC-Zimone-6",
+    "ARC-Omnath-20",
+    "ARC-Teval-24",
+    "ARC-Beorn-14",
+    "ARC-Mikey-1",
+    "ARC-Jasmine-12",
+    "ARC-Amarant-4",
+    "ARC-Ureni-8",
+    "ARC-Lord-23",
+    "ARC-Jackal-3",
+    "ARC-Kalamax-4",
+    "ARC-TheMaster-18",
+    "TD-Korvold2-b",
+    "ARC-Beorn-4",
+    "ARC-Ghave-1",
+    "EDH-Betor-2",
+    "TD-Toph3",
+    "TD-Venom",
+    "ARC-Mr-24",
+    "ARC-Henzie-5",
+    "ARC-Maelstrom-12",
+    "ARC-Rith-2",
+    "TD-Donatello2",
+    "ARC-NineFingers-2",
+    "ARC-Tiamat-10",
+    "ARC-Indoraptor-9",
+    "ARC-Tolsimir-4",
+    "TD-Zimone2-c",
+    "ARC-Zilortha-4",
+    "ARC-Gishath-8",
+    "ARC-Kathril-2",
+    "ARC-Gishath-6",
+    "ARC-Sigarda-8",
+    "TD-Gonti-b",
+    "ARC-Ellie-2",
+    "ARC-Eivor-1"
+   ]
+  }
+ ],
+ "minutes": 90
+}
