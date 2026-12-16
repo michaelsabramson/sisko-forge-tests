@@ -19,8 +19,16 @@ if s.get("design") == "blanking":
     frac = float(s.get("frac", 0.1))
     if not 0.02 <= frac <= 0.3: fail("blanking: frac between 0.02 and 0.3")
     pf = s.get("pilot_flags", "")
-    s["baseline"] = {"label": "full deck", "ref": s["ref"], "flags": pf}
-    s["variants"] = [{"label": f"{round(100 * frac)}% of spells blanked", "ref": s["ref"], "flags": (pf + f" -Dsisko.blankFrac={frac}").strip()}]
+    if s.get("reached"):
+        # one arm plays every game twice from the same seed: full deck, then a share of the spells that game reached blanked
+        # (runner -Dsisko.blankReached; exact pairs need a deterministic pilot, so rules only unless pilot_flags say otherwise)
+        pf = pf or "-Dsisko.mc=off"
+        s["baseline"] = {"label": f"full deck, then {round(100 * frac)}% of the reached spells blanked (same seed)", "ref": s["ref"],
+                         "flags": (pf + f" -Dsisko.blankReached={frac}").strip()}
+        s["variants"] = []
+    else:
+        s["baseline"] = {"label": "full deck", "ref": s["ref"], "flags": pf}
+        s["variants"] = [{"label": f"{round(100 * frac)}% of spells blanked", "ref": s["ref"], "flags": (pf + f" -Dsisko.blankFrac={frac}").strip()}]
     rpd = int(s.get("runners_per_deck", 1))
     if not 1 <= rpd <= 20: fail("blanking: runners_per_deck 1 to 20")
     if rpd > 1: s["decks"] = [f"{d}@{k}" for d in s["decks"] for k in range(rpd)]
@@ -41,7 +49,7 @@ for k in ("id", "question", "baseline", "variants", "decks"):
     if k not in s: fail(f"missing '{k}'")
 if not re.fullmatch(r"[a-z0-9][a-z0-9.-]{3,80}", s["id"]): fail("id: lower-case letters, digits, dots and dashes")
 if os.path.basename(path) != s["id"] + ".json": fail(f"file name must be {s['id']}.json")
-if not isinstance(s["variants"], list) or not 1 <= len(s["variants"]) <= 3: fail("variants: 1 to 3 (4 arms per runner)")
+if not isinstance(s["variants"], list) or not (0 if s.get("reached") else 1) <= len(s["variants"]) <= 3: fail("variants: 1 to 3 (4 arms per runner)")
 if s.get("field", "database") != "database": fail("field: only 'database' (EXPERIMENTS.md: the design does not change per test)")
 mins = int(s.get("minutes", 60))
 if not 10 <= mins <= 120: fail("minutes: 10 to 120")

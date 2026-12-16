@@ -20,6 +20,8 @@ for f in glob.glob(f"{RES}/**/*.log", recursive=True):
     p = f"{r}.{p}"; g = G.setdefault((arm, d, p), {}); seen = set(); blanked = {}
     for l in open(f, errors="replace"):
         l = l.rstrip("\n")
+        if l.startswith("PASS\t"):   # reached mode: one file holds both passes of every game
+            g = G.setdefault(("base" if l.endswith("0") else "v1", d, p), {}); continue
         if l.startswith("SEEN\t"):
             seen = {x.rsplit("~", 1)[0] for x in l.split("\t")[1:]}
         elif l.startswith("BLANKED\t"):
