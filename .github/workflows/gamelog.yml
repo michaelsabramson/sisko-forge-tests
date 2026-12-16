@@ -1,0 +1,45 @@
+name: gamelog
+# Full play-by-play of a few games, for reading the AI's decisions (misplay hunting). Public decks only, both the tested
+# deck and its opponents, because the log shows every card played and run logs are public.
+on:
+  workflow_dispatch:
+    inputs:
+      decks: { description: 'tested decks (public, in decks/), space-separated', required: true }
+      opponents: { description: 'opponent decks (public, in decks/)', default: 'Atraxa Edgar Meren Kess Necrobloom Chatterfang Ironman B4Yuriko' }
+      games: { description: 'games per tested deck', default: '3' }
+      flags: { description: 'extra JVM flags for the run', default: '' }
+permissions:
+  contents: read
+jobs:
+  log:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ hashFiles('FORGE_COMMIT') }}
+          restore-keys: maven-
+      - name: Build the engine
+        run: |
+          git init -q forge && cd forge && git remote add origin https://github.com/Card-Forge/forge
+          GIT_LFS_SKIP_SMUDGE=1 git fetch -q --depth 1 origin $(cat ../FORGE_COMMIT) && git -c advice.detachedHead=false checkout -q FETCH_HEAD
+          git apply ../forge.patch; [ -s ../forge.cards.patch ] && git apply ../forge.cards.patch
+          mvn -B -q -Dmaven.wagon.http.retryHandler.count=3 -pl forge-ai -am package dependency:copy-dependencies -DoutputDirectory=$GITHUB_WORKSPACE/lib -DincludeScope=runtime -DskipTests -Dcheckstyle.skip=true -Dmaven.javadoc.skip=true
+          rm -f ../lib/forge-core-*.jar ../lib/forge-game-*.jar ../lib/forge-ai-*.jar
+          cp forge-core/target/forge-core-*.jar forge-game/target/forge-game-*.jar forge-ai/target/forge-ai-*.jar ../lib/
+          cd .. && mkdir -p rc && javac -nowarn -cp "lib/*" -d rc runner/Run.java
+      - name: Games with full logs
+        env: { DECKS: "${{ inputs.decks }}", OPPS: "${{ inputs.opponents }}", N: "${{ inputs.games }}", FL: "${{ inputs.flags }}" }
+        run: |
+          mkdir -p out/calib/values
+          for d in $DECKS; do
+            [ -f decks/$d.dck ] || { echo "::error::$d is not a public deck in decks/"; exit 1; }
+            OPP=""; for o in $OPPS; do [ "$o" != "$d" ] && [ -f decks/$o.dck ] && OPP="$OPP decks/$o.dck"; done
+            echo "===== $d"
+            timeout 40m java -Xmx3g $(grep -v '^#' scripts/ai_flags.txt) $FL -Daudit=$d "-Dstrat=$d=@audit" -cp "rc:lib/*" Run forge/forge-gui/res $N 2026 900 log decks/$d.dck $OPP 2>/dev/null \
+              | grep -av "^  | .*MULLIGAN\|^  | PHASE" || true
+          done
