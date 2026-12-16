@@ -70,8 +70,11 @@ def spearman(a, b):
     return num / den if den else float("nan")
 
 L = [f"# Experiment {spec['id']} (blanking)", "", f"**Question:** {spec['question']}", "",
-     f"**Measured:** each tested deck played the same games twice: as listed, and with a random {round(100 * float(spec.get('frac', 0.1)))}% "
-     "of its spells replaced by numbered Test Blanks, each in its own card's library slot. Opponents: 3 per game from the database "
+     (f"**Measured:** each tested deck played every game twice from one seed (rules-only pilot): as listed, then with "
+      + (f"{int(spec['count'])} of the spells that game reached" if spec.get('count') else f"{round(100 * float(spec.get('frac', 0.1)))}% of the spells that game reached")
+      + " replaced by numbered Test Blanks, each in its own card's library slot." if spec.get("reached") else
+      f"**Measured:** each tested deck played the same games twice: as listed, and with a random {round(100 * float(spec.get('frac', 0.1)))}% "
+      "of its spells replaced by numbered Test Blanks, each in its own card's library slot.") + " Opponents: 3 per game from the database "
      "pool, as in every experiment. **When seen** = today's Rank estimate (full-deck games: win rate when the card was seen − when "
      "not). **Blanked** = randomized estimate (the drop in the paired game when the card's slot was reached but held a blank). "
      "Both in points. Agreement = Spearman rank correlation of the two orderings over cards with enough data.", ""]
