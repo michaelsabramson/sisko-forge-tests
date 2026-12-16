@@ -2801,10 +2801,10 @@ index 00000000..fc7ba25d
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/RemovalHold.java b/forge-ai/src/main/java/forge/ai/RemovalHold.java
 new file mode 100644
-index 00000000..308662b1
+index 00000000..12f969bb
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/RemovalHold.java
-@@ -0,0 +1,75 @@
+@@ -0,0 +1,78 @@
 +package forge.ai;
 +
 +import forge.game.ability.ApiType;
@@ -2871,7 +2871,10 @@ index 00000000..308662b1
 +                }
 +            }
 +        }
-+        if (target == null || target.isCommander() || target.isAttacking()) {
++        if (target == null || target.isCommander()) {
++            return false;
++        }
++        if (ai.getGame().getCombat() != null && ai.getGame().getCombat().isAttacking(target)) {
 +            return false;
 +        }
 +        if (ComputerUtilCard.evaluateCreature(target) >= BELOW) {
