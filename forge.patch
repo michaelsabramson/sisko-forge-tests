@@ -639,10 +639,10 @@ index ecf09ec1..9352555b 100644
          Logger.warn("AvailableActions: heuristic timed out after {}ms; returning true.", timeoutMs);
 diff --git a/forge-ai/src/main/java/forge/ai/CastTriggerValue.java b/forge-ai/src/main/java/forge/ai/CastTriggerValue.java
 new file mode 100644
-index 00000000..92d77af3
+index 00000000..63efb023
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/CastTriggerValue.java
-@@ -0,0 +1,173 @@
+@@ -0,0 +1,176 @@
 +package forge.ai;
 +
 +import forge.game.ability.ApiType;
@@ -779,6 +779,9 @@ index 00000000..92d77af3
 +    public static boolean castForTriggers(final Player ai, final SpellAbility sa) {
 +        if (!ON || !benign(sa, ai) || payoffsOnBattlefield(ai, sa.getHostCard()) == 0) {
 +            return false;
++        }
++        if (ai.getCardsIn(ZoneType.Library).size() < 8) {
++            return false; // the draw AI's own guard against decking stands
 +        }
 +        final var ph = ai.getGame().getPhaseHandler();
 +        if (ph.isPlayerTurn(ai)) {
