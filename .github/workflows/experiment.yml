@@ -107,7 +107,7 @@ jobs:
         if: always()
         run: |
           for f in out/*.err; do n=$(grep -ac Exception "$f"); [ "$n" -gt 0 ] && { echo "== $f: $n errors"; grep -a -m1 -A12 Exception "$f"; }; done || true
-          for f in out/*.log; do grep -aE '^(G[0-9]|POD |MCDEC |FLATMC-STATS )' "$f" > "$f.t" && mv "$f.t" "$f"; done; for f in out/*.err; do grep -a Exception "$f" | head -200 > "$f.t"; mv "$f.t" "$f"; done
+          for f in out/*.log; do grep -aE '^(G[0-9]|POD |MCDEC |FLATMC-STATS |SEEN	|BLANKED	)' "$f" > "$f.t" && mv "$f.t" "$f"; done; for f in out/*.err; do grep -a Exception "$f" | head -200 > "$f.t"; mv "$f.t" "$f"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "games-${{ strategy.job-index }}", path: out/, retention-days: 7 }
@@ -126,6 +126,7 @@ jobs:
       - run: |
           if [ "${{ needs.plan.outputs.design }}" = even-table ]; then python3 scripts/experiment_report_even.py "${{ inputs.spec }}" res backend/combined/archetypes.json
           elif [ "${{ needs.plan.outputs.design }}" = card-swap ]; then python3 scripts/experiment_report_swap.py "${{ inputs.spec }}" res
+          elif [ "${{ needs.plan.outputs.design }}" = blanking ]; then python3 scripts/experiment_report_blank.py "${{ inputs.spec }}" res
           else python3 scripts/experiment_report.py "${{ inputs.spec }}" res; fi
       - name: Ledger (backend/experiments)
         env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }

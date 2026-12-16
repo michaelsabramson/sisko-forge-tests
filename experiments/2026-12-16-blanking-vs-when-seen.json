@@ -1,0 +1,10 @@
+{
+ "id": "2026-12-16-blanking-vs-when-seen",
+ "design": "blanking",
+ "question": "Do today's Rank card values (win rate when a card is seen) order a deck's cards the same way as a randomized test (the card's slot blanked in otherwise identical games)? Where they disagree, which cards does the current method get wrong?",
+ "ref": "blanking",
+ "frac": 0.1,
+ "runners_per_deck": 13,
+ "decks": ["NorinB3", "SiskoFinal", "Ironman"],
+ "minutes": 120
+}

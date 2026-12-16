@@ -42,6 +42,17 @@ come from rules-only games, so a pilot-dependent worth means the database misval
 - Worth = win rate with − without (points, paired per game); pilot effect = worth under B − worth under A, with 95%
   intervals per group and over all groups.
 
+## The blanking design (spec: `"design": "blanking"`, `ref`, `decks`, `frac`, `runners_per_deck`)
+
+Checks card values against a randomized test. Each tested deck plays the same games twice: as listed, and with a random
+share (`frac`) of its spells replaced by numbered Test Blanks (Test Blank 01..40), each in its own card's library slot
+(engine: `-Dsisko.slotBlank`; runner: `-Dsisko.blankFrac`), so a blank sits exactly where its card would have been.
+- **When seen**: today's Rank estimate from the full-deck games (win rate when the card was seen − when not).
+- **Blanked**: the randomized estimate, from each game pair's difference, explained by the blanked cards whose slot was
+  reached (least squares over all pairs).
+- Report: per deck, the rank agreement of the two orderings and the cards they disagree about most.
+- `runners_per_deck` spreads one deck over several runners (each with its own seeds) for enough games.
+
 ## The statistics (never change between tests)
 
 - Per game: d = (variant won) − (baseline won), so d is −1, 0 or +1. The **difference** is the mean of d in points,

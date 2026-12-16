@@ -12,6 +12,18 @@ try:
     s = json.load(open(path))
 except Exception as e:
     fail(f"{path}: {e}")
+if s.get("design") == "blanking":
+    # every tested deck: the same games with and without a random share of its spells blanked in their own slots
+    for k in ("ref", "decks"):
+        if k not in s: fail(f"blanking: missing '{k}'")
+    frac = float(s.get("frac", 0.1))
+    if not 0.02 <= frac <= 0.3: fail("blanking: frac between 0.02 and 0.3")
+    pf = s.get("pilot_flags", "")
+    s["baseline"] = {"label": "full deck", "ref": s["ref"], "flags": pf}
+    s["variants"] = [{"label": f"{round(100 * frac)}% of spells blanked", "ref": s["ref"], "flags": (pf + f" -Dsisko.blankFrac={frac}").strip()}]
+    rpd = int(s.get("runners_per_deck", 1))
+    if not 1 <= rpd <= 20: fail("blanking: runners_per_deck 1 to 20")
+    if rpd > 1: s["decks"] = [f"{d}@{k}" for d in s["decks"] for k in range(rpd)]
 if s.get("design") == "card-swap":
     # pilots x {with the cards, cards swapped for Wastes}: 4 arms, every tested deck
     for k in ("pilots", "swaps", "ref"):
@@ -46,7 +58,7 @@ if len({a["label"] for a in arms}) != len(arms): fail("arm labels must differ")
 if len({(a["ref"], a["flags"], a["swap"]) for a in arms}) != len(arms): fail("two arms are identical (same ref, flags and deck)")
 
 design = s.get("design", "tested-deck")
-if design not in ("tested-deck", "even-table", "card-swap"): fail("design: 'tested-deck' (default), 'even-table' or 'card-swap'")
+if design not in ("tested-deck", "even-table", "card-swap", "blanking"): fail("design: 'tested-deck' (default), 'even-table', 'card-swap' or 'blanking'")
 if design == "even-table":
     # every seat plays the arm's AI: lookahead is set with -Dsisko.oppMc (with no fixed deck, every seat is an "opponent")
     if s["decks"] != "database": fail("even-table: decks must be 'database' (pods are drawn from the database pool)")

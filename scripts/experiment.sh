@@ -6,6 +6,7 @@
 set -u
 SB=$1; MIN=$2; D=$3
 ITEM=$D
+D=${D%@*}   # blanking design: <deck>@<k> = the k-th runner of that deck (its own seeds)
 if [[ "$D" =~ ^s([0-9]+)-(.+)$ ]] && [ -n "${SWAPS:-}" ]; then
   # card-swap design: item s<i>-<deck>; the swapped copy has every card of swap i replaced by the replacement card, same deck name
   SI=${BASH_REMATCH[1]}; D=${BASH_REMATCH[2]}

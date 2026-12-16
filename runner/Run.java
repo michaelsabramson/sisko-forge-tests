@@ -132,6 +132,18 @@ public class Run {
       final Set<String> trackedNames=new HashSet<>(); for(Deck d:ds.subList(0,fixedN)) trackedNames.add(d.getName());
       List<RegisteredPlayer> pp=new ArrayList<>(); int k=pod.size();
       for(int j=0;j<k;j++){ Deck d=pod.get((j+g)%k); RegisteredPlayer rp=RegisteredPlayer.forCommander(d); LobbyPlayerAi lp=new LobbyPlayerAi(d.getName(),null); lp.setAiProfile(trackedNames.contains(d.getName()) ? System.getProperty("sisko.profile","Default") : System.getProperty("sisko.oppProfile","Default")); /* tested deck's AI settings; opponents' AI settings */ rp.setPlayer(lp); pp.add(rp);}
+      /* blanking study (EXPERIMENTS.md, design "blanking"): -Dsisko.blankFrac=F blanks a random share F of the tested
+         deck's distinct spells for this game, each in its own card's library slot (engine: -Dsisko.slotBlank, Match),
+         numbered Test Blank 01.. so a blank seen tells whose slot it took. Its own random stream: the game's are untouched.
+         "BLANKED\t<card>=Test Blank NN\t..." line before the G line. */
+      { final double bf=Double.parseDouble(System.getProperty("sisko.blankFrac","0")); System.clearProperty("sisko.slotBlank");
+        if(bf>0 && fixedN>=1){ Deck td=ds.get(0); List<String> spells=new ArrayList<>();
+          for(var en:td.getMain()){ var pc=en.getKey(); if(!pc.getRules().getType().isLand() && !spells.contains(pc.getName())) spells.add(pc.getName()); }
+          Collections.sort(spells); Collections.shuffle(spells,new Random(seed*31337L+g));
+          int nb=(int)Math.round(bf*spells.size()); List<String> pick=new ArrayList<>(spells.subList(0,Math.min(nb,Math.min(40,spells.size())))); Collections.sort(pick);
+          StringBuilder prop=new StringBuilder(td.getName()).append("|"), line=new StringBuilder("BLANKED");
+          for(int b=0;b<pick.size();b++){ String bn=String.format("Test Blank %02d",b+1); prop.append(b>0?";":"").append(pick.get(b)).append("=").append(bn); line.append("\t").append(pick.get(b)).append("=").append(bn); }
+          System.setProperty("sisko.slotBlank",prop.toString()); System.out.println(line); } }
       Match mc=new Match(rules,pp,"T"); Game game=mc.createGame(); game.setNoGUIUser();
       { /* Forge's lookahead search (flat Monte Carlo): only the desktop app switches it on, so headless games need it here.
            -Dsisko.mc / -Dsisko.oppMc: off | on (profile budgets) | max (desktop budgets) for the tested deck / its opponents */

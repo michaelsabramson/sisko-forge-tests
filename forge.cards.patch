@@ -467,3 +467,456 @@ index 00000000..c58dc158
 +
 +[cards]
 +1 C Test Blank
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_01.txt b/forge-gui/res/cardsfolder/t/test_blank_01.txt
+new file mode 100644
+index 00000000..4e1a1361
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_01.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 01
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_02.txt b/forge-gui/res/cardsfolder/t/test_blank_02.txt
+new file mode 100644
+index 00000000..8ac1778e
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_02.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 02
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_03.txt b/forge-gui/res/cardsfolder/t/test_blank_03.txt
+new file mode 100644
+index 00000000..ce882041
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_03.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 03
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_04.txt b/forge-gui/res/cardsfolder/t/test_blank_04.txt
+new file mode 100644
+index 00000000..50dd9dd7
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_04.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 04
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_05.txt b/forge-gui/res/cardsfolder/t/test_blank_05.txt
+new file mode 100644
+index 00000000..5ec2f816
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_05.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 05
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_06.txt b/forge-gui/res/cardsfolder/t/test_blank_06.txt
+new file mode 100644
+index 00000000..6ca58a6f
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_06.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 06
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_07.txt b/forge-gui/res/cardsfolder/t/test_blank_07.txt
+new file mode 100644
+index 00000000..fbf8ac4b
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_07.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 07
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_08.txt b/forge-gui/res/cardsfolder/t/test_blank_08.txt
+new file mode 100644
+index 00000000..b5e1b179
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_08.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 08
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_09.txt b/forge-gui/res/cardsfolder/t/test_blank_09.txt
+new file mode 100644
+index 00000000..c7bdffcb
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_09.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 09
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_10.txt b/forge-gui/res/cardsfolder/t/test_blank_10.txt
+new file mode 100644
+index 00000000..0eb2c36a
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_10.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 10
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_11.txt b/forge-gui/res/cardsfolder/t/test_blank_11.txt
+new file mode 100644
+index 00000000..bba51246
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_11.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 11
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_12.txt b/forge-gui/res/cardsfolder/t/test_blank_12.txt
+new file mode 100644
+index 00000000..4b416156
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_12.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 12
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_13.txt b/forge-gui/res/cardsfolder/t/test_blank_13.txt
+new file mode 100644
+index 00000000..b24df843
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_13.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 13
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_14.txt b/forge-gui/res/cardsfolder/t/test_blank_14.txt
+new file mode 100644
+index 00000000..9060f5e9
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_14.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 14
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_15.txt b/forge-gui/res/cardsfolder/t/test_blank_15.txt
+new file mode 100644
+index 00000000..cc3af07a
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_15.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 15
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_16.txt b/forge-gui/res/cardsfolder/t/test_blank_16.txt
+new file mode 100644
+index 00000000..33771d31
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_16.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 16
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_17.txt b/forge-gui/res/cardsfolder/t/test_blank_17.txt
+new file mode 100644
+index 00000000..67e8e116
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_17.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 17
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_18.txt b/forge-gui/res/cardsfolder/t/test_blank_18.txt
+new file mode 100644
+index 00000000..237c8ba2
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_18.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 18
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_19.txt b/forge-gui/res/cardsfolder/t/test_blank_19.txt
+new file mode 100644
+index 00000000..d53501e7
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_19.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 19
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_20.txt b/forge-gui/res/cardsfolder/t/test_blank_20.txt
+new file mode 100644
+index 00000000..92c14fd4
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_20.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 20
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_21.txt b/forge-gui/res/cardsfolder/t/test_blank_21.txt
+new file mode 100644
+index 00000000..2d70f5d3
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_21.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 21
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_22.txt b/forge-gui/res/cardsfolder/t/test_blank_22.txt
+new file mode 100644
+index 00000000..d75a7b11
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_22.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 22
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_23.txt b/forge-gui/res/cardsfolder/t/test_blank_23.txt
+new file mode 100644
+index 00000000..f8b3d51e
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_23.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 23
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_24.txt b/forge-gui/res/cardsfolder/t/test_blank_24.txt
+new file mode 100644
+index 00000000..d43c12e0
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_24.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 24
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_25.txt b/forge-gui/res/cardsfolder/t/test_blank_25.txt
+new file mode 100644
+index 00000000..fa8f2d63
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_25.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 25
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_26.txt b/forge-gui/res/cardsfolder/t/test_blank_26.txt
+new file mode 100644
+index 00000000..52795d71
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_26.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 26
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_27.txt b/forge-gui/res/cardsfolder/t/test_blank_27.txt
+new file mode 100644
+index 00000000..9c402e57
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_27.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 27
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_28.txt b/forge-gui/res/cardsfolder/t/test_blank_28.txt
+new file mode 100644
+index 00000000..f1d9aabe
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_28.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 28
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_29.txt b/forge-gui/res/cardsfolder/t/test_blank_29.txt
+new file mode 100644
+index 00000000..61f09007
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_29.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 29
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_30.txt b/forge-gui/res/cardsfolder/t/test_blank_30.txt
+new file mode 100644
+index 00000000..8935f4c5
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_30.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 30
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_31.txt b/forge-gui/res/cardsfolder/t/test_blank_31.txt
+new file mode 100644
+index 00000000..b278a6fd
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_31.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 31
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_32.txt b/forge-gui/res/cardsfolder/t/test_blank_32.txt
+new file mode 100644
+index 00000000..55fe2fe8
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_32.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 32
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_33.txt b/forge-gui/res/cardsfolder/t/test_blank_33.txt
+new file mode 100644
+index 00000000..57946537
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_33.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 33
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_34.txt b/forge-gui/res/cardsfolder/t/test_blank_34.txt
+new file mode 100644
+index 00000000..a09e0229
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_34.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 34
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_35.txt b/forge-gui/res/cardsfolder/t/test_blank_35.txt
+new file mode 100644
+index 00000000..f1f0ed7a
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_35.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 35
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_36.txt b/forge-gui/res/cardsfolder/t/test_blank_36.txt
+new file mode 100644
+index 00000000..5d7aef7a
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_36.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 36
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_37.txt b/forge-gui/res/cardsfolder/t/test_blank_37.txt
+new file mode 100644
+index 00000000..90dcf398
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_37.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 37
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_38.txt b/forge-gui/res/cardsfolder/t/test_blank_38.txt
+new file mode 100644
+index 00000000..0f315fea
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_38.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 38
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_39.txt b/forge-gui/res/cardsfolder/t/test_blank_39.txt
+new file mode 100644
+index 00000000..114fdfd0
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_39.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 39
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/cardsfolder/t/test_blank_40.txt b/forge-gui/res/cardsfolder/t/test_blank_40.txt
+new file mode 100644
+index 00000000..a8220f50
+--- /dev/null
++++ b/forge-gui/res/cardsfolder/t/test_blank_40.txt
+@@ -0,0 +1,4 @@
++Name:Test Blank 40
++ManaCost:no cost
++Types:
++Oracle:This card does nothing. It has no card type and cannot be cast or played. (Deck Lab blanking study: stands in one card's library slot.)
+diff --git a/forge-gui/res/editions/Deck Lab Test Blanks.txt b/forge-gui/res/editions/Deck Lab Test Blanks.txt
+new file mode 100644
+index 00000000..f61fcede
+--- /dev/null
++++ b/forge-gui/res/editions/Deck Lab Test Blanks.txt	
+@@ -0,0 +1,47 @@
++[metadata]
++Code=DLBLANK
++Date=2026-12-16
++Name=Deck Lab Test Blanks
++Type=Other
++
++[cards]
++01 C Test Blank 01
++02 C Test Blank 02
++03 C Test Blank 03
++04 C Test Blank 04
++05 C Test Blank 05
++06 C Test Blank 06
++07 C Test Blank 07
++08 C Test Blank 08
++09 C Test Blank 09
++10 C Test Blank 10
++11 C Test Blank 11
++12 C Test Blank 12
++13 C Test Blank 13
++14 C Test Blank 14
++15 C Test Blank 15
++16 C Test Blank 16
++17 C Test Blank 17
++18 C Test Blank 18
++19 C Test Blank 19
++20 C Test Blank 20
++21 C Test Blank 21
++22 C Test Blank 22
++23 C Test Blank 23
++24 C Test Blank 24
++25 C Test Blank 25
++26 C Test Blank 26
++27 C Test Blank 27
++28 C Test Blank 28
++29 C Test Blank 29
++30 C Test Blank 30
++31 C Test Blank 31
++32 C Test Blank 32
++33 C Test Blank 33
++34 C Test Blank 34
++35 C Test Blank 35
++36 C Test Blank 36
++37 C Test Blank 37
++38 C Test Blank 38
++39 C Test Blank 39
++40 C Test Blank 40
