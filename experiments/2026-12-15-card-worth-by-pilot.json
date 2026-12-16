@@ -1,0 +1,222 @@
+{
+ "id": "2026-12-15-card-worth-by-pilot",
+ "design": "card-swap",
+ "question": "Does a stronger pilot change what groups of cards are worth? (If yes, a rules-only database misvalues those cards.)",
+ "ref": "fix-rollout-crash",
+ "pilots": [
+  {
+   "label": "rules only",
+   "flags": "-Dsisko.mc=off"
+  },
+  {
+   "label": "max lookahead",
+   "flags": "-Dsisko.mc=max"
+  }
+ ],
+ "swaps": [
+  {
+   "label": "counterspells",
+   "cards": [
+    "Counterspell",
+    "Swan Song",
+    "Negate",
+    "Arcane Denial",
+    "Fierce Guardianship",
+    "Mana Drain",
+    "An Offer You Can't Refuse",
+    "Dovin's Veto",
+    "Delay",
+    "Mana Leak",
+    "Pact of Negation",
+    "Force of Will",
+    "Flusterstorm",
+    "Absorb",
+    "Didn't Say Please",
+    "Dispel",
+    "Spell Pierce",
+    "Force of Negation",
+    "Saw It Coming",
+    "Tale's End",
+    "Stern Scolding",
+    "Essence Scatter",
+    "Make Disappear"
+   ],
+   "decks": [
+    "TD-Bonny-b",
+    "TD-Shorikai-c",
+    "ARC-Tivit-11",
+    "ARC-Fblthp-13",
+    "TD-Sakashima"
+   ]
+  },
+  {
+   "label": "card selection",
+   "cards": [
+    "Ponder",
+    "Preordain",
+    "Brainstorm",
+    "Opt",
+    "Consider",
+    "Serum Visions",
+    "Impulse",
+    "Sleight of Hand",
+    "Faithless Looting",
+    "Frantic Search",
+    "Fact or Fiction",
+    "Dig Through Time",
+    "Strategic Planning",
+    "Anticipate",
+    "Gitaxian Probe",
+    "Thought Scour",
+    "Gamble"
+   ],
+   "decks": [
+    "ARC-Shiko-15",
+    "TD-Narset",
+    "ARC-Talrand-1",
+    "ARC-Talrand-8",
+    "ARC-Abuelo-1"
+   ]
+  },
+  {
+   "label": "spot removal",
+   "cards": [
+    "Swords to Plowshares",
+    "Path to Exile",
+    "Beast Within",
+    "Chaos Warp",
+    "Generous Gift",
+    "Anguished Unmaking",
+    "Assassin's Trophy",
+    "Infernal Grasp",
+    "Go for the Throat",
+    "Feed the Swarm",
+    "Rapid Hybridization",
+    "Pongify",
+    "Lightning Bolt",
+    "Despark",
+    "Vindicate",
+    "Utter End",
+    "Putrefy",
+    "Abrupt Decay",
+    "Mortify",
+    "Fatal Push",
+    "Bloodchief's Thirst",
+    "Heartless Act",
+    "Doom Blade",
+    "Murder",
+    "Terminate",
+    "Return to Dust",
+    "Nature's Claim",
+    "Krosan Grip"
+   ],
+   "decks": [
+    "EDH-Betor-1",
+    "ARC-TheBeamtown-10",
+    "TD-Sythis",
+    "ARC-Mogis-1",
+    "TD-Greasefang"
+   ]
+  },
+  {
+   "label": "ramp",
+   "cards": [
+    "Sol Ring",
+    "Arcane Signet",
+    "Mind Stone",
+    "Fellwar Stone",
+    "Cultivate",
+    "Kodama's Reach",
+    "Rampant Growth",
+    "Three Visits",
+    "Nature's Lore",
+    "Farseek",
+    "Thought Vessel",
+    "Commander's Sphere",
+    "Talisman of Dominance",
+    "Talisman of Progress",
+    "Talisman of Creativity",
+    "Talisman of Conviction",
+    "Talisman of Curiosity",
+    "Talisman of Hierarchy",
+    "Talisman of Impulse",
+    "Talisman of Indulgence",
+    "Talisman of Resilience",
+    "Talisman of Unity",
+    "Wayfarer's Bauble",
+    "Skyshroud Claim",
+    "Explosive Vegetation",
+    "Mind's Eye"
+   ],
+   "decks": [
+    "ARC-Tatyova-11",
+    "ARC-Haldan-4",
+    "TD-Aloy",
+    "ARC-Saheeli-8",
+    "TD-Carth"
+   ]
+  },
+  {
+   "label": "protection",
+   "cards": [
+    "Heroic Intervention",
+    "Teferi's Protection",
+    "Lightning Greaves",
+    "Swiftfoot Boots",
+    "Flawless Maneuver",
+    "Boros Charm",
+    "Deflecting Swat",
+    "Tamiyo's Safekeeping",
+    "Snakeskin Veil",
+    "Blossoming Defense",
+    "Mother of Runes",
+    "Clever Concealment",
+    "Akroma's Will",
+    "Wrap in Vigor",
+    "Dark Sphere"
+   ],
+   "decks": [
+    "ARC-Tifa-9",
+    "ARC-Arabella-2",
+    "EDH-Giada-1",
+    "ARC-Dragonlord-8",
+    "ARC-Inspirit-9"
+   ]
+  },
+  {
+   "label": "board wipes",
+   "cards": [
+    "Wrath of God",
+    "Damnation",
+    "Blasphemous Act",
+    "Toxic Deluge",
+    "Cyclonic Rift",
+    "Farewell",
+    "Austere Command",
+    "Vanquish the Horde",
+    "Supreme Verdict",
+    "Day of Judgment",
+    "Damn",
+    "Sunfall",
+    "Depopulate",
+    "Evacuation",
+    "Massacre Wurm",
+    "Living Death",
+    "Chain Reaction",
+    "Crux of Fate",
+    "Hour of Revelation",
+    "Kindred Dominance",
+    "Pernicious Deed",
+    "Ruinous Ultimatum"
+   ],
+   "decks": [
+    "TD-Ziatora",
+    "ARC-Betor-4",
+    "ARC-Muldrotha-10",
+    "ARC-Commodore-1",
+    "ARC-Tifa-24"
+   ]
+  }
+ ],
+ "minutes": 75
+}

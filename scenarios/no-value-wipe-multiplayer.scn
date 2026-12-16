@@ -1,0 +1,18 @@
+# No wipe for "value" in a 4-player game: three opponents with modest boards, nobody close to killing p0 (40 life,
+# 21 power across all three boards). The stock rule compares p0's creatures with all opponents' creatures combined.
+# GAP on main (Dec 15, 2026): the stock rule wipes here; -Dsisko.wipeMode=strict/threat (branch wipe-gate) would not.
+[expect]
+players=4
+turns=1
+known=gap
+notcast=Wrath of God
+[state]
+turn=8
+activeplayer=p0
+activephase=MAIN1
+p0hand=Wrath of God
+p0battlefield=Plains;Plains;Plains;Plains;Plains;Grizzly Bears;Grizzly Bears
+p0library=Plains;Plains;Plains
+p1battlefield=Hill Giant;Serra Angel
+p2battlefield=Hill Giant;Serra Angel
+p3battlefield=Hill Giant;Serra Angel

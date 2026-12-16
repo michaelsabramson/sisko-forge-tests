@@ -1,0 +1,82 @@
+{
+ "id": "2026-12-16-pilot-worth-protection",
+ "design": "card-swap",
+ "question": "Does a stronger pilot (max lookahead vs rules-only) change what protection are worth to real decks? If yes, a rules-only database misvalues them.",
+ "ref": "fix-rollout-crash",
+ "replacement": "Test Blank",
+ "pilots": [
+  {
+   "label": "rules only",
+   "flags": "-Dsisko.mc=off"
+  },
+  {
+   "label": "max lookahead",
+   "flags": "-Dsisko.mc=max"
+  }
+ ],
+ "swaps": [
+  {
+   "label": "protection",
+   "cards": [
+    "Heroic Intervention",
+    "Teferi's Protection",
+    "Lightning Greaves",
+    "Swiftfoot Boots",
+    "Flawless Maneuver",
+    "Boros Charm",
+    "Deflecting Swat",
+    "Tamiyo's Safekeeping",
+    "Snakeskin Veil",
+    "Blossoming Defense",
+    "Mother of Runes",
+    "Clever Concealment",
+    "Akroma's Will",
+    "Wrap in Vigor",
+    "Dark Sphere"
+   ],
+   "decks": [
+    "TD-Silverquill-c",
+    "ARC-Progenitus-1",
+    "ARC-Shroofus-5",
+    "ARC-TheBorg-1",
+    "ARC-Quintorius-13",
+    "ARC-Hazezon-14",
+    "ARC-Urtet-10",
+    "TD-Ishai2",
+    "ARC-Zinnia-10",
+    "ARC-Magnus-9",
+    "ARC-Fynn-4",
+    "TD-Thalisse",
+    "ARC-Bumi-2",
+    "ARC-Kwia-10",
+    "TD-Sokka-b",
+    "ARC-Terra-5",
+    "TD-Director",
+    "TD-Sarulf",
+    "ARC-Blech-3",
+    "ARC-Alistair-1",
+    "ARC-Feldon-3",
+    "ARC-Kosei-1",
+    "ARC-Gisela-4",
+    "ARC-Mirri-1",
+    "TD-The30",
+    "ARC-Kaalia-4",
+    "ARC-Ardenn-6",
+    "ARC-Avatar-9",
+    "ARC-Kodama-9",
+    "ARC-Ohabi-5",
+    "ARC-Tolsimir-5",
+    "ARC-Kastral-11",
+    "ARC-Mabel-8",
+    "ARC-Cloud-18",
+    "ARC-Rivaz-3",
+    "ARC-Captain-15",
+    "ARC-Esior-2",
+    "ARC-Lyna-4",
+    "ARC-Sigarda-9",
+    "ARC-Dogmeat-11"
+   ]
+  }
+ ],
+ "minutes": 90
+}

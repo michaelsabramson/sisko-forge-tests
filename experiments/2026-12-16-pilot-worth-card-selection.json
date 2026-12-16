@@ -1,0 +1,84 @@
+{
+ "id": "2026-12-16-pilot-worth-card-selection",
+ "design": "card-swap",
+ "question": "Does a stronger pilot (max lookahead vs rules-only) change what card selection are worth to real decks? If yes, a rules-only database misvalues them.",
+ "ref": "fix-rollout-crash",
+ "replacement": "Test Blank",
+ "pilots": [
+  {
+   "label": "rules only",
+   "flags": "-Dsisko.mc=off"
+  },
+  {
+   "label": "max lookahead",
+   "flags": "-Dsisko.mc=max"
+  }
+ ],
+ "swaps": [
+  {
+   "label": "card selection",
+   "cards": [
+    "Ponder",
+    "Preordain",
+    "Brainstorm",
+    "Opt",
+    "Consider",
+    "Serum Visions",
+    "Impulse",
+    "Sleight of Hand",
+    "Faithless Looting",
+    "Frantic Search",
+    "Fact or Fiction",
+    "Dig Through Time",
+    "Strategic Planning",
+    "Anticipate",
+    "Gitaxian Probe",
+    "Thought Scour",
+    "Gamble"
+   ],
+   "decks": [
+    "ARC-NivMizzet-5",
+    "ARC-Chromium-1",
+    "TD-Fire",
+    "ARC-Unctus-3",
+    "ARC-Stella-4",
+    "TD-Anhelo",
+    "ARC-Yuriko-2",
+    "ARC-Shiko-10",
+    "ARC-Vivi-4",
+    "ARC-Fblthp-13",
+    "TD-Mizzix-b",
+    "TD-The16",
+    "TD-Vivi-b",
+    "TD-Ms-c",
+    "ARC-Gandalf-7",
+    "ARC-Magnus-9",
+    "ARC-Vraska-3",
+    "ARC-Balmor-1",
+    "TD-Bard",
+    "TD-Mindshrieker",
+    "TD-Eris",
+    "TD-Wan",
+    "TD-Shiko-b",
+    "ARC-Elsha-14",
+    "ARC-Vadrik-2",
+    "ARC-Melek-8",
+    "ARC-Baral-7",
+    "ARC-Sephiroth-8",
+    "ARC-Hope-2",
+    "TD-Fire-b",
+    "ARC-Adeliz-3",
+    "ARC-Elminster-5",
+    "TD-Emry",
+    "ARC-Alela-9",
+    "ARC-Denzilore-3",
+    "ARC-Elsha-4",
+    "ARC-Bria-8",
+    "TD-Tivit-b",
+    "ARC-Shiko-15",
+    "ARC-Lord-1"
+   ]
+  }
+ ],
+ "minutes": 90
+}

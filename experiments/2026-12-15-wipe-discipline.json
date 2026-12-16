@@ -1,0 +1,48 @@
+{
+ "id": "2026-12-15-wipe-discipline",
+ "question": "Board wipes looked worth less than a land for the rules-only AI. Does casting wipes only when about to lose (strict), or also when one opponent is far ahead (threat), make wipe decks win more?",
+ "baseline": {
+  "label": "stock wipe rule",
+  "ref": "wipe-gate",
+  "flags": "-Dsisko.mc=off"
+ },
+ "variants": [
+  {
+   "label": "wipes only when about to lose",
+   "ref": "wipe-gate",
+   "flags": "-Dsisko.mc=off -Dsisko.wipeMode=strict"
+  },
+  {
+   "label": "about to lose, or one opponent far ahead",
+   "ref": "wipe-gate",
+   "flags": "-Dsisko.mc=off -Dsisko.wipeMode=threat"
+  }
+ ],
+ "decks": [
+  "ARC-Commodore-6",
+  "ARC-Atraxa-6",
+  "ARC-Gisa-18",
+  "ARC-Tariel-4",
+  "ARC-Witchking-5",
+  "ARC-Rankle-5",
+  "ARC-Kira-5",
+  "ARC-Rodolf-5",
+  "ARC-Teneb-2",
+  "ARC-Cormela-2",
+  "ARC-Indominus-3",
+  "ARC-TheScarab-3",
+  "ARC-Shorikai-6",
+  "ARC-GoroGoro-8",
+  "ARC-Pramikon-7",
+  "ARC-Sigarda-7",
+  "ARC-Rankle-1",
+  "ARC-Rivaz-8",
+  "ARC-Sygg-7",
+  "TD-Atreus-c",
+  "ARC-Ezio-3",
+  "TD-The23-b",
+  "ARC-Tam-7",
+  "ARC-Anhelo-7"
+ ],
+ "minutes": 60
+}
