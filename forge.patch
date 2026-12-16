@@ -2801,7 +2801,7 @@ index 00000000..fc7ba25d
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/RemovalHold.java b/forge-ai/src/main/java/forge/ai/RemovalHold.java
 new file mode 100644
-index 00000000..cb4b61b5
+index 00000000..18970ec8
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/RemovalHold.java
 @@ -0,0 +1,78 @@
@@ -2823,13 +2823,13 @@ index 00000000..cb4b61b5
 + * card (below a vanilla 3/3, not a commander): the next real threat is what the card is for. Seen: SiskoFinal's Heartless
 + * Act on an Eternal Witness whose ETB was long spent; the blanking test found Heartless Act worth -11 to that deck.
 + * Never held when our life is in danger, when the hand is nearly full, or in response to anything.
-+ * -Dsisko.removalHold=false: off; -Dsisko.removalHoldBelow=N: the value threshold (default 160, Hill Giant ~155).
++ * -Dsisko.removalHold=false: off; -Dsisko.removalHoldBelow=N: the value threshold (default 190: Grizzly Bears 160 and a 1/1 token ~105 are held, Hill Giant 195 and Serra Angel ~305 are not).
 + */
 +public final class RemovalHold {
 +    private RemovalHold() { }
 +
 +    public static final boolean ON = !"false".equals(System.getProperty("sisko.removalHold"));
-+    static final int BELOW = Integer.getInteger("sisko.removalHoldBelow", 160);
++    static final int BELOW = Integer.getInteger("sisko.removalHoldBelow", 190);
 +
 +    private static final Set<ApiType> REMOVAL = EnumSet.of(ApiType.Destroy, ApiType.ChangeZone, ApiType.DealDamage,
 +            ApiType.Pump);
