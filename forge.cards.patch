@@ -387,34 +387,6 @@ index 6dc9a8c7..fdcb6591 100644
          return doMassRemovalLogic(aiPlayer, sa);
      }
  
-diff --git a/forge-ai/src/main/java/forge/ai/ability/ScryAi.java b/forge-ai/src/main/java/forge/ai/ability/ScryAi.java
-index d4ba9adf..82cd7ded 100644
---- a/forge-ai/src/main/java/forge/ai/ability/ScryAi.java
-+++ b/forge-ai/src/main/java/forge/ai/ability/ScryAi.java
-@@ -150,7 +150,9 @@ public class ScryAi extends SpellAbilityAi {
- 
-         double chance = .4; // 40 percent chance of milling with instant speed stuff
-         if (isSorcerySpeed(sa, ai)) {
--            chance = .667; // 66.7% chance for sorcery speed (since it will never activate EOT)
-+            // a sorcery-speed scry (Preordain, Ponder...) was cast only two times in three at random, so a cantrip with
-+            // nothing better to do with the mana sat in hand (Dec 16, 2026; deck testing). -Dsisko.cantripAlways=false: old.
-+            chance = "false".equals(System.getProperty("sisko.cantripAlways")) ? .667 : 1.0;
-         }
-         // Instant-speed selection is most useful immediately before the AI untaps and draws.
-         final PhaseHandler phase = ai.getGame().getPhaseHandler();
-diff --git a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
-index c654e726..b9740c7e 100644
---- a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
-+++ b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
-@@ -589,6 +589,8 @@ public final class FlatMonteCarloPicker {
-             final List<SpellAbility> a2 = new ArrayList<>(approved), e2 = new ArrayList<>(extras);
-             a2.removeIf(FlatMonteCarloPicker::isProtection);
-             e2.removeIf(FlatMonteCarloPicker::isProtection);
-+            // a discovered cantrip waits for its payoff like an approved one (CastTriggerValue)
-+            e2.removeIf(x -> forge.ai.CastTriggerValue.holdForPayoff(player, x));
-             if (a2.size() != approved.size() || e2.size() != extras.size()) {
-                 if (a2.isEmpty() && e2.isEmpty()) {
-                     return Result.keepHeuristic(heuristicChoice, "protection-rule");
 diff --git a/forge-gui/res/cardsfolder/a/abundant_harvest.txt b/forge-gui/res/cardsfolder/a/abundant_harvest.txt
 index 7b248856..3109b991 100644
 --- a/forge-gui/res/cardsfolder/a/abundant_harvest.txt

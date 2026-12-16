@@ -4608,6 +4608,21 @@ index 1002736b..4fe31d31 100644
      @Override
      protected AiAbilityDecision doTriggerNoCost(Player ai, SpellAbility sa, boolean mandatory) {
          String logic = sa.getParamOrDefault("AILogic", "");
+diff --git a/forge-ai/src/main/java/forge/ai/ability/ScryAi.java b/forge-ai/src/main/java/forge/ai/ability/ScryAi.java
+index d4ba9adf..82cd7ded 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/ScryAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/ScryAi.java
+@@ -150,7 +150,9 @@ public class ScryAi extends SpellAbilityAi {
+ 
+         double chance = .4; // 40 percent chance of milling with instant speed stuff
+         if (isSorcerySpeed(sa, ai)) {
+-            chance = .667; // 66.7% chance for sorcery speed (since it will never activate EOT)
++            // a sorcery-speed scry (Preordain, Ponder...) was cast only two times in three at random, so a cantrip with
++            // nothing better to do with the mana sat in hand (Dec 16, 2026; deck testing). -Dsisko.cantripAlways=false: old.
++            chance = "false".equals(System.getProperty("sisko.cantripAlways")) ? .667 : 1.0;
+         }
+         // Instant-speed selection is most useful immediately before the AI untaps and draws.
+         final PhaseHandler phase = ai.getGame().getPhaseHandler();
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/ActivationGuard.java b/forge-ai/src/main/java/forge/ai/simulation/ActivationGuard.java
 index aea5be29..ef1fb1eb 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/ActivationGuard.java
@@ -4666,7 +4681,7 @@ index 40a5ec37..4ff6c122 100644
          final CardCollectionView board = ai.getCardsIn(forge.game.zone.ZoneType.Battlefield);
          for (final Card c : pool) {
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
-index c6bb43a5..c654e726 100644
+index c6bb43a5..b9740c7e 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
 +++ b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
 @@ -20,6 +20,7 @@ import forge.game.trigger.TriggerType;
@@ -4759,7 +4774,7 @@ index c6bb43a5..c654e726 100644
          } finally {
              rolloutDeadlineNanos = Long.MAX_VALUE;
          }
-@@ -536,11 +578,29 @@ public final class FlatMonteCarloPicker {
+@@ -536,11 +578,31 @@ public final class FlatMonteCarloPicker {
                                       final Config cfg, final Predicate<SpellAbility> revalidate, final long start,
                                       final Mode mode, final List<Candidate> prebuilt) {
          final SpellAbility heuristicChoice = approved.isEmpty() ? null : approved.get(0);
@@ -4774,6 +4789,8 @@ index c6bb43a5..c654e726 100644
 +            final List<SpellAbility> a2 = new ArrayList<>(approved), e2 = new ArrayList<>(extras);
 +            a2.removeIf(FlatMonteCarloPicker::isProtection);
 +            e2.removeIf(FlatMonteCarloPicker::isProtection);
++            // a discovered cantrip waits for its payoff like an approved one (CastTriggerValue)
++            e2.removeIf(x -> forge.ai.CastTriggerValue.holdForPayoff(player, x));
 +            if (a2.size() != approved.size() || e2.size() != extras.size()) {
 +                if (a2.isEmpty() && e2.isEmpty()) {
 +                    return Result.keepHeuristic(heuristicChoice, "protection-rule");
@@ -4790,7 +4807,7 @@ index c6bb43a5..c654e726 100644
          if (cands.size() < 2) {
              return Result.keepHeuristic(heuristicChoice, "single-candidate");
          }
-@@ -591,7 +651,7 @@ public final class FlatMonteCarloPicker {
+@@ -591,7 +653,7 @@ public final class FlatMonteCarloPicker {
                      break; // nothing left to compare
                  }
                  // Only start another round if all of it fits, so that every candidate gets the same samples.
@@ -4799,7 +4816,7 @@ index c6bb43a5..c654e726 100644
                      break;
                  }
              }
-@@ -603,7 +663,7 @@ public final class FlatMonteCarloPicker {
+@@ -603,7 +665,7 @@ public final class FlatMonteCarloPicker {
                  if (rollouts > 0) {
                      // The second candidate is what makes a comparison possible at all, so it may use the hard limit.
                      final long limit = r == 0 && c == 1 || r == 1 ? hardDeadline : softDeadline;
@@ -4808,7 +4825,7 @@ index c6bb43a5..c654e726 100644
                          tooSlow = r == 0 && c < 2;
                          break rounds;
                      }
-@@ -612,15 +672,15 @@ public final class FlatMonteCarloPicker {
+@@ -612,15 +674,15 @@ public final class FlatMonteCarloPicker {
                      tooSlow = r == 0 && c < 2;
                      break rounds;
                  }
@@ -4827,7 +4844,7 @@ index c6bb43a5..c654e726 100644
                              cfg.rolloutsPerCandidate, n));
                  }
                  if (value == null) {
-@@ -633,7 +693,7 @@ public final class FlatMonteCarloPicker {
+@@ -633,7 +695,7 @@ public final class FlatMonteCarloPicker {
                      if (value == WIN_VALUE && !cand.isHold()) {
                          // This line wins the game outright: nothing needs comparing, and waiting only wastes time.
                          return new Result(cand.sa, false, true, Math.max(evaluated, c + 1), rollouts,
@@ -4836,7 +4853,7 @@ index c6bb43a5..c654e726 100644
                      }
                  }
                  if (r == 0) {
-@@ -645,7 +705,7 @@ public final class FlatMonteCarloPicker {
+@@ -645,7 +707,7 @@ public final class FlatMonteCarloPicker {
              }
          }
  
@@ -4845,7 +4862,7 @@ index c6bb43a5..c654e726 100644
          if (elapsed > SLOW_DECISION_NANOS) {
              FlatMonteCarloStats.noteSlow(mode + " " + (elapsed / 1_000_000) + "ms: candidates=" + n + " evaluated=" + evaluated
                      + " rollouts=" + rollouts + " build=" + (buildNanos / 1_000_000) + "ms longestRollout="
-@@ -908,7 +968,10 @@ public final class FlatMonteCarloPicker {
+@@ -908,7 +970,10 @@ public final class FlatMonteCarloPicker {
                  seen.add(playKey(c.sa));
              }
          }
@@ -4857,7 +4874,7 @@ index c6bb43a5..c654e726 100644
              if (extrasLeft <= 0) {
                  break;
              }
-@@ -1107,6 +1170,12 @@ public final class FlatMonteCarloPicker {
+@@ -1107,6 +1172,12 @@ public final class FlatMonteCarloPicker {
          if (isRemoveDeckCantrip(sa)) {
              return true;
          }
@@ -4870,7 +4887,7 @@ index c6bb43a5..c654e726 100644
          if (isManaGrantingEffect(sa)) {
              return true;
          }
-@@ -1738,7 +1807,63 @@ public final class FlatMonteCarloPicker {
+@@ -1738,7 +1809,63 @@ public final class FlatMonteCarloPicker {
      private static Long rollout(final Player player, final Candidate cand, final long seed, final Config cfg,
                                  final int playoutPlays, final Mode mode) {
          TOTAL_ROLLOUTS.incrementAndGet();
@@ -4934,7 +4951,7 @@ index c6bb43a5..c654e726 100644
          try {
              // MyRandom is global state; this is safe because the game thread is waiting for this AI decision.
              MyRandom.setRandom(new Random(seed));
-@@ -1826,7 +1951,7 @@ public final class FlatMonteCarloPicker {
+@@ -1826,7 +1953,7 @@ public final class FlatMonteCarloPicker {
       * @return the verdict; {@link Result#attackers} is the set to attack with when rollouts decided, otherwise null
       */
      public static Result chooseAttack(final Player player, final forge.game.combat.Combat combat, final Config cfg) {
@@ -4943,7 +4960,7 @@ index c6bb43a5..c654e726 100644
          try {
              final List<Candidate> cands = buildAttackCandidates(player, combat);
              if (cands.size() < 2) {
-@@ -1834,10 +1959,10 @@ public final class FlatMonteCarloPicker {
+@@ -1834,10 +1961,10 @@ public final class FlatMonteCarloPicker {
              }
              return chooseImpl(player, new ArrayList<>(), new ArrayList<>(), cfg, null, start, Mode.ATTACK, cands);
          } catch (final AITimeoutTracker.Expired e) {
