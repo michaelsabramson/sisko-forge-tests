@@ -1,4 +1,5 @@
-# Control for the hold rule: no payoff anywhere, so Preordain is cast as before.
+# Control for the hold rule: no payoff anywhere, so Preordain is cast (stock AI cast a sorcery-speed scry only 2 times
+# in 3 at random; branch cast-triggers always casts it when the rules allow).
 [expect]
 players=2
 turns=1
