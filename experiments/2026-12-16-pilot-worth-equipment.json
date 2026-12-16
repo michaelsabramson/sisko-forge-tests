@@ -1,0 +1,93 @@
+{
+ "id": "2026-12-16-pilot-worth-equipment",
+ "design": "card-swap",
+ "question": "Does a stronger pilot (max lookahead vs rules-only) change what equipment are worth to real decks? Negative pilot effect = lookahead misuses them (rules better); positive = rules misuse them (mine lookahead for a rule fix).",
+ "ref": "fix-rollout-crash",
+ "replacement": "Test Blank",
+ "pilots": [
+  {
+   "label": "rules only",
+   "flags": "-Dsisko.mc=off"
+  },
+  {
+   "label": "max lookahead",
+   "flags": "-Dsisko.mc=max"
+  }
+ ],
+ "swaps": [
+  {
+   "label": "equipment",
+   "cards": [
+    "Sword of Feast and Famine",
+    "Sword of Fire and Ice",
+    "Sword of Light and Shadow",
+    "Sword of Body and Mind",
+    "Sword of War and Peace",
+    "Sword of Truth and Justice",
+    "Sword of Hearth and Home",
+    "Sword of the Animist",
+    "Shadowspear",
+    "Loxodon Warhammer",
+    "Embercleave",
+    "Colossus Hammer",
+    "Umezawa's Jitte",
+    "Batterskull",
+    "Kaldra Compleat",
+    "Grafted Exoskeleton",
+    "Blackblade Reforged",
+    "Hammer of Nazahn",
+    "Sigarda's Aid",
+    "Puresteel Paladin",
+    "Argentum Armor",
+    "Fireshrieker",
+    "Mask of Memory",
+    "Whispersilk Cloak",
+    "Trailblazer's Boots",
+    "Sword of Sinew and Steel"
+   ],
+   "decks": [
+    "TD-Kosei-b",
+    "ARC-Sram-1",
+    "ARC-Alexios-3",
+    "ARC-Eivor-6",
+    "ARC-Firion-4",
+    "ARC-Jhoira-6",
+    "ARC-Storvald-2",
+    "ARC-Kemba-4",
+    "ARC-Cloud-20",
+    "TD-Noctis",
+    "ARC-Alexios-6",
+    "ARC-Dwalin-4",
+    "ARC-Traxos-2",
+    "TD-Pippin",
+    "ARC-AntiVenom-8",
+    "TD-Leonardo5",
+    "ARC-Cloud-19",
+    "ARC-Mabel-8",
+    "ARC-Akiri-9",
+    "ARC-Jaws-12",
+    "ARC-Balan-1",
+    "ARC-Korlash-4",
+    "TD-Balan-b",
+    "TD-Morbius",
+    "ARC-Baeloth-5",
+    "ARC-Syr-11",
+    "ARC-Meria-2",
+    "ARC-Jaws-11",
+    "ARC-Thor-5",
+    "ARC-Thantis-7",
+    "ARC-Krenko-14",
+    "ARC-Sokka-14",
+    "ARC-Dakkon-3",
+    "ARC-Kelsien-2",
+    "ARC-Jor-1",
+    "ARC-Captain-16",
+    "TD-Kellan2",
+    "TD-Ardenn2",
+    "ARC-Mirri-3",
+    "TD-Kediss4"
+   ]
+  }
+ ],
+ "minutes": 90
+}

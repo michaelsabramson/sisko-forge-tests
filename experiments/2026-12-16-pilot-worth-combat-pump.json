@@ -1,0 +1,91 @@
+{
+ "id": "2026-12-16-pilot-worth-combat-pump",
+ "design": "card-swap",
+ "question": "Does a stronger pilot (max lookahead vs rules-only) change what combat pump are worth to real decks? Negative pilot effect = lookahead misuses them (rules better); positive = rules misuse them (mine lookahead for a rule fix).",
+ "ref": "fix-rollout-crash",
+ "replacement": "Test Blank",
+ "pilots": [
+  {
+   "label": "rules only",
+   "flags": "-Dsisko.mc=off"
+  },
+  {
+   "label": "max lookahead",
+   "flags": "-Dsisko.mc=max"
+  }
+ ],
+ "swaps": [
+  {
+   "label": "combat pump",
+   "cards": [
+    "Giant Growth",
+    "Become Immense",
+    "Titanic Growth",
+    "Unleash Fury",
+    "Overrun",
+    "Triumph of the Hordes",
+    "Craterhoof Behemoth",
+    "Moonshaker Cavalry",
+    "Overwhelming Stampede",
+    "Mutagenic Growth",
+    "Groundswell",
+    "Might of Old Krosa",
+    "Ram Through",
+    "Inspiring Call",
+    "Return of the Wildspeaker",
+    "Akroma's Will",
+    "Finale of Devastation",
+    "Beastmaster Ascension",
+    "Coat of Arms",
+    "Kessig Wolf Run",
+    "Shared Animosity",
+    "Rabid Bite",
+    "Unnatural Growth",
+    "Primal Might"
+   ],
+   "decks": [
+    "ARC-Grand-15",
+    "ARC-Chief-1",
+    "ARC-Grand-14",
+    "ARC-Gargos-7",
+    "ARC-Beorn-9",
+    "TD-Silk",
+    "ARC-Grumgully-4",
+    "TD-Wolverine-c",
+    "ARC-Eladamri-7",
+    "ARC-Ashaya-2",
+    "ARC-Wolverine-7",
+    "ARC-Shroofus-10",
+    "ARC-Vorinclex-8",
+    "ARC-Hugs-2",
+    "ARC-Dionus-2",
+    "ARC-Radagast-8",
+    "ARC-Quandrix-2",
+    "ARC-Cadira-1",
+    "TD-Bristly-c",
+    "ARC-Mina-2",
+    "ARC-TheFourteenth-5",
+    "TD-Galadriel2-c",
+    "ARC-Anzrag-10",
+    "ARC-TheUnbeatable-3",
+    "TD-The29-b",
+    "ARC-Aveline-5",
+    "TD-Koma",
+    "ARC-Tolsimir-3",
+    "TD-Multani",
+    "ARC-Shroofus-1",
+    "ARC-Grunn-4",
+    "ARC-Sovereign-3",
+    "TD-Tawnos",
+    "ARC-Thelon-1",
+    "ARC-Eladamri-3",
+    "TD-Sergeant-b",
+    "ARC-Omnath-26",
+    "ARC-Maja-4",
+    "TD-Toph4",
+    "TD-Shroofus-b"
+   ]
+  }
+ ],
+ "minutes": 90
+}

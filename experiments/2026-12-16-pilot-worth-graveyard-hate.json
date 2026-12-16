@@ -1,0 +1,87 @@
+{
+ "id": "2026-12-16-pilot-worth-graveyard-hate",
+ "design": "card-swap",
+ "question": "Does a stronger pilot (max lookahead vs rules-only) change what graveyard hate are worth to real decks? Negative pilot effect = lookahead misuses them (rules better); positive = rules misuse them (mine lookahead for a rule fix).",
+ "ref": "fix-rollout-crash",
+ "replacement": "Test Blank",
+ "pilots": [
+  {
+   "label": "rules only",
+   "flags": "-Dsisko.mc=off"
+  },
+  {
+   "label": "max lookahead",
+   "flags": "-Dsisko.mc=max"
+  }
+ ],
+ "swaps": [
+  {
+   "label": "graveyard hate",
+   "cards": [
+    "Bojuka Bog",
+    "Soul-Guide Lantern",
+    "Relic of Progenitus",
+    "Tormod's Crypt",
+    "Rest in Peace",
+    "Leyline of the Void",
+    "Scavenging Ooze",
+    "Grafdigger's Cage",
+    "Cling to Dust",
+    "Faerie Macabre",
+    "Nihil Spellbomb",
+    "Ravenous Trap",
+    "Unlicensed Hearse",
+    "Withered Wretch",
+    "Planar Void",
+    "Dauthi Voidwalker",
+    "Ashiok, Dream Render",
+    "Lion Sash",
+    "Keen-Eyed Curator",
+    "Kaya, Orzhov Usurper"
+   ],
+   "decks": [
+    "ARC-Circu-1",
+    "ARC-TheScarab-3",
+    "ARC-Umbris-6",
+    "ARC-Erebos-2",
+    "TD-Norman-b",
+    "ARC-Emry-6",
+    "ARC-Umbris-11",
+    "ARC-Papalymo-4",
+    "ARC-Umbris-2",
+    "ARC-Ketramose-4",
+    "ARC-Estinien-5",
+    "TD-Erinis",
+    "ARC-Tinybones-13",
+    "ARC-Korvold-2",
+    "ARC-Rev-1",
+    "ARC-Ertha-1",
+    "TD-Ketramose-b",
+    "ARC-Balthor-4",
+    "ARC-Ketramose-7",
+    "ARC-Neyam-5",
+    "ARC-Blim-9",
+    "ARC-Phenax-5",
+    "ARC-Umbris-5",
+    "ARC-Balthor-1",
+    "TD-Araumi",
+    "ARC-Homer-13",
+    "ARC-Kraven-3",
+    "ARC-Gyruda-2",
+    "TD-Anafenza",
+    "ARC-Dina-18",
+    "ARC-Firja-4",
+    "TD-Edea-b",
+    "ARC-Ketramose-6",
+    "ARC-Lazav-16",
+    "ARC-Yisan-2",
+    "ARC-Squall-12",
+    "TD-Ketramose",
+    "ARC-Juri-12",
+    "ARC-Lo-5",
+    "ARC-Syrix-4"
+   ]
+  }
+ ],
+ "minutes": 90
+}

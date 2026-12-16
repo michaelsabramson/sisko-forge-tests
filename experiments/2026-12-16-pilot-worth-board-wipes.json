@@ -1,0 +1,93 @@
+{
+ "id": "2026-12-16-pilot-worth-board-wipes",
+ "design": "card-swap",
+ "question": "Does a stronger pilot (max lookahead vs rules-only) change what board wipes are worth to real decks? Negative pilot effect = lookahead misuses them (rules better); positive = rules misuse them (mine lookahead for a rule fix).",
+ "ref": "fix-rollout-crash",
+ "replacement": "Test Blank",
+ "pilots": [
+  {
+   "label": "rules only",
+   "flags": "-Dsisko.mc=off"
+  },
+  {
+   "label": "max lookahead",
+   "flags": "-Dsisko.mc=max"
+  }
+ ],
+ "swaps": [
+  {
+   "label": "board wipes",
+   "cards": [
+    "Wrath of God",
+    "Damnation",
+    "Blasphemous Act",
+    "Toxic Deluge",
+    "Cyclonic Rift",
+    "Farewell",
+    "Austere Command",
+    "Supreme Verdict",
+    "Vanquish the Horde",
+    "Sunfall",
+    "Massacre Wurm",
+    "Living Death",
+    "Merciless Eviction",
+    "Kindred Dominance",
+    "Crux of Fate",
+    "Hour of Revelation",
+    "Winds of Abandon",
+    "Chain Reaction",
+    "Anger of the Gods",
+    "Ruinous Ultimatum",
+    "Pest Infestation",
+    "Culling Ritual",
+    "Doomskar",
+    "Blood on the Snow",
+    "Dusk // Dawn",
+    "Fumigate"
+   ],
+   "decks": [
+    "ARC-Tiamat-1",
+    "ARC-Obzedat-1",
+    "ARC-Tam-3",
+    "ARC-Sevinne-5",
+    "ARC-Snapdax-4",
+    "TD-Slimefoot",
+    "ARC-Avacyn-4",
+    "ARC-Sheoldred-10",
+    "ARC-OKagachi-5",
+    "ARC-Brimaz-3",
+    "ARC-Mr-6",
+    "ARC-Ob-19",
+    "EDH-Bolas-2",
+    "ARC-Jor-3",
+    "ARC-Belakor-3",
+    "ARC-Kess-2",
+    "ARC-Nekusar-4",
+    "ARC-Drana-3",
+    "ARC-Jodah-18",
+    "ARC-Sauron-8",
+    "ARC-TheDestined-7",
+    "ARC-TheUrDragon-8",
+    "ARC-Thalia-12",
+    "ARC-Grismold-3",
+    "ARC-Narci-6",
+    "ARC-Jodah-24",
+    "ARC-Ketramose-8",
+    "ARC-Lin-5",
+    "ARC-NivMizzet-34",
+    "TD-Frodo2",
+    "ARC-Dihada-8",
+    "ARC-Chainer-5",
+    "ARC-Akiri-9",
+    "ARC-Toxrill-7",
+    "ARC-Nemata-2",
+    "ARC-Elminster-8",
+    "TD-Yarok-c",
+    "TD-Emmara",
+    "ARC-Elminster-12",
+    "ARC-Rograkh-8"
+   ]
+  }
+ ],
+ "minutes": 90
+}

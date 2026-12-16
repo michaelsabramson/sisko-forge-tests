@@ -1,0 +1,92 @@
+{
+ "id": "2026-12-16-pilot-worth-mana-dorks",
+ "design": "card-swap",
+ "question": "Does a stronger pilot (max lookahead vs rules-only) change what mana dorks are worth to real decks? Negative pilot effect = lookahead misuses them (rules better); positive = rules misuse them (mine lookahead for a rule fix).",
+ "ref": "fix-rollout-crash",
+ "replacement": "Test Blank",
+ "pilots": [
+  {
+   "label": "rules only",
+   "flags": "-Dsisko.mc=off"
+  },
+  {
+   "label": "max lookahead",
+   "flags": "-Dsisko.mc=max"
+  }
+ ],
+ "swaps": [
+  {
+   "label": "mana dorks",
+   "cards": [
+    "Llanowar Elves",
+    "Elvish Mystic",
+    "Fyndhorn Elves",
+    "Birds of Paradise",
+    "Avacyn's Pilgrim",
+    "Elves of Deep Shadow",
+    "Noble Hierarch",
+    "Delighted Halfling",
+    "Bloom Tender",
+    "Ignoble Hierarch",
+    "Arbor Elf",
+    "Paradise Druid",
+    "Incubation Druid",
+    "Utopia Sprawl",
+    "Wild Growth",
+    "Lotus Cobra",
+    "Devoted Druid",
+    "Priest of Titania",
+    "Elvish Archdruid",
+    "Gilded Goose",
+    "Boreal Druid",
+    "Joraga Treespeaker",
+    "Fanatic of Rhonas",
+    "Ilysian Caryatid",
+    "Leafkin Druid"
+   ],
+   "decks": [
+    "ARC-Galadriel-10",
+    "ARC-Kodama-6",
+    "ARC-Betor-3",
+    "ARC-Commander-8",
+    "ARC-Thrasios-4",
+    "ARC-Atraxa-21",
+    "ARC-Sergeant-1",
+    "ARC-Ygra-2",
+    "TD-Voja-c",
+    "ARC-Tocasia-2",
+    "TD-Gwenna",
+    "ARC-Selvala-1",
+    "ARC-Troyan-2",
+    "ARC-Tam-2",
+    "ARC-Minsc-1",
+    "TD-Tayam-c",
+    "ARC-Maralen-6",
+    "TD-Dionus-b",
+    "ARC-Tyvar-2",
+    "ARC-High-8",
+    "EDH-Teval-1",
+    "ARC-Troyan-3",
+    "TD-Freyalise",
+    "TD-The33",
+    "TD-Ezuri-b",
+    "ARC-Six-4",
+    "ARC-Henzie-7",
+    "ARC-Atraxa-19",
+    "TD-Tannuk-b",
+    "TD-Pir",
+    "TD-Jinnie-b",
+    "ARC-Abomination-3",
+    "ARC-Varolz-3",
+    "ARC-Agatha-2",
+    "ARC-Betor-15",
+    "ARC-Samut-3",
+    "ARC-Myrkul-5",
+    "ARC-Selvala-8",
+    "TD-Korvold-b",
+    "ARC-Karametra-10"
+   ]
+  }
+ ],
+ "minutes": 90
+}
