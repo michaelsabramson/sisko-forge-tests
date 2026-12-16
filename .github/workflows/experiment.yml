@@ -96,11 +96,11 @@ jobs:
         env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
         run: mkdir -p decks/ref && scripts/backend.sh clone >/dev/null && scripts/privdecks.sh stage && [ -d backend/decks ]
       - name: Games
-        env: { ARMS: "${{ needs.plan.outputs.arms }}" }
+        env: { ARMS: "${{ needs.plan.outputs.arms }}", SWAPS: "${{ needs.plan.outputs.swaps }}" }   # in env, never inline: card names carry quotes
         run: |
           SB=$(( ${{ github.run_id }} % 1000000 * 100 + ${{ strategy.job-index }} * 10 ))
           if [ "${{ needs.plan.outputs.design }}" = even-table ]; then bash scripts/experiment_even.sh $SB "${{ needs.plan.outputs.minutes }}" "${{ strategy.job-index }}"
-          elif [ "${{ needs.plan.outputs.design }}" = card-swap ]; then SWAPS='${{ needs.plan.outputs.swaps }}' bash scripts/experiment.sh $SB "${{ needs.plan.outputs.minutes }}" "${{ matrix.deck }}"
+          elif [ "${{ needs.plan.outputs.design }}" = card-swap ]; then bash scripts/experiment.sh $SB "${{ needs.plan.outputs.minutes }}" "${{ matrix.deck }}"
           else bash scripts/experiment.sh $SB "${{ needs.plan.outputs.minutes }}" "${{ matrix.deck }}"; fi
       - name: Trim
         if: always()
