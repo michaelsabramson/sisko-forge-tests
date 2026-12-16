@@ -639,7 +639,7 @@ index ecf09ec1..9352555b 100644
          Logger.warn("AvailableActions: heuristic timed out after {}ms; returning true.", timeoutMs);
 diff --git a/forge-ai/src/main/java/forge/ai/CastTriggerValue.java b/forge-ai/src/main/java/forge/ai/CastTriggerValue.java
 new file mode 100644
-index 00000000..63efb023
+index 00000000..bf71798d
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/CastTriggerValue.java
 @@ -0,0 +1,176 @@
@@ -777,7 +777,7 @@ index 00000000..63efb023
 +     * end step before ours, for an instant) so it never takes mana from a better play.
 +     */
 +    public static boolean castForTriggers(final Player ai, final SpellAbility sa) {
-+        if (!ON || !benign(sa, ai) || payoffsOnBattlefield(ai, sa.getHostCard()) == 0) {
++        if (!ON || !RuleScope.applies(ai) || !benign(sa, ai) || payoffsOnBattlefield(ai, sa.getHostCard()) == 0) {
 +            return false;
 +        }
 +        if (ai.getCardsIn(ZoneType.Library).size() < 8) {
@@ -796,7 +796,7 @@ index 00000000..63efb023
 +     * capacity (a full hand casts).
 +     */
 +    public static boolean holdForPayoff(final Player ai, final SpellAbility sa) {
-+        if (!ON || !benign(sa, ai) || payoffsOnBattlefield(ai, sa.getHostCard()) > 0) {
++        if (!ON || !RuleScope.applies(ai) || !benign(sa, ai) || payoffsOnBattlefield(ai, sa.getHostCard()) > 0) {
 +            return false;
 +        }
 +        if (ai.getCardsIn(ZoneType.Hand).size() >= ai.getMaxHandSize()) {
@@ -2009,7 +2009,7 @@ index 00000000..4a55acaa
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
-index 7802d28a..e2987847 100644
+index 7802d28a..c61d85e8 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 @@ -79,8 +79,27 @@ import java.util.stream.Collectors;
@@ -2136,7 +2136,7 @@ index 7802d28a..e2987847 100644
 +        // lands that hurt to tap (Manabarbs: "whenever a player taps a land for mana, 1 damage to that player"). NorinB3 at 2
 +        // life cast Thought Vessel off two lands with its own Manabarbs out and died (Dec 16, 2026; deck testing). The lands
 +        // it will tap: the mana value less what untapped nonland sources can pay. -Dsisko.landPain=false: off
-+        if (LAND_PAIN && sa.getPayCosts() != null && sa.getPayCosts().hasManaCost()) {
++        if (LAND_PAIN && RuleScope.applies(player) && sa.getPayCosts() != null && sa.getPayCosts().hasManaCost()) {
 +            int perLand = 0;
 +            for (Trigger trigger : theTriggers) {
 +                if (trigger.getMode() != TriggerType.TapsForMana || !trigger.getParamOrDefault("ValidCard", "").contains("Land")) {
@@ -2187,7 +2187,7 @@ index 7802d28a..e2987847 100644
 +        // three opponents that each take a third of our life never looked dangerous (Ironman swung out at 20 life into ~22
 +        // power across three boards and died the next round). Our blockers can block in every opponent's combat, so the
 +        // losses add up. -Dsisko.crackback=false: off.
-+        final boolean table = CRACKBACK && opps.size() > 1 && !ai.cantLoseForZeroOrLessLife();
++        final boolean table = CRACKBACK && RuleScope.applies(ai) && opps.size() > 1 && !ai.cantLoseForZeroOrLessLife();
 +        int tableLoss = 0;
          for (Player opp: opps) {
              final Combat combat = predictNextCombat(ai, opp, excludedBlockers);
@@ -2800,7 +2800,7 @@ index 00000000..fc7ba25d
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/RemovalHold.java b/forge-ai/src/main/java/forge/ai/RemovalHold.java
 new file mode 100644
-index 00000000..4dd1d351
+index 00000000..308662b1
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/RemovalHold.java
 @@ -0,0 +1,75 @@
@@ -2834,7 +2834,7 @@ index 00000000..4dd1d351
 +            ApiType.Pump);
 +
 +    public static boolean hold(final Player ai, final SpellAbility sa) {
-+        if (!ON || sa == null || !sa.isSpell() || sa.getHostCard() == null) {
++        if (!ON || !RuleScope.applies(ai) || sa == null || !sa.isSpell() || sa.getHostCard() == null) {
 +            return false;
 +        }
 +        final Card host = sa.getHostCard();
@@ -2877,6 +2877,38 @@ index 00000000..4dd1d351
 +            return false;
 +        }
 +        return !ComputerUtil.aiLifeInDanger(ai, false, 0);
++    }
++}
+diff --git a/forge-ai/src/main/java/forge/ai/RuleScope.java b/forge-ai/src/main/java/forge/ai/RuleScope.java
+new file mode 100644
+index 00000000..2281ec9d
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/RuleScope.java
+@@ -0,0 +1,26 @@
++package forge.ai;
++
++import forge.game.player.Player;
++
++/**
++ * Which players the Deck Lab rule changes of Dec 16, 2026 apply to (cast triggers, removal hold, crack-back, land pain,
++ * cantrips, protection by rules). Default: everyone. -Dsisko.newRulesOnly=NameA|NameB: only those players, so a win-rate
++ * test can give the new rules to the tested deck alone and keep its opponents on the old ones (set by the runner with
++ * -Dsisko.newRulesTracked=true).
++ */
++public final class RuleScope {
++    private RuleScope() { }
++
++    public static boolean applies(final Player p) {
++        final String only = System.getProperty("sisko.newRulesOnly", "");
++        if (only.isEmpty() || p == null) {
++            return true;
++        }
++        for (final String n : only.split("\\|")) {
++            if (n.equals(p.getName())) {
++                return true;
++            }
++        }
++        return false;
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/RunawayWipe.java b/forge-ai/src/main/java/forge/ai/RunawayWipe.java
@@ -4743,7 +4775,7 @@ index 1002736b..4fe31d31 100644
      protected AiAbilityDecision doTriggerNoCost(Player ai, SpellAbility sa, boolean mandatory) {
          String logic = sa.getParamOrDefault("AILogic", "");
 diff --git a/forge-ai/src/main/java/forge/ai/ability/ScryAi.java b/forge-ai/src/main/java/forge/ai/ability/ScryAi.java
-index d4ba9adf..82cd7ded 100644
+index d4ba9adf..fda900be 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/ScryAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/ScryAi.java
 @@ -150,7 +150,9 @@ public class ScryAi extends SpellAbilityAi {
@@ -4753,7 +4785,7 @@ index d4ba9adf..82cd7ded 100644
 -            chance = .667; // 66.7% chance for sorcery speed (since it will never activate EOT)
 +            // a sorcery-speed scry (Preordain, Ponder...) was cast only two times in three at random, so a cantrip with
 +            // nothing better to do with the mana sat in hand (Dec 16, 2026; deck testing). -Dsisko.cantripAlways=false: old.
-+            chance = "false".equals(System.getProperty("sisko.cantripAlways")) ? .667 : 1.0;
++            chance = "false".equals(System.getProperty("sisko.cantripAlways")) || !forge.ai.RuleScope.applies(ai) ? .667 : 1.0;
          }
          // Instant-speed selection is most useful immediately before the AI untaps and draws.
          final PhaseHandler phase = ai.getGame().getPhaseHandler();
@@ -4815,7 +4847,7 @@ index 40a5ec37..4ff6c122 100644
          final CardCollectionView board = ai.getCardsIn(forge.game.zone.ZoneType.Battlefield);
          for (final Card c : pool) {
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
-index c6bb43a5..b9740c7e 100644
+index c6bb43a5..a0c571f4 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
 +++ b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
 @@ -20,6 +20,7 @@ import forge.game.trigger.TriggerType;
@@ -4916,7 +4948,7 @@ index c6bb43a5..b9740c7e 100644
 +        // protection spells than with blank cards in those slots (worth -1.4 vs +2.6 under the rules alone). Rollouts cannot
 +        // see the removal an opponent holds, so they spend protection early or let it rot. When the rules want protection
 +        // now, that stands; otherwise rollouts may not pick protection themselves. -Dsisko.mcProtection=true: old behaviour.
-+        if (PROTECTION_BY_RULES && prebuilt == null) {
++        if (PROTECTION_BY_RULES && prebuilt == null && forge.ai.RuleScope.applies(player)) {
 +            if (heuristicChoice != null && isProtection(heuristicChoice)) {
 +                return Result.keepHeuristic(heuristicChoice, "protection-rule");
 +            }

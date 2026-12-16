@@ -133,6 +133,8 @@ public class Run {
       Random gr=new Random(seed*100003L+g); MyRandom.setRandom(new Random(seed*7919L+g));
       int fixedN=Integer.getInteger("fixed",1); List<Deck> pod=new ArrayList<>(ds.subList(0,fixedN)); List<Deck> pool=new ArrayList<>(ds.subList(fixedN,ds.size())); Collections.shuffle(pool,gr); pod.addAll(pool.subList(0,Math.min(4-fixedN,pool.size())));
       final Set<String> trackedNames=new HashSet<>(); for(Deck d:ds.subList(0,fixedN)) trackedNames.add(d.getName());
+      // -Dsisko.newRulesTracked=true: the Dec 16, 2026 rule changes (forge.ai.RuleScope) apply to the tracked deck only
+      if(Boolean.getBoolean("sisko.newRulesTracked")) System.setProperty("sisko.newRulesOnly", trackedNames.isEmpty() ? "-none-" : String.join("|", trackedNames));
       List<RegisteredPlayer> pp=new ArrayList<>(); int k=pod.size();
       for(int j=0;j<k;j++){ Deck d=pod.get((j+g)%k); RegisteredPlayer rp=RegisteredPlayer.forCommander(d); LobbyPlayerAi lp=new LobbyPlayerAi(d.getName(),null); lp.setAiProfile(trackedNames.contains(d.getName()) ? System.getProperty("sisko.profile","Default") : System.getProperty("sisko.oppProfile","Default")); /* tested deck's AI settings; opponents' AI settings */ rp.setPlayer(lp); pp.add(rp);}
       /* blanking study (EXPERIMENTS.md, design "blanking"): -Dsisko.blankFrac=F blanks a random share F of the tested
