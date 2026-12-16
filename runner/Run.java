@@ -330,6 +330,15 @@ public class Run {
               if(net>0 && hc.getCMC()<=sources) for(var other:me.getCardsIn(forge.game.zone.ZoneType.Hand)) if(other!=hc && !other.isLand() && other.getCMC()>sources && other.getCMC()<=sources+net){ manaMissed=1; break; }
               break; } }
           if(ph.isPlayerTurn(me)) System.out.println("TURN\t"+auditDeck+"\t"+tSpells[2]+"\t"+me.getLife()+"\t"+hand+"\t"+lands+"\t"+untapped+"\t"+cr+"\t"+tSpells[0]+"\t"+tSpells[1]+"\t"+stuck+"\t"+castable+"\t"+manaMissed);
+          // -Dsisko.debugBoard (Dec 16, 2026): what the audited deck held and faced at the end of its turn, for reading misplays:
+          // hand (* = payable now), graveyard instants/sorceries, own nonland permanents, each opponent's life and creature power
+          if(Boolean.getBoolean("sisko.debugBoard") && ph.isPlayerTurn(me)){ StringBuilder b=new StringBuilder("BOARD\t"+auditDeck+"\t"+tSpells[2]+"\thand=");
+            for(var hc:me.getCardsIn(forge.game.zone.ZoneType.Hand)){ boolean pay=false; if(!hc.isLand()) for(var hs:hc.getSpellAbilities()) if(hs.isSpell()){ hs.setActivatingPlayer(me); try{ pay=forge.ai.ComputerUtilMana.canPayManaCost(hs,me,0,false);}catch(RuntimeException ex){} break; }
+              b.append(hc.getName()).append(pay?"*":"").append(";"); }
+            b.append("\tgy="); for(var gc:me.getCardsIn(forge.game.zone.ZoneType.Graveyard)) if(gc.isInstant()||gc.isSorcery()) b.append(gc.getName()).append(";");
+            b.append("\tbf="); for(var bc:me.getCardsIn(forge.game.zone.ZoneType.Battlefield)) if(!bc.isLand()) b.append(bc.getName()).append(bc.isTapped()?"(T)":"").append(bc.isCreature()?"["+bc.getNetPower()+"/"+bc.getNetToughness()+"]":"").append(";");
+            b.append("\topp="); for(Player o:me.getOpponents()){ int pw=0; for(var oc:o.getCreaturesInPlay()) pw+=Math.max(0,oc.getNetPower()); b.append(o.getName()).append(":").append(o.getLife()).append("/").append(pw).append(" "); }
+            System.out.println(b); }
           else if(ph.isPlayerNextTurn(me)) System.out.println("HELD\t"+auditDeck+"\t"+tSpells[2]+"\t"+untapped+"\t"+lands+"\t"+hand); }
         @com.google.common.eventbus.Subscribe public void tDmg(forge.game.event.GameEventPlayerDamaged e){
           if(!Boolean.getBoolean("sisko.debugTurns") || auditDeck==null || e.target()==null || !e.target().toString().contains(auditDeck)) return;

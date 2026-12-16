@@ -41,5 +41,5 @@ jobs:
             OPP=""; for o in $OPPS; do [ "$o" != "$d" ] && [ -f decks/$o.dck ] && OPP="$OPP decks/$o.dck"; done
             echo "===== $d"
             timeout 40m java -Xmx3g $(grep -v '^#' scripts/ai_flags.txt) $FL -Daudit=$d "-Dstrat=$d=@audit" -cp "rc:lib/*" Run forge/forge-gui/res $N 2026 900 log decks/$d.dck $OPP 2>&1 \
-              | grep -av "^  | .*MULLIGAN\|^  | PHASE\|^CMDRDBG\|^COMBOLIST\|rollout failed\|^\s*at \|^Caused by" || true   # diagnostics (TURN, INST, HELD...) come on stderr
+              | grep -av "^DEBUG: \|addAssignedDamage()\|^  | .*MULLIGAN\|^  | PHASE\|^CMDRDBG\|^COMBOLIST\|rollout failed\|^\s*at \|^Caused by" || true   # diagnostics (TURN, INST, HELD...) come on stderr
           done
