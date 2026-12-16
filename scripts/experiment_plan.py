@@ -74,7 +74,7 @@ if os.environ.get("GITHUB_ACTIONS"):
 if "--check" in sys.argv:
     print(f"ok: {s['id']}: {len(arms)} arms, {len(decks)} tested decks, refs {refs}"); sys.exit(0)
 out = os.environ.get("GITHUB_OUTPUT")
-lines = [f"id={s['id']}", f"design={design}", "swaps=" + json.dumps([w["cards"] for w in s.get("swaps", [])]), f"minutes={mins}", "decks=" + json.dumps(decks), "refs=" + json.dumps(refs), "arms=" + json.dumps(arms)]
+lines = [f"id={s['id']}", f"design={design}", f"replacement={s.get('replacement', 'Test Blank')}", "swaps=" + json.dumps([w["cards"] for w in s.get("swaps", [])]), f"minutes={mins}", "decks=" + json.dumps(decks), "refs=" + json.dumps(refs), "arms=" + json.dumps(arms)]
 if out:
     open(out, "a").write("\n".join(lines) + "\n")
 print("\n".join(lines))

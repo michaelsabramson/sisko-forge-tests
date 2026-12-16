@@ -7,7 +7,7 @@ set -u
 SB=$1; MIN=$2; D=$3
 ITEM=$D
 if [[ "$D" =~ ^s([0-9]+)-(.+)$ ]] && [ -n "${SWAPS:-}" ]; then
-  # card-swap design: item s<i>-<deck>; the swapped copy has every card of swap i replaced by Wastes, same deck name
+  # card-swap design: item s<i>-<deck>; the swapped copy has every card of swap i replaced by the replacement card, same deck name
   SI=${BASH_REMATCH[1]}; D=${BASH_REMATCH[2]}
 fi
 GT=900
@@ -25,15 +25,16 @@ if [ -n "${SI:-}" ]; then
   python3 - "$TD" "$TDS" "$SI" <<'PY'
 import json, os, re, sys
 src, dst, si = sys.argv[1], sys.argv[2], int(sys.argv[3]); cards = set(json.loads(os.environ["SWAPS"])[si]); n = 0; out = []
+rep = os.environ.get("REPLACEMENT") or "Test Blank"   # the neutral card (no type, cannot be cast); Wastes was used before Dec 16, 2026
 sec = ""
 for l in open(src, errors="replace"):
     t = l.rstrip("\n")
     if t.startswith("["): sec = t
     m = re.match(r"^(\d+) (.+?)(\|.*)?$", t)
     if sec.lower() == "[main]" and m and m.group(2) in cards:
-        out.append(f"{m.group(1)} Wastes"); n += int(m.group(1)); continue
+        out.append(f"{m.group(1)} {rep}"); n += int(m.group(1)); continue
     out.append(t)
-open(dst, "w").write("\n".join(out) + "\n"); print(f"swapped {n} cards for Wastes in {src}")
+open(dst, "w").write("\n".join(out) + "\n"); print(f"swapped {n} cards for {rep} in {src}")
 PY
 fi
 N=$(echo "$ARMS" | jq length); P=$((4 / N)); [ $P -lt 1 ] && P=1
