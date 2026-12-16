@@ -2009,15 +2009,16 @@ index 00000000..4a55acaa
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
-index 7802d28a..c61d85e8 100644
+index 7802d28a..7326b6d9 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
-@@ -79,8 +79,27 @@ import java.util.stream.Collectors;
+@@ -79,8 +79,28 @@ import java.util.stream.Collectors;
   * @version $Id$
   */
  public class ComputerUtil {
-+    /** -Dsisko.crackback=false: judge each opponent's next combat alone again (see predictNextCombatsRemainingLife) */
-+    public static final boolean CRACKBACK = !"false".equals(System.getProperty("sisko.crackback"));
++    /** -Dsisko.tableCrackback=false: judge each opponent's next combat alone again (predictNextCombatsRemainingLife,
++     *  SmartCombat.safe) */
++    public static final boolean CRACKBACK = !"false".equals(System.getProperty("sisko.tableCrackback"));
  
      public static boolean handlePlayingSpellAbility(final Player ai, SpellAbility sa, Consumer<SpellAbility> chooseTargets) {
 +        if (Boolean.getBoolean("sisko.cardLog") && sa.getHostCard() != null && sa.getHostCard().isLand()
@@ -2040,7 +2041,7 @@ index 7802d28a..c61d85e8 100644
          final Card source = sa.getHostCard();
          final Game game = source.getGame();
          RunawayLoop.note(ai, sa);
-@@ -276,6 +295,15 @@ public class ComputerUtil {
+@@ -276,6 +296,15 @@ public class ComputerUtil {
              sa.setHostCard(game.getAction().moveToStack(source, sa));
              sa = GameActionUtil.addExtraKeywordCost(sa);
          }
@@ -2056,7 +2057,7 @@ index 7802d28a..c61d85e8 100644
  
          final Cost cost = sa.getPayCosts();
          final CostPayment pay = new CostPayment(cost, sa);
-@@ -388,6 +416,12 @@ public class ComputerUtil {
+@@ -388,6 +417,12 @@ public class ComputerUtil {
                  }
              }
  
@@ -2069,7 +2070,7 @@ index 7802d28a..c61d85e8 100644
              if (AiProfileUtil.getBoolProperty(ai, AiProps.SACRIFICE_DEFAULT_PREF_ENABLE)) {
                  // TODO combine these into a Valid check
                  int minCMC = AiProfileUtil.getIntProperty(ai, AiProps.SACRIFICE_DEFAULT_PREF_MIN_CMC);
-@@ -623,11 +657,35 @@ public class ComputerUtil {
+@@ -623,11 +658,35 @@ public class ComputerUtil {
          int count = 0;
  
          while (count < amount) {
@@ -2106,7 +2107,7 @@ index 7802d28a..c61d85e8 100644
              if (prefCard == null) {
                  prefCard = ComputerUtilCard.getWorstAI(typeList);
              }
-@@ -641,6 +699,22 @@ public class ComputerUtil {
+@@ -641,6 +700,22 @@ public class ComputerUtil {
          return sacList;
      }
  
@@ -2129,7 +2130,7 @@ index 7802d28a..c61d85e8 100644
      public static CardCollection chooseCollectEvidence(final Player ai, CostCollectEvidence cost, final Card activate, int amount, SpellAbility sa, final boolean effect) {
          CardCollection typeList = CardLists.filter(ai.getCardsIn(ZoneType.Graveyard), CardPredicates.canExiledBy(sa, effect));
  
-@@ -2948,11 +3022,49 @@ public class ComputerUtil {
+@@ -2948,11 +3023,49 @@ public class ComputerUtil {
              }
          }
  
@@ -2179,14 +2180,14 @@ index 7802d28a..c61d85e8 100644
      public static int getDamageFromETB(final Player player, final Card permanent) {
          int damage = 0;
          final Game game = player.getGame();
-@@ -3359,11 +3471,27 @@ public class ComputerUtil {
+@@ -3359,11 +3472,27 @@ public class ComputerUtil {
  
          // TODO should also consider them as teams (with increased likelihood to be attacked by multiple if ai is biggest threat)
          // TODO worth it to sort by creature amount for chance to terminate earlier?
 +        // Crack-back from the whole table (Dec 16, 2026; deck testing): each opponent's next combat was judged alone, so
 +        // three opponents that each take a third of our life never looked dangerous (Ironman swung out at 20 life into ~22
 +        // power across three boards and died the next round). Our blockers can block in every opponent's combat, so the
-+        // losses add up. -Dsisko.crackback=false: off.
++        // losses add up. -Dsisko.tableCrackback=false: off.
 +        final boolean table = CRACKBACK && RuleScope.applies(ai) && opps.size() > 1 && !ai.cantLoseForZeroOrLessLife();
 +        int tableLoss = 0;
          for (Player opp: opps) {
@@ -3133,10 +3134,10 @@ index 00000000..668a925a
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/SmartCombat.java b/forge-ai/src/main/java/forge/ai/SmartCombat.java
 new file mode 100644
-index 00000000..68c98309
+index 00000000..cd002a58
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/SmartCombat.java
-@@ -0,0 +1,724 @@
+@@ -0,0 +1,731 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -3374,10 +3375,16 @@ index 00000000..68c98309
 +    static boolean safe(Player me, List<Card> home, List<Player> opps) { return safe(me, home, opps, CRACK_TWO); }
 +
 +    static boolean safe(Player me, List<Card> home, List<Player> opps, boolean two) {
-+        int worst = 0, second = 0;
++        int worst = 0, second = 0, all = 0;
 +        for (Player q : opps) {
 +            int d = unblocked(attackersOf(q), home);
++            all += d;
 +            if (d > worst) { second = worst; worst = d; } else if (d > second) second = d;
++        }
++        // the whole table's swings add up (Dec 16, 2026): our blockers can block in every opponent's combat, so the
++        // round's loss is the sum. Ironman swung out at 20 life into three boards of ~7 power and died the next round.
++        if (ComputerUtil.CRACKBACK && RuleScope.applies(me)) {
++            return !me.canLoseLife() || all + lifeBuffer(me) < me.getLife();
 +        }
 +        return !me.canLoseLife() || (two ? worst + second : worst) + lifeBuffer(me) < me.getLife();
 +    }
@@ -3593,7 +3600,8 @@ index 00000000..68c98309
 +        boolean two = hyb && behind && !contender && bm.contains("A") ? true : CRACK_TWO;
 +        if (turtle && bm.equals("hybT")) { note(me, "turtle"); return validOrUndo(me, combat); }
 +        List<Player> danger = opps;
-+        if (predict) {   // only the opponents likely to swing at us next turn
++        // table crack-back (Dec 16, 2026): who swings at us depends on what we leave home, so every opponent counts
++        if (predict && !(ComputerUtil.CRACKBACK && RuleScope.applies(me))) {   // only the opponents likely to swing at us next turn
 +            danger = new ArrayList<>();
 +            for (Player q : opps) if (predictedTarget(q) == me) danger.add(q);
 +        }
