@@ -1,0 +1,11 @@
+{
+ "id": "2026-12-16-blanking-reached-dryrun",
+ "design": "blanking",
+ "reached": true,
+ "question": "Dry run (not a result): does reached-mode blanking (every game twice from one seed, rules only: full deck, then 15% of the reached spells blanked) build, pair and report?",
+ "ref": "blanking",
+ "frac": 0.15,
+ "runners_per_deck": 2,
+ "decks": ["NorinB3"],
+ "minutes": 15
+}
