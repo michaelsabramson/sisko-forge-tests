@@ -113,9 +113,14 @@ for d in sorted({d for (a, d, p) in G}):
     L += ["", "(the 15 cards where the two estimates differ most)", ""]
     result["decks"][d] = {"pairs": len(rows), "cards": len(data), "spearman": round(rho, 3),
                           "cards_detail": [{"card": c, "when_seen": round(ws, 2), "blanked": round(bl, 2), "ci95": round(h, 2), "seen": nt, "reached": nr} for c, ws, bl, h, nt, nr in data]}
-L[len(L):len(L)] = []
+# parse check, so an empty table can be told apart from a broken log: games, games with SEEN / BLANKED lines, per arm
+chk = collections.Counter()
+for (a, d, p), gm in G.items():
+    for k, (w, seen, bl) in gm.items(): chk[(a, "games")] += 1; chk[(a, "seen")] += bool(seen); chk[(a, "blanked")] += bool(bl)
+PC = ["Parse check: " + "; ".join(f"{a}: {chk[(a,'games')]} games, {chk[(a,'seen')]} with SEEN, {chk[(a,'blanked')]} with BLANKED" for a in ("base", "v1")) +
+      ". A card enters the table at 8+ games where its slot was reached while blanked and 15+ games seen.", ""]
 head = ["## Agreement per deck", "", "| Tested deck | Paired games | Cards | Agreement (Spearman) |", "|---|---|---|---|"] + [f"| {d} | {n} | {c} | {r:+.2f} |" for d, n, c, r in summary] + [""]
-L = L[:8] + head + L[8:]
+L = L[:6] + head + PC + L[6:]
 txt = "\n".join(L)
 open("report.md", "w").write(txt + "\n"); json.dump(result, open("result.json", "w"), indent=1)
 print(txt)
