@@ -2801,10 +2801,10 @@ index 00000000..fc7ba25d
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/RemovalHold.java b/forge-ai/src/main/java/forge/ai/RemovalHold.java
 new file mode 100644
-index 00000000..8191eaf4
+index 00000000..d340b5ac
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/RemovalHold.java
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,93 @@
 +package forge.ai;
 +
 +import forge.game.ability.ApiType;
@@ -2853,8 +2853,13 @@ index 00000000..8191eaf4
 +            System.err.println(b);
 +        }
 +        final PhaseHandler ph = ai.getGame().getPhaseHandler();
-+        if (!ai.getGame().getStack().isEmpty() || ai.getGame().getCombat() != null) {
-+            return false; // in response to something or during combat the rules' timing stands
++        if (!ai.getGame().getStack().isEmpty()) {
++            return false; // in response to something the rules' timing stands
++        }
++        final var combat = ai.getGame().getCombat();
++        if (combat != null && ph.isPlayerTurn(ai) && ph.getPhase().isBefore(forge.game.phase.PhaseType.COMBAT_DECLARE_BLOCKERS)
++                && !ai.getCreaturesInPlay().isEmpty()) {
++            return false; // clearing a blocker before our attack: the rules' choice stands
 +        }
 +        if (ai.getCardsIn(ZoneType.Hand).size() >= ai.getMaxHandSize() - 1) {
 +            return false;
@@ -2884,7 +2889,7 @@ index 00000000..8191eaf4
 +        if (target == null || target.isCommander()) {
 +            return false;
 +        }
-+        if (ai.getGame().getCombat() != null && ai.getGame().getCombat().isAttacking(target)) {
++        if (combat != null && (combat.isAttacking(target) || combat.isBlocking(target))) {
 +            return false;
 +        }
 +        if (ComputerUtilCard.evaluateCreature(target) >= BELOW) {
