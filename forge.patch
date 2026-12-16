@@ -3485,14 +3485,18 @@ index 00000000..68c98309
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
-index 06ff492c..47aa645a 100644
+index 06ff492c..d2edf5c1 100644
 --- a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
 +++ b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
-@@ -81,6 +81,18 @@ public abstract class SpellAbilityAi extends SpellAbilityEffect {
+@@ -81,6 +81,22 @@ public abstract class SpellAbilityAi extends SpellAbilityEffect {
      private AiAbilityDecision canPlayWithoutRestrict(final Player ai, final SpellAbility sa) {
          final Card source = sa.getHostCard();
  
 +        // Fire Lord Azula and firebending (AttackWindow): instants wait for combat, then go while the creature attacks
++        // board-wipe discipline (WipeGate, -Dsisko.wipeMode): no wipes for "value" against three combined boards
++        if (WipeGate.blocks(ai, sa)) {
++            return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++        }
 +        if (AttackWindow.holdForCombat(ai, sa)) {
 +            return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
 +        }
@@ -3727,6 +3731,76 @@ index 00000000..01a43095
 +            }
 +        }
 +        return null;
++    }
++}
+diff --git a/forge-ai/src/main/java/forge/ai/WipeGate.java b/forge-ai/src/main/java/forge/ai/WipeGate.java
+new file mode 100644
+index 00000000..df937342
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/WipeGate.java
+@@ -0,0 +1,64 @@
++package forge.ai;
++
++import forge.game.card.Card;
++import forge.game.card.CardCollection;
++import forge.game.combat.Combat;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++
++/**
++ * Board-wipe discipline (Dec 15, 2026). The stock rule casts a wipe when the AI's creatures are worth less than the
++ * opponents' creatures combined (DestroyAllAi and kin) - in a 4-player game the three other boards together nearly
++ * always are, so the AI wiped for "value" early and often, and decks played better with their wipes replaced by lands.
++ * -Dsisko.wipeMode:
++ *   off (default): stock behaviour.
++ *   strict: a wipe only when we are about to lose: one opponent's attack next turn would put us in serious danger
++ *           (after our blocks), or all attackers together are lethal, or a runaway board (RunawayWipe).
++ *   threat: strict, or one single opponent's creatures are worth far more than ours (twice as much and 200 more).
++ */
++public final class WipeGate {
++    static final String MODE = System.getProperty("sisko.wipeMode", "off");
++
++    private WipeGate() { }
++
++    /** true = do not cast this wipe now */
++    public static boolean blocks(final Player ai, final SpellAbility sa) {
++        if ("off".equals(MODE) || sa == null || !sa.isSpell() || !RunawayWipe.isWipe(sa)) return false;
++        if (dangerNextTurn(ai)) return false;
++        if ("threat".equals(MODE) && oneOpponentFarAhead(ai)) return false;
++        return true;
++    }
++
++    /** about to lose: any one opponent's attack, or all of them together, after our best blocks */
++    static boolean dangerNextTurn(final Player ai) {
++        int allPower = 0;
++        for (final Player o : ai.getOpponents()) {
++            if (o.hasLost()) continue;
++            final Combat combat = new Combat(o);
++            boolean any = false;
++            for (final Card att : o.getCreaturesInPlay()) {
++                if (ComputerUtilCombat.canAttackNextTurn(att, ai)) {
++                    combat.addAttacker(att, ai);
++                    allPower += Math.max(0, att.getNetCombatDamage());
++                    any = true;
++                }
++            }
++            if (!any) continue;
++            new AiBlockController(ai, false).assignBlockersForCombat(combat);
++            if (ComputerUtilCombat.lifeInSeriousDanger(ai, combat)) return true;
++        }
++        // every opponent swinging at us together, with no blocks: lethal
++        return allPower >= ai.getLife() && ai.getLife() > 0;
++    }
++
++    static boolean oneOpponentFarAhead(final Player ai) {
++        final int mine = ComputerUtilCard.evaluateCreatureList(ai.getCreaturesInPlay());
++        for (final Player o : ai.getOpponents()) {
++            if (o.hasLost()) continue;
++            final CardCollection theirs = new CardCollection(o.getCreaturesInPlay());
++            final int v = ComputerUtilCard.evaluateCreatureList(theirs);
++            if (v >= 2 * mine && v >= mine + 200) return true;
++        }
++        return false;
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
