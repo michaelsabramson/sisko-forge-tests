@@ -1,0 +1,14 @@
+# Preordain with only 2 lands and Guttersnipe in hand: hold it, cast Guttersnipe next turn, then Preordain for 2 damage
+# to each opponent (cards-in-hand potential, branch cast-triggers).
+[expect]
+players=2
+turns=1
+notcast=Preordain
+[state]
+turn=3
+activeplayer=p0
+activephase=MAIN1
+p0hand=Preordain;Guttersnipe;Mountain
+p0battlefield=Island;Mountain
+p0library=Island;Island;Island;Island
+p1battlefield=Swamp;Swamp

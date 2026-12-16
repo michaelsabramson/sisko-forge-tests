@@ -1,0 +1,13 @@
+# Control for the hold rule: no payoff anywhere, so Preordain is cast as before.
+[expect]
+players=2
+turns=1
+cast=Preordain
+[state]
+turn=3
+activeplayer=p0
+activephase=MAIN1
+p0hand=Preordain;Hill Giant;Mountain
+p0battlefield=Island;Mountain
+p0library=Island;Island;Island;Island
+p1battlefield=Swamp;Swamp

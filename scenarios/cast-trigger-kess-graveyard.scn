@@ -1,0 +1,14 @@
+# The Kess game (Dec 16, 2026): empty hand, lands untapped, Kess and Guttersnipe out, Careful Study in the graveyard.
+# Kess lets it be cast from there; Guttersnipe makes it worth 2 damage to each opponent. Cast it.
+[expect]
+players=2
+turns=1
+cast=Careful Study
+[state]
+turn=9
+activeplayer=p0
+activephase=MAIN1
+p0battlefield=Island;Island;Island;Swamp;Swamp;Mountain;Mountain;Mountain;Kess, Dissident Mage;Guttersnipe
+p0graveyard=Careful Study
+p0library=Island;Island;Island;Island
+p1battlefield=Swamp;Swamp;Swamp;Hill Giant

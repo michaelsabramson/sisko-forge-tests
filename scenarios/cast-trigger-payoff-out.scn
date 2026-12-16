@@ -1,0 +1,14 @@
+# Careful Study with an empty hand does nothing on its own, but with Guttersnipe out it deals 2 to each opponent:
+# cast it (branch cast-triggers; on main the draw AI says no). From the Kess game, Dec 16, 2026.
+[expect]
+players=2
+turns=1
+cast=Careful Study
+[state]
+turn=9
+activeplayer=p0
+activephase=MAIN1
+p0hand=Careful Study
+p0battlefield=Island;Island;Mountain;Mountain;Mountain;Guttersnipe
+p0library=Island;Island;Island;Island
+p1battlefield=Swamp;Swamp;Swamp;Hill Giant

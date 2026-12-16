@@ -1,0 +1,20 @@
+# The Ironman game (Dec 16, 2026): at 20 life, swinging out leaves no blockers while the three opponents together have
+# 21 power. Each opponent alone looks harmless (7 power), so the stock check sends everything; the whole round then kills
+# p0. With the table-wide crack-back check (branch cast-triggers, -Dsisko.crackback) p0 keeps blockers and survives.
+[expect]
+players=4
+turns=4
+alive=p0
+[state]
+turn=9
+activeplayer=p0
+activephase=MAIN1
+p0life=20
+p0battlefield=Forest;Forest;Forest;Forest;Forest;Craw Wurm;Hill Giant;Grizzly Bears
+p0library=Forest;Forest;Forest;Forest;Forest
+p1battlefield=Plains;Plains;Plains;Serra Angel;Hill Giant
+p1library=Plains;Plains;Plains;Plains
+p2battlefield=Plains;Plains;Plains;Serra Angel;Hill Giant
+p2library=Plains;Plains;Plains;Plains
+p3battlefield=Plains;Plains;Plains;Serra Angel;Hill Giant
+p3library=Plains;Plains;Plains;Plains

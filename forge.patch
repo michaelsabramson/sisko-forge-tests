@@ -637,6 +637,185 @@ index ecf09ec1..9352555b 100644
              return false;
          }
          Logger.warn("AvailableActions: heuristic timed out after {}ms; returning true.", timeoutMs);
+diff --git a/forge-ai/src/main/java/forge/ai/CastTriggerValue.java b/forge-ai/src/main/java/forge/ai/CastTriggerValue.java
+new file mode 100644
+index 00000000..92d77af3
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/CastTriggerValue.java
+@@ -0,0 +1,173 @@
++package forge.ai;
++
++import forge.game.ability.ApiType;
++import forge.game.card.Card;
++import forge.game.phase.PhaseType;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.trigger.Trigger;
++import forge.game.trigger.TriggerType;
++import forge.game.zone.ZoneType;
++
++import java.util.EnumSet;
++import java.util.Set;
++
++/**
++ * A spell's value includes the "whenever you cast" triggers it sets off (Dec 16, 2026; deck testing).
++ * <p>
++ * Present value: an instant or sorcery whose own effect the AI rejects (Careful Study with an empty hand: draw two,
++ * discard two) is still worth casting when our own permanents pay off for it (Guttersnipe: 2 damage to each opponent;
++ * Storm-Kiln Artist: a Treasure). Seen: Kess with Guttersnipe out, 10 lands untapped and Careful Study castable from the
++ * graveyard, cast nothing for three turns.
++ * <p>
++ * Cards-in-hand potential: a cheap, non-urgent cantrip is held while a payoff for it sits in hand (or the command zone)
++ * and can be cast by next turn, so the two go out in that order instead of the cantrip going out alone first.
++ * <p>
++ * -Dsisko.castTriggers=false switches both off.
++ */
++public final class CastTriggerValue {
++    private CastTriggerValue() { }
++
++    public static final boolean ON = !"false".equals(System.getProperty("sisko.castTriggers"));
++
++    /** effects that are harmless to cast for nothing: no targets chosen, nothing of ours destroyed or sacrificed */
++    private static final Set<ApiType> BENIGN = EnumSet.of(ApiType.Draw, ApiType.Dig, ApiType.DigUntil, ApiType.Scry,
++            ApiType.Surveil, ApiType.RearrangeTopOfLibrary, ApiType.Explore, ApiType.Token, ApiType.Mana, ApiType.Discard,
++            ApiType.Mill, ApiType.PeekAndReveal, ApiType.Investigate, ApiType.Learn, ApiType.ChangeZone,
++            ApiType.PutCounter, ApiType.Pump, ApiType.PumpAll, ApiType.DealDamage, ApiType.LoseLife, ApiType.GainLife);
++
++    /** effects of a payoff trigger worth a card's mana on their own */
++    private static final Set<ApiType> REWARD = EnumSet.of(ApiType.DealDamage, ApiType.LoseLife, ApiType.Token,
++            ApiType.Draw, ApiType.Dig, ApiType.Mana, ApiType.PutCounter, ApiType.PutCounterAll, ApiType.CopySpellAbility,
++            ApiType.Pump, ApiType.PumpAll, ApiType.Untap, ApiType.UntapAll, ApiType.GainLife, ApiType.Investigate);
++
++    /** does this permanent (on the battlefield or about to be) reward us for casting the spell? */
++    public static boolean rewards(final Card payoff, final Card spell, final Player ai) {
++        if (payoff == null || spell == null || payoff == spell) {
++            return false;
++        }
++        for (final Trigger t : payoff.getTriggers()) {
++            final TriggerType mode = t.getMode();
++            if (mode != TriggerType.SpellCast && mode != TriggerType.SpellCastOrCopy) {
++                continue;
++            }
++            final String who = t.getParamOrDefault("ValidActivatingPlayer", "");
++            if (!"You".equals(who)) {
++                continue;
++            }
++            if (!t.getParamOrDefault("TriggerZones", "Battlefield").contains("Battlefield")) {
++                continue;
++            }
++            if (t.hasParam("ValidCard")) {
++                try {
++                    if (!spell.isValid(t.getParam("ValidCard").split(","), ai, payoff, t)) {
++                        continue;
++                    }
++                } catch (final RuntimeException e) {
++                    continue;
++                }
++            }
++            final SpellAbility ex = t.ensureAbility();
++            if (ex == null) {
++                // a keyword trigger such as prowess: a pump on our creature
++                return payoff.isCreature();
++            }
++            if (ex.getApi() != null && REWARD.contains(ex.getApi())) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    /** how many of our permanents reward casting this spell */
++    public static int payoffsOnBattlefield(final Player ai, final Card spell) {
++        int n = 0;
++        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
++            if (rewards(c, spell, ai)) {
++                n++;
++            }
++        }
++        return n;
++    }
++
++    /** the spell's own effect chain is harmless to cast for nothing: no targets, nothing of ours lost */
++    public static boolean benign(final SpellAbility sa, final Player ai) {
++        final Card host = sa.getHostCard();
++        if (host == null || !sa.isSpell() || !(host.isInstant() || host.isSorcery())) {
++            return false;
++        }
++        if (sa.getPayCosts() != null && (sa.getPayCosts().hasTapCost() || sa.getPayCosts().getTotalMana().countX() > 0
++                || !sa.getPayCosts().isOnlyManaCost())) {
++            return false; // X spells, sacrifice or life costs: decided by their own AI
++        }
++        int otherNonlands = 0;
++        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
++            if (c != host && !c.isLand()) {
++                otherNonlands++;
++            }
++        }
++        for (SpellAbility s = sa; s != null; s = s.getSubAbility()) {
++            if (s.getApi() == null || !BENIGN.contains(s.getApi()) || s.usesTargeting()) {
++                return false;
++            }
++            final String def = s.getParamOrDefault("Defined", "You");
++            if (s.getApi() == ApiType.Discard && (!"You".equals(def) || otherNonlands > 0)) {
++                return false; // looting would throw away a real card
++            }
++            if ((s.getApi() == ApiType.DealDamage || s.getApi() == ApiType.LoseLife) && !def.contains("Opponent")) {
++                return false;
++            }
++            if (s.getApi() == ApiType.ChangeZone && !"Library".equals(s.getParam("Origin"))) {
++                return false;
++            }
++            if (s.getApi() == ApiType.Mill && !"You".equals(def)) {
++                return false;
++            }
++        }
++        return true;
++    }
++
++    /**
++     * Present value: the spell's own AI said no, but our payoffs make it worth casting. Main phase 2 of our turn (or the
++     * end step before ours, for an instant) so it never takes mana from a better play.
++     */
++    public static boolean castForTriggers(final Player ai, final SpellAbility sa) {
++        if (!ON || !benign(sa, ai) || payoffsOnBattlefield(ai, sa.getHostCard()) == 0) {
++            return false;
++        }
++        final var ph = ai.getGame().getPhaseHandler();
++        if (ph.isPlayerTurn(ai)) {
++            return ph.is(PhaseType.MAIN2);
++        }
++        return sa.getHostCard().isInstant() && ph.is(PhaseType.END_OF_TURN) && ph.getNextTurn() == ai;
++    }
++
++    /**
++     * Cards-in-hand potential: hold a cheap cantrip-type spell while a payoff for it can be cast by next turn and is not
++     * on the battlefield yet. Only spells whose own effect is not urgent (the benign list), and never past our hand's
++     * capacity (a full hand casts).
++     */
++    public static boolean holdForPayoff(final Player ai, final SpellAbility sa) {
++        if (!ON || !benign(sa, ai) || payoffsOnBattlefield(ai, sa.getHostCard()) > 0) {
++            return false;
++        }
++        if (ai.getCardsIn(ZoneType.Hand).size() >= ai.getMaxHandSize()) {
++            return false;
++        }
++        final int manaNextTurn = ComputerUtilMana.getAvailableManaEstimate(ai, false) + 1;
++        for (final ZoneType z : new ZoneType[]{ZoneType.Hand, ZoneType.Command}) {
++            for (final Card c : ai.getCardsIn(z)) {
++                if (c == sa.getHostCard() || !c.isPermanent() || c.isLand()) {
++                    continue;
++                }
++                if (z == ZoneType.Command && !c.isCommander()) {
++                    continue;
++                }
++                if (c.getCMC() <= manaNextTurn && rewards(c, sa.getHostCard(), ai)) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/Clamp.java b/forge-ai/src/main/java/forge/ai/Clamp.java
 new file mode 100644
 index 00000000..0631162c
@@ -1827,11 +2006,15 @@ index 00000000..4a55acaa
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
-index 7802d28a..15957df7 100644
+index 7802d28a..c9b3e49e 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
-@@ -81,6 +81,23 @@ import java.util.stream.Collectors;
+@@ -79,8 +79,27 @@ import java.util.stream.Collectors;
+  * @version $Id$
+  */
  public class ComputerUtil {
++    /** -Dsisko.crackback=false: judge each opponent's next combat alone again (see predictNextCombatsRemainingLife) */
++    public static final boolean CRACKBACK = !"false".equals(System.getProperty("sisko.crackback"));
  
      public static boolean handlePlayingSpellAbility(final Player ai, SpellAbility sa, Consumer<SpellAbility> chooseTargets) {
 +        if (Boolean.getBoolean("sisko.cardLog") && sa.getHostCard() != null && sa.getHostCard().isLand()
@@ -1854,7 +2037,7 @@ index 7802d28a..15957df7 100644
          final Card source = sa.getHostCard();
          final Game game = source.getGame();
          RunawayLoop.note(ai, sa);
-@@ -276,6 +293,15 @@ public class ComputerUtil {
+@@ -276,6 +295,15 @@ public class ComputerUtil {
              sa.setHostCard(game.getAction().moveToStack(source, sa));
              sa = GameActionUtil.addExtraKeywordCost(sa);
          }
@@ -1870,7 +2053,7 @@ index 7802d28a..15957df7 100644
  
          final Cost cost = sa.getPayCosts();
          final CostPayment pay = new CostPayment(cost, sa);
-@@ -388,6 +414,12 @@ public class ComputerUtil {
+@@ -388,6 +416,12 @@ public class ComputerUtil {
                  }
              }
  
@@ -1883,7 +2066,7 @@ index 7802d28a..15957df7 100644
              if (AiProfileUtil.getBoolProperty(ai, AiProps.SACRIFICE_DEFAULT_PREF_ENABLE)) {
                  // TODO combine these into a Valid check
                  int minCMC = AiProfileUtil.getIntProperty(ai, AiProps.SACRIFICE_DEFAULT_PREF_MIN_CMC);
-@@ -623,11 +655,35 @@ public class ComputerUtil {
+@@ -623,11 +657,35 @@ public class ComputerUtil {
          int count = 0;
  
          while (count < amount) {
@@ -1920,7 +2103,7 @@ index 7802d28a..15957df7 100644
              if (prefCard == null) {
                  prefCard = ComputerUtilCard.getWorstAI(typeList);
              }
-@@ -641,6 +697,22 @@ public class ComputerUtil {
+@@ -641,6 +699,22 @@ public class ComputerUtil {
          return sacList;
      }
  
@@ -1943,6 +2126,34 @@ index 7802d28a..15957df7 100644
      public static CardCollection chooseCollectEvidence(final Player ai, CostCollectEvidence cost, final Card activate, int amount, SpellAbility sa, final boolean effect) {
          CardCollection typeList = CardLists.filter(ai.getCardsIn(ZoneType.Graveyard), CardPredicates.canExiledBy(sa, effect));
  
+@@ -3359,11 +3433,27 @@ public class ComputerUtil {
+ 
+         // TODO should also consider them as teams (with increased likelihood to be attacked by multiple if ai is biggest threat)
+         // TODO worth it to sort by creature amount for chance to terminate earlier?
++        // Crack-back from the whole table (Dec 16, 2026; deck testing): each opponent's next combat was judged alone, so
++        // three opponents that each take a third of our life never looked dangerous (Ironman swung out at 20 life into ~22
++        // power across three boards and died the next round). Our blockers can block in every opponent's combat, so the
++        // losses add up. -Dsisko.crackback=false: off.
++        final boolean table = CRACKBACK && opps.size() > 1 && !ai.cantLoseForZeroOrLessLife();
++        int tableLoss = 0;
+         for (Player opp: opps) {
+             final Combat combat = predictNextCombat(ai, opp, excludedBlockers);
+             if (combat == null) {
+                 continue;
+             }
++            if (table) {
++                tableLoss += Math.max(0, ai.getLife() - ComputerUtilCombat.lifeThatWouldRemain(ai, combat));
++                final int left = ai.getLife() - tableLoss - payment;
++                if (serious ? left < 1 : left < Math.min(AiProfileUtil.getIntProperty(ai, AiProps.AI_IN_DANGER_THRESHOLD), ai.getLife())) {
++                    return Integer.MIN_VALUE;
++                }
++                if (checkDiff) {
++                    remainingLife = Math.min(remainingLife, ai.getLife() - tableLoss);
++                }
++            }
+ 
+             if (serious && ComputerUtilCombat.lifeInSeriousDanger(ai, combat, payment)) {
+                 return Integer.MIN_VALUE;
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
 index c70eb965..2a4dbdb1 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
