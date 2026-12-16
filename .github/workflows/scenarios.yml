@@ -44,4 +44,5 @@ jobs:
         run: |
           { echo "## Scenarios"; echo; echo "| Result | Scenario |"; echo "|---|---|"; grep "^SCN [A-Z]* " scn.out | grep -v SUMMARY | sed -E 's/^SCN ([A-Z]+) (.*)$/| \1 | \2 |/'; echo; grep "^SCN SUMMARY" scn.out | sed 's/^SCN SUMMARY/**Total:**/'; } >> $GITHUB_STEP_SUMMARY
           grep -a -A6 Exception scn.err | head -60 || true
+          grep -a "^HOLDDBG" scn.err | head -40 || true
           grep -a '^  ' scn.out | head -150 || true

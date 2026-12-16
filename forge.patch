@@ -2801,10 +2801,10 @@ index 00000000..fc7ba25d
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/RemovalHold.java b/forge-ai/src/main/java/forge/ai/RemovalHold.java
 new file mode 100644
-index 00000000..18970ec8
+index 00000000..8191eaf4
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/RemovalHold.java
-@@ -0,0 +1,78 @@
+@@ -0,0 +1,88 @@
 +package forge.ai;
 +
 +import forge.game.ability.ApiType;
@@ -2829,6 +2829,7 @@ index 00000000..18970ec8
 +    private RemovalHold() { }
 +
 +    public static final boolean ON = !"false".equals(System.getProperty("sisko.removalHold"));
++    static final boolean DEBUG = Boolean.getBoolean("sisko.holdDebug");
 +    static final int BELOW = Integer.getInteger("sisko.removalHoldBelow", 190);
 +
 +    private static final Set<ApiType> REMOVAL = EnumSet.of(ApiType.Destroy, ApiType.ChangeZone, ApiType.DealDamage,
@@ -2841,6 +2842,15 @@ index 00000000..18970ec8
 +        final Card host = sa.getHostCard();
 +        if (!(host.isInstant() || host.isSorcery())) {
 +            return false;
++        }
++        if (DEBUG) {
++            final StringBuilder b = new StringBuilder("HOLDDBG " + host.getName() + " phase=" + ai.getGame().getPhaseHandler().getPhase()
++                    + " stack=" + ai.getGame().getStack().size() + " combat=" + (ai.getGame().getCombat() != null));
++            for (SpellAbility s = sa; s != null; s = s.getSubAbility()) {
++                b.append(" | ").append(s.getApi()).append(" tgt=").append(s.usesTargeting()).append(" ").append(s.getTargets());
++                for (final Object o : s.getTargets()) if (o instanceof Card c) b.append(" v=").append(ComputerUtilCard.evaluateCreature(c));
++            }
++            System.err.println(b);
 +        }
 +        final PhaseHandler ph = ai.getGame().getPhaseHandler();
 +        if (!ai.getGame().getStack().isEmpty() || ai.getGame().getCombat() != null) {
