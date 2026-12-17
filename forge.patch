@@ -2801,10 +2801,10 @@ index 00000000..fc7ba25d
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/RemovalHold.java b/forge-ai/src/main/java/forge/ai/RemovalHold.java
 new file mode 100644
-index 00000000..d340b5ac
+index 00000000..85e91ff5
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/RemovalHold.java
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,115 @@
 +package forge.ai;
 +
 +import forge.game.ability.ApiType;
@@ -2834,6 +2834,28 @@ index 00000000..d340b5ac
 +
 +    private static final Set<ApiType> REMOVAL = EnumSet.of(ApiType.Destroy, ApiType.ChangeZone, ApiType.DealDamage,
 +            ApiType.Pump);
++
++    /**
++     * A noncreature permanent not worth a removal spell: a noncreature token (Treasure, Clue, Food) or a plain mana rock
++     * (mana value 3 or less, nothing but mana abilities). Seen: SiskoFinal's Abrade on a Talisman of Indulgence.
++     */
++    static boolean minorNoncreature(final Card c) {
++        if (c.isCreature() || c.isLand() || c.isCommander()) {
++            return false;
++        }
++        if (c.isToken()) {
++            return true;
++        }
++        if (c.getManaAbilities().isEmpty() || c.getCMC() > 3 || !c.getStaticAbilities().isEmpty() || !c.getTriggers().isEmpty()) {
++            return false;
++        }
++        for (final SpellAbility a : c.getSpellAbilities()) {
++            if (!a.isManaAbility()) {
++                return false;
++            }
++        }
++        return true;
++    }
 +
 +    public static boolean hold(final Player ai, final SpellAbility sa) {
 +        if (!ON || !RuleScope.applies(ai) || sa == null || !sa.isSpell() || sa.getHostCard() == null) {
@@ -2876,7 +2898,7 @@ index 00000000..d340b5ac
 +                continue;
 +            }
 +            for (final Object o : s.getTargets()) {
-+                if (o instanceof Card c && c.isCreature() && c.isInPlay() && ai.isOpponentOf(c.getController())) {
++                if (o instanceof Card c && c.isInPlay() && ai.isOpponentOf(c.getController()) && (c.isCreature() || minorNoncreature(c))) {
 +                    if (target != null) {
 +                        return false; // several targets: not a single-threat decision
 +                    }
@@ -2892,7 +2914,7 @@ index 00000000..d340b5ac
 +        if (combat != null && (combat.isAttacking(target) || combat.isBlocking(target))) {
 +            return false;
 +        }
-+        if (ComputerUtilCard.evaluateCreature(target) >= BELOW) {
++        if (target.isCreature() && ComputerUtilCard.evaluateCreature(target) >= BELOW) {
 +            return false;
 +        }
 +        return !ComputerUtil.aiLifeInDanger(ai, false, 0);

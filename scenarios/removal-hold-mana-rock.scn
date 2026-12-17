@@ -1,0 +1,15 @@
+# Spot removal is not spent on a plain mana rock or a noncreature token (SiskoFinal's Abrade on a Talisman of
+# Indulgence, Dec 17, 2026). dev-ai removal hold, general rule: noncreature tokens and mana-only rocks of MV 3 or less.
+[expect]
+players=2
+turns=1
+notcast=Abrade
+[state]
+turn=7
+activeplayer=p0
+activephase=MAIN1
+p0hand=Abrade
+p0battlefield=Mountain;Mountain;Mountain;Mountain;Mountain
+p0library=Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Mountain
+p1battlefield=Swamp;Swamp;Swamp;Talisman of Indulgence
+p1library=Swamp;Swamp;Swamp;Swamp;Swamp;Swamp
