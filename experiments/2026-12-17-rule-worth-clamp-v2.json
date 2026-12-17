@@ -1,0 +1,68 @@
+{
+ "id": "2026-12-17-rule-worth-clamp-v2",
+ "design": "card-swap",
+ "question": "Does the dev-ai rule (Skullclamp only on a creature it kills (never just weakening one)) raise what these cards are worth to the decks that play them? Worth = win % with the cards minus with Test Blanks, under the old rules and under this rule alone (tested deck only, rules-only pilot). Rule effect = worth(rule) - worth(old).",
+ "ref": "dev-ai",
+ "replacement": "Test Blank",
+ "pilots": [
+  {
+   "label": "old rules",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesOnly=-none-"
+  },
+  {
+   "label": "this rule",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.castTriggers=false -Dsisko.removalHold=false -Dsisko.landPain=false -Dsisko.cantripAlways=false -Dsisko.counterWorth=false -Dsisko.etbPayoffFirst=false -Dsisko.mcProtection=true"
+  }
+ ],
+ "swaps": [
+  {
+   "label": "clamp-v2",
+   "cards": [
+    "Skullclamp"
+   ],
+   "decks": [
+    "ARC-Koh-4",
+    "ARC-Tana-3",
+    "ARC-Vraska-5",
+    "ARC-Ygra-6",
+    "ARC-Rebbec-1",
+    "TD-The40",
+    "ARC-Ashad-5",
+    "ARC-Mangara-2",
+    "ARC-Magnus-10",
+    "ARC-Lilah-2",
+    "ARC-Nemata-2",
+    "TD-Grist2",
+    "ARC-Hazezon-4",
+    "ARC-Queen-8",
+    "ARC-Chatterfang-3",
+    "ARC-Donatello-3",
+    "TD-Minn-c",
+    "TD-Shorikai",
+    "ARC-Teysa-10",
+    "ARC-Alela-6",
+    "ARC-Delney-5",
+    "ARC-Toph-2",
+    "ARC-Wilhelt-2",
+    "ARC-Akul-2",
+    "ARC-Zoraline-13",
+    "ARC-Rosnakht-3",
+    "ARC-Hazezon-13",
+    "ARC-Kykar-4",
+    "TD-Myrel-b",
+    "ARC-TheEverChanging-2",
+    "ARC-Ellie-1",
+    "ARC-Dalakos-1",
+    "ARC-Tamiyo-2",
+    "ARC-Arabella-2",
+    "ARC-TheJolly-4",
+    "ARC-Wilhelt-8",
+    "ARC-Riku-1",
+    "TD-Zurgo-b",
+    "ARC-TheQueen-2",
+    "ARC-Raiyuu-2"
+   ]
+  }
+ ],
+ "minutes": 90
+}
