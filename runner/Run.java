@@ -135,10 +135,12 @@ public class Run {
     // ("PASS\t1"). Rules-only games replay move for move until the first blank is drawn, so every blank counts.
     final double blankReached=Double.parseDouble(System.getProperty("sisko.blankReached","0")); final int PASSES=blankReached>0?2:1;
     int g0=Integer.getInteger("start",0); for(int vg=g0*PASSES; vg<(g0+n)*PASSES; vg++){ final int g=vg/PASSES, pass=vg%PASSES; if(pass==0 && poolFile!=null && !claimGame(poolFile,poolMax)) break; dmgHook[0]=null;
-      if(PASSES==2) System.out.println("PASS\t"+pass);
+      if(PASSES==2){ System.out.println("PASS\t"+pass); }
       // rotate seating so the first-player advantage is spread out
       Random gr=new Random(seed*100003L+g); MyRandom.setRandom(new Random(seed*7919L+g));
       int fixedN=Integer.getInteger("fixed",1); List<Deck> pod=new ArrayList<>(ds.subList(0,fixedN)); List<Deck> pool=new ArrayList<>(ds.subList(fixedN,ds.size())); Collections.shuffle(pool,gr); pod.addAll(pool.subList(0,Math.min(4-fixedN,pool.size())));
+      // reached-mode blanking: the replay copies the full-deck game's keep/mulligan choices (engine class forge.ai.MullReplay, where present)
+      if(PASSES==2 && fixedN>=1) try{ Class.forName("forge.ai.MullReplay").getMethod("start",String.class,String.class).invoke(null, pass==0?"record":"replay", ds.get(0).getName()); }catch(Throwable mrx){}
       final Set<String> trackedNames=new HashSet<>(); for(Deck d:ds.subList(0,fixedN)) trackedNames.add(d.getName());
       List<RegisteredPlayer> pp=new ArrayList<>(); int k=pod.size();
       for(int j=0;j<k;j++){ Deck d=pod.get((j+g)%k); RegisteredPlayer rp=RegisteredPlayer.forCommander(d); LobbyPlayerAi lp=new LobbyPlayerAi(d.getName(),null); lp.setAiProfile(trackedNames.contains(d.getName()) ? System.getProperty("sisko.profile","Default") : System.getProperty("sisko.oppProfile","Default")); /* tested deck's AI settings; opponents' AI settings */ rp.setPlayer(lp); pp.add(rp);}
@@ -171,7 +173,7 @@ public class Run {
         try{ Object ai=((PlayerControllerAi)pl.getController()).getAi(); ai.getClass().getField("smartBlock").setBoolean(ai,true); }catch(Throwable x){} }
       /* -DroundCap=N: end the game as a draw once round N is over (a round = every player's turn). Unlike the
          real-time limit, every deck and AI setting gets the same amount of game, whatever its speed. */
-      final boolean[] cut={false};
+      final boolean[] cut={false}; final Throwable[] crashed={null};
       { final int cap=Integer.getInteger("roundCap",0), np=game.getRegisteredPlayers().size();
         if(cap>0) game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void rcap(forge.game.event.GameEventTurnBegan e){
           if(!cut[0] && game.getPhaseHandler().getTurn() > cap*np){ cut[0]=true; try{ game.setGameOver(forge.game.GameEndReason.Draw);}catch(Throwable x){} } } }); }
@@ -206,7 +208,7 @@ public class Run {
          and their power, total board power), and what combat did. bench/combat.py summarises the lines. */
       if(Boolean.getBoolean("sisko.combatLog")) game.subscribeToEvents(new Object(){
         Player act; String snap; int able; long ablePow, myPow; Map<Player,Integer> life0=new HashMap<>();
-        Set<forge.game.card.Card> atk=new HashSet<>(), blk=new HashSet<>(); Map<String,Integer> tgt=new TreeMap<>(); long attPow; boolean done;
+        Set<forge.game.card.Card> atk=new HashSet<>(), blk=new HashSet<>(); Map<String,Integer> tgt=new TreeMap<>(); Map<String,int[]> missed=new TreeMap<>(); long attPow; boolean done;
         String nm(Player p){ return p.getName().replace(' ','_'); }
         void flush(){
           if(act==null || done) return; done=true;
@@ -217,7 +219,7 @@ public class Run {
           StringBuilder tg=new StringBuilder(); for(Map.Entry<String,Integer> en:tgt.entrySet()) tg.append(tg.length()>0?",":"").append(en.getKey()).append(':').append(en.getValue());
           StringBuilder dead=new StringBuilder(); for(Player o:life0.keySet()) if(o.hasLost()) dead.append(dead.length()>0?",":"").append(nm(o));
           System.out.println("COMBAT t="+game.getPhaseHandler().getTurn()+" p="+nm(act)+" able="+able+" ablePow="+ablePow+" att="+atk.size()+" attPow="+attPow
-            +" me="+myPow+":"+act.getLife()+" tgt="+(tg.length()>0?tg:"-")+" dmg="+dmg+" attDied="+ad+" blocks="+blk.size()+" blkDied="+bd+" dead="+(dead.length()>0?dead:"-")+" opps="+snap); }
+            +" me="+myPow+":"+act.getLife()+" tgt="+(tg.length()>0?tg:"-")+" dmg="+dmg+" attDied="+ad+" blocks="+blk.size()+" blkDied="+bd+" dead="+(dead.length()>0?dead:"-")+" missed="+(missed.isEmpty()?"-":missed.entrySet().stream().map(en->en.getKey()+":"+en.getValue()[0]+":"+en.getValue()[1]).collect(java.util.stream.Collectors.joining(",")))+" opps="+snap); }
         void take(){   // the board at the start of combat
           myPow=0; for(forge.game.card.Card c:act.getCreaturesInPlay()) myPow+=Math.max(0,c.getNetPower());
           able=0; ablePow=0; for(forge.game.card.Card c:act.getCreaturesInPlay()){ boolean ok; try{ ok=forge.game.combat.CombatUtil.canAttack(c); }catch(Throwable x){ ok=!c.isTapped() && !c.isSick(); }
@@ -229,7 +231,7 @@ public class Run {
             sb.append(sb.length()>0?",":"").append(nm(o)).append(':').append(o.getLife()).append(':').append(th).append(':').append(bl).append(':').append(blPow).append(':').append(bp).append(':').append(o.getCreaturesInPlay().size()); }
           snap=sb.length()>0?sb.toString():"-"; }
         @com.google.common.eventbus.Subscribe public void tb(forge.game.event.GameEventTurnBegan e){ flush();
-          act=game.getPhaseHandler().getPlayerTurn(); snap=null; done=false; atk.clear(); blk.clear(); tgt.clear(); attPow=0; life0.clear(); }
+          act=game.getPhaseHandler().getPlayerTurn(); snap=null; done=false; atk.clear(); blk.clear(); tgt.clear(); missed.clear(); attPow=0; life0.clear(); }
         @com.google.common.eventbus.Subscribe public void ph(forge.game.event.GameEventTurnPhase e){ if(act==null || done) return;
           forge.game.phase.PhaseType t=game.getPhaseHandler().getPhase();
           if(snap==null && (t==forge.game.phase.PhaseType.COMBAT_BEGIN || t==forge.game.phase.PhaseType.COMBAT_DECLARE_ATTACKERS || t==forge.game.phase.PhaseType.MAIN2)) take();
@@ -238,7 +240,12 @@ public class Run {
           forge.game.combat.Combat cb=game.getCombat(); if(cb==null || act==null) return; if(snap==null) take();
           for(forge.game.card.Card c:cb.getAttackers()){ if(!atk.add(c)) continue; attPow+=Math.max(0,c.getNetCombatDamage()); Player d=cb.getDefenderPlayerByAttacker(c); tgt.merge(d==null?"?":nm(d),1,Integer::sum); } }
         @com.google.common.eventbus.Subscribe public void bd(forge.game.event.GameEventBlockersDeclared e){
-          forge.game.combat.Combat cb=game.getCombat(); if(cb!=null) blk.addAll(cb.getAllBlockers()); }
+          forge.game.combat.Combat cb=game.getCombat(); if(cb==null) return; blk.addAll(cb.getAllBlockers());
+          // missed blocks (Dec 17, 2026): an attacker left unblocked although its defender had an untapped creature that
+          // could legally block it; per defender, how many and their damage
+          for(forge.game.card.Card a:cb.getAttackers()){ if(cb.isBlocked(a)) continue; Player d=cb.getDefenderPlayerByAttacker(a); if(d==null) continue;
+            boolean could=false; for(forge.game.card.Card b:d.getCreaturesInPlay()){ try{ if(!b.isTapped() && !cb.isBlocking(b) && forge.game.combat.CombatUtil.canBlock(a,b)){ could=true; break; } }catch(Throwable x){} }
+            if(could){ int[] m=missed.computeIfAbsent(nm(d),k->new int[2]); m[0]++; m[1]+=Math.max(0,a.getNetCombatDamage()); } } }
         @com.google.common.eventbus.Subscribe public void go(forge.game.event.GameEventGameOutcome e){ flush(); } });
       // end the game as soon as every tracked (fixed) deck is out: its result is already a loss, so nothing measured changes
       final boolean[] trackedOut={false};
@@ -260,6 +267,17 @@ public class Run {
             System.out.println("TOP "+String.join("|",top)); } } }); }
       // card-usage log (with -Dusage): for each spell the audited deck held, how long it sat in hand while affordable and whether it was cast
       final Map<String,int[]> use=new LinkedHashMap<>(); final int[] ut={0}; // name -> [firstSeenTurn, affordableTurnsHeld, cast, castTurn, turnsInHand]
+      /* -Dsisko.deathLog=true (Dec 17, 2026): how the audited deck dies. Every hit it takes (source card, controller,
+         amount, combat or not, infect) and every other life loss, with the turn; at game end, if it lost, one DEATH line:
+         the turn, its life at the start of the last full round, and the round's damage grouped by source and kind. */
+      final List<String[]> hits=new ArrayList<>(); final int[] lifeAtRound={40,0};
+      if(auditDeck!=null && Boolean.getBoolean("sisko.deathLog")) game.subscribeToEvents(new Object(){
+        @com.google.common.eventbus.Subscribe public void dmg(forge.game.event.GameEventPlayerDamaged e){
+          if(e.target()!=null && auditDeck.equals(e.target().getName())){ String src=e.source()==null?"?":e.source().getName();
+            String ctl=e.source()==null||e.source().getController()==null?"?":e.source().getController().getName();
+            hits.add(new String[]{""+game.getPhaseHandler().getTurn(), src, ctl, ""+e.amount(), e.infect()?"infect":e.combat()?"combat":"noncombat"}); } }
+        @com.google.common.eventbus.Subscribe public void tb(forge.game.event.GameEventTurnBegan e){
+          for(Player p:game.getRegisteredPlayers()) if(p.getName().equals(auditDeck) && e.turnOwner()!=null && e.turnOwner().getName().equals(auditDeck)){ lifeAtRound[0]=p.getLife(); lifeAtRound[1]=game.getPhaseHandler().getTurn(); } } });
       if(auditDeck!=null && System.getProperty("usage")!=null) game.subscribeToEvents(new Object(){
         @com.google.common.eventbus.Subscribe public void uTurn(forge.game.event.GameEventTurnBegan e){
           for(Player p:game.getRegisteredPlayers()) if(p.getName().equals(auditDeck) && e.turnOwner().toString().contains(p.getName())){ ut[0]++;
@@ -547,12 +565,18 @@ public class Run {
       // slow games: a board summary at 3 and 7.5 minutes and at the cut ("SLOW" lines, diagnostics only)
       final long w0=System.currentTimeMillis();
       for(long chk: new long[]{180,450}){ if(chk>=timeout) break; long left=chk*1000-(System.currentTimeMillis()-w0); if(left<=0) continue;
-        try{ f.get(left,TimeUnit.MILLISECONDS); break; }catch(TimeoutException te0){ System.out.println(slowLine(game,chk)); }catch(Exception e0){ break; } }
+        try{ f.get(left,TimeUnit.MILLISECONDS); break; }catch(TimeoutException te0){ System.out.println(slowLine(game,chk)); }catch(Exception e0){ crashed[0]=e0; break; } }
       try { if(!f.isDone()) f.get(Math.max(1,timeout*1000-(System.currentTimeMillis()-w0)),TimeUnit.MILLISECONDS); } catch(TimeoutException te){ System.out.println(slowLine(game,timeout)); cut[0]=true; try{ game.setGameOver(forge.game.GameEndReason.Draw);}catch(Throwable x){} f.cancel(true); try{ f.get(20,TimeUnit.SECONDS);}catch(Throwable x){} } catch(Exception e){ e.printStackTrace(); }
       ex.shutdownNow();
       int turn=game.getPhaseHandler().getTurn();
       if(game.getOutcome()==null || game.getOutcome().isDraw()) res2="Draw"; else res2=game.getOutcome().getWinningLobbyPlayer().getName();
       if(!game.isGameOver() || cut[0]) res2="Draw";   // cut off (round cap or time limit): nobody won; Forge would otherwise name an arbitrary winner
+      // a game thread that died with an exception left the game unfinished: it used to be scored as a silent "Draw"
+      // (Dec 17, 2026: about one game in five in some game logs). Now it says so, with where it died.
+      if(crashed[0]!=null && !game.isGameOver()){ Throwable c=crashed[0].getCause()!=null?crashed[0].getCause():crashed[0];
+        StringBuilder cs=new StringBuilder("CRASH\tturn="+game.getPhaseHandler().getTurn()+"\t"+c); int k2=0;
+        for(StackTraceElement el:c.getStackTrace()){ if(k2++>=12) break; cs.append("\t").append(el.getClassName().replace("forge.","")).append(".").append(el.getMethodName()).append(":").append(el.getLineNumber()); }
+        System.out.println(cs); res2="Crash"; }
       if(trackedOut[0]) res2="TrackedOut";   // ended early once the tracked deck was eliminated (a loss for it)
       wins.merge(res2,1,Integer::sum);
       StringBuilder life=new StringBuilder(); for(Player p:game.getRegisteredPlayers()) life.append(p.getName().replaceAll(" .*","")).append("=").append(p.getLife()).append(p.hasLost()?"x ":" ");
@@ -575,6 +599,10 @@ public class Run {
       System.out.println("POD "+pod.stream().map(Deck::getName).toList()); System.out.printf("G%d winner=%s turn=%d (round %.1f) %dms  %s%n", g+1, res2, turn, turn/(double)k, System.currentTimeMillis()-s, life);
       { int T=tick[0]+1; for(Player p:game.getRegisteredPlayers()) if(p.hasLost()) outAt.putIfAbsent(p.getName(),T);
         StringBuilder sb=new StringBuilder("PLACE "); for(Player p:game.getRegisteredPlayers()){ Integer o=outAt.get(p.getName()); sb.append(p.getName()).append(":").append(o==null?"alive":o).append(":").append(p.getLife()).append(" "); } System.out.println(sb); }
+      if(auditDeck!=null && Boolean.getBoolean("sisko.deathLog")) for(Player p:game.getRegisteredPlayers()) if(p.getName().equals(auditDeck) && p.hasLost()){
+        Map<String,Integer> agg=new TreeMap<>(); for(String[] h:hits) if(Integer.parseInt(h[0])>=lifeAtRound[1]) agg.merge(h[1]+" ("+h[2]+", "+h[4]+")",Integer.parseInt(h[3]),Integer::sum);
+        String why=p.getOutcome()==null?"?":String.valueOf(p.getOutcome().lossState);
+        System.out.println("DEATH\t"+auditDeck+"\tturn="+game.getPhaseHandler().getTurn()+"\treason="+why+"\tlifeAtOwnTurn="+lifeAtRound[0]+"\tround="+agg); }
       System.out.println("OFF "+offs); if(dmgHook[0]!=null) dmgHook[0].run(); if(strat!=null) System.out.println("STRAT band="+band[0]+" pos="+pos[0]); if(pe!=null) System.out.println("PACTEXIT ok="+exits[0]+" fail="+exits[1]); System.out.println("DIL "+dil+" GROSS "+gross[0]); { StringBuilder sb=new StringBuilder("SEEN "); for(var en:seen.entrySet()) sb.append(en.getKey()).append("@").append(en.getValue()).append(";"); System.out.println(sb); }
       /* lookahead health after every game (cumulative for this process): decisions, decided by rollouts, rollouts, failures */
       try{ String st=forge.ai.simulation.FlatMonteCarloStats.summary(); int nl=st.indexOf(10); System.out.println(nl>0?st.substring(0,nl):st); }catch(Throwable x){}

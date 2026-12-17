@@ -1,0 +1,89 @@
+{
+ "id": "2026-12-17-rule-worth-counterspells",
+ "design": "card-swap",
+ "question": "Does the dev-ai rule (counter only what is worth a card (CounterWorth)) raise what these cards are worth to the decks that play them? Worth = win % with the cards minus with Test Blanks, under the old rules and under this rule alone (tested deck only, rules-only pilot). Rule effect = worth(rule) - worth(old).",
+ "ref": "dev-ai",
+ "replacement": "Test Blank",
+ "pilots": [
+  {
+   "label": "old rules",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesOnly=-none-"
+  },
+  {
+   "label": "this rule",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.castTriggers=false -Dsisko.removalHold=false -Dsisko.landPain=false -Dsisko.cantripAlways=false -Dsisko.etbPayoffFirst=false -Dsisko.clamp=false -Dsisko.mcProtection=true"
+  }
+ ],
+ "swaps": [
+  {
+   "label": "counterspells",
+   "cards": [
+    "Counterspell",
+    "Arcane Denial",
+    "Swan Song",
+    "Negate",
+    "Dovin's Veto",
+    "Mana Drain",
+    "Fierce Guardianship",
+    "Force of Will",
+    "Force of Negation",
+    "An Offer You Can't Refuse",
+    "Mana Leak",
+    "Absorb",
+    "Cryptic Command",
+    "Saw It Coming",
+    "Narset's Reversal",
+    "Mystic Confluence",
+    "Disallow",
+    "Hullbreaker Horror",
+    "Spell Pierce",
+    "Sublime Epiphany",
+    "Tale's End",
+    "Rewind"
+   ],
+   "decks": [
+    "ARC-Vorel-5",
+    "TD-Heliod-b",
+    "ARC-Taigam-8",
+    "ARC-Nathan-4",
+    "TD-Yuna-b",
+    "ARC-Fire-9",
+    "ARC-Solkanar-4",
+    "ARC-Ovika-9",
+    "TD-Splinter-b",
+    "ARC-Ovika-10",
+    "ARC-Captain-22",
+    "TD-Gretchen-c",
+    "ARC-Adrix-6",
+    "ARC-Cid-2",
+    "TD-Veyran",
+    "ARC-Bria-2",
+    "ARC-Ephara-2",
+    "TD-Prowler",
+    "TD-Derevi-b",
+    "ARC-Vraska-6",
+    "TD-Gale",
+    "ARC-Kydele-2",
+    "ARC-Malcolm-4",
+    "TD-Nekusar",
+    "TD-Aang-b",
+    "ARC-Toluz-3",
+    "ARC-Tam-14",
+    "ARC-JeanLuc-2",
+    "ARC-Isperia-2",
+    "ARC-Gandalf-14",
+    "ARC-TheWandering-6",
+    "TD-Hope",
+    "ARC-Eluge-1",
+    "ARC-Estrid-1",
+    "ARC-Tasigur-10",
+    "ARC-Fblthp-1",
+    "TD-Alela2-b",
+    "TD-Maralen-b",
+    "TD-Koma-c",
+    "ARC-Alisaie-2"
+   ]
+  }
+ ],
+ "minutes": 90
+}

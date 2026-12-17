@@ -1,0 +1,68 @@
+{
+ "id": "2026-12-17-rule-worth-clamp",
+ "design": "card-swap",
+ "question": "Does the dev-ai rule (Skullclamp equips a creature it kills for the draw (general rule: equipment with a death payoff)) raise what these cards are worth to the decks that play them? Worth = win % with the cards minus with Test Blanks in their slots, under the old rules and under the rule (tested deck only, rules-only pilot). Rule effect = worth(rule) - worth(old).",
+ "ref": "dev-ai",
+ "replacement": "Test Blank",
+ "pilots": [
+  {
+   "label": "old rules",
+   "flags": "-Dsisko.mc=off"
+  },
+  {
+   "label": "death-payoff equip rule",
+   "flags": "-Dsisko.mc=off -Dsisko.clamp=true"
+  }
+ ],
+ "swaps": [
+  {
+   "label": "clamp",
+   "cards": [
+    "Skullclamp"
+   ],
+   "decks": [
+    "ARC-Ib-5",
+    "TD-Teysa-b",
+    "ARC-Rhys-1",
+    "ARC-Brudiclad-2",
+    "TD-Tamiyo",
+    "ARC-Ghoulcaller-7",
+    "ARC-Silvar-1",
+    "ARC-Apothecary-2",
+    "TD-Sephiroth-b",
+    "ARC-Alela-1",
+    "ARC-Appa-4",
+    "ARC-Ghave-1",
+    "ARC-Ginger-4",
+    "TD-Sokka2",
+    "ARC-Cass-5",
+    "ARC-Meren-1",
+    "ARC-Aatchik-4",
+    "ARC-Dalakos-3",
+    "ARC-Coram-4",
+    "ARC-TheMycotyrant-2",
+    "ARC-Koll-3",
+    "ARC-Braids-1",
+    "ARC-Olag-1",
+    "TD-Massacre2",
+    "ARC-TheAstonishing-3",
+    "ARC-Mole-3",
+    "TD-Locutus",
+    "ARC-Neriv-15",
+    "ARC-Gisela-4",
+    "ARC-Hazezon-5",
+    "ARC-Rankle-4",
+    "ARC-Judith-14",
+    "ARC-Gisa-9",
+    "ARC-Rosnakht-1",
+    "TD-Minn-c",
+    "ARC-MarrowGnawer-12",
+    "ARC-Silverquill-1",
+    "TD-Alela-b",
+    "TD-Torens-b",
+    "ARC-Odric-7"
+   ]
+  }
+ ],
+ "minutes": 90
+}
