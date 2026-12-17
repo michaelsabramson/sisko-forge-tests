@@ -208,7 +208,7 @@ public class Run {
          and their power, total board power), and what combat did. bench/combat.py summarises the lines. */
       if(Boolean.getBoolean("sisko.combatLog")) game.subscribeToEvents(new Object(){
         Player act; String snap; int able; long ablePow, myPow; Map<Player,Integer> life0=new HashMap<>();
-        Set<forge.game.card.Card> atk=new HashSet<>(), blk=new HashSet<>(); Map<String,Integer> tgt=new TreeMap<>(); long attPow; boolean done;
+        Set<forge.game.card.Card> atk=new HashSet<>(), blk=new HashSet<>(); Map<String,Integer> tgt=new TreeMap<>(); Map<String,int[]> missed=new TreeMap<>(); long attPow; boolean done;
         String nm(Player p){ return p.getName().replace(' ','_'); }
         void flush(){
           if(act==null || done) return; done=true;
@@ -219,7 +219,7 @@ public class Run {
           StringBuilder tg=new StringBuilder(); for(Map.Entry<String,Integer> en:tgt.entrySet()) tg.append(tg.length()>0?",":"").append(en.getKey()).append(':').append(en.getValue());
           StringBuilder dead=new StringBuilder(); for(Player o:life0.keySet()) if(o.hasLost()) dead.append(dead.length()>0?",":"").append(nm(o));
           System.out.println("COMBAT t="+game.getPhaseHandler().getTurn()+" p="+nm(act)+" able="+able+" ablePow="+ablePow+" att="+atk.size()+" attPow="+attPow
-            +" me="+myPow+":"+act.getLife()+" tgt="+(tg.length()>0?tg:"-")+" dmg="+dmg+" attDied="+ad+" blocks="+blk.size()+" blkDied="+bd+" dead="+(dead.length()>0?dead:"-")+" opps="+snap); }
+            +" me="+myPow+":"+act.getLife()+" tgt="+(tg.length()>0?tg:"-")+" dmg="+dmg+" attDied="+ad+" blocks="+blk.size()+" blkDied="+bd+" dead="+(dead.length()>0?dead:"-")+" missed="+(missed.isEmpty()?"-":missed.entrySet().stream().map(en->en.getKey()+":"+en.getValue()[0]+":"+en.getValue()[1]).collect(java.util.stream.Collectors.joining(",")))+" opps="+snap); }
         void take(){   // the board at the start of combat
           myPow=0; for(forge.game.card.Card c:act.getCreaturesInPlay()) myPow+=Math.max(0,c.getNetPower());
           able=0; ablePow=0; for(forge.game.card.Card c:act.getCreaturesInPlay()){ boolean ok; try{ ok=forge.game.combat.CombatUtil.canAttack(c); }catch(Throwable x){ ok=!c.isTapped() && !c.isSick(); }
@@ -231,7 +231,7 @@ public class Run {
             sb.append(sb.length()>0?",":"").append(nm(o)).append(':').append(o.getLife()).append(':').append(th).append(':').append(bl).append(':').append(blPow).append(':').append(bp).append(':').append(o.getCreaturesInPlay().size()); }
           snap=sb.length()>0?sb.toString():"-"; }
         @com.google.common.eventbus.Subscribe public void tb(forge.game.event.GameEventTurnBegan e){ flush();
-          act=game.getPhaseHandler().getPlayerTurn(); snap=null; done=false; atk.clear(); blk.clear(); tgt.clear(); attPow=0; life0.clear(); }
+          act=game.getPhaseHandler().getPlayerTurn(); snap=null; done=false; atk.clear(); blk.clear(); tgt.clear(); missed.clear(); attPow=0; life0.clear(); }
         @com.google.common.eventbus.Subscribe public void ph(forge.game.event.GameEventTurnPhase e){ if(act==null || done) return;
           forge.game.phase.PhaseType t=game.getPhaseHandler().getPhase();
           if(snap==null && (t==forge.game.phase.PhaseType.COMBAT_BEGIN || t==forge.game.phase.PhaseType.COMBAT_DECLARE_ATTACKERS || t==forge.game.phase.PhaseType.MAIN2)) take();
@@ -240,7 +240,12 @@ public class Run {
           forge.game.combat.Combat cb=game.getCombat(); if(cb==null || act==null) return; if(snap==null) take();
           for(forge.game.card.Card c:cb.getAttackers()){ if(!atk.add(c)) continue; attPow+=Math.max(0,c.getNetCombatDamage()); Player d=cb.getDefenderPlayerByAttacker(c); tgt.merge(d==null?"?":nm(d),1,Integer::sum); } }
         @com.google.common.eventbus.Subscribe public void bd(forge.game.event.GameEventBlockersDeclared e){
-          forge.game.combat.Combat cb=game.getCombat(); if(cb!=null) blk.addAll(cb.getAllBlockers()); }
+          forge.game.combat.Combat cb=game.getCombat(); if(cb==null) return; blk.addAll(cb.getAllBlockers());
+          // missed blocks (Dec 17, 2026): an attacker left unblocked although its defender had an untapped creature that
+          // could legally block it; per defender, how many and their damage
+          for(forge.game.card.Card a:cb.getAttackers()){ if(cb.isBlocked(a)) continue; Player d=cb.getDefenderPlayerByAttacker(a); if(d==null) continue;
+            boolean could=false; for(forge.game.card.Card b:d.getCreaturesInPlay()){ try{ if(!b.isTapped() && !cb.isBlocking(b) && forge.game.combat.CombatUtil.canBlock(a,b)){ could=true; break; } }catch(Throwable x){} }
+            if(could){ int[] m=missed.computeIfAbsent(nm(d),k->new int[2]); m[0]++; m[1]+=Math.max(0,a.getNetCombatDamage()); } } }
         @com.google.common.eventbus.Subscribe public void go(forge.game.event.GameEventGameOutcome e){ flush(); } });
       // end the game as soon as every tracked (fixed) deck is out: its result is already a loss, so nothing measured changes
       final boolean[] trackedOut={false};
