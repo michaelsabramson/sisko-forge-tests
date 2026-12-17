@@ -2801,10 +2801,10 @@ index 00000000..fc7ba25d
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/RemovalHold.java b/forge-ai/src/main/java/forge/ai/RemovalHold.java
 new file mode 100644
-index 00000000..85e91ff5
+index 00000000..2dee99e2
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/RemovalHold.java
-@@ -0,0 +1,115 @@
+@@ -0,0 +1,131 @@
 +package forge.ai;
 +
 +import forge.game.ability.ApiType;
@@ -2857,6 +2857,22 @@ index 00000000..85e91ff5
 +        return true;
 +    }
 +
++    /** the spell and every sub-ability, including a charm's chosen modes (Abrade, Heartless Act) */
++    static java.util.List<SpellAbility> parts(final SpellAbility sa) {
++        final java.util.List<SpellAbility> out = new java.util.ArrayList<>();
++        for (SpellAbility s = sa; s != null; s = s.getSubAbility()) {
++            out.add(s);
++            if (s.getChosenList() != null) {
++                for (final SpellAbility m : s.getChosenList()) {
++                    for (SpellAbility t = m; t != null; t = t.getSubAbility()) {
++                        out.add(t);
++                    }
++                }
++            }
++        }
++        return out;
++    }
++
 +    public static boolean hold(final Player ai, final SpellAbility sa) {
 +        if (!ON || !RuleScope.applies(ai) || sa == null || !sa.isSpell() || sa.getHostCard() == null) {
 +            return false;
@@ -2868,7 +2884,7 @@ index 00000000..85e91ff5
 +        if (DEBUG) {
 +            final StringBuilder b = new StringBuilder("HOLDDBG " + host.getName() + " phase=" + ai.getGame().getPhaseHandler().getPhase()
 +                    + " stack=" + ai.getGame().getStack().size() + " combat=" + (ai.getGame().getCombat() != null));
-+            for (SpellAbility s = sa; s != null; s = s.getSubAbility()) {
++            for (final SpellAbility s : parts(sa)) {
 +                b.append(" | ").append(s.getApi()).append(" tgt=").append(s.usesTargeting()).append(" ").append(s.getTargets());
 +                for (final Object o : s.getTargets()) if (o instanceof Card c) b.append(" v=").append(ComputerUtilCard.evaluateCreature(c));
 +            }
@@ -2887,7 +2903,7 @@ index 00000000..85e91ff5
 +            return false;
 +        }
 +        Card target = null;
-+        for (SpellAbility s = sa; s != null; s = s.getSubAbility()) {
++        for (final SpellAbility s : parts(sa)) {
 +            if (s.getApi() == null || !REMOVAL.contains(s.getApi()) || !s.usesTargeting()) {
 +                continue;
 +            }
