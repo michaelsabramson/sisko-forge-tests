@@ -56,7 +56,7 @@ index befe46f9..6b338dbc 100644
              }
              if (sa.isActivatedAbility() && !sa.isSpell() && !sa.isManaAbility() && sa.costHasManaX()) {
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
-index 2a4dbdb1..2d0dd58b 100644
+index 2a4dbdb1..d75df3a0 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
 @@ -84,6 +84,8 @@ public class ComputerUtilAbility {
@@ -85,6 +85,76 @@ index 2a4dbdb1..2d0dd58b 100644
          }
          return spellAbilities;
      }
+@@ -193,6 +205,69 @@ public class ComputerUtilAbility {
+                 return true;
+             }
+         }
++        // Enters-the-battlefield payoffs too (Dec 17, 2026; deck testing, general rule): a permanent that triggers when a
++        // land or a creature enters under our control goes before the spell that puts one there. Seen: Necrobloom cast
++        // Lumra (returns every land in the graveyard) the turn before its own commander, whose landfall makes a token per
++        // land. -Dsisko.etbPayoffFirst=false: off
++        if (ETB_PAYOFF_FIRST && RuleScope.applies(host.getController())) {
++            for (final Trigger t : host.getTriggers()) {
++                if (t.getMode() != TriggerType.ChangesZone || !"Battlefield".equals(t.getParam("Destination"))
++                        || !t.getParamOrDefault("TriggerZones", "").contains("Battlefield") || !t.hasParam("ValidCard")) {
++                    continue;
++                }
++                final String valid = t.getParam("ValidCard");
++                if (!valid.contains("YouCtrl")) {
++                    continue;
++                }
++                if (valid.startsWith("Land") && putsLandsOntoBattlefield(spell)) {
++                    return true;
++                }
++                if (valid.startsWith("Creature") && (cast.isCreature() && !cast.isLand()
++                        && safeValid(cast, valid, host, t) || makesCreatureTokens(spell))) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++
++    public static final boolean ETB_PAYOFF_FIRST = !"false".equals(System.getProperty("sisko.etbPayoffFirst"));
++
++    private static boolean safeValid(final Card c, final String valid, final Card host, final Trigger t) {
++        try {
++            return c.isValid(valid.split(","), host.getController(), host, t);
++        } catch (final RuntimeException e) {
++            return false;
++        }
++    }
++
++    /** the spell itself, or its card's own enters trigger, puts land cards onto the battlefield (Rampant Growth, Lumra) */
++    static boolean putsLandsOntoBattlefield(final SpellAbility spell) {
++        final java.util.List<SpellAbility> parts = new java.util.ArrayList<>(RemovalHold.parts(spell));
++        final Card c = spell.getHostCard();
++        if (c != null && c.isPermanent()) {
++            for (final Trigger t : c.getTriggers()) {
++                if (t.getMode() == TriggerType.ChangesZone && "Battlefield".equals(t.getParam("Destination"))
++                        && "Card.Self".equals(t.getParam("ValidCard")) && t.ensureAbility() != null) {
++                    parts.addAll(RemovalHold.parts(t.ensureAbility()));
++                }
++            }
++        }
++        for (final SpellAbility s : parts) {
++            if ((s.getApi() == forge.game.ability.ApiType.ChangeZone || s.getApi() == forge.game.ability.ApiType.ChangeZoneAll)
++                    && "Battlefield".equals(s.getParam("Destination")) && s.getParamOrDefault("ChangeType", "").contains("Land")) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    static boolean makesCreatureTokens(final SpellAbility spell) {
++        for (final SpellAbility s : RemovalHold.parts(spell)) {
++            if (s.getApi() == forge.game.ability.ApiType.Token) {
++                return true;
++            }
++        }
+         return false;
+     }
+ 
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 index de60776b..5d4a7ca4 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java

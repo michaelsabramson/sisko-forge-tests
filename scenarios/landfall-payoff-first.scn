@@ -1,0 +1,16 @@
+# The landfall payoff goes down before the spell that puts lands onto the battlefield: The Necrobloom (a token per land)
+# then Lumra (returns every land in the graveyard). Necrobloom game, Dec 17, 2026. dev-ai general rule: enters payoffs first.
+[expect]
+players=2
+turns=1
+order=The Necrobloom<Lumra, Bellow of the Woods
+[state]
+turn=9
+activeplayer=p0
+activephase=MAIN1
+p0hand=Lumra, Bellow of the Woods;The Necrobloom
+p0battlefield=Plains;Swamp;Forest;Forest;Forest;Forest;Forest;Forest;Forest;Forest
+p0graveyard=Forest;Forest;Swamp;Plains
+p0library=Forest;Forest;Forest;Forest;Forest;Forest;Forest;Forest;Forest;Forest;Forest;Forest
+p1battlefield=Mountain;Mountain;Mountain
+p1library=Mountain;Mountain;Mountain;Mountain;Mountain;Mountain
