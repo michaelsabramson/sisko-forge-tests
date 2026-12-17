@@ -135,10 +135,12 @@ public class Run {
     // ("PASS\t1"). Rules-only games replay move for move until the first blank is drawn, so every blank counts.
     final double blankReached=Double.parseDouble(System.getProperty("sisko.blankReached","0")); final int PASSES=blankReached>0?2:1;
     int g0=Integer.getInteger("start",0); for(int vg=g0*PASSES; vg<(g0+n)*PASSES; vg++){ final int g=vg/PASSES, pass=vg%PASSES; if(pass==0 && poolFile!=null && !claimGame(poolFile,poolMax)) break; dmgHook[0]=null;
-      if(PASSES==2) System.out.println("PASS\t"+pass);
+      if(PASSES==2){ System.out.println("PASS\t"+pass); }
       // rotate seating so the first-player advantage is spread out
       Random gr=new Random(seed*100003L+g); MyRandom.setRandom(new Random(seed*7919L+g));
       int fixedN=Integer.getInteger("fixed",1); List<Deck> pod=new ArrayList<>(ds.subList(0,fixedN)); List<Deck> pool=new ArrayList<>(ds.subList(fixedN,ds.size())); Collections.shuffle(pool,gr); pod.addAll(pool.subList(0,Math.min(4-fixedN,pool.size())));
+      // reached-mode blanking: the replay copies the full-deck game's keep/mulligan choices (engine class forge.ai.MullReplay, where present)
+      if(PASSES==2 && fixedN>=1) try{ Class.forName("forge.ai.MullReplay").getMethod("start",String.class,String.class).invoke(null, pass==0?"record":"replay", ds.get(0).getName()); }catch(Throwable mrx){}
       final Set<String> trackedNames=new HashSet<>(); for(Deck d:ds.subList(0,fixedN)) trackedNames.add(d.getName());
       List<RegisteredPlayer> pp=new ArrayList<>(); int k=pod.size();
       for(int j=0;j<k;j++){ Deck d=pod.get((j+g)%k); RegisteredPlayer rp=RegisteredPlayer.forCommander(d); LobbyPlayerAi lp=new LobbyPlayerAi(d.getName(),null); lp.setAiProfile(trackedNames.contains(d.getName()) ? System.getProperty("sisko.profile","Default") : System.getProperty("sisko.oppProfile","Default")); /* tested deck's AI settings; opponents' AI settings */ rp.setPlayer(lp); pp.add(rp);}
