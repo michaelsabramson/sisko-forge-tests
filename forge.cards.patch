@@ -156,10 +156,45 @@ index 2a4dbdb1..d75df3a0 100644
      }
  
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
-index de60776b..5d4a7ca4 100644
+index de60776b..70b89f48 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 +++ b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
-@@ -1663,6 +1663,13 @@ public class PlayerControllerAi extends PlayerController {
+@@ -900,6 +900,17 @@ public class PlayerControllerAi extends PlayerController {
+ 
+     @Override
+     public boolean mulliganKeepHand(Player firstPlayer, int cardsToReturn)  {
++        // always decide (the decision may draw on the game's random numbers; a replay must use them up the same way)
++        final boolean keep = mulliganKeepHandImpl(firstPlayer, cardsToReturn);
++        final Boolean replayed = MullReplay.keep(player);
++        if (replayed != null) {
++            return replayed;
++        }
++        MullReplay.recordKeep(player, keep);
++        return keep;
++    }
++
++    private boolean mulliganKeepHandImpl(Player firstPlayer, int cardsToReturn)  {
+         if (isBasicLandDeckVariant()) {
+             return true; // Momir Basic / MoJhoSto: the deck is all basic lands and the avatar does the work, there is nothing to mulligan for
+         }
+@@ -916,6 +927,16 @@ public class PlayerControllerAi extends PlayerController {
+ 
+     @Override
+     public CardCollectionView tuckCardsViaMulligan(CardCollectionView hand, int cardsToReturn) {
++        final CardCollectionView chosen = tuckCardsViaMulliganImpl(new CardCollection(hand), cardsToReturn);
++        final CardCollectionView replayed = MullReplay.tuck(player, hand, cardsToReturn);
++        if (replayed != null) {
++            return replayed;
++        }
++        MullReplay.recordTuck(player, hand, chosen);
++        return chosen;
++    }
++
++    private CardCollectionView tuckCardsViaMulliganImpl(CardCollectionView hand, int cardsToReturn) {
+         if (brains.useSmartMulligan()) {
+             try {
+                 return CardCollection.getView(OpeningHand.toBottom(player, hand, cardsToReturn,
+@@ -1663,6 +1684,13 @@ public class PlayerControllerAi extends PlayerController {
  
      @Override
      public TargetChoices chooseNewTargetsFor(SpellAbility ability, Predicate<GameObject> filter, boolean optional) {

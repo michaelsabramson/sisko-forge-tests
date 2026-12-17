@@ -2684,6 +2684,97 @@ index 00000000..3c1b5a5f
 +        return false;
 +    }
 +}
+diff --git a/forge-ai/src/main/java/forge/ai/MullReplay.java b/forge-ai/src/main/java/forge/ai/MullReplay.java
+new file mode 100644
+index 00000000..a172fc33
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/MullReplay.java
+@@ -0,0 +1,85 @@
++package forge.ai;
++
++import forge.game.card.Card;
++import forge.game.card.CardCollection;
++import forge.game.card.CardCollectionView;
++import forge.game.player.Player;
++
++import java.util.ArrayList;
++import java.util.List;
++
++/**
++ * Mulligan replay for paired blanking games (Dec 17, 2026). The runner plays each game twice from one seed: the full
++ * deck, then with some reached spells blanked. A blank in the opening hand could change the keep decision and split the
++ * pair before turn one. "record" saves the tracked player's keep/mulligan decisions and which hand positions went to
++ * the bottom; "replay" makes the same choices, so the pair stays identical until a blank is drawn. Set by the runner
++ * through start(mode, playerName); off otherwise.
++ */
++public final class MullReplay {
++    private MullReplay() { }
++
++    private static String mode = "";
++    private static String who = "";
++    private static final List<Boolean> KEEPS = new ArrayList<>();
++    private static final List<int[]> TUCKS = new ArrayList<>();
++    private static int k, t;
++
++    public static synchronized void start(final String m, final String player) {
++        mode = m == null ? "" : m;
++        who = player == null ? "" : player;
++        k = 0;
++        t = 0;
++        if ("record".equals(mode)) {
++            KEEPS.clear();
++            TUCKS.clear();
++        }
++    }
++
++    static boolean on(final Player p, final String m) {
++        return m.equals(mode) && p != null && who.equals(p.getName());
++    }
++
++    /** replay: the recorded decision, or null when there is none */
++    public static synchronized Boolean keep(final Player p) {
++        if (!on(p, "replay") || k >= KEEPS.size()) {
++            return null;
++        }
++        return KEEPS.get(k++);
++    }
++
++    public static synchronized void recordKeep(final Player p, final boolean keep) {
++        if (on(p, "record")) {
++            KEEPS.add(keep);
++        }
++    }
++
++    public static synchronized CardCollectionView tuck(final Player p, final CardCollectionView hand, final int n) {
++        if (!on(p, "replay") || t >= TUCKS.size()) {
++            return null;
++        }
++        final int[] idx = TUCKS.get(t++);
++        if (idx.length != n) {
++            return null;
++        }
++        final CardCollection out = new CardCollection();
++        for (final int i : idx) {
++            if (i < 0 || i >= hand.size()) {
++                return null;
++            }
++            out.add(hand.get(i));
++        }
++        return out;
++    }
++
++    public static synchronized void recordTuck(final Player p, final CardCollectionView hand, final CardCollectionView chosen) {
++        if (!on(p, "record")) {
++            return;
++        }
++        final int[] idx = new int[chosen.size()];
++        int j = 0;
++        for (final Card c : chosen) {
++            idx[j++] = hand.indexOf(c);
++        }
++        TUCKS.add(idx);
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 index b509bc65..de60776b 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
