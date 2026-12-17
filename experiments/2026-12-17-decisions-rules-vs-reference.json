@@ -1,0 +1,8 @@
+{
+ "id": "2026-12-17-decisions-rules-vs-reference",
+ "question": "Decision test (layer 2) on archetypes-v1: how often does the rules-only AI (main, and dev-ai) make the deep-search reference's first-main-phase choice, and where do they disagree? The disagreements are the list to mine for rule fixes.",
+ "baseline": {"label": "rules only, main", "ref": "main", "flags": "-Dsisko.mc=off"},
+ "variants": [{"label": "rules only, dev-ai", "ref": "dev-ai", "flags": "-Dsisko.mc=off"}],
+ "decks": "archetypes",
+ "minutes": 30
+}
