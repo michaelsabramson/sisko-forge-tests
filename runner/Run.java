@@ -171,7 +171,7 @@ public class Run {
         try{ Object ai=((PlayerControllerAi)pl.getController()).getAi(); ai.getClass().getField("smartBlock").setBoolean(ai,true); }catch(Throwable x){} }
       /* -DroundCap=N: end the game as a draw once round N is over (a round = every player's turn). Unlike the
          real-time limit, every deck and AI setting gets the same amount of game, whatever its speed. */
-      final boolean[] cut={false};
+      final boolean[] cut={false}; final Throwable[] crashed={null};
       { final int cap=Integer.getInteger("roundCap",0), np=game.getRegisteredPlayers().size();
         if(cap>0) game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void rcap(forge.game.event.GameEventTurnBegan e){
           if(!cut[0] && game.getPhaseHandler().getTurn() > cap*np){ cut[0]=true; try{ game.setGameOver(forge.game.GameEndReason.Draw);}catch(Throwable x){} } } }); }
@@ -547,12 +547,18 @@ public class Run {
       // slow games: a board summary at 3 and 7.5 minutes and at the cut ("SLOW" lines, diagnostics only)
       final long w0=System.currentTimeMillis();
       for(long chk: new long[]{180,450}){ if(chk>=timeout) break; long left=chk*1000-(System.currentTimeMillis()-w0); if(left<=0) continue;
-        try{ f.get(left,TimeUnit.MILLISECONDS); break; }catch(TimeoutException te0){ System.out.println(slowLine(game,chk)); }catch(Exception e0){ break; } }
+        try{ f.get(left,TimeUnit.MILLISECONDS); break; }catch(TimeoutException te0){ System.out.println(slowLine(game,chk)); }catch(Exception e0){ crashed[0]=e0; break; } }
       try { if(!f.isDone()) f.get(Math.max(1,timeout*1000-(System.currentTimeMillis()-w0)),TimeUnit.MILLISECONDS); } catch(TimeoutException te){ System.out.println(slowLine(game,timeout)); cut[0]=true; try{ game.setGameOver(forge.game.GameEndReason.Draw);}catch(Throwable x){} f.cancel(true); try{ f.get(20,TimeUnit.SECONDS);}catch(Throwable x){} } catch(Exception e){ e.printStackTrace(); }
       ex.shutdownNow();
       int turn=game.getPhaseHandler().getTurn();
       if(game.getOutcome()==null || game.getOutcome().isDraw()) res2="Draw"; else res2=game.getOutcome().getWinningLobbyPlayer().getName();
       if(!game.isGameOver() || cut[0]) res2="Draw";   // cut off (round cap or time limit): nobody won; Forge would otherwise name an arbitrary winner
+      // a game thread that died with an exception left the game unfinished: it used to be scored as a silent "Draw"
+      // (Dec 17, 2026: about one game in five in some game logs). Now it says so, with where it died.
+      if(crashed[0]!=null && !game.isGameOver()){ Throwable c=crashed[0].getCause()!=null?crashed[0].getCause():crashed[0];
+        StringBuilder cs=new StringBuilder("CRASH\tturn="+game.getPhaseHandler().getTurn()+"\t"+c); int k2=0;
+        for(StackTraceElement el:c.getStackTrace()){ if(k2++>=12) break; cs.append("\t").append(el.getClassName().replace("forge.","")).append(".").append(el.getMethodName()).append(":").append(el.getLineNumber()); }
+        System.out.println(cs); res2="Crash"; }
       if(trackedOut[0]) res2="TrackedOut";   // ended early once the tracked deck was eliminated (a loss for it)
       wins.merge(res2,1,Integer::sum);
       StringBuilder life=new StringBuilder(); for(Player p:game.getRegisteredPlayers()) life.append(p.getName().replaceAll(" .*","")).append("=").append(p.getLife()).append(p.hasLost()?"x ":" ");
