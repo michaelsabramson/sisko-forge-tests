@@ -2009,7 +2009,7 @@ index 00000000..4a55acaa
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
-index 7802d28a..a2ebe27a 100644
+index 7802d28a..77133162 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 @@ -79,8 +79,28 @@ import java.util.stream.Collectors;
@@ -2041,6 +2041,24 @@ index 7802d28a..a2ebe27a 100644
          final Card source = sa.getHostCard();
          final Game game = source.getGame();
          RunawayLoop.note(ai, sa);
+@@ -223,7 +243,7 @@ public class ComputerUtil {
+         }
+ 
+         // TargetValidTargeting gets biggest bonus
+-        if (tgt.getSAValidTargeting() != null) {
++        if (tgt != null && tgt.getSAValidTargeting() != null) { // untargeted counters (Glen Elendra's Answer) crashed the game thread here: about 1 game in 4 in game logs (Dec 17, 2026)
+             restrict += 35;
+         }
+ 
+@@ -244,7 +264,7 @@ public class ComputerUtil {
+         }
+ 
+         // Then base on Targeting Restriction
+-        final String[] validTgts = tgt.getValidTgts();
++        final String[] validTgts = tgt == null ? new String[]{"Card"} : tgt.getValidTgts();
+         if (validTgts.length != 1 || !validTgts[0].equals("Card")) {
+             restrict += 10;
+         }
 @@ -276,6 +296,15 @@ public class ComputerUtil {
              sa.setHostCard(game.getAction().moveToStack(source, sa));
              sa = GameActionUtil.addExtraKeywordCost(sa);
