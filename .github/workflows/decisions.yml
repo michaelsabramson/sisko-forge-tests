@@ -133,7 +133,9 @@ jobs:
             capture)   find $res -name '*.state' -exec cp {} final/states/ \; ; echo "$(ls final/states | wc -l) new decision points in ${{ inputs.states }}" | tee -a $GITHUB_STEP_SUMMARY ;;
             reference) cat $res/*/ref.tsv > final/reference.tsv; echo "reference: $(wc -l < final/reference.tsv) replays" | tee -a $GITHUB_STEP_SUMMARY ;;
             test)      python3 scripts/decisions_report.py "${{ inputs.spec }}" $D/reference.tsv $res > report.md && cat report.md >> $GITHUB_STEP_SUMMARY
-                       cp report.md "final/tests/$(basename ${{ inputs.spec }} .json).md" ;;
+                       cp report.md "final/tests/$(basename ${{ inputs.spec }} .json).md"
+             # keep every arm's per-point choices too (private backend), so disagreements can be mined
+             for a in $(find $res -name '*.tsv' -exec basename {} .tsv \; | sort -u); do find $res -name "$a.tsv" -exec cat {} + > "final/tests/$(basename ${{ inputs.spec }} .json).$a.tsv"; done ;;
           esac
           scripts/backend_push.sh final "decisions/${{ inputs.states }}" "Decisions ${{ inputs.states }}: ${{ inputs.mode }}"
           cd backend && for b in $(git ls-remote --heads origin "dec/${{ github.run_id }}/*" | awk '{print $2}'); do git push -q origin --delete "$b" 2>/dev/null || true; done
