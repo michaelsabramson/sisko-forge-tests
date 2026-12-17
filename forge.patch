@@ -821,7 +821,7 @@ index 00000000..bf71798d
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/Clamp.java b/forge-ai/src/main/java/forge/ai/Clamp.java
 new file mode 100644
-index 00000000..a34719d3
+index 00000000..15bb02ab
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/Clamp.java
 @@ -0,0 +1,134 @@
@@ -896,7 +896,7 @@ index 00000000..a34719d3
 +     * their commanders; Skullclamp measured worth +0.2 (+-1.4) to 40 database decks. On with -Dsisko.clamp.
 +     */
 +    public static boolean holdOtherwise(final Player ai, final Card attachSource) {
-+        return on(ai) && attachSource != null && hasDeathPayoff(attachSource) && toughnessPenalty(attachSource) > 0;
++        return Boolean.getBoolean("sisko.clampHold") && on(ai) && attachSource != null && hasDeathPayoff(attachSource) && toughnessPenalty(attachSource) > 0; // measured -0.6 (+-0.6) on 40 decks: off unless asked
 +    }
 +
 +    /** A free sacrifice outlet (Viscera Seer, Carrion Feeder): worth more alive than two cards. */
@@ -2916,7 +2916,7 @@ index 00000000..fc7ba25d
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/RemovalHold.java b/forge-ai/src/main/java/forge/ai/RemovalHold.java
 new file mode 100644
-index 00000000..bf2cdad4
+index 00000000..88722c5a
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/RemovalHold.java
 @@ -0,0 +1,144 @@
@@ -2945,7 +2945,7 @@ index 00000000..bf2cdad4
 +
 +    public static final boolean ON = !"false".equals(System.getProperty("sisko.removalHold"));
 +    static final boolean DEBUG = Boolean.getBoolean("sisko.holdDebug");
-+    static final boolean TIMING = !"false".equals(System.getProperty("sisko.removalTiming"));
++    static final boolean TIMING = Boolean.getBoolean("sisko.removalTiming"); // measured -0.4 (+-0.5) on 40 decks: off unless asked
 +    static final int BELOW = Integer.getInteger("sisko.removalHoldBelow", 190);
 +
 +    private static final Set<ApiType> REMOVAL = EnumSet.of(ApiType.Destroy, ApiType.ChangeZone, ApiType.DealDamage,

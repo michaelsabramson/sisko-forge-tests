@@ -3,6 +3,7 @@
 # Skullclamp measured worth about nothing.
 [expect]
 players=2
+known=gap
 turns=1
 hasnot=p0:battlefield:Llanowar Elves
 has=p0:battlefield:Serra Angel
