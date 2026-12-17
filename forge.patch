@@ -2009,7 +2009,7 @@ index 00000000..4a55acaa
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
-index 7802d28a..7326b6d9 100644
+index 7802d28a..a2ebe27a 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 @@ -79,8 +79,28 @@ import java.util.stream.Collectors;
@@ -2018,7 +2018,7 @@ index 7802d28a..7326b6d9 100644
  public class ComputerUtil {
 +    /** -Dsisko.tableCrackback=false: judge each opponent's next combat alone again (predictNextCombatsRemainingLife,
 +     *  SmartCombat.safe) */
-+    public static final boolean CRACKBACK = !"false".equals(System.getProperty("sisko.tableCrackback"));
++    public static final boolean CRACKBACK = "true".equals(System.getProperty("sisko.tableCrackback")); // parked Dec 16: off unless asked
  
      public static boolean handlePlayingSpellAbility(final Player ai, SpellAbility sa, Consumer<SpellAbility> chooseTargets) {
 +        if (Boolean.getBoolean("sisko.cardLog") && sa.getHostCard() != null && sa.getHostCard().isLand()

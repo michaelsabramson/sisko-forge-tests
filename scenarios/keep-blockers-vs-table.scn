@@ -4,6 +4,7 @@
 # -Dsisko.tableCrackback) p0 keeps blockers home and survives the round.
 [expect]
 players=4
+known=gap
 turns=4
 alive=p0
 [state]
