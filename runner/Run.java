@@ -260,6 +260,17 @@ public class Run {
             System.out.println("TOP "+String.join("|",top)); } } }); }
       // card-usage log (with -Dusage): for each spell the audited deck held, how long it sat in hand while affordable and whether it was cast
       final Map<String,int[]> use=new LinkedHashMap<>(); final int[] ut={0}; // name -> [firstSeenTurn, affordableTurnsHeld, cast, castTurn, turnsInHand]
+      /* -Dsisko.deathLog=true (Dec 17, 2026): how the audited deck dies. Every hit it takes (source card, controller,
+         amount, combat or not, infect) and every other life loss, with the turn; at game end, if it lost, one DEATH line:
+         the turn, its life at the start of the last full round, and the round's damage grouped by source and kind. */
+      final List<String[]> hits=new ArrayList<>(); final int[] lifeAtRound={40,0};
+      if(auditDeck!=null && Boolean.getBoolean("sisko.deathLog")) game.subscribeToEvents(new Object(){
+        @com.google.common.eventbus.Subscribe public void dmg(forge.game.event.GameEventPlayerDamaged e){
+          if(e.target()!=null && auditDeck.equals(e.target().getName())){ String src=e.source()==null?"?":e.source().getName();
+            String ctl=e.source()==null||e.source().getController()==null?"?":e.source().getController().getName();
+            hits.add(new String[]{""+game.getPhaseHandler().getTurn(), src, ctl, ""+e.amount(), e.infect()?"infect":e.combat()?"combat":"noncombat"}); } }
+        @com.google.common.eventbus.Subscribe public void tb(forge.game.event.GameEventTurnBegan e){
+          for(Player p:game.getRegisteredPlayers()) if(p.getName().equals(auditDeck) && e.turnOwner()!=null && e.turnOwner().getName().equals(auditDeck)){ lifeAtRound[0]=p.getLife(); lifeAtRound[1]=game.getPhaseHandler().getTurn(); } } });
       if(auditDeck!=null && System.getProperty("usage")!=null) game.subscribeToEvents(new Object(){
         @com.google.common.eventbus.Subscribe public void uTurn(forge.game.event.GameEventTurnBegan e){
           for(Player p:game.getRegisteredPlayers()) if(p.getName().equals(auditDeck) && e.turnOwner().toString().contains(p.getName())){ ut[0]++;
@@ -581,6 +592,10 @@ public class Run {
       System.out.println("POD "+pod.stream().map(Deck::getName).toList()); System.out.printf("G%d winner=%s turn=%d (round %.1f) %dms  %s%n", g+1, res2, turn, turn/(double)k, System.currentTimeMillis()-s, life);
       { int T=tick[0]+1; for(Player p:game.getRegisteredPlayers()) if(p.hasLost()) outAt.putIfAbsent(p.getName(),T);
         StringBuilder sb=new StringBuilder("PLACE "); for(Player p:game.getRegisteredPlayers()){ Integer o=outAt.get(p.getName()); sb.append(p.getName()).append(":").append(o==null?"alive":o).append(":").append(p.getLife()).append(" "); } System.out.println(sb); }
+      if(auditDeck!=null && Boolean.getBoolean("sisko.deathLog")) for(Player p:game.getRegisteredPlayers()) if(p.getName().equals(auditDeck) && p.hasLost()){
+        Map<String,Integer> agg=new TreeMap<>(); for(String[] h:hits) if(Integer.parseInt(h[0])>=lifeAtRound[1]) agg.merge(h[1]+" ("+h[2]+", "+h[4]+")",Integer.parseInt(h[3]),Integer::sum);
+        String why=p.getOutcome()==null?"?":String.valueOf(p.getOutcome().lossState);
+        System.out.println("DEATH\t"+auditDeck+"\tturn="+game.getPhaseHandler().getTurn()+"\treason="+why+"\tlifeAtOwnTurn="+lifeAtRound[0]+"\tround="+agg); }
       System.out.println("OFF "+offs); if(dmgHook[0]!=null) dmgHook[0].run(); if(strat!=null) System.out.println("STRAT band="+band[0]+" pos="+pos[0]); if(pe!=null) System.out.println("PACTEXIT ok="+exits[0]+" fail="+exits[1]); System.out.println("DIL "+dil+" GROSS "+gross[0]); { StringBuilder sb=new StringBuilder("SEEN "); for(var en:seen.entrySet()) sb.append(en.getKey()).append("@").append(en.getValue()).append(";"); System.out.println(sb); }
       /* lookahead health after every game (cumulative for this process): decisions, decided by rollouts, rollouts, failures */
       try{ String st=forge.ai.simulation.FlatMonteCarloStats.summary(); int nl=st.indexOf(10); System.out.println(nl>0?st.substring(0,nl):st); }catch(Throwable x){}
