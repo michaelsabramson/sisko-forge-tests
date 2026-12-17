@@ -2884,7 +2884,7 @@ index 00000000..fc7ba25d
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/RemovalHold.java b/forge-ai/src/main/java/forge/ai/RemovalHold.java
 new file mode 100644
-index 00000000..7d00a2a0
+index 00000000..19e01dfd
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/RemovalHold.java
 @@ -0,0 +1,137 @@
@@ -2933,8 +2933,8 @@ index 00000000..7d00a2a0
 +            return false;
 +        }
 +        for (final SpellAbility a : c.getSpellAbilities()) {
-+            if (!a.isManaAbility()) {
-+                return false;
++            if (!a.isManaAbility() && !a.isSpell()) {
++                return false; // an activated ability that does something else (the card's own cast ability doesn't count)
 +            }
 +        }
 +        return true;
