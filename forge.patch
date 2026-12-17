@@ -2884,10 +2884,10 @@ index 00000000..fc7ba25d
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/RemovalHold.java b/forge-ai/src/main/java/forge/ai/RemovalHold.java
 new file mode 100644
-index 00000000..37eea64d
+index 00000000..7d00a2a0
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/RemovalHold.java
-@@ -0,0 +1,131 @@
+@@ -0,0 +1,137 @@
 +package forge.ai;
 +
 +import forge.game.ability.ApiType;
@@ -2969,7 +2969,9 @@ index 00000000..37eea64d
 +                    + " stack=" + ai.getGame().getStack().size() + " combat=" + (ai.getGame().getCombat() != null));
 +            for (final SpellAbility s : parts(sa)) {
 +                b.append(" | ").append(s.getApi()).append(" tgt=").append(s.usesTargeting()).append(" ").append(s.getTargets());
-+                for (final Object o : s.getTargets()) if (o instanceof Card c) b.append(" v=").append(ComputerUtilCard.evaluateCreature(c));
++                for (final Object o : s.getTargets()) if (o instanceof Card c) b.append(c.isCreature() ? " v=" + ComputerUtilCard.evaluateCreature(c)
++                        : " minor=" + minorNoncreature(c) + " mana=" + c.getManaAbilities().size() + " st=" + c.getStaticAbilities().size()
++                        + " tr=" + c.getTriggers().size() + " sas=" + c.getSpellAbilities().size() + " cmc=" + c.getCMC());
 +            }
 +            System.err.println(b);
 +        }
@@ -3016,7 +3018,11 @@ index 00000000..37eea64d
 +        if (target.isCreature() && ComputerUtilCard.evaluateCreature(target) >= BELOW) {
 +            return false;
 +        }
-+        return !ComputerUtil.aiLifeInDanger(ai, false, 0);
++        final boolean held = !ComputerUtil.aiLifeInDanger(ai, false, 0);
++        if (DEBUG) {
++            System.err.println("HOLDDBG " + host.getName() + " -> hold=" + held + " target=" + target);
++        }
++        return held;
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/RuleScope.java b/forge-ai/src/main/java/forge/ai/RuleScope.java
