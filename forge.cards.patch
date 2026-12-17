@@ -1,5 +1,5 @@
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index befe46f9..58856e58 100644
+index befe46f9..6b338dbc 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -1052,9 +1052,10 @@ public class AiController {
@@ -35,9 +35,19 @@ index befe46f9..58856e58 100644
              return AiPlayDecision.CantPlayAi;
          }
          if (ComputerUtil.cannotPayPact(player, sa)) {
-@@ -1206,6 +1212,9 @@ public class AiController {
+@@ -1205,7 +1211,19 @@ public class AiController {
+             Sentry.removeExtra("Card");
              Sentry.removeExtra("SA");
  
++            if (!canPlay && CastTriggerValue.castForTriggers(player, sa)) {
++                canPlay = true; // worth casting for our "whenever you cast" payoffs (Guttersnipe, Storm-Kiln Artist...)
++            } else if (canPlay && CastTriggerValue.holdForPayoff(player, sa)) {
++                return AiPlayDecision.AnotherTime; // a payoff for it can be cast by next turn: cast them in that order
++            } else if (canPlay && RemovalHold.hold(player, sa)) {
++                return AiPlayDecision.AnotherTime; // the best target is not worth the card: wait for a real threat
++            } else if (canPlay && CounterWorth.holdCounter(player, sa)) {
++                return AiPlayDecision.AnotherTime; // the spell is not worth a counter: keep it
++            }
              if (!canPlay) {
 +                if (WHY.get() == null) {
 +                    WHY.set("api:" + SpellApiToAi.Converter.get(sa).getClass().getSimpleName());
@@ -46,7 +56,7 @@ index befe46f9..58856e58 100644
              }
              if (sa.isActivatedAbility() && !sa.isSpell() && !sa.isManaAbility() && sa.costHasManaX()) {
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
-index 2a4dbdb1..2d0dd58b 100644
+index 2a4dbdb1..d75df3a0 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
 @@ -84,6 +84,8 @@ public class ComputerUtilAbility {
@@ -75,6 +85,76 @@ index 2a4dbdb1..2d0dd58b 100644
          }
          return spellAbilities;
      }
+@@ -193,6 +205,69 @@ public class ComputerUtilAbility {
+                 return true;
+             }
+         }
++        // Enters-the-battlefield payoffs too (Dec 17, 2026; deck testing, general rule): a permanent that triggers when a
++        // land or a creature enters under our control goes before the spell that puts one there. Seen: Necrobloom cast
++        // Lumra (returns every land in the graveyard) the turn before its own commander, whose landfall makes a token per
++        // land. -Dsisko.etbPayoffFirst=false: off
++        if (ETB_PAYOFF_FIRST && RuleScope.applies(host.getController())) {
++            for (final Trigger t : host.getTriggers()) {
++                if (t.getMode() != TriggerType.ChangesZone || !"Battlefield".equals(t.getParam("Destination"))
++                        || !t.getParamOrDefault("TriggerZones", "").contains("Battlefield") || !t.hasParam("ValidCard")) {
++                    continue;
++                }
++                final String valid = t.getParam("ValidCard");
++                if (!valid.contains("YouCtrl")) {
++                    continue;
++                }
++                if (valid.startsWith("Land") && putsLandsOntoBattlefield(spell)) {
++                    return true;
++                }
++                if (valid.startsWith("Creature") && (cast.isCreature() && !cast.isLand()
++                        && safeValid(cast, valid, host, t) || makesCreatureTokens(spell))) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++
++    public static final boolean ETB_PAYOFF_FIRST = !"false".equals(System.getProperty("sisko.etbPayoffFirst"));
++
++    private static boolean safeValid(final Card c, final String valid, final Card host, final Trigger t) {
++        try {
++            return c.isValid(valid.split(","), host.getController(), host, t);
++        } catch (final RuntimeException e) {
++            return false;
++        }
++    }
++
++    /** the spell itself, or its card's own enters trigger, puts land cards onto the battlefield (Rampant Growth, Lumra) */
++    static boolean putsLandsOntoBattlefield(final SpellAbility spell) {
++        final java.util.List<SpellAbility> parts = new java.util.ArrayList<>(RemovalHold.parts(spell));
++        final Card c = spell.getHostCard();
++        if (c != null && c.isPermanent()) {
++            for (final Trigger t : c.getTriggers()) {
++                if (t.getMode() == TriggerType.ChangesZone && "Battlefield".equals(t.getParam("Destination"))
++                        && "Card.Self".equals(t.getParam("ValidCard")) && t.ensureAbility() != null) {
++                    parts.addAll(RemovalHold.parts(t.ensureAbility()));
++                }
++            }
++        }
++        for (final SpellAbility s : parts) {
++            if ((s.getApi() == forge.game.ability.ApiType.ChangeZone || s.getApi() == forge.game.ability.ApiType.ChangeZoneAll)
++                    && "Battlefield".equals(s.getParam("Destination")) && s.getParamOrDefault("ChangeType", "").contains("Land")) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    static boolean makesCreatureTokens(final SpellAbility spell) {
++        for (final SpellAbility s : RemovalHold.parts(spell)) {
++            if (s.getApi() == forge.game.ability.ApiType.Token) {
++                return true;
++            }
++        }
+         return false;
+     }
+ 
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 index de60776b..5d4a7ca4 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
@@ -121,7 +201,7 @@ index 47aa645a..72ecb355 100644
  
      /**
 diff --git a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
-index 340ff459..356857d2 100644
+index 340ff459..8fcb9b6a 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
 @@ -1125,6 +1125,24 @@ public class AttachAi extends SpellAbilityAi {
@@ -149,7 +229,17 @@ index 340ff459..356857d2 100644
          if ("SplinterTwin".equals(attachSource.getSVar("AttachAIPick"))) {
              return attachAICopyEnabler(ai, list);
          }
-@@ -1400,6 +1418,10 @@ public class AttachAi extends SpellAbilityAi {
+@@ -1387,6 +1405,9 @@ public class AttachAi extends SpellAbilityAi {
+             if (clamp != null) {
+                 return clamp;
+             }
++            if (forge.ai.Clamp.holdOtherwise(aiPlayer, attachSource)) {
++                return null; // nothing worth killing for the payoff: +1/-1 on our best creature only weakens it
++            }
+         }
+ 
+         // is no attachment so no using attach
+@@ -1400,6 +1421,10 @@ public class AttachAi extends SpellAbilityAi {
                      .or(card -> ComputerUtilCard.isUselessCreature(aiPlayer, card.getAttachedTo())));
  
              return !list.isEmpty() ? ComputerUtilCard.getBestAI(list) : null;
@@ -339,7 +429,7 @@ index b2bdc38f..f694da3d 100644
                  }
              }
 diff --git a/forge-ai/src/main/java/forge/ai/ability/CounterAi.java b/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
-index 0da82c2b..db88dae9 100644
+index 0da82c2b..19f23413 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
 @@ -86,6 +86,22 @@ public class CounterAi extends SpellAbilityAi {
@@ -365,6 +455,39 @@ index 0da82c2b..db88dae9 100644
          } else {
              // This spell doesn't target. Must be a "Counter All" or "Counter trigger" type of ability.
              return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+@@ -161,6 +177,12 @@ public class CounterAi extends SpellAbilityAi {
+             }
+         }
+ 
++        // general rule (CounterWorth): counter what is worth a card, always; let the rest resolve and keep the counter
++        final boolean worthRule = forge.ai.CounterWorth.decides(ai) && !"Pact".equals(sa.getParam("AILogic"));
++        if (worthRule && !forge.ai.CounterWorth.worth(ai, tgtSA)) {
++            return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++        }
++
+         // Specific constraints for the AI to use/not use counterspells against specific groups of spells
+         boolean ctrCmc0ManaPerms = AiProfileUtil.getBoolProperty(ai, AiProps.ALWAYS_COUNTER_CMC_0_MANA_MAKING_PERMS);
+         boolean ctrDamageSpells = AiProfileUtil.getBoolProperty(ai, AiProps.ALWAYS_COUNTER_DAMAGE_SPELLS);
+@@ -183,6 +205,9 @@ public class CounterAi extends SpellAbilityAi {
+         }
+ 
+         // TODO check against game changers
++        if (worthRule) {
++            dontCounter = false; // worth it: no coin flip
++        }
+ 
+         if (tgtSA != null && tgtCMC < AiProfileUtil.getIntProperty(ai, AiProps.MIN_SPELL_CMC_TO_COUNTER)) {
+             dontCounter = true;
+@@ -234,6 +259,9 @@ public class CounterAi extends SpellAbilityAi {
+             }
+         }
+ 
++        if (worthRule) {
++            dontCounter = false; // CounterWorth already judged it worth a card
++        }
+         if (dontCounter) {
+             return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+         }
 diff --git a/forge-ai/src/main/java/forge/ai/ability/DestroyAllAi.java b/forge-ai/src/main/java/forge/ai/ability/DestroyAllAi.java
 index 6dc9a8c7..fdcb6591 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/DestroyAllAi.java

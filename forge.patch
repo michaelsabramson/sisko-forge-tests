@@ -637,12 +637,194 @@ index ecf09ec1..9352555b 100644
              return false;
          }
          Logger.warn("AvailableActions: heuristic timed out after {}ms; returning true.", timeoutMs);
+diff --git a/forge-ai/src/main/java/forge/ai/CastTriggerValue.java b/forge-ai/src/main/java/forge/ai/CastTriggerValue.java
+new file mode 100644
+index 00000000..bf71798d
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/CastTriggerValue.java
+@@ -0,0 +1,176 @@
++package forge.ai;
++
++import forge.game.ability.ApiType;
++import forge.game.card.Card;
++import forge.game.phase.PhaseType;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.trigger.Trigger;
++import forge.game.trigger.TriggerType;
++import forge.game.zone.ZoneType;
++
++import java.util.EnumSet;
++import java.util.Set;
++
++/**
++ * A spell's value includes the "whenever you cast" triggers it sets off (Dec 16, 2026; deck testing).
++ * <p>
++ * Present value: an instant or sorcery whose own effect the AI rejects (Careful Study with an empty hand: draw two,
++ * discard two) is still worth casting when our own permanents pay off for it (Guttersnipe: 2 damage to each opponent;
++ * Storm-Kiln Artist: a Treasure). Seen: Kess with Guttersnipe out, 10 lands untapped and Careful Study castable from the
++ * graveyard, cast nothing for three turns.
++ * <p>
++ * Cards-in-hand potential: a cheap, non-urgent cantrip is held while a payoff for it sits in hand (or the command zone)
++ * and can be cast by next turn, so the two go out in that order instead of the cantrip going out alone first.
++ * <p>
++ * -Dsisko.castTriggers=false switches both off.
++ */
++public final class CastTriggerValue {
++    private CastTriggerValue() { }
++
++    public static final boolean ON = !"false".equals(System.getProperty("sisko.castTriggers"));
++
++    /** effects that are harmless to cast for nothing: no targets chosen, nothing of ours destroyed or sacrificed */
++    private static final Set<ApiType> BENIGN = EnumSet.of(ApiType.Draw, ApiType.Dig, ApiType.DigUntil, ApiType.Scry,
++            ApiType.Surveil, ApiType.RearrangeTopOfLibrary, ApiType.Explore, ApiType.Token, ApiType.Mana, ApiType.Discard,
++            ApiType.Mill, ApiType.PeekAndReveal, ApiType.Investigate, ApiType.Learn, ApiType.ChangeZone,
++            ApiType.PutCounter, ApiType.Pump, ApiType.PumpAll, ApiType.DealDamage, ApiType.LoseLife, ApiType.GainLife);
++
++    /** effects of a payoff trigger worth a card's mana on their own */
++    private static final Set<ApiType> REWARD = EnumSet.of(ApiType.DealDamage, ApiType.LoseLife, ApiType.Token,
++            ApiType.Draw, ApiType.Dig, ApiType.Mana, ApiType.PutCounter, ApiType.PutCounterAll, ApiType.CopySpellAbility,
++            ApiType.Pump, ApiType.PumpAll, ApiType.Untap, ApiType.UntapAll, ApiType.GainLife, ApiType.Investigate);
++
++    /** does this permanent (on the battlefield or about to be) reward us for casting the spell? */
++    public static boolean rewards(final Card payoff, final Card spell, final Player ai) {
++        if (payoff == null || spell == null || payoff == spell) {
++            return false;
++        }
++        for (final Trigger t : payoff.getTriggers()) {
++            final TriggerType mode = t.getMode();
++            if (mode != TriggerType.SpellCast && mode != TriggerType.SpellCastOrCopy) {
++                continue;
++            }
++            final String who = t.getParamOrDefault("ValidActivatingPlayer", "");
++            if (!"You".equals(who)) {
++                continue;
++            }
++            if (!t.getParamOrDefault("TriggerZones", "Battlefield").contains("Battlefield")) {
++                continue;
++            }
++            if (t.hasParam("ValidCard")) {
++                try {
++                    if (!spell.isValid(t.getParam("ValidCard").split(","), ai, payoff, t)) {
++                        continue;
++                    }
++                } catch (final RuntimeException e) {
++                    continue;
++                }
++            }
++            final SpellAbility ex = t.ensureAbility();
++            if (ex == null) {
++                // a keyword trigger such as prowess: a pump on our creature
++                return payoff.isCreature();
++            }
++            if (ex.getApi() != null && REWARD.contains(ex.getApi())) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    /** how many of our permanents reward casting this spell */
++    public static int payoffsOnBattlefield(final Player ai, final Card spell) {
++        int n = 0;
++        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
++            if (rewards(c, spell, ai)) {
++                n++;
++            }
++        }
++        return n;
++    }
++
++    /** the spell's own effect chain is harmless to cast for nothing: no targets, nothing of ours lost */
++    public static boolean benign(final SpellAbility sa, final Player ai) {
++        final Card host = sa.getHostCard();
++        if (host == null || !sa.isSpell() || !(host.isInstant() || host.isSorcery())) {
++            return false;
++        }
++        if (sa.getPayCosts() != null && (sa.getPayCosts().hasTapCost() || sa.getPayCosts().getTotalMana().countX() > 0
++                || !sa.getPayCosts().isOnlyManaCost())) {
++            return false; // X spells, sacrifice or life costs: decided by their own AI
++        }
++        int otherNonlands = 0;
++        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
++            if (c != host && !c.isLand()) {
++                otherNonlands++;
++            }
++        }
++        for (SpellAbility s = sa; s != null; s = s.getSubAbility()) {
++            if (s.getApi() == null || !BENIGN.contains(s.getApi()) || s.usesTargeting()) {
++                return false;
++            }
++            final String def = s.getParamOrDefault("Defined", "You");
++            if (s.getApi() == ApiType.Discard && (!"You".equals(def) || otherNonlands > 0)) {
++                return false; // looting would throw away a real card
++            }
++            if ((s.getApi() == ApiType.DealDamage || s.getApi() == ApiType.LoseLife) && !def.contains("Opponent")) {
++                return false;
++            }
++            if (s.getApi() == ApiType.ChangeZone && !"Library".equals(s.getParam("Origin"))) {
++                return false;
++            }
++            if (s.getApi() == ApiType.Mill && !"You".equals(def)) {
++                return false;
++            }
++        }
++        return true;
++    }
++
++    /**
++     * Present value: the spell's own AI said no, but our payoffs make it worth casting. Main phase 2 of our turn (or the
++     * end step before ours, for an instant) so it never takes mana from a better play.
++     */
++    public static boolean castForTriggers(final Player ai, final SpellAbility sa) {
++        if (!ON || !RuleScope.applies(ai) || !benign(sa, ai) || payoffsOnBattlefield(ai, sa.getHostCard()) == 0) {
++            return false;
++        }
++        if (ai.getCardsIn(ZoneType.Library).size() < 8) {
++            return false; // the draw AI's own guard against decking stands
++        }
++        final var ph = ai.getGame().getPhaseHandler();
++        if (ph.isPlayerTurn(ai)) {
++            return ph.is(PhaseType.MAIN2);
++        }
++        return sa.getHostCard().isInstant() && ph.is(PhaseType.END_OF_TURN) && ph.getNextTurn() == ai;
++    }
++
++    /**
++     * Cards-in-hand potential: hold a cheap cantrip-type spell while a payoff for it can be cast by next turn and is not
++     * on the battlefield yet. Only spells whose own effect is not urgent (the benign list), and never past our hand's
++     * capacity (a full hand casts).
++     */
++    public static boolean holdForPayoff(final Player ai, final SpellAbility sa) {
++        if (!ON || !RuleScope.applies(ai) || !benign(sa, ai) || payoffsOnBattlefield(ai, sa.getHostCard()) > 0) {
++            return false;
++        }
++        if (ai.getCardsIn(ZoneType.Hand).size() >= ai.getMaxHandSize()) {
++            return false;
++        }
++        final int manaNextTurn = ComputerUtilMana.getAvailableManaEstimate(ai, false) + 1;
++        for (final ZoneType z : new ZoneType[]{ZoneType.Hand, ZoneType.Command}) {
++            for (final Card c : ai.getCardsIn(z)) {
++                if (c == sa.getHostCard() || !c.isPermanent() || c.isLand()) {
++                    continue;
++                }
++                if (z == ZoneType.Command && !c.isCommander()) {
++                    continue;
++                }
++                if (c.getCMC() <= manaNextTurn && rewards(c, sa.getHostCard(), ai)) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/Clamp.java b/forge-ai/src/main/java/forge/ai/Clamp.java
 new file mode 100644
-index 00000000..0631162c
+index 00000000..15bb02ab
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/Clamp.java
-@@ -0,0 +1,120 @@
+@@ -0,0 +1,134 @@
 +package forge.ai;
 +
 +import forge.game.card.Card;
@@ -665,12 +847,17 @@ index 00000000..0631162c
 +public final class Clamp {
 +    private Clamp() { }
 +
-+    public static final boolean ON = Boolean.getBoolean("sisko.clamp");
++    public static final boolean ON = !"false".equals(System.getProperty("sisko.clamp"));
++
++    /** dev-ai: on by default (-Dsisko.clamp=false: off), for the players RuleScope gives the new rules to */
++    static boolean on(final Player ai) {
++        return ON && RuleScope.applies(ai);
++    }
 +    private static final java.util.Map<Player, Integer> LAST = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 +
 +    /** The creature to kill with this attachment for its death payoff, or null to use the normal logic. */
 +    public static Card pick(final Player ai, final SpellAbility sa, final Card attachSource) {
-+        if (!FixSeats.on("sisko.clamp", ai) || attachSource == null || !hasDeathPayoff(attachSource)) {
++        if (!on(ai) || attachSource == null || !hasDeathPayoff(attachSource)) {
 +            return null;
 +        }
 +        // careful mode (-Dsisko.clampCareful): only when short of cards (2 or fewer in hand), at most once per turn, and
@@ -701,6 +888,15 @@ index 00000000..0631162c
 +        System.out.println("CLAMP\t" + ai.getName() + "\t" + attachSource.getName() + "\t" + c.getName()
 +                + (c.isToken() ? " (token)" : "") + "\tturn " + ai.getGame().getPhaseHandler().getTurn());
 +        return c;
++    }
++
++    /**
++     * Death-payoff attachments with a toughness penalty (Skullclamp) are worth equipping only on a creature they kill:
++     * on anything else they just weaken it (+1/-1). Seen Dec 17, 2026: Meren clamped Sheoldred, Ironman and Chatterfang
++     * their commanders; Skullclamp measured worth +0.2 (+-1.4) to 40 database decks. On with -Dsisko.clamp.
++     */
++    public static boolean holdOtherwise(final Player ai, final Card attachSource) {
++        return Boolean.getBoolean("sisko.clampHold") && on(ai) && attachSource != null && hasDeathPayoff(attachSource) && toughnessPenalty(attachSource) > 0; // measured -0.6 (+-0.6) on 40 decks: off unless asked
 +    }
 +
 +    /** A free sacrifice outlet (Viscera Seer, Carrion Feeder): worth more alive than two cards. */
@@ -1827,11 +2023,16 @@ index 00000000..4a55acaa
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
-index 7802d28a..15957df7 100644
+index 7802d28a..3a8adc5d 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
-@@ -81,6 +81,23 @@ import java.util.stream.Collectors;
+@@ -79,8 +79,28 @@ import java.util.stream.Collectors;
+  * @version $Id$
+  */
  public class ComputerUtil {
++    /** -Dsisko.tableCrackback=false: judge each opponent's next combat alone again (predictNextCombatsRemainingLife,
++     *  SmartCombat.safe) */
++    public static final boolean CRACKBACK = "true".equals(System.getProperty("sisko.tableCrackback")); // parked Dec 16: off unless asked
  
      public static boolean handlePlayingSpellAbility(final Player ai, SpellAbility sa, Consumer<SpellAbility> chooseTargets) {
 +        if (Boolean.getBoolean("sisko.cardLog") && sa.getHostCard() != null && sa.getHostCard().isLand()
@@ -1854,7 +2055,25 @@ index 7802d28a..15957df7 100644
          final Card source = sa.getHostCard();
          final Game game = source.getGame();
          RunawayLoop.note(ai, sa);
-@@ -276,6 +293,15 @@ public class ComputerUtil {
+@@ -223,7 +243,7 @@ public class ComputerUtil {
+         }
+ 
+         // TargetValidTargeting gets biggest bonus
+-        if (tgt.getSAValidTargeting() != null) {
++        if (tgt != null && tgt.getSAValidTargeting() != null) { // untargeted counters (Glen Elendra's Answer) crashed the game thread here: about 1 game in 4 in game logs (Dec 17, 2026)
+             restrict += 35;
+         }
+ 
+@@ -244,7 +264,7 @@ public class ComputerUtil {
+         }
+ 
+         // Then base on Targeting Restriction
+-        final String[] validTgts = tgt.getValidTgts();
++        final String[] validTgts = tgt == null ? new String[]{"Card"} : tgt.getValidTgts();
+         if (validTgts.length != 1 || !validTgts[0].equals("Card")) {
+             restrict += 10;
+         }
+@@ -276,6 +296,15 @@ public class ComputerUtil {
              sa.setHostCard(game.getAction().moveToStack(source, sa));
              sa = GameActionUtil.addExtraKeywordCost(sa);
          }
@@ -1870,7 +2089,7 @@ index 7802d28a..15957df7 100644
  
          final Cost cost = sa.getPayCosts();
          final CostPayment pay = new CostPayment(cost, sa);
-@@ -388,6 +414,12 @@ public class ComputerUtil {
+@@ -388,6 +417,12 @@ public class ComputerUtil {
                  }
              }
  
@@ -1883,7 +2102,7 @@ index 7802d28a..15957df7 100644
              if (AiProfileUtil.getBoolProperty(ai, AiProps.SACRIFICE_DEFAULT_PREF_ENABLE)) {
                  // TODO combine these into a Valid check
                  int minCMC = AiProfileUtil.getIntProperty(ai, AiProps.SACRIFICE_DEFAULT_PREF_MIN_CMC);
-@@ -623,11 +655,35 @@ public class ComputerUtil {
+@@ -623,11 +658,35 @@ public class ComputerUtil {
          int count = 0;
  
          while (count < amount) {
@@ -1920,7 +2139,7 @@ index 7802d28a..15957df7 100644
              if (prefCard == null) {
                  prefCard = ComputerUtilCard.getWorstAI(typeList);
              }
-@@ -641,6 +697,22 @@ public class ComputerUtil {
+@@ -641,6 +700,22 @@ public class ComputerUtil {
          return sacList;
      }
  
@@ -1943,6 +2162,99 @@ index 7802d28a..15957df7 100644
      public static CardCollection chooseCollectEvidence(final Player ai, CostCollectEvidence cost, final Card activate, int amount, SpellAbility sa, final boolean effect) {
          CardCollection typeList = CardLists.filter(ai.getCardsIn(ZoneType.Graveyard), CardPredicates.canExiledBy(sa, effect));
  
+@@ -1213,6 +1288,12 @@ public class ComputerUtil {
+     }
+ 
+     public static boolean castPermanentInMain1(final Player ai, final SpellAbility sa) {
++        // -Dsisko.main1Permanents=true (Dec 17, 2026; test): cast permanents before combat. The deep-search reference
++        // disagrees with the rules-only AI on 392 of 690 decision points, and 160 of those are "rules cast nothing in main
++        // phase 1, the reference casts a creature": the stock AI holds permanents for main phase 2 by design.
++        if (MAIN1_PERMANENTS && RuleScope.applies(ai)) {
++            return true;
++        }
+         final Card card = sa.getHostCard();
+         final CardState cardState = card.isFaceDown() ? card.getState(CardStateName.Original) : card.getCurrentState();
+ 
+@@ -2948,11 +3029,51 @@ public class ComputerUtil {
+             }
+         }
+ 
++        // lands that hurt to tap (Manabarbs: "whenever a player taps a land for mana, 1 damage to that player"). NorinB3 at 2
++        // life cast Thought Vessel off two lands with its own Manabarbs out and died (Dec 16, 2026; deck testing). The lands
++        // it will tap: the mana value less what untapped nonland sources can pay. -Dsisko.landPain=false: off
++        if (LAND_PAIN && RuleScope.applies(player) && sa.getPayCosts() != null && sa.getPayCosts().hasManaCost()) {
++            int perLand = 0;
++            for (Trigger trigger : theTriggers) {
++                if (trigger.getMode() != TriggerType.TapsForMana || !trigger.getParamOrDefault("ValidCard", "").contains("Land")) {
++                    continue;
++                }
++                if (!trigger.zonesCheck(game.getZoneOf(trigger.getHostCard()))) {
++                    continue;
++                }
++                final SpellAbility trigSa = trigger.ensureAbility();
++                if (trigSa == null) {
++                    continue;
++                }
++                final String def = trigSa.getParamOrDefault("Defined", "");
++                if (trigSa.getApi() == ApiType.DealDamage && def.startsWith("Triggered") && trigSa.hasParam("NumDmg")) {
++                    perLand += AbilityUtils.calculateAmount(trigger.getHostCard(), trigSa.getParam("NumDmg"), trigSa);
++                } else if (trigSa.getApi() == ApiType.LoseLife && def.startsWith("Triggered") && trigSa.hasParam("LifeAmount")) {
++                    perLand += AbilityUtils.calculateAmount(trigger.getHostCard(), trigSa.getParam("LifeAmount"), trigSa);
++                }
++            }
++            if (perLand > 0) {
++                int other = 0;
++                for (final Card c : player.getCardsIn(ZoneType.Battlefield)) {
++                    if (!c.isLand() && c.isUntapped() && !c.getManaAbilities().isEmpty() && c != card) {
++                        other++;
++                    }
++                }
++                final int cost = sa.getPayCosts().getTotalMana().getCMC() + (sa.costHasManaX() ? Math.max(0, sa.getXManaCostPaid() == null ? 0 : sa.getXManaCostPaid()) : 0);
++                damage += perLand * Math.max(0, cost - other);
++            }
++        }
++
+         // TODO remember most painful card for priority removal
+ 
+         return damage;
+     }
+ 
++    public static final boolean MAIN1_PERMANENTS = Boolean.getBoolean("sisko.main1Permanents");
++
++    /** -Dsisko.landPain=false: ignore Manabarbs-style land damage when judging a spell (see getDamageForPlaying) */
++    public static final boolean LAND_PAIN = !"false".equals(System.getProperty("sisko.landPain"));
++
+     public static int getDamageFromETB(final Player player, final Card permanent) {
+         int damage = 0;
+         final Game game = player.getGame();
+@@ -3359,11 +3480,27 @@ public class ComputerUtil {
+ 
+         // TODO should also consider them as teams (with increased likelihood to be attacked by multiple if ai is biggest threat)
+         // TODO worth it to sort by creature amount for chance to terminate earlier?
++        // Crack-back from the whole table (Dec 16, 2026; deck testing): each opponent's next combat was judged alone, so
++        // three opponents that each take a third of our life never looked dangerous (Ironman swung out at 20 life into ~22
++        // power across three boards and died the next round). Our blockers can block in every opponent's combat, so the
++        // losses add up. -Dsisko.tableCrackback=false: off.
++        final boolean table = CRACKBACK && RuleScope.applies(ai) && opps.size() > 1 && !ai.cantLoseForZeroOrLessLife();
++        int tableLoss = 0;
+         for (Player opp: opps) {
+             final Combat combat = predictNextCombat(ai, opp, excludedBlockers);
+             if (combat == null) {
+                 continue;
+             }
++            if (table) {
++                tableLoss += Math.max(0, ai.getLife() - ComputerUtilCombat.lifeThatWouldRemain(ai, combat));
++                final int left = ai.getLife() - tableLoss - payment;
++                if (serious ? left < 1 : left < Math.min(AiProfileUtil.getIntProperty(ai, AiProps.AI_IN_DANGER_THRESHOLD), ai.getLife())) {
++                    return Integer.MIN_VALUE;
++                }
++                if (checkDiff) {
++                    remainingLife = Math.min(remainingLife, ai.getLife() - tableLoss);
++                }
++            }
+ 
+             if (serious && ComputerUtilCombat.lifeInSeriousDanger(ai, combat, payment)) {
+                 return Integer.MIN_VALUE;
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
 index c70eb965..2a4dbdb1 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
@@ -2016,6 +2328,89 @@ index 59ff5f67..7b0e30c6 100644
          PhaseType curPhase = ai.getGame().getPhaseHandler().getPhase();
          AiController aic = ((PlayerControllerAi)ai.getController()).getAi();
  
+diff --git a/forge-ai/src/main/java/forge/ai/CounterWorth.java b/forge-ai/src/main/java/forge/ai/CounterWorth.java
+new file mode 100644
+index 00000000..906cb9b4
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/CounterWorth.java
+@@ -0,0 +1,77 @@
++package forge.ai;
++
++import forge.game.ability.ApiType;
++import forge.game.card.Card;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++
++/**
++ * Which spells are worth a counterspell (Dec 17, 2026; deck testing). Stock Forge counters a spell of mana value 1-3 at
++ * random (profile chances) and anything bigger, so a Counterspell goes on a two-drop and is gone when the board wipe
++ * comes. The blanking test found Counterspell worth -9.9 (+-7.8) to SiskoFinal. A general rule for every counterspell:
++ * counter what hits us or our things, board wipes, real threats (a creature at least a vanilla 3/3 for 4, a commander,
++ * a planeswalker, a noncreature permanent of mana value 3+ that does something), big sorcery-speed effects (mana value
++ * 4+ or an X spell), and anything that wins or loses the game; let the rest resolve and keep the counter.
++ * -Dsisko.counterWorth=false: stock behaviour.
++ */
++public final class CounterWorth {
++    private CounterWorth() { }
++
++    public static final boolean ON = !"false".equals(System.getProperty("sisko.counterWorth"));
++
++    public static boolean decides(final Player ai) {
++        return ON && RuleScope.applies(ai);
++    }
++
++    /** a counterspell whose target (the top of the stack, an opponent's spell) is not worth it: hold it */
++    public static boolean holdCounter(final Player ai, final SpellAbility sa) {
++        if (!decides(ai) || sa == null || sa.getApi() != ApiType.Counter || "Pact".equals(sa.getParam("AILogic"))) {
++            return false;
++        }
++        final forge.game.zone.MagicStack stack = ai.getGame().getStack();
++        if (stack.isEmpty()) {
++            return false;
++        }
++        final SpellAbility top = stack.peekAbility();
++        return top != null && top.isSpell() && top.getActivatingPlayer() != null && top.getActivatingPlayer().isOpponentOf(ai)
++                && !worth(ai, top);
++    }
++
++    public static boolean worth(final Player ai, final SpellAbility tgtSA) {
++        if (tgtSA == null) {
++            return true; // an ability or something unreadable: the stock rules decide
++        }
++        final Card host = tgtSA.getHostCard();
++        for (final SpellAbility s : RemovalHold.parts(tgtSA)) {
++            final ApiType api = s.getApi();
++            if (api == ApiType.DestroyAll || api == ApiType.DamageAll || api == ApiType.ChangeZoneAll || api == ApiType.SacrificeAll
++                    || api == ApiType.WinsGame || api == ApiType.LosesGame || api == ApiType.AddTurn || api == ApiType.Counter) {
++                return true;
++            }
++            for (final Object o : s.getTargets()) {
++                if (o == ai || o instanceof Card c && ai.equals(c.getController())) {
++                    return true;
++                }
++                if (o instanceof SpellAbility t && ai.equals(t.getActivatingPlayer())) {
++                    return true;
++                }
++            }
++        }
++        if (host == null) {
++            return true;
++        }
++        if (host.isCommander() || host.isPlaneswalker()) {
++            return true;
++        }
++        if (host.isCreature()) {
++            return ComputerUtilCard.evaluateCreature(host) >= RemovalHold.BELOW;
++        }
++        final int mv = host.getCMC() + (tgtSA.getPayCosts() != null && tgtSA.getPayCosts().getTotalMana() != null
++                && tgtSA.getPayCosts().getTotalMana().countX() > 0 ? 4 : 0);
++        if (host.isPermanent()) {
++            return mv >= 3 && (!host.getStaticAbilities().isEmpty() || !host.getTriggers().isEmpty()
++                    || host.getSpellAbilities().stream().anyMatch(a -> a.isActivatedAbility() && !a.isManaAbility()));
++        }
++        return mv >= 4;
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/EotHold.java b/forge-ai/src/main/java/forge/ai/EotHold.java
 new file mode 100644
 index 00000000..1f8aa2f2
@@ -2534,6 +2929,188 @@ index 00000000..fc7ba25d
 +        return null;
 +    }
 +}
+diff --git a/forge-ai/src/main/java/forge/ai/RemovalHold.java b/forge-ai/src/main/java/forge/ai/RemovalHold.java
+new file mode 100644
+index 00000000..88722c5a
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/RemovalHold.java
+@@ -0,0 +1,144 @@
++package forge.ai;
++
++import forge.game.ability.ApiType;
++import forge.game.card.Card;
++import forge.game.phase.PhaseHandler;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.zone.ZoneType;
++
++import java.util.EnumSet;
++import java.util.Set;
++
++/**
++ * Overall potential of spot removal (Dec 16, 2026; deck testing): a removal spell cast with nothing on the stack and no
++ * combat under way, at the best creature the opponents have, is held when that creature is not worth a
++ * card (below a vanilla 3/3, not a commander): the next real threat is what the card is for. Seen: SiskoFinal's Heartless
++ * Act on an Eternal Witness whose ETB was long spent; the blanking test found Heartless Act worth -11 to that deck.
++ * Never held when our life is in danger, when the hand is nearly full, or in response to anything.
++ * -Dsisko.removalHold=false: off; -Dsisko.removalHoldBelow=N: the value threshold (default 190: Grizzly Bears 160 and a 1/1 token ~105 are held, Hill Giant 195 and Serra Angel ~305 are not).
++ */
++public final class RemovalHold {
++    private RemovalHold() { }
++
++    public static final boolean ON = !"false".equals(System.getProperty("sisko.removalHold"));
++    static final boolean DEBUG = Boolean.getBoolean("sisko.holdDebug");
++    static final boolean TIMING = Boolean.getBoolean("sisko.removalTiming"); // measured -0.4 (+-0.5) on 40 decks: off unless asked
++    static final int BELOW = Integer.getInteger("sisko.removalHoldBelow", 190);
++
++    private static final Set<ApiType> REMOVAL = EnumSet.of(ApiType.Destroy, ApiType.ChangeZone, ApiType.DealDamage,
++            ApiType.Pump);
++
++    /**
++     * A noncreature permanent not worth a removal spell: a noncreature token (Treasure, Clue, Food) or a plain mana rock
++     * (mana value 3 or less, nothing but mana abilities). Seen: SiskoFinal's Abrade on a Talisman of Indulgence.
++     */
++    static boolean minorNoncreature(final Card c) {
++        if (c.isCreature() || c.isLand() || c.isCommander()) {
++            return false;
++        }
++        if (c.isToken()) {
++            return true;
++        }
++        if (c.getManaAbilities().isEmpty() || c.getCMC() > 3 || !c.getStaticAbilities().isEmpty() || !c.getTriggers().isEmpty()) {
++            return false;
++        }
++        for (final SpellAbility a : c.getSpellAbilities()) {
++            if (!a.isManaAbility() && !a.isSpell()) {
++                return false; // an activated ability that does something else (the card's own cast ability doesn't count)
++            }
++        }
++        return true;
++    }
++
++    /** the spell and every sub-ability, including a charm's chosen modes (Abrade, Heartless Act) */
++    static java.util.List<SpellAbility> parts(final SpellAbility sa) {
++        final java.util.List<SpellAbility> out = new java.util.ArrayList<>();
++        for (SpellAbility s = sa; s != null; s = s.getSubAbility()) {
++            out.add(s);
++            if (s.getChosenList() != null) {
++                for (final SpellAbility m : s.getChosenList()) {
++                    for (SpellAbility t = m; t != null; t = t.getSubAbility()) {
++                        out.add(t);
++                    }
++                }
++            }
++        }
++        return out;
++    }
++
++    public static boolean hold(final Player ai, final SpellAbility sa) {
++        if (!ON || !RuleScope.applies(ai) || sa == null || !sa.isSpell() || sa.getHostCard() == null) {
++            return false;
++        }
++        final Card host = sa.getHostCard();
++        if (!(host.isInstant() || host.isSorcery())) {
++            return false;
++        }
++        if (DEBUG) {
++            final StringBuilder b = new StringBuilder("HOLDDBG " + host.getName() + " phase=" + ai.getGame().getPhaseHandler().getPhase()
++                    + " stack=" + ai.getGame().getStack().size() + " combat=" + (ai.getGame().getCombat() != null));
++            for (final SpellAbility s : parts(sa)) {
++                b.append(" | ").append(s.getApi()).append(" tgt=").append(s.usesTargeting()).append(" ").append(s.getTargets());
++                for (final Object o : s.getTargets()) if (o instanceof Card c) b.append(c.isCreature() ? " v=" + ComputerUtilCard.evaluateCreature(c)
++                        : " minor=" + minorNoncreature(c) + " mana=" + c.getManaAbilities().size() + " st=" + c.getStaticAbilities().size()
++                        + " tr=" + c.getTriggers().size() + " sas=" + c.getSpellAbilities().size() + " cmc=" + c.getCMC());
++            }
++            System.err.println(b);
++        }
++        final PhaseHandler ph = ai.getGame().getPhaseHandler();
++        if (!ai.getGame().getStack().isEmpty()) {
++            return false; // in response to something the rules' timing stands
++        }
++        final var combat = ai.getGame().getCombat();
++        if (combat != null && ph.isPlayerTurn(ai) && ph.getPhase().isBefore(forge.game.phase.PhaseType.COMBAT_DECLARE_BLOCKERS)
++                && !ai.getCreaturesInPlay().isEmpty()) {
++            return false; // clearing a blocker before our attack: the rules' choice stands
++        }
++        if (ai.getCardsIn(ZoneType.Hand).size() >= ai.getMaxHandSize() - 1) {
++            return false;
++        }
++        Card target = null;
++        for (final SpellAbility s : parts(sa)) {
++            if (s.getApi() == null || !REMOVAL.contains(s.getApi()) || !s.usesTargeting()) {
++                continue;
++            }
++            if (s.getApi() == ApiType.Pump && !s.getParamOrDefault("NumDef", "").startsWith("-")) {
++                continue; // only -X/-X pumps are removal
++            }
++            if (s.getApi() == ApiType.ChangeZone && "Battlefield".equals(s.getParam("Destination"))) {
++                continue;
++            }
++            for (final Object o : s.getTargets()) {
++                if (o instanceof Card c && c.isInPlay() && ai.isOpponentOf(c.getController()) && (c.isCreature() || minorNoncreature(c))) {
++                    if (target != null && target != c) {
++                        return false; // several targets: not a single-threat decision
++                    }
++                    target = c;
++                } else {
++                    return false; // a player, a spell or our own card: not this rule
++                }
++            }
++        }
++        if (target == null || target.isCommander()) {
++            return false;
++        }
++        if (combat != null && (combat.isAttacking(target) || combat.isBlocking(target))) {
++            return false;
++        }
++        if (target.isCreature() && ComputerUtilCard.evaluateCreature(target) >= BELOW) {
++            // instant-speed timing (Dec 17, 2026): spot removal measured worth -0.8 (+-1.6) to 40 database decks, and
++            // the AI cast its instants mostly in its own first main phase at the table leader. An instant aimed at a
++            // plain creature (no commander, no static or triggered ability) waits for the opponents' turns, where it
++            // can answer an attacker or whatever they add; engines and commanders are still removed at once.
++            // -Dsisko.removalTiming=false: off
++            return TIMING && host.isInstant() && ph.isPlayerTurn(ai) && ph.getPhase().isMain() && !target.isCommander()
++                    && !Clamp.isEngine(target) && !ComputerUtil.aiLifeInDanger(ai, false, 0);
++        }
++        final boolean held = !ComputerUtil.aiLifeInDanger(ai, false, 0);
++        if (DEBUG) {
++            System.err.println("HOLDDBG " + host.getName() + " -> hold=" + held + " target=" + target);
++        }
++        return held;
++    }
++}
+diff --git a/forge-ai/src/main/java/forge/ai/RuleScope.java b/forge-ai/src/main/java/forge/ai/RuleScope.java
+new file mode 100644
+index 00000000..2281ec9d
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/RuleScope.java
+@@ -0,0 +1,26 @@
++package forge.ai;
++
++import forge.game.player.Player;
++
++/**
++ * Which players the Deck Lab rule changes of Dec 16, 2026 apply to (cast triggers, removal hold, crack-back, land pain,
++ * cantrips, protection by rules). Default: everyone. -Dsisko.newRulesOnly=NameA|NameB: only those players, so a win-rate
++ * test can give the new rules to the tested deck alone and keep its opponents on the old ones (set by the runner with
++ * -Dsisko.newRulesTracked=true).
++ */
++public final class RuleScope {
++    private RuleScope() { }
++
++    public static boolean applies(final Player p) {
++        final String only = System.getProperty("sisko.newRulesOnly", "");
++        if (only.isEmpty() || p == null) {
++            return true;
++        }
++        for (final String n : only.split("\\|")) {
++            if (n.equals(p.getName())) {
++                return true;
++            }
++        }
++        return false;
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/RunawayWipe.java b/forge-ai/src/main/java/forge/ai/RunawayWipe.java
 new file mode 100644
 index 00000000..e763b845
@@ -2756,10 +3333,10 @@ index 00000000..668a925a
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/SmartCombat.java b/forge-ai/src/main/java/forge/ai/SmartCombat.java
 new file mode 100644
-index 00000000..68c98309
+index 00000000..cd002a58
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/SmartCombat.java
-@@ -0,0 +1,724 @@
+@@ -0,0 +1,731 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -2997,10 +3574,16 @@ index 00000000..68c98309
 +    static boolean safe(Player me, List<Card> home, List<Player> opps) { return safe(me, home, opps, CRACK_TWO); }
 +
 +    static boolean safe(Player me, List<Card> home, List<Player> opps, boolean two) {
-+        int worst = 0, second = 0;
++        int worst = 0, second = 0, all = 0;
 +        for (Player q : opps) {
 +            int d = unblocked(attackersOf(q), home);
++            all += d;
 +            if (d > worst) { second = worst; worst = d; } else if (d > second) second = d;
++        }
++        // the whole table's swings add up (Dec 16, 2026): our blockers can block in every opponent's combat, so the
++        // round's loss is the sum. Ironman swung out at 20 life into three boards of ~7 power and died the next round.
++        if (ComputerUtil.CRACKBACK && RuleScope.applies(me)) {
++            return !me.canLoseLife() || all + lifeBuffer(me) < me.getLife();
 +        }
 +        return !me.canLoseLife() || (two ? worst + second : worst) + lifeBuffer(me) < me.getLife();
 +    }
@@ -3216,7 +3799,8 @@ index 00000000..68c98309
 +        boolean two = hyb && behind && !contender && bm.contains("A") ? true : CRACK_TWO;
 +        if (turtle && bm.equals("hybT")) { note(me, "turtle"); return validOrUndo(me, combat); }
 +        List<Player> danger = opps;
-+        if (predict) {   // only the opponents likely to swing at us next turn
++        // table crack-back (Dec 16, 2026): who swings at us depends on what we leave home, so every opponent counts
++        if (predict && !(ComputerUtil.CRACKBACK && RuleScope.applies(me))) {   // only the opponents likely to swing at us next turn
 +            danger = new ArrayList<>();
 +            for (Player q : opps) if (predictedTarget(q) == me) danger.add(q);
 +        }
@@ -4397,6 +4981,21 @@ index 1002736b..4fe31d31 100644
      @Override
      protected AiAbilityDecision doTriggerNoCost(Player ai, SpellAbility sa, boolean mandatory) {
          String logic = sa.getParamOrDefault("AILogic", "");
+diff --git a/forge-ai/src/main/java/forge/ai/ability/ScryAi.java b/forge-ai/src/main/java/forge/ai/ability/ScryAi.java
+index d4ba9adf..fda900be 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/ScryAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/ScryAi.java
+@@ -150,7 +150,9 @@ public class ScryAi extends SpellAbilityAi {
+ 
+         double chance = .4; // 40 percent chance of milling with instant speed stuff
+         if (isSorcerySpeed(sa, ai)) {
+-            chance = .667; // 66.7% chance for sorcery speed (since it will never activate EOT)
++            // a sorcery-speed scry (Preordain, Ponder...) was cast only two times in three at random, so a cantrip with
++            // nothing better to do with the mana sat in hand (Dec 16, 2026; deck testing). -Dsisko.cantripAlways=false: old.
++            chance = "false".equals(System.getProperty("sisko.cantripAlways")) || !forge.ai.RuleScope.applies(ai) ? .667 : 1.0;
+         }
+         // Instant-speed selection is most useful immediately before the AI untaps and draws.
+         final PhaseHandler phase = ai.getGame().getPhaseHandler();
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/ActivationGuard.java b/forge-ai/src/main/java/forge/ai/simulation/ActivationGuard.java
 index aea5be29..ef1fb1eb 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/ActivationGuard.java
@@ -4455,7 +5054,7 @@ index 40a5ec37..4ff6c122 100644
          final CardCollectionView board = ai.getCardsIn(forge.game.zone.ZoneType.Battlefield);
          for (final Card c : pool) {
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
-index c6bb43a5..15d405f3 100644
+index c6bb43a5..0fab53ff 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
 +++ b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
 @@ -20,6 +20,7 @@ import forge.game.trigger.TriggerType;
@@ -4477,7 +5076,51 @@ index c6bb43a5..15d405f3 100644
              throw new RolloutTooSlow();
          }
      }
-@@ -506,21 +509,23 @@ public final class FlatMonteCarloPicker {
+@@ -472,6 +475,43 @@ public final class FlatMonteCarloPicker {
+      * @param revalidate asked right before a play is sampled, to have the heuristics set up its targets again
+      *                   (evaluating one play can disturb the state of another); may be null
+      */
++    static final boolean PROTECTION_BY_RULES = !"true".equals(System.getProperty("sisko.mcProtection"));
++
++    /** a spell or ability whose job is to protect our own things: hexproof, indestructible, protection, phasing, redirection */
++    public static boolean isProtection(final SpellAbility sa) {
++        if (sa == null || sa.getHostCard() == null) {
++            return false;
++        }
++        if (sa.isSpell() && sa.getHostCard().isPermanent()) {
++            return false; // Lightning Greaves and friends are cast like any permanent
++        }
++        for (SpellAbility s = sa; s != null; s = s.getSubAbility()) {
++            final forge.game.ability.ApiType api = s.getApi();
++            if (api == null) {
++                continue;
++            }
++            switch (api) {
++                case Protection: case ProtectionAll: case Phases:
++                    return true;
++                case Pump: case PumpAll: {
++                    final String kw = s.getParamOrDefault("KW", "");
++                    if (kw.contains("Hexproof") || kw.contains("Indestructible") || kw.contains("Shroud") || kw.contains("Protection")) {
++                        return true;
++                    }
++                    break;
++                }
++                case ChangeTargets:
++                    if ("Redirect".equals(s.getParam("AILogic"))) {
++                        return true;
++                    }
++                    break;
++                default:
++                    break;
++            }
++        }
++        return false;
++    }
++
+     public static Result choose(final Player player, final List<SpellAbility> approved, final Config cfg,
+                                 final Predicate<SpellAbility> revalidate) {
+         return choose(player, approved, Collections.emptyList(), cfg, revalidate);
+@@ -506,21 +546,23 @@ public final class FlatMonteCarloPicker {
  
      public static Result choose(final Player player, final List<SpellAbility> approved, final List<SpellAbility> extras,
                                  final Config cfg, final Predicate<SpellAbility> revalidate, final Mode mode) {
@@ -4504,7 +5147,34 @@ index c6bb43a5..15d405f3 100644
          } finally {
              rolloutDeadlineNanos = Long.MAX_VALUE;
          }
-@@ -540,7 +545,7 @@ public final class FlatMonteCarloPicker {
+@@ -536,11 +578,34 @@ public final class FlatMonteCarloPicker {
+                                      final Config cfg, final Predicate<SpellAbility> revalidate, final long start,
+                                      final Mode mode, final List<Candidate> prebuilt) {
+         final SpellAbility heuristicChoice = approved.isEmpty() ? null : approved.get(0);
++        // Protection is played by the rules (Dec 16, 2026; deck testing): with max lookahead, decks did no better with their
++        // protection spells than with blank cards in those slots (worth -1.4 vs +2.6 under the rules alone). Rollouts cannot
++        // see the removal an opponent holds, so they spend protection early or let it rot. When the rules want protection
++        // now, that stands; otherwise rollouts may not pick protection themselves. -Dsisko.mcProtection=true: old behaviour.
++        if (PROTECTION_BY_RULES && prebuilt == null && forge.ai.RuleScope.applies(player)) {
++            if (heuristicChoice != null && isProtection(heuristicChoice)) {
++                return Result.keepHeuristic(heuristicChoice, "protection-rule");
++            }
++            final List<SpellAbility> a2 = new ArrayList<>(approved), e2 = new ArrayList<>(extras);
++            a2.removeIf(FlatMonteCarloPicker::isProtection);
++            e2.removeIf(FlatMonteCarloPicker::isProtection);
++            // a discovered cantrip waits for its payoff like an approved one (CastTriggerValue)
++            e2.removeIf(x -> forge.ai.CastTriggerValue.holdForPayoff(player, x));
++            e2.removeIf(x -> forge.ai.RemovalHold.hold(player, x));
++            a2.removeIf(x -> forge.ai.CounterWorth.holdCounter(player, x));
++            e2.removeIf(x -> forge.ai.CounterWorth.holdCounter(player, x));
++            if (a2.size() != approved.size() || e2.size() != extras.size()) {
++                if (a2.isEmpty() && e2.isEmpty()) {
++                    return Result.keepHeuristic(heuristicChoice, "protection-rule");
++                }
++                return chooseImpl(player, a2, e2, cfg, revalidate, start, mode, null);
++            }
++        }
+         // When the heuristics approved nothing, "what they would do" is just passing: a discovered play then needs a
          // smaller margin than a play that has to beat the heuristics' own favourite.
          final int bonus0 = approved.isEmpty() && prebuilt == null ? cfg.heuristicBonus / 4 : cfg.heuristicBonus;
          final List<Candidate> cands = prebuilt != null ? prebuilt : buildCandidates(player, approved, extras, cfg, revalidate, mode);
@@ -4513,7 +5183,7 @@ index c6bb43a5..15d405f3 100644
          if (cands.size() < 2) {
              return Result.keepHeuristic(heuristicChoice, "single-candidate");
          }
-@@ -591,7 +596,7 @@ public final class FlatMonteCarloPicker {
+@@ -591,7 +656,7 @@ public final class FlatMonteCarloPicker {
                      break; // nothing left to compare
                  }
                  // Only start another round if all of it fits, so that every candidate gets the same samples.
@@ -4522,7 +5192,7 @@ index c6bb43a5..15d405f3 100644
                      break;
                  }
              }
-@@ -603,7 +608,7 @@ public final class FlatMonteCarloPicker {
+@@ -603,7 +668,7 @@ public final class FlatMonteCarloPicker {
                  if (rollouts > 0) {
                      // The second candidate is what makes a comparison possible at all, so it may use the hard limit.
                      final long limit = r == 0 && c == 1 || r == 1 ? hardDeadline : softDeadline;
@@ -4531,7 +5201,7 @@ index c6bb43a5..15d405f3 100644
                          tooSlow = r == 0 && c < 2;
                          break rounds;
                      }
-@@ -612,15 +617,15 @@ public final class FlatMonteCarloPicker {
+@@ -612,15 +677,15 @@ public final class FlatMonteCarloPicker {
                      tooSlow = r == 0 && c < 2;
                      break rounds;
                  }
@@ -4550,7 +5220,7 @@ index c6bb43a5..15d405f3 100644
                              cfg.rolloutsPerCandidate, n));
                  }
                  if (value == null) {
-@@ -633,7 +638,7 @@ public final class FlatMonteCarloPicker {
+@@ -633,7 +698,7 @@ public final class FlatMonteCarloPicker {
                      if (value == WIN_VALUE && !cand.isHold()) {
                          // This line wins the game outright: nothing needs comparing, and waiting only wastes time.
                          return new Result(cand.sa, false, true, Math.max(evaluated, c + 1), rollouts,
@@ -4559,7 +5229,7 @@ index c6bb43a5..15d405f3 100644
                      }
                  }
                  if (r == 0) {
-@@ -645,7 +650,7 @@ public final class FlatMonteCarloPicker {
+@@ -645,7 +710,7 @@ public final class FlatMonteCarloPicker {
              }
          }
  
@@ -4568,7 +5238,7 @@ index c6bb43a5..15d405f3 100644
          if (elapsed > SLOW_DECISION_NANOS) {
              FlatMonteCarloStats.noteSlow(mode + " " + (elapsed / 1_000_000) + "ms: candidates=" + n + " evaluated=" + evaluated
                      + " rollouts=" + rollouts + " build=" + (buildNanos / 1_000_000) + "ms longestRollout="
-@@ -908,7 +913,10 @@ public final class FlatMonteCarloPicker {
+@@ -908,7 +973,10 @@ public final class FlatMonteCarloPicker {
                  seen.add(playKey(c.sa));
              }
          }
@@ -4580,7 +5250,7 @@ index c6bb43a5..15d405f3 100644
              if (extrasLeft <= 0) {
                  break;
              }
-@@ -1107,6 +1115,12 @@ public final class FlatMonteCarloPicker {
+@@ -1107,6 +1175,12 @@ public final class FlatMonteCarloPicker {
          if (isRemoveDeckCantrip(sa)) {
              return true;
          }
@@ -4593,7 +5263,7 @@ index c6bb43a5..15d405f3 100644
          if (isManaGrantingEffect(sa)) {
              return true;
          }
-@@ -1738,7 +1752,63 @@ public final class FlatMonteCarloPicker {
+@@ -1738,7 +1812,63 @@ public final class FlatMonteCarloPicker {
      private static Long rollout(final Player player, final Candidate cand, final long seed, final Config cfg,
                                  final int playoutPlays, final Mode mode) {
          TOTAL_ROLLOUTS.incrementAndGet();
@@ -4657,7 +5327,7 @@ index c6bb43a5..15d405f3 100644
          try {
              // MyRandom is global state; this is safe because the game thread is waiting for this AI decision.
              MyRandom.setRandom(new Random(seed));
-@@ -1826,7 +1896,7 @@ public final class FlatMonteCarloPicker {
+@@ -1826,7 +1956,7 @@ public final class FlatMonteCarloPicker {
       * @return the verdict; {@link Result#attackers} is the set to attack with when rollouts decided, otherwise null
       */
      public static Result chooseAttack(final Player player, final forge.game.combat.Combat combat, final Config cfg) {
@@ -4666,7 +5336,7 @@ index c6bb43a5..15d405f3 100644
          try {
              final List<Candidate> cands = buildAttackCandidates(player, combat);
              if (cands.size() < 2) {
-@@ -1834,10 +1904,10 @@ public final class FlatMonteCarloPicker {
+@@ -1834,10 +1964,10 @@ public final class FlatMonteCarloPicker {
              }
              return chooseImpl(player, new ArrayList<>(), new ArrayList<>(), cfg, null, start, Mode.ATTACK, cands);
          } catch (final AITimeoutTracker.Expired e) {
