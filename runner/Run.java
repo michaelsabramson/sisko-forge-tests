@@ -1,6 +1,8 @@
 import forge.*; import forge.ai.*; import forge.deck.*; import forge.deck.io.DeckSerializer; import forge.game.*; import forge.game.player.*;
 import forge.util.*; import java.io.File; import java.util.*; import java.util.concurrent.*;
 public class Run {
+  /** the tested deck's cards reached in the last full-deck game (-Dsisko.blankReached) */
+  static final Set<String> LAST_SEEN=new HashSet<>();
   /** Take one game from this runner's pool for the arm. The pool file holds {played, granted}; it starts at -DpoolMax
    *  games. With batches on (-DbatchArm/-DbatchRunner), an empty pool claims another batch of -Dbatch games from the
    *  run (scripts/claimbatch.sh). False once there are no games left to play. */
@@ -128,7 +130,12 @@ public class Run {
     // shared quota: the processes on one runner that play the same arm draw games from one pool (a counter file),
     // so a process that gets slow games doesn't hold the runner up while its neighbours sit idle
     final String poolFile=System.getProperty("pool"); final int poolMax=Integer.getInteger("poolMax",0);
-    int g0=Integer.getInteger("start",0); for(int g=g0; g<g0+n; g++){ if(poolFile!=null && !claimGame(poolFile,poolMax)) break; dmgHook[0]=null;
+    // -Dsisko.blankReached=F (Dec 16, 2026, design "blanking" with "reached"): every game is played twice from the same seed,
+    // first with the full deck ("PASS\t0"), then with a share F of the spells that game reached blanked in their own slots
+    // ("PASS\t1"). Rules-only games replay move for move until the first blank is drawn, so every blank counts.
+    final double blankReached=Double.parseDouble(System.getProperty("sisko.blankReached","0")); final int PASSES=blankReached>0?2:1;
+    int g0=Integer.getInteger("start",0); for(int vg=g0*PASSES; vg<(g0+n)*PASSES; vg++){ final int g=vg/PASSES, pass=vg%PASSES; if(pass==0 && poolFile!=null && !claimGame(poolFile,poolMax)) break; dmgHook[0]=null;
+      if(PASSES==2) System.out.println("PASS\t"+pass);
       // rotate seating so the first-player advantage is spread out
       Random gr=new Random(seed*100003L+g); MyRandom.setRandom(new Random(seed*7919L+g));
       int fixedN=Integer.getInteger("fixed",1); List<Deck> pod=new ArrayList<>(ds.subList(0,fixedN)); List<Deck> pool=new ArrayList<>(ds.subList(fixedN,ds.size())); Collections.shuffle(pool,gr); pod.addAll(pool.subList(0,Math.min(4-fixedN,pool.size())));
@@ -141,11 +148,13 @@ public class Run {
          deck's distinct spells for this game, each in its own card's library slot (engine: -Dsisko.slotBlank, Match),
          numbered Test Blank 01.. so a blank seen tells whose slot it took. Its own random stream: the game's are untouched.
          "BLANKED\t<card>=Test Blank NN\t..." line before the G line. */
-      { final double bf=Double.parseDouble(System.getProperty("sisko.blankFrac","0")); System.clearProperty("sisko.slotBlank");
+      { final double bf=PASSES==2 ? (pass==1 ? blankReached : 0) : Double.parseDouble(System.getProperty("sisko.blankFrac","0")); System.clearProperty("sisko.slotBlank");
         if(bf>0 && fixedN>=1){ Deck td=ds.get(0); List<String> spells=new ArrayList<>();
-          for(var en:td.getMain()){ var pc=en.getKey(); if(!pc.getRules().getType().isLand() && !spells.contains(pc.getName())) spells.add(pc.getName()); }
+          for(var en:td.getMain()){ var pc=en.getKey(); if(!pc.getRules().getType().isLand() && !spells.contains(pc.getName()) && (PASSES==1 || LAST_SEEN.contains(pc.getName()))) spells.add(pc.getName()); }
           Collections.sort(spells); Collections.shuffle(spells,new Random(seed*31337L+g));
-          int nb=(int)Math.round(bf*spells.size()); List<String> pick=new ArrayList<>(spells.subList(0,Math.min(nb,Math.min(40,spells.size())))); Collections.sort(pick);
+          int nb=PASSES==2 ? Math.max(spells.isEmpty()?0:1,(int)Math.round(bf*spells.size())) : (int)Math.round(bf*spells.size());
+          /* -Dsisko.blankCount=N: exactly N blanks per game (additivity check) */ final int bc=Integer.getInteger("sisko.blankCount",0); if(bc>0) nb=Math.min(bc,spells.size());
+          List<String> pick=new ArrayList<>(spells.subList(0,Math.min(nb,Math.min(40,spells.size())))); Collections.sort(pick);
           StringBuilder prop=new StringBuilder(td.getName()).append("|"), line=new StringBuilder("BLANKED");
           for(int b=0;b<pick.size();b++){ String bn=String.format("Test Blank %02d",b+1); prop.append(b>0?";":"").append(pick.get(b)).append("=").append(bn); line.append("\t").append(pick.get(b)).append("=").append(bn); }
           System.setProperty("sisko.slotBlank",prop.toString()); System.out.println(line); } }
@@ -551,6 +560,7 @@ public class Run {
       StringBuilder life=new StringBuilder(); for(Player p:game.getRegisteredPlayers()) life.append(p.getName().replaceAll(" .*","")).append("=").append(p.getLife()).append(p.hasLost()?"x ":" ");
       if(!use.isEmpty()){ StringBuilder ub=new StringBuilder("USE"); for(var en:use.entrySet()){ int[] r=en.getValue(); ub.append("\t").append(en.getKey()).append("~").append(r[0]).append("~").append(r[1]).append("~").append(r[2]).append("~").append(r[3]).append("~").append(r[4]); } System.out.println(ub); }
       if(!keptHand.isEmpty()){ System.out.println("HAND\t"+String.join("\t",keptHand)); }
+      if(PASSES==2 && pass==0){ LAST_SEEN.clear(); LAST_SEEN.addAll(seenA.keySet()); }
       if(!seenA.isEmpty()){ StringBuilder sb=new StringBuilder("SEEN"); for(var en:seenA.entrySet()) sb.append("\t").append(en.getKey()).append("~").append(en.getValue()); System.out.println(sb); }
       for(var pe2:handP.entrySet()) System.out.println("HANDP\t"+pe2.getKey()+(pe2.getValue().isEmpty()?"":"\t"+String.join("\t",pe2.getValue())));
       for(var pe2:seenP.entrySet()){ StringBuilder sb=new StringBuilder("SEENP\t").append(pe2.getKey()); for(var en:pe2.getValue().entrySet()) sb.append("\t").append(en.getKey()).append("~").append(en.getValue()); System.out.println(sb); }

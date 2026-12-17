@@ -1,0 +1,9 @@
+{
+ "id": "2026-12-16-new-rules-spellslingers",
+ "question": "Do the Dec 16 rule fixes (cast triggers + holding a cantrip for its payoff, removal hold, table crack-back, Manabarbs-style land pain, cantrips always cast, protection by rules under lookahead) raise spellslinger win rates when only the tested deck plays them? And how much of it is the cast-trigger rule?",
+ "baseline": {"label": "old rules (all new rules off)", "ref": "cast-triggers", "flags": "-Dsisko.newRulesOnly=-none-"},
+ "variants": [{"label": "all new rules, tested deck only", "ref": "cast-triggers", "flags": "-Dsisko.newRulesTracked=true"},
+              {"label": "all new rules except cast triggers", "ref": "cast-triggers", "flags": "-Dsisko.newRulesTracked=true -Dsisko.castTriggers=false"}],
+ "decks": "spellslingers",
+ "minutes": 90
+}
