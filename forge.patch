@@ -2916,10 +2916,10 @@ index 00000000..fc7ba25d
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/RemovalHold.java b/forge-ai/src/main/java/forge/ai/RemovalHold.java
 new file mode 100644
-index 00000000..19e01dfd
+index 00000000..bf2cdad4
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/RemovalHold.java
-@@ -0,0 +1,137 @@
+@@ -0,0 +1,144 @@
 +package forge.ai;
 +
 +import forge.game.ability.ApiType;
@@ -2945,6 +2945,7 @@ index 00000000..19e01dfd
 +
 +    public static final boolean ON = !"false".equals(System.getProperty("sisko.removalHold"));
 +    static final boolean DEBUG = Boolean.getBoolean("sisko.holdDebug");
++    static final boolean TIMING = !"false".equals(System.getProperty("sisko.removalTiming"));
 +    static final int BELOW = Integer.getInteger("sisko.removalHoldBelow", 190);
 +
 +    private static final Set<ApiType> REMOVAL = EnumSet.of(ApiType.Destroy, ApiType.ChangeZone, ApiType.DealDamage,
@@ -3048,7 +3049,13 @@ index 00000000..19e01dfd
 +            return false;
 +        }
 +        if (target.isCreature() && ComputerUtilCard.evaluateCreature(target) >= BELOW) {
-+            return false;
++            // instant-speed timing (Dec 17, 2026): spot removal measured worth -0.8 (+-1.6) to 40 database decks, and
++            // the AI cast its instants mostly in its own first main phase at the table leader. An instant aimed at a
++            // plain creature (no commander, no static or triggered ability) waits for the opponents' turns, where it
++            // can answer an attacker or whatever they add; engines and commanders are still removed at once.
++            // -Dsisko.removalTiming=false: off
++            return TIMING && host.isInstant() && ph.isPlayerTurn(ai) && ph.getPhase().isMain() && !target.isCommander()
++                    && !Clamp.isEngine(target) && !ComputerUtil.aiLifeInDanger(ai, false, 0);
 +        }
 +        final boolean held = !ComputerUtil.aiLifeInDanger(ai, false, 0);
 +        if (DEBUG) {
