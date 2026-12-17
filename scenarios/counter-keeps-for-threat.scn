@@ -1,0 +1,16 @@
+# A counterspell is not spent on a vanilla two-drop (stock Forge counters mana value 1-3 at random): the counter is
+# kept. dev-ai general rule CounterWorth (Counterspell worth -9.9 to SiskoFinal in blanking, Dec 16, 2026).
+[expect]
+players=2
+turns=2
+notcast=Counterspell
+[state]
+turn=7
+activeplayer=p1
+activephase=MAIN1
+p0hand=Counterspell
+p0battlefield=Island;Island;Island;Island
+p0library=Island;Island;Island;Island;Island;Island;Island;Island;Island;Island
+p1hand=Grizzly Bears
+p1battlefield=Forest;Forest;Forest;Forest
+p1library=Forest;Forest;Forest;Forest;Forest;Forest;Forest;Forest

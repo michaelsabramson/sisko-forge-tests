@@ -347,7 +347,7 @@ index b2bdc38f..f694da3d 100644
                  }
              }
 diff --git a/forge-ai/src/main/java/forge/ai/ability/CounterAi.java b/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
-index 0da82c2b..db88dae9 100644
+index 0da82c2b..19f23413 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
 @@ -86,6 +86,22 @@ public class CounterAi extends SpellAbilityAi {
@@ -373,6 +373,39 @@ index 0da82c2b..db88dae9 100644
          } else {
              // This spell doesn't target. Must be a "Counter All" or "Counter trigger" type of ability.
              return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+@@ -161,6 +177,12 @@ public class CounterAi extends SpellAbilityAi {
+             }
+         }
+ 
++        // general rule (CounterWorth): counter what is worth a card, always; let the rest resolve and keep the counter
++        final boolean worthRule = forge.ai.CounterWorth.decides(ai) && !"Pact".equals(sa.getParam("AILogic"));
++        if (worthRule && !forge.ai.CounterWorth.worth(ai, tgtSA)) {
++            return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++        }
++
+         // Specific constraints for the AI to use/not use counterspells against specific groups of spells
+         boolean ctrCmc0ManaPerms = AiProfileUtil.getBoolProperty(ai, AiProps.ALWAYS_COUNTER_CMC_0_MANA_MAKING_PERMS);
+         boolean ctrDamageSpells = AiProfileUtil.getBoolProperty(ai, AiProps.ALWAYS_COUNTER_DAMAGE_SPELLS);
+@@ -183,6 +205,9 @@ public class CounterAi extends SpellAbilityAi {
+         }
+ 
+         // TODO check against game changers
++        if (worthRule) {
++            dontCounter = false; // worth it: no coin flip
++        }
+ 
+         if (tgtSA != null && tgtCMC < AiProfileUtil.getIntProperty(ai, AiProps.MIN_SPELL_CMC_TO_COUNTER)) {
+             dontCounter = true;
+@@ -234,6 +259,9 @@ public class CounterAi extends SpellAbilityAi {
+             }
+         }
+ 
++        if (worthRule) {
++            dontCounter = false; // CounterWorth already judged it worth a card
++        }
+         if (dontCounter) {
+             return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+         }
 diff --git a/forge-ai/src/main/java/forge/ai/ability/DestroyAllAi.java b/forge-ai/src/main/java/forge/ai/ability/DestroyAllAi.java
 index 6dc9a8c7..fdcb6591 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/DestroyAllAi.java

@@ -2281,6 +2281,75 @@ index 59ff5f67..7b0e30c6 100644
          PhaseType curPhase = ai.getGame().getPhaseHandler().getPhase();
          AiController aic = ((PlayerControllerAi)ai.getController()).getAi();
  
+diff --git a/forge-ai/src/main/java/forge/ai/CounterWorth.java b/forge-ai/src/main/java/forge/ai/CounterWorth.java
+new file mode 100644
+index 00000000..579d46a5
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/CounterWorth.java
+@@ -0,0 +1,63 @@
++package forge.ai;
++
++import forge.game.ability.ApiType;
++import forge.game.card.Card;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++
++/**
++ * Which spells are worth a counterspell (Dec 17, 2026; deck testing). Stock Forge counters a spell of mana value 1-3 at
++ * random (profile chances) and anything bigger, so a Counterspell goes on a two-drop and is gone when the board wipe
++ * comes. The blanking test found Counterspell worth -9.9 (+-7.8) to SiskoFinal. A general rule for every counterspell:
++ * counter what hits us or our things, board wipes, real threats (a creature at least a vanilla 3/3 for 4, a commander,
++ * a planeswalker, a noncreature permanent of mana value 3+ that does something), big sorcery-speed effects (mana value
++ * 4+ or an X spell), and anything that wins or loses the game; let the rest resolve and keep the counter.
++ * -Dsisko.counterWorth=false: stock behaviour.
++ */
++public final class CounterWorth {
++    private CounterWorth() { }
++
++    public static final boolean ON = !"false".equals(System.getProperty("sisko.counterWorth"));
++
++    public static boolean decides(final Player ai) {
++        return ON && RuleScope.applies(ai);
++    }
++
++    public static boolean worth(final Player ai, final SpellAbility tgtSA) {
++        if (tgtSA == null) {
++            return true; // an ability or something unreadable: the stock rules decide
++        }
++        final Card host = tgtSA.getHostCard();
++        for (final SpellAbility s : RemovalHold.parts(tgtSA)) {
++            final ApiType api = s.getApi();
++            if (api == ApiType.DestroyAll || api == ApiType.DamageAll || api == ApiType.ChangeZoneAll || api == ApiType.SacrificeAll
++                    || api == ApiType.WinsGame || api == ApiType.LosesGame || api == ApiType.AddTurn || api == ApiType.Counter) {
++                return true;
++            }
++            for (final Object o : s.getTargets()) {
++                if (o == ai || o instanceof Card c && ai.equals(c.getController())) {
++                    return true;
++                }
++                if (o instanceof SpellAbility t && ai.equals(t.getActivatingPlayer())) {
++                    return true;
++                }
++            }
++        }
++        if (host == null) {
++            return true;
++        }
++        if (host.isCommander() || host.isPlaneswalker()) {
++            return true;
++        }
++        if (host.isCreature()) {
++            return ComputerUtilCard.evaluateCreature(host) >= RemovalHold.BELOW;
++        }
++        final int mv = host.getCMC() + (tgtSA.getPayCosts() != null && tgtSA.getPayCosts().getTotalMana() != null
++                && tgtSA.getPayCosts().getTotalMana().countX() > 0 ? 4 : 0);
++        if (host.isPermanent()) {
++            return mv >= 3 && (!host.getStaticAbilities().isEmpty() || !host.getTriggers().isEmpty()
++                    || host.getSpellAbilities().stream().anyMatch(a -> a.isActivatedAbility() && !a.isManaAbility()));
++        }
++        return mv >= 4;
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/EotHold.java b/forge-ai/src/main/java/forge/ai/EotHold.java
 new file mode 100644
 index 00000000..1f8aa2f2
