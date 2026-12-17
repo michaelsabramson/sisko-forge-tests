@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: scenarios-${{ github.ref }}
+  group: scenarios-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 jobs:
   scenarios:
