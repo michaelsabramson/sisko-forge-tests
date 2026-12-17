@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-17-main1-permanents-spellslingers",
+ "question": "Does casting permanents before combat (instead of Forge's default of holding most for main phase 2) change win rate when only the tested deck does it? Prompted by the decision test: 160 of 392 rules-vs-reference disagreements are 'rules cast nothing in main 1, reference cast a creature'. Rules-only pilot, all other dev-ai rules off. Confirmation on the 16 spellslinger decks (first run: archetypes +3.2, +2.0 to +4.4).",
+ "baseline": {
+  "label": "main 2 by default (stock)",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.newRulesOnly=-none-"
+ },
+ "variants": [
+  {
+   "label": "permanents in main 1",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.main1Permanents=true -Dsisko.castTriggers=false -Dsisko.removalHold=false -Dsisko.landPain=false -Dsisko.cantripAlways=false -Dsisko.counterWorth=false -Dsisko.etbPayoffFirst=false -Dsisko.clamp=false -Dsisko.mcProtection=true"
+  }
+ ],
+ "decks": "spellslingers",
+ "minutes": 90
+}

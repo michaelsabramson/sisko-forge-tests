@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-17-decisions-main1",
+ "question": "Decision test: does casting permanents in main phase 1 raise the rules-only AI's agreement with the deep-search reference (41.3% before)?",
+ "baseline": {
+  "label": "rules only, dev-ai",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off"
+ },
+ "variants": [
+  {
+   "label": "rules only, dev-ai, permanents in main 1",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.main1Permanents=true"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 30
+}
