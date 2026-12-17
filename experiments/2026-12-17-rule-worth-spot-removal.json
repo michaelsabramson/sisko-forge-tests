@@ -1,0 +1,91 @@
+{
+ "id": "2026-12-17-rule-worth-spot-removal",
+ "design": "card-swap",
+ "question": "Does the dev-ai rule (spot removal held for a real threat) raise what these cards are worth to the decks that play them? Worth = win % with the cards minus with Test Blanks in their slots, under the old rules and under the rule (tested deck only, rules-only pilot). Rule effect = worth(rule) - worth(old).",
+ "ref": "dev-ai",
+ "replacement": "Test Blank",
+ "pilots": [
+  {
+   "label": "old rules",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesOnly=-none-"
+  },
+  {
+   "label": "removal hold",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.castTriggers=false -Dsisko.landPain=false -Dsisko.cantripAlways=false -Dsisko.mcProtection=true"
+  }
+ ],
+ "swaps": [
+  {
+   "label": "spot-removal",
+   "cards": [
+    "Swords to Plowshares",
+    "Path to Exile",
+    "Beast Within",
+    "Generous Gift",
+    "Chaos Warp",
+    "Assassin's Trophy",
+    "Anguished Unmaking",
+    "Infernal Grasp",
+    "Go for the Throat",
+    "Feed the Swarm",
+    "Rapid Hybridization",
+    "Pongify",
+    "Putrefy",
+    "Terminate",
+    "Murder",
+    "Fatal Push",
+    "Bitter Triumph",
+    "Deadly Rollick",
+    "Despark",
+    "Utter End",
+    "Abrade",
+    "Tragic Slip",
+    "Heartless Act",
+    "Stroke of Midnight"
+   ],
+   "decks": [
+    "ARC-Kastral-3",
+    "ARC-Snapdax-3",
+    "ARC-TheDestined-1",
+    "ARC-Bess-4",
+    "ARC-Abaddon-1",
+    "TD-Thalia",
+    "ARC-Denry-2",
+    "ARC-Atraxa-4",
+    "ARC-Samut-2",
+    "ARC-Thranduil-6",
+    "ARC-Kassandra-1",
+    "ARC-Sidar-4",
+    "ARC-Phelddagrif-4",
+    "ARC-Edgar-7",
+    "ARC-Bilbo-5",
+    "ARC-Kamiz-1",
+    "TD-Anim-b",
+    "ARC-Dragonlord-6",
+    "ARC-Felothar-8",
+    "TD-Ziatora",
+    "ARC-Athreos-8",
+    "TD-Kefka2",
+    "TD-Thalisse",
+    "ARC-Rakdos-5",
+    "ARC-Velomachus-3",
+    "ARC-Minthara-1",
+    "TD-Kardur",
+    "ARC-Elas-1",
+    "ARC-Kwia-3",
+    "ARC-Raff-2",
+    "ARC-Shanid-3",
+    "ARC-Urza-18",
+    "ARC-Ishai-3",
+    "TD-Ellie-c",
+    "TD-Ozai",
+    "ARC-Rocco-5",
+    "ARC-Ria-4",
+    "ARC-Chevill-2",
+    "ARC-Karona-1",
+    "ARC-Keleth-5"
+   ]
+  }
+ ],
+ "minutes": 90
+}
