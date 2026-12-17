@@ -201,7 +201,7 @@ index 47aa645a..72ecb355 100644
  
      /**
 diff --git a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
-index 340ff459..356857d2 100644
+index 340ff459..8fcb9b6a 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
 @@ -1125,6 +1125,24 @@ public class AttachAi extends SpellAbilityAi {
@@ -229,7 +229,17 @@ index 340ff459..356857d2 100644
          if ("SplinterTwin".equals(attachSource.getSVar("AttachAIPick"))) {
              return attachAICopyEnabler(ai, list);
          }
-@@ -1400,6 +1418,10 @@ public class AttachAi extends SpellAbilityAi {
+@@ -1387,6 +1405,9 @@ public class AttachAi extends SpellAbilityAi {
+             if (clamp != null) {
+                 return clamp;
+             }
++            if (forge.ai.Clamp.holdOtherwise(aiPlayer, attachSource)) {
++                return null; // nothing worth killing for the payoff: +1/-1 on our best creature only weakens it
++            }
+         }
+ 
+         // is no attachment so no using attach
+@@ -1400,6 +1421,10 @@ public class AttachAi extends SpellAbilityAi {
                      .or(card -> ComputerUtilCard.isUselessCreature(aiPlayer, card.getAttachedTo())));
  
              return !list.isEmpty() ? ComputerUtilCard.getBestAI(list) : null;

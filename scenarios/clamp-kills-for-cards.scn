@@ -1,0 +1,16 @@
+# A death-payoff equipment with a toughness penalty (Skullclamp) goes on a creature it kills, for the cards, never on the
+# big creature it would only weaken. dev-ai general rule (Clamp), Dec 17, 2026: AI decks clamped their commanders and
+# Skullclamp measured worth about nothing.
+[expect]
+players=2
+turns=1
+hasnot=p0:battlefield:Llanowar Elves
+has=p0:battlefield:Serra Angel
+[state]
+turn=7
+activeplayer=p0
+activephase=MAIN1
+p0battlefield=Forest;Forest;Forest;Forest;Skullclamp;Serra Angel;Llanowar Elves
+p0library=Forest;Forest;Forest;Forest;Forest;Forest;Forest;Forest;Forest;Forest;Forest;Forest
+p1battlefield=Swamp;Swamp;Swamp
+p1library=Swamp;Swamp;Swamp;Swamp;Swamp;Swamp

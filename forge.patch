@@ -821,10 +821,10 @@ index 00000000..bf71798d
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/Clamp.java b/forge-ai/src/main/java/forge/ai/Clamp.java
 new file mode 100644
-index 00000000..0631162c
+index 00000000..a34719d3
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/Clamp.java
-@@ -0,0 +1,120 @@
+@@ -0,0 +1,134 @@
 +package forge.ai;
 +
 +import forge.game.card.Card;
@@ -847,12 +847,17 @@ index 00000000..0631162c
 +public final class Clamp {
 +    private Clamp() { }
 +
-+    public static final boolean ON = Boolean.getBoolean("sisko.clamp");
++    public static final boolean ON = !"false".equals(System.getProperty("sisko.clamp"));
++
++    /** dev-ai: on by default (-Dsisko.clamp=false: off), for the players RuleScope gives the new rules to */
++    static boolean on(final Player ai) {
++        return ON && RuleScope.applies(ai);
++    }
 +    private static final java.util.Map<Player, Integer> LAST = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 +
 +    /** The creature to kill with this attachment for its death payoff, or null to use the normal logic. */
 +    public static Card pick(final Player ai, final SpellAbility sa, final Card attachSource) {
-+        if (!FixSeats.on("sisko.clamp", ai) || attachSource == null || !hasDeathPayoff(attachSource)) {
++        if (!on(ai) || attachSource == null || !hasDeathPayoff(attachSource)) {
 +            return null;
 +        }
 +        // careful mode (-Dsisko.clampCareful): only when short of cards (2 or fewer in hand), at most once per turn, and
@@ -883,6 +888,15 @@ index 00000000..0631162c
 +        System.out.println("CLAMP\t" + ai.getName() + "\t" + attachSource.getName() + "\t" + c.getName()
 +                + (c.isToken() ? " (token)" : "") + "\tturn " + ai.getGame().getPhaseHandler().getTurn());
 +        return c;
++    }
++
++    /**
++     * Death-payoff attachments with a toughness penalty (Skullclamp) are worth equipping only on a creature they kill:
++     * on anything else they just weaken it (+1/-1). Seen Dec 17, 2026: Meren clamped Sheoldred, Ironman and Chatterfang
++     * their commanders; Skullclamp measured worth +0.2 (+-1.4) to 40 database decks. On with -Dsisko.clamp.
++     */
++    public static boolean holdOtherwise(final Player ai, final Card attachSource) {
++        return on(ai) && attachSource != null && hasDeathPayoff(attachSource) && toughnessPenalty(attachSource) > 0;
 +    }
 +
 +    /** A free sacrifice outlet (Viscera Seer, Carrion Feeder): worth more alive than two cards. */
