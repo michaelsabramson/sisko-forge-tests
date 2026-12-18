@@ -5480,16 +5480,20 @@ index bd4f2b2a..10d1d015 100644
          }
          newGame.getTriggerHandler().clearSuppression(TriggerType.ChangesZone);
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameStateEvaluator.java b/forge-ai/src/main/java/forge/ai/simulation/GameStateEvaluator.java
-index f03354e1..f4476bfe 100644
+index f03354e1..23fbbd6f 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/GameStateEvaluator.java
 +++ b/forge-ai/src/main/java/forge/ai/simulation/GameStateEvaluator.java
-@@ -79,6 +79,14 @@ public class GameStateEvaluator {
+@@ -79,6 +79,18 @@ public class GameStateEvaluator {
      // worth less than a win this turn, and a loss we can put off is better than one we cannot.
      // GameSimulator returns Integer.MIN_VALUE to mean "this line could not be simulated", so the
      // very bottom of the range is left alone and a real loss is scored just above it.
 +    /** -Dsisko.mpScore=true: multiplayer scoring (summed opponent life, elimination bonus, life and hand weights for
 +     *  Commander). Weights: -Dsisko.mpScore.life (per life point, default 4), .elim (per opponent out, 400), .hand (per own
 +     *  card in hand up to max hand size, 40), .oppHand (per opposing card in hand, 10). Stock: 2 (averaged), none, 5, 4. */
++    public static final boolean FV = Boolean.getBoolean("sisko.futureValue");
++    static final int FV_NEXT = Integer.getInteger("sisko.futureValue.next", 60);
++    static final int FV_HELD = Integer.getInteger("sisko.futureValue.held", 50);
++    static final int FV_LAND = Integer.getInteger("sisko.futureValue.land", 40);
 +    public static final boolean MP = Boolean.getBoolean("sisko.mpScore");
 +    static final int MP_LIFE = Integer.getInteger("sisko.mpScore.life", 4);
 +    static final int MP_ELIM = Integer.getInteger("sisko.mpScore.elim", 400);
@@ -5498,7 +5502,7 @@ index f03354e1..f4476bfe 100644
      private static final int GAME_OVER_TURN_PENALTY = 1000;
      private static final int MAX_DISCOUNTED_TURNS = 1000000;
  
-@@ -130,14 +138,14 @@ public class GameStateEvaluator {
+@@ -130,14 +142,18 @@ public class GameStateEvaluator {
          for (Player player : game.getPlayers()) {
              int cards = player.getCardsIn(ZoneType.Hand).size();
              if (player.isOpponentOf(aiPlayer)) {
@@ -5511,11 +5515,15 @@ index f03354e1..f4476bfe 100644
                  int fullValueCards = player.isUnlimitedHandSize()
                          ? cards : min(cards, player.getMaxHandSize());
 -                score += cards + 4 * fullValueCards;
-+                score += MP ? (cards - fullValueCards) + MP_HAND * fullValueCards : cards + 4 * fullValueCards;
++                if (FV && player == aiPlayer) {
++                    score += futureValue(game, player);
++                } else {
++                    score += MP ? (cards - fullValueCards) + MP_HAND * fullValueCards : cards + 4 * fullValueCards;
++                }
                  teamLife += player.getLife();
                  teamPlayers++;
                  if (player == aiPlayer) {
-@@ -155,9 +163,22 @@ public class GameStateEvaluator {
+@@ -155,9 +171,22 @@ public class GameStateEvaluator {
          }
          debugPrint("Their cards in hand: " + opponentCards);
          // TODO weight cards in hand more if opponent has discard or if we have looting or can bluff a trick
@@ -5541,6 +5549,79 @@ index f03354e1..f4476bfe 100644
          }
  
          // evaluate mana base quality
+@@ -293,6 +322,72 @@ public class GameStateEvaluator {
+         return value;
+     }
+ 
++    /**
++     * Future value of what the AI holds (Deck Lab, dev-ai, -Dsisko.futureValue=true). Rollouts end with the AI's own turn,
++     * so a held card's later use is never played out: the stock score gives every card in hand about 5 points. Instead
++     * each card counts for its board value, discounted by how soon it can be cast (mana sources next turn, a land drop if
++     * a land is in hand); an instant or flash card that the open mana can cast now also counts for the threat it can
++     * answer on the opponents' turns; the commander in the command zone counts like a card in hand, tax included.
++     * Percent weights: -Dsisko.futureValue.next (castable next turn, 60), .held (held answer, 50), .land (first land in
++     * hand, 40 points).
++     */
++    private int futureValue(final Game game, final Player p) {
++        int sources = 0, untapped = 0;
++        for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
++            if (!c.getManaAbilities().isEmpty()) {
++                sources++;
++                if (!c.isTapped()) {
++                    untapped++;
++                }
++            }
++        }
++        boolean landInHand = false;
++        for (final Card c : p.getCardsIn(ZoneType.Hand)) {
++            landInHand |= c.isLand();
++        }
++        final int next = sources + (landInHand ? 1 : 0);
++        int threat = 0;
++        for (final Player o : game.getPlayers()) {
++            if (!o.isOpponentOf(p)) {
++                continue;
++            }
++            for (final Card c : o.getCardsIn(ZoneType.Battlefield)) {
++                if (!c.isLand()) {
++                    threat = max(threat, c.isCreature() ? eval.evaluateCreature(c) : 50 + 30 * c.getCMC());
++                }
++            }
++        }
++        int v = 0;
++        boolean landCounted = false;
++        for (final Card c : p.getCardsIn(ZoneType.Hand)) {
++            if (c.isLand()) {
++                v += landCounted ? 5 : FV_LAND;
++                landCounted = true;
++                continue;
++            }
++            final int base = c.isCreature() ? eval.evaluateCreature(c) : 50 + 30 * c.getCMC();
++            v += discounted(base, c.getCMC() - next);
++            final boolean instantSpeed = c.isInstant() || c.hasKeyword(forge.game.keyword.Keyword.FLASH);
++            if (instantSpeed && c.getCMC() <= untapped && threat > 0) {
++                v += FV_HELD * min(base, threat) / 100;
++            }
++        }
++        for (final Card c : p.getCardsIn(ZoneType.Command)) {
++            if (c.isCommander() && c.isCreature()) {
++                v += discounted(eval.evaluateCreature(c), c.getCMC() + 2 * p.getCommanderCast(c) - next);
++            }
++        }
++        return v;
++    }
++
++    private static int discounted(final int base, final int manaShort) {
++        int v = base * FV_NEXT / 100;
++        for (int i = 0; i < manaShort && v > 0; i++) {
++            v /= 2;
++        }
++        return v;
++    }
++
+     public int evalCard(Game game, Player aiPlayer, Card c) {
+         // TODO: These should be based on other considerations - e.g. in relation to opponents state.
+         if (c.isCreature()) {
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/StormSolver.java b/forge-ai/src/main/java/forge/ai/simulation/StormSolver.java
 index d587f00f..dc988ae6 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/StormSolver.java
