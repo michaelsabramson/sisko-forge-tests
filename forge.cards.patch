@@ -56,7 +56,7 @@ index befe46f9..6b338dbc 100644
              }
              if (sa.isActivatedAbility() && !sa.isSpell() && !sa.isManaAbility() && sa.costHasManaX()) {
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
-index 2a4dbdb1..d75df3a0 100644
+index 2a4dbdb1..add948b7 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
 @@ -84,6 +84,8 @@ public class ComputerUtilAbility {
@@ -155,6 +155,17 @@ index 2a4dbdb1..d75df3a0 100644
          return false;
      }
  
+@@ -521,7 +596,9 @@ public class ComputerUtilAbility {
+      */
+     public static boolean sortSpellAbilities(final List<SpellAbility> all) {
+         final boolean fellBack = ComparatorUtil.safeSort(all, cachedEvaluator(false));
+-        return sortCreatureSpells(all) || fellBack;
++        final boolean r = sortCreatureSpells(all) || fellBack;
++        ValuePlay.reorder(all); // dev-ai: value-ordered permanent spells (-Dsisko.valuePlay)
++        return r;
+     }
+ 
+     private static boolean sortCreatureSpells(final List<SpellAbility> all) {
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 index de60776b..70b89f48 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java

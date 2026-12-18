@@ -4184,6 +4184,248 @@ index 06ff492c..47aa645a 100644
          if (sa.hasParam("AILogic")) {
              final String logic = sa.getParam("AILogic");
              final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
+diff --git a/forge-ai/src/main/java/forge/ai/ValuePlay.java b/forge-ai/src/main/java/forge/ai/ValuePlay.java
+new file mode 100644
+index 00000000..51beee2c
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/ValuePlay.java
+@@ -0,0 +1,236 @@
++package forge.ai;
++
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Map;
++
++import forge.game.Game;
++import forge.game.card.Card;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.trigger.Trigger;
++import forge.game.trigger.TriggerType;
++import forge.game.zone.ZoneType;
++
++/**
++ * Value-ordered plays (Deck Lab, dev-ai, -Dsisko.valuePlay=true; tested deck only under RuleScope).
++ *
++ * Stock Forge sorts the plays its card logic approved by mana value, most expensive first. This reorders the permanent
++ * spells in hand (not mana makers, not instants or sorceries, which keep their place) so the AI casts the set of them
++ * worth the most in total within the mana it has now, highest value first. A card's value is its board value now
++ * plus its engine value: for each "whenever" trigger of a common kind, value per trigger x expected triggers per turn
++ * (read from what is left in library and hand) x expected turns left, later turns discounted.
++ * Engine weight in percent: -Dsisko.valuePlay.engine (default 100).
++ */
++public final class ValuePlay {
++    private ValuePlay() { }
++
++    public static final boolean ON = Boolean.getBoolean("sisko.valuePlay");
++    static final int ENGINE_W = Integer.getInteger("sisko.valuePlay.engine", 100);
++    static final boolean DEBUG = Boolean.getBoolean("sisko.valuePlay.debug");
++    private static final CreatureEvaluator EVAL = new CreatureEvaluator();
++
++    /** Reorders {@code all} in place; returns silently when it does not apply. */
++    public static void reorder(final List<SpellAbility> all) {
++        if (!ON || all.size() < 2) {
++            return;
++        }
++        Player ai = null;
++        final List<Integer> slots = new ArrayList<>();
++        final Map<Card, List<SpellAbility>> byCard = new LinkedHashMap<>();
++        for (int i = 0; i < all.size(); i++) {
++            final SpellAbility sa = all.get(i);
++            final Card c = sa.getHostCard();
++            if (!candidate(sa, c)) {
++                continue;
++            }
++            if (ai == null) {
++                ai = c.getController();
++            }
++            if (c.getController() != ai) {
++                continue;
++            }
++            slots.add(i);
++            byCard.computeIfAbsent(c, k -> new ArrayList<>()).add(sa);
++        }
++        if (ai == null || byCard.size() < 2 || !RuleScope.applies(ai)) {
++            return;
++        }
++        final List<Card> cards = new ArrayList<>(byCard.keySet());
++        final Map<Card, Integer> value = new HashMap<>();
++        for (final Card c : cards) {
++            value.put(c, value(ai, c));
++        }
++        cards.sort((a, b) -> Integer.compare(value.get(b), value.get(a)));
++        while (cards.size() > 12) {
++            cards.remove(cards.size() - 1); // keep the search small; the rest keep stock order after the chosen set
++        }
++        final int budget = Math.max(0, ComputerUtilMana.getAvailableManaEstimate(ai, false));
++        int best = 0, bestValue = -1, bestMana = -1;
++        for (int mask = 1; mask < (1 << cards.size()); mask++) {
++            int mana = 0, v = 0;
++            for (int j = 0; j < cards.size(); j++) {
++                if ((mask & (1 << j)) != 0) {
++                    mana += cards.get(j).getCMC();
++                    v += value.get(cards.get(j));
++                }
++            }
++            if (mana <= budget && (v > bestValue || v == bestValue && mana > bestMana)) {
++                best = mask;
++                bestValue = v;
++                bestMana = mana;
++            }
++        }
++        final List<SpellAbility> order = new ArrayList<>();
++        for (int j = 0; j < cards.size(); j++) {
++            if ((best & (1 << j)) != 0) {
++                order.addAll(byCard.get(cards.get(j)));
++            }
++        }
++        for (final int i : slots) { // the rest, in their stock order
++            if (!order.contains(all.get(i))) {
++                order.add(all.get(i));
++            }
++        }
++        if (DEBUG) {
++            final StringBuilder sb = new StringBuilder("VALUEPLAY ").append(ai.getName()).append(" mana=").append(budget);
++            for (final Card c : byCard.keySet()) {
++                sb.append(" | ").append(c.getName()).append('=').append(value.get(c));
++            }
++            sb.append(" -> ").append(order.isEmpty() ? "-" : order.get(0).getHostCard().getName());
++            System.out.println(sb);
++        }
++        for (int k = 0; k < slots.size(); k++) {
++            all.set(slots.get(k), order.get(k));
++        }
++    }
++
++    private static boolean candidate(final SpellAbility sa, final Card c) {
++        return sa.isSpell() && c != null && c.isPermanent() && !c.isLand() && c.isInZone(ZoneType.Hand)
++                && c.getManaAbilities().isEmpty() && c.getController() != null;
++    }
++
++    /** Board value now plus engine value over the rest of the game. */
++    public static int value(final Player ai, final Card c) {
++        final int now = c.isCreature() ? EVAL.evaluateCreature(c) : 50 + 30 * c.getCMC();
++        return now + engineValue(ai, c) * ENGINE_W / 100;
++    }
++
++    public static int engineValue(final Player ai, final Card c) {
++        double perTurn = 0;
++        for (final Trigger t : c.getTriggers()) {
++            final String zones = t.getParamOrDefault("TriggerZones", "Battlefield");
++            if (!zones.contains("Battlefield")) {
++                continue;
++            }
++            final double rate = rate(ai, t);
++            if (rate <= 0) {
++                continue;
++            }
++            perTurn += rate * perTrigger(ai, c, t.getParam("Execute"));
++        }
++        if (perTurn <= 0) {
++            return 0;
++        }
++        final Game game = ai.getGame();
++        final int players = Math.max(2, game.getRegisteredPlayers().size());
++        final int round = 1 + game.getPhaseHandler().getTurn() / players;
++        final int left = Math.max(2, Math.min(8, 9 - round));
++        double discount = 0, f = 1;
++        for (int i = 0; i < left; i++) {
++            discount += f;
++            f *= 0.8;
++        }
++        return (int) Math.round(perTurn * discount);
++    }
++
++    /** Expected triggers per turn for the common kinds; 0 for anything else. */
++    private static double rate(final Player ai, final Trigger t) {
++        final TriggerType mode = t.getMode();
++        final String valid = t.getParamOrDefault("ValidCard", "");
++        final boolean mine = valid.contains("YouCtrl") || valid.contains("You") || "You".equals(t.getParam("ValidActivatingPlayer"))
++                || "You".equals(t.getParam("ValidPlayer"));
++        if (mode == TriggerType.ChangesZone && "Battlefield".equals(t.getParam("Destination")) && mine) {
++            if (valid.startsWith("Creature")) {
++                return Math.max(0.3, 1.3 * share(ai, true));
++            }
++            if (valid.startsWith("Land")) {
++                return 0.7;
++            }
++            return 0;
++        }
++        if (mode == TriggerType.ChangesZone && "Battlefield".equals(t.getParam("Origin")) && "Graveyard".equals(t.getParam("Destination"))
++                && valid.startsWith("Creature")) {
++            return 0.4;
++        }
++        if (mode == TriggerType.SpellCast && "You".equals(t.getParam("ValidActivatingPlayer"))) {
++            return Math.max(0.3, 1.2 * share(ai, false));
++        }
++        if (mode == TriggerType.Phase && ("You".equals(t.getParam("ValidPlayer")) || !t.hasParam("ValidPlayer"))) {
++            return "You".equals(t.getParam("ValidPlayer")) ? 1.0 : 1.0 * Math.max(2, ai.getGame().getPlayers().size()) / 2;
++        }
++        if (mode == TriggerType.Attacks && mine) {
++            return 0.8;
++        }
++        return 0;
++    }
++
++    /** Share of creatures (or of any nonland card) among what is left in library and hand. */
++    private static double share(final Player ai, final boolean creatures) {
++        int n = 0, hit = 0;
++        for (final ZoneType z : new ZoneType[] {ZoneType.Library, ZoneType.Hand}) {
++            for (final Card x : ai.getCardsIn(z)) {
++                n++;
++                if (creatures ? x.isCreature() || x.hasSVar("AIMakesTokens") : !x.isLand()) {
++                    hit++;
++                }
++            }
++        }
++        return n == 0 ? 0 : (double) hit / n;
++    }
++
++    /** Value of one trigger, read from its effect script. */
++    private static int perTrigger(final Player ai, final Card c, final String execute) {
++        if (execute == null || !c.hasSVar(execute)) {
++            return 20;
++        }
++        final String s = c.getSVar(execute);
++        final int opponents = Math.max(1, ai.getOpponents().size());
++        final int amount = number(s, "NumDmg$", number(s, "LifeAmount$", number(s, "TokenAmount$", number(s, "NumCards$", 1))));
++        final boolean eachOpp = s.contains("Player.Opponent") || s.contains("Defined$ Opponent");
++        if (s.contains("DealDamage") || s.contains("LoseLife") || s.contains("DamageAll")) {
++            return 6 * amount * (eachOpp ? opponents : 1);
++        }
++        if (s.contains("Draw")) {
++            return 45 * amount;
++        }
++        if (s.contains("Token")) {
++            return 70 * amount;
++        }
++        if (s.contains("PutCounter")) {
++            return 25 * amount;
++        }
++        if (s.contains("GainLife")) {
++            return 3 * amount;
++        }
++        return 20;
++    }
++
++    private static int number(final String s, final String key, final int dflt) {
++        final int at = s.indexOf(key);
++        if (at < 0) {
++            return dflt;
++        }
++        int i = at + key.length();
++        while (i < s.length() && s.charAt(i) == ' ') {
++            i++;
++        }
++        int j = i;
++        while (j < s.length() && Character.isDigit(s.charAt(j))) {
++            j++;
++        }
++        return j > i ? Integer.parseInt(s.substring(i, j)) : dflt;
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/ValueSac.java b/forge-ai/src/main/java/forge/ai/ValueSac.java
 new file mode 100644
 index 00000000..01a43095

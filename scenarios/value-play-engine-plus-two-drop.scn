@@ -1,0 +1,19 @@
+# With 4 mana: Impact Tremors + a 2-drop is worth more than one vanilla 4-drop. Stock Forge casts the most expensive
+# play first (Hill Giant) and has no mana left. dev-ai value-ordered plays (-Dsisko.valuePlay=true, off by default):
+# run the scenarios workflow with that flag to check; known=gap otherwise.
+[expect]
+players=2
+turns=1
+cast=Impact Tremors
+cast=Goblin Piker
+notcast=Hill Giant
+known=gap
+[state]
+turn=9
+activeplayer=p0
+activephase=MAIN1
+p0hand=Hill Giant;Impact Tremors;Goblin Piker
+p0battlefield=Mountain;Mountain;Mountain;Mountain
+p0library=Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Mountain
+p1battlefield=Mountain;Mountain;Mountain
+p1library=Mountain;Mountain;Mountain;Mountain;Mountain;Mountain
