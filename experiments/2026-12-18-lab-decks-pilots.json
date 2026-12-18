@@ -1,0 +1,8 @@
+{
+ "id": "2026-12-18-lab-decks-pilots",
+ "question": "Lab deck win rates against the database pool on main after the crash fix and before-combat casting: one pilot for every seat (rules-only, as the database is built) vs the old setup (tested deck with lookahead, opponents rules-only). Lookahead-era reference (Dec 11, before both fixes): backend decisions/dev-ai/lookahead-baseline.md.",
+ "baseline": {"label": "rules-only, every seat (database pilot)", "ref": "main", "flags": "-Dsisko.mc=off"},
+ "variants": [{"label": "tested deck lookahead, opponents rules-only (old setup)", "ref": "main", "flags": "-Dsisko.mc=on -Dsisko.oppMc=off"}],
+ "decks": ["SiskoFinal", "Willy", "KW-Najeela-1123", "NorinB3", "Chatterfang", "Necrobloom", "Kess", "Ironman"],
+ "minutes": 120
+}
