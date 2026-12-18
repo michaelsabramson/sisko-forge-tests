@@ -1,0 +1,28 @@
+{
+ "id": "2026-12-18-future-value",
+ "question": "Does scoring held cards by their future value (board value discounted by how soon they can be cast; instant answers with open mana valued against the biggest opposing threat; commander in the command zone) make the lookahead pilot win more? Rollouts end with the AI's own turn, so held cards are otherwise worth about 5 points. Tested deck lookahead, opponents rules-only, dev-ai.",
+ "baseline": {
+  "label": "lookahead, stock scoring",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=on -Dsisko.oppMc=off"
+ },
+ "variants": [
+  {
+   "label": "future value (default weights)",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=on -Dsisko.oppMc=off -Dsisko.futureValue=true"
+  },
+  {
+   "label": "future value, held answers x2",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=on -Dsisko.oppMc=off -Dsisko.futureValue=true -Dsisko.futureValue.held=100"
+  },
+  {
+   "label": "future value + multiplayer life scoring",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=on -Dsisko.oppMc=off -Dsisko.futureValue=true -Dsisko.mpScore=true -Dsisko.mpScore.life=8"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 120
+}
