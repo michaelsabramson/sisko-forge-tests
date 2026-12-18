@@ -1,0 +1,28 @@
+{
+ "id": "2026-12-18-mp-score-weights",
+ "question": "Follow-up: multiplayer lookahead scoring was +0.5 (-0.3 to +1.4) and with life x2 +0.8 (-0.0 to +1.7). Push the weights once: more life weight, more hand weight, bigger knockout bonus. Same design as 2026-12-18-mp-score.",
+ "baseline": {
+  "label": "lookahead, stock 1v1 scoring",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=on -Dsisko.oppMc=off"
+ },
+ "variants": [
+  {
+   "label": "multiplayer scoring, life x4",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=on -Dsisko.oppMc=off -Dsisko.mpScore=true -Dsisko.mpScore.life=16"
+  },
+  {
+   "label": "multiplayer scoring, life x2, hand 80",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=on -Dsisko.oppMc=off -Dsisko.mpScore=true -Dsisko.mpScore.life=8 -Dsisko.mpScore.hand=80"
+  },
+  {
+   "label": "multiplayer scoring, life x2, knockout 800",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=on -Dsisko.oppMc=off -Dsisko.mpScore=true -Dsisko.mpScore.life=8 -Dsisko.mpScore.elim=800"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 120
+}
