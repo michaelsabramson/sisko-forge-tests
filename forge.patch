@@ -1827,7 +1827,7 @@ index 00000000..4a55acaa
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
-index 7802d28a..88543e53 100644
+index 7802d28a..acb7ccfa 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 @@ -81,6 +81,23 @@ import java.util.stream.Collectors;
@@ -1961,6 +1961,31 @@ index 7802d28a..88543e53 100644
      public static CardCollection chooseCollectEvidence(final Player ai, CostCollectEvidence cost, final Card activate, int amount, SpellAbility sa, final boolean effect) {
          CardCollection typeList = CardLists.filter(ai.getCardsIn(ZoneType.Graveyard), CardPredicates.canExiledBy(sa, effect));
  
+@@ -1213,6 +1285,14 @@ public class ComputerUtil {
+     }
+ 
+     public static boolean castPermanentInMain1(final Player ai, final SpellAbility sa) {
++        // Deck Lab (Dec 18, 2026): cast permanents before combat. The stock AI holds them for main phase 2 by design;
++        // in multiplayer Commander nobody reads the bluff and the attack logic doesn't count blockers cast after combat.
++        // Paired tests: +3.2 and +3.5 win-rate points on 40 archetype decks, +1.0 on spellslingers; every seat using it
++        // moves archetype shares within noise. -Dsisko.main1Permanents=false restores stock timing; =creatures: creatures only.
++        if (!"false".equals(MAIN1_PERMANENTS)
++                && ("true".equals(MAIN1_PERMANENTS) || "creatures".equals(MAIN1_PERMANENTS) && sa.getHostCard() != null && sa.getHostCard().isCreature())) {
++            return true;
++        }
+         final Card card = sa.getHostCard();
+         final CardState cardState = card.isFaceDown() ? card.getState(CardStateName.Original) : card.getCurrentState();
+ 
+@@ -2953,6 +3033,9 @@ public class ComputerUtil {
+         return damage;
+     }
+ 
++    /** -Dsisko.main1Permanents=true (default) | creatures | false: cast permanents (or only creatures) in main phase 1 */
++    public static final String MAIN1_PERMANENTS = System.getProperty("sisko.main1Permanents", "true");
++
+     public static int getDamageFromETB(final Player player, final Card permanent) {
+         int damage = 0;
+         final Game game = player.getGame();
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
 index c70eb965..2a4dbdb1 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
