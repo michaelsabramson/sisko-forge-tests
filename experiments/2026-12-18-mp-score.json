@@ -1,0 +1,23 @@
+{
+ "id": "2026-12-18-mp-score",
+ "question": "Does multiplayer lookahead scoring (summed opponent life, bonus per opponent knocked out, life and hand weights for 40-life Commander) make the lookahead pilot win more than Forge's 1v1 scoring? Tested deck uses lookahead (normal budget), opponents rules-only; dev-ai rules on in every arm.",
+ "baseline": {
+  "label": "lookahead, stock 1v1 scoring",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=on -Dsisko.oppMc=off"
+ },
+ "variants": [
+  {
+   "label": "lookahead, multiplayer scoring",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=on -Dsisko.oppMc=off -Dsisko.mpScore=true"
+  },
+  {
+   "label": "lookahead, multiplayer scoring, life x2",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=on -Dsisko.oppMc=off -Dsisko.mpScore=true -Dsisko.mpScore.life=8"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 120
+}
