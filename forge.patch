@@ -4186,10 +4186,10 @@ index 06ff492c..47aa645a 100644
              final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
 diff --git a/forge-ai/src/main/java/forge/ai/ValuePlay.java b/forge-ai/src/main/java/forge/ai/ValuePlay.java
 new file mode 100644
-index 00000000..51beee2c
+index 00000000..7bf4108c
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ValuePlay.java
-@@ -0,0 +1,236 @@
+@@ -0,0 +1,237 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -4292,6 +4292,7 @@ index 00000000..51beee2c
 +                sb.append(" | ").append(c.getName()).append('=').append(value.get(c));
 +            }
 +            sb.append(" -> ").append(order.isEmpty() ? "-" : order.get(0).getHostCard().getName());
++            sb.append(" stock=").append(all.get(slots.get(0)).getHostCard().getName());
 +            System.out.println(sb);
 +        }
 +        for (int k = 0; k < slots.size(); k++) {
