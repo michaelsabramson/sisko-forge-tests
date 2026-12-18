@@ -2023,7 +2023,7 @@ index 00000000..4a55acaa
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
-index 7802d28a..3a8adc5d 100644
+index 7802d28a..ab03dc92 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 @@ -79,8 +79,28 @@ import java.util.stream.Collectors;
@@ -2162,20 +2162,21 @@ index 7802d28a..3a8adc5d 100644
      public static CardCollection chooseCollectEvidence(final Player ai, CostCollectEvidence cost, final Card activate, int amount, SpellAbility sa, final boolean effect) {
          CardCollection typeList = CardLists.filter(ai.getCardsIn(ZoneType.Graveyard), CardPredicates.canExiledBy(sa, effect));
  
-@@ -1213,6 +1288,12 @@ public class ComputerUtil {
+@@ -1213,6 +1288,13 @@ public class ComputerUtil {
      }
  
      public static boolean castPermanentInMain1(final Player ai, final SpellAbility sa) {
 +        // -Dsisko.main1Permanents=true (Dec 17, 2026; test): cast permanents before combat. The deep-search reference
 +        // disagrees with the rules-only AI on 392 of 690 decision points, and 160 of those are "rules cast nothing in main
 +        // phase 1, the reference casts a creature": the stock AI holds permanents for main phase 2 by design.
-+        if (MAIN1_PERMANENTS && RuleScope.applies(ai)) {
++        if (!"false".equals(MAIN1_PERMANENTS) && RuleScope.applies(ai)
++                && ("true".equals(MAIN1_PERMANENTS) || "creatures".equals(MAIN1_PERMANENTS) && sa.getHostCard() != null && sa.getHostCard().isCreature())) {
 +            return true;
 +        }
          final Card card = sa.getHostCard();
          final CardState cardState = card.isFaceDown() ? card.getState(CardStateName.Original) : card.getCurrentState();
  
-@@ -2948,11 +3029,51 @@ public class ComputerUtil {
+@@ -2948,11 +3030,52 @@ public class ComputerUtil {
              }
          }
  
@@ -2219,7 +2220,8 @@ index 7802d28a..3a8adc5d 100644
          return damage;
      }
  
-+    public static final boolean MAIN1_PERMANENTS = Boolean.getBoolean("sisko.main1Permanents");
++    /** -Dsisko.main1Permanents=true | creatures | false (default): cast permanents (or only creatures) in main phase 1 */
++    public static final String MAIN1_PERMANENTS = System.getProperty("sisko.main1Permanents", "false");
 +
 +    /** -Dsisko.landPain=false: ignore Manabarbs-style land damage when judging a spell (see getDamageForPlaying) */
 +    public static final boolean LAND_PAIN = !"false".equals(System.getProperty("sisko.landPain"));
@@ -2227,7 +2229,7 @@ index 7802d28a..3a8adc5d 100644
      public static int getDamageFromETB(final Player player, final Card permanent) {
          int damage = 0;
          final Game game = player.getGame();
-@@ -3359,11 +3480,27 @@ public class ComputerUtil {
+@@ -3359,11 +3482,27 @@ public class ComputerUtil {
  
          // TODO should also consider them as teams (with increased likelihood to be attacked by multiple if ai is biggest threat)
          // TODO worth it to sort by creature amount for chance to terminate earlier?
