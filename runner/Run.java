@@ -295,6 +295,18 @@ public class Run {
       // put onto the battlefield from anywhere, or cast from anywhere (e.g. from exile). Milled or exiled-and-never-played
       // cards don't count, nor do tokens, the commander, or cards seen only in mulligan hands. "SEEN" line before the G line.
       final Map<String,Integer> seenA=new LinkedHashMap<>(); final int[] seenT={0}; final boolean[] seenGo={false}; final List<String> keptHand=new ArrayList<>();   // the kept opening hand (after mulligans): "HAND" line
+      // -Dsisko.stateLog (Dec 18, 2026): every seat's state at the end of every turn, for fitting what life, cards, lands and
+      // board are worth in win chance. STATE turn active | seat life hand lands creatures power otherNonland lost untappedManaSources ... ;
+      // WINNER at the end of the game.
+    if(Boolean.getBoolean("sisko.stateLog")) game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void sPhase(forge.game.event.GameEventTurnPhase e){
+        if(e.phase()!=forge.game.phase.PhaseType.END_OF_TURN) return;
+        var ph=game.getPhaseHandler(); StringBuilder b=new StringBuilder("STATE\t"+ph.getTurn()+"\t"+ph.getPlayerTurn().getName());
+        for(Player p:game.getRegisteredPlayers()){ int pw=0, other=0;
+          int unt=0; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Battlefield)){ if(c.isUntapped() && !c.getManaAbilities().isEmpty()) unt++; if(c.isCreature()) pw+=Math.max(0,c.getNetPower()); else if(!c.isLand()) other++; }
+          b.append("\t").append(p.getName()).append(' ').append(p.getLife()).append(' ').append(p.getCardsIn(forge.game.zone.ZoneType.Hand).size())
+           .append(' ').append(p.getLandsInPlay().size()).append(' ').append(p.getCreaturesInPlay().size()).append(' ').append(pw)
+           .append(' ').append(other).append(' ').append(p.hasLost()?1:0).append(' ').append(unt); }
+        System.out.println(b); } });
       if(auditDeck!=null) game.subscribeToEvents(new Object(){
         boolean mine(forge.game.card.Card c){ return c!=null && !c.isToken() && !c.isCommander() && !c.isFaceDown() && c.getName()!=null && !c.getName().isEmpty() && c.getOwner()!=null && c.getOwner().getName().equals(auditDeck); }
         @com.google.common.eventbus.Subscribe public void sTurn(forge.game.event.GameEventTurnBegan e){
@@ -333,18 +345,6 @@ public class Run {
         // HELD at the end of the turn before ours: untapped mana sources and hand (mana held through the round).
         // DMG for every damage it takes: dealer (opp/self), amount, combat or not.
         final int[] tSpells={0,0,0};
-        // -Dsisko.stateLog (Dec 18, 2026): every seat's state at the end of every turn, for fitting what life, cards, lands and
-        // board are worth in win chance. STATE turn active | seat life hand lands creatures power otherNonland lost ... ;
-        // WINNER at the end of the game.
-        @com.google.common.eventbus.Subscribe public void sPhase(forge.game.event.GameEventTurnPhase e){
-          if(!Boolean.getBoolean("sisko.stateLog") || e.phase()!=forge.game.phase.PhaseType.END_OF_TURN) return;
-          var ph=game.getPhaseHandler(); StringBuilder b=new StringBuilder("STATE\t"+ph.getTurn()+"\t"+ph.getPlayerTurn().getName());
-          for(Player p:game.getRegisteredPlayers()){ int pw=0, other=0;
-            for(var c:p.getCardsIn(forge.game.zone.ZoneType.Battlefield)){ if(c.isCreature()) pw+=Math.max(0,c.getNetPower()); else if(!c.isLand()) other++; }
-            b.append("\t").append(p.getName()).append(' ').append(p.getLife()).append(' ').append(p.getCardsIn(forge.game.zone.ZoneType.Hand).size())
-             .append(' ').append(p.getLandsInPlay().size()).append(' ').append(p.getCreaturesInPlay().size()).append(' ').append(pw)
-             .append(' ').append(other).append(' ').append(p.hasLost()?1:0); }
-          System.out.println(b); }
         @com.google.common.eventbus.Subscribe public void tTurn(forge.game.event.GameEventTurnBegan e){
           if(!Boolean.getBoolean("sisko.debugTurns") || auditDeck==null) return;
           if(e.turnOwner()!=null && e.turnOwner().toString().contains(auditDeck)){ tSpells[0]=0; tSpells[1]=0; tSpells[2]++; } }
