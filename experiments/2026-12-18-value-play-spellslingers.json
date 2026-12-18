@@ -1,0 +1,23 @@
+{
+ "id": "2026-12-18-value-play-spellslingers",
+ "question": "Value-ordered plays: instead of casting the most expensive approved permanent first, cast the set of permanent spells worth the most within this turn's mana (board value + engine value = value per trigger x expected triggers per turn x turns left). Rules-only pilot, tested deck only, dev-ai rules on in every arm (tested deck only).",
+ "baseline": {
+  "label": "stock order (most expensive first)",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true"
+ },
+ "variants": [
+  {
+   "label": "value-ordered plays",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.valuePlay=true"
+  },
+  {
+   "label": "value-ordered plays, engine value x2",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.valuePlay=true -Dsisko.valuePlay.engine=200"
+  }
+ ],
+ "decks": "spellslingers",
+ "minutes": 90
+}
