@@ -5467,6 +5467,68 @@ index bd4f2b2a..10d1d015 100644
              ((PlayerZoneBattlefield) newPlayer.getZone(ZoneType.Battlefield)).setTriggers(true);
          }
          newGame.getTriggerHandler().clearSuppression(TriggerType.ChangesZone);
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameStateEvaluator.java b/forge-ai/src/main/java/forge/ai/simulation/GameStateEvaluator.java
+index f03354e1..f4476bfe 100644
+--- a/forge-ai/src/main/java/forge/ai/simulation/GameStateEvaluator.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/GameStateEvaluator.java
+@@ -79,6 +79,14 @@ public class GameStateEvaluator {
+     // worth less than a win this turn, and a loss we can put off is better than one we cannot.
+     // GameSimulator returns Integer.MIN_VALUE to mean "this line could not be simulated", so the
+     // very bottom of the range is left alone and a real loss is scored just above it.
++    /** -Dsisko.mpScore=true: multiplayer scoring (summed opponent life, elimination bonus, life and hand weights for
++     *  Commander). Weights: -Dsisko.mpScore.life (per life point, default 4), .elim (per opponent out, 400), .hand (per own
++     *  card in hand up to max hand size, 40), .oppHand (per opposing card in hand, 10). Stock: 2 (averaged), none, 5, 4. */
++    public static final boolean MP = Boolean.getBoolean("sisko.mpScore");
++    static final int MP_LIFE = Integer.getInteger("sisko.mpScore.life", 4);
++    static final int MP_ELIM = Integer.getInteger("sisko.mpScore.elim", 400);
++    static final int MP_HAND = Integer.getInteger("sisko.mpScore.hand", 40);
++    static final int MP_OPP_HAND = Integer.getInteger("sisko.mpScore.oppHand", 10);
+     private static final int GAME_OVER_TURN_PENALTY = 1000;
+     private static final int MAX_DISCOUNTED_TURNS = 1000000;
+ 
+@@ -130,14 +138,14 @@ public class GameStateEvaluator {
+         for (Player player : game.getPlayers()) {
+             int cards = player.getCardsIn(ZoneType.Hand).size();
+             if (player.isOpponentOf(aiPlayer)) {
+-                score -= 4 * cards;
++                score -= (MP ? MP_OPP_HAND : 4) * cards;
+                 opponentCards += cards;
+                 opponentLife += player.getLife();
+                 debugPrint("  Opponent " + (++opponents) + " life: -" + player.getLife());
+             } else {
+                 int fullValueCards = player.isUnlimitedHandSize()
+                         ? cards : min(cards, player.getMaxHandSize());
+-                score += cards + 4 * fullValueCards;
++                score += MP ? (cards - fullValueCards) + MP_HAND * fullValueCards : cards + 4 * fullValueCards;
+                 teamLife += player.getLife();
+                 teamPlayers++;
+                 if (player == aiPlayer) {
+@@ -155,9 +163,22 @@ public class GameStateEvaluator {
+         }
+         debugPrint("Their cards in hand: " + opponentCards);
+         // TODO weight cards in hand more if opponent has discard or if we have looting or can bluff a trick
+-        score += 2 * teamLife / teamPlayers;
+-        if (opponents > 0) {
+-            score -= 2 * opponentLife / opponents;
++        if (MP) {
++            // Multiplayer scoring (Deck Lab, dev-ai): every opponent's life counts (a sum, not an average, so knocking a
++            // player out never raises the score through the average) and each opponent already out is worth a bonus;
++            // life is weighted for 40-life Commander instead of the 1v1 weight of 2 a point.
++            score += MP_LIFE * teamLife / teamPlayers;
++            score -= MP_LIFE * opponentLife;
++            for (Player lost : game.getLostPlayers()) {
++                if (lost.isOpponentOf(aiPlayer)) {
++                    score += MP_ELIM;
++                }
++            }
++        } else {
++            score += 2 * teamLife / teamPlayers;
++            if (opponents > 0) {
++                score -= 2 * opponentLife / opponents;
++            }
+         }
+ 
+         // evaluate mana base quality
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/StormSolver.java b/forge-ai/src/main/java/forge/ai/simulation/StormSolver.java
 index d587f00f..dc988ae6 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/StormSolver.java
