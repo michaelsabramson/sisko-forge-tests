@@ -1,0 +1,20 @@
+{
+ "id": "2026-12-18-main1-even-table",
+ "design": "even-table",
+ "question": "If every seat casts permanents before combat (as the database build would), how does each archetype's share of wins move? Rules-only, other dev-ai rules off.",
+ "baseline": {
+  "label": "stock timing, every seat",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.castTriggers=false -Dsisko.removalHold=false -Dsisko.landPain=false -Dsisko.cantripAlways=false -Dsisko.counterWorth=false -Dsisko.etbPayoffFirst=false -Dsisko.clamp=false -Dsisko.main1Permanents=false"
+ },
+ "variants": [
+  {
+   "label": "permanents in main 1, every seat",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.castTriggers=false -Dsisko.removalHold=false -Dsisko.landPain=false -Dsisko.cantripAlways=false -Dsisko.counterWorth=false -Dsisko.etbPayoffFirst=false -Dsisko.clamp=false -Dsisko.main1Permanents=true"
+  }
+ ],
+ "decks": "database",
+ "runners": 24,
+ "minutes": 75
+}
