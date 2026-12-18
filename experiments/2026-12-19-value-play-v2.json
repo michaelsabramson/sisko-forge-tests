@@ -1,0 +1,23 @@
+{
+ "id": "2026-12-19-value-play-v2",
+ "question": "Value-ordered plays v2: same as 2026-12-18-value-play (+0.0) but X spells are left in stock order (v1 cast The Meathook Massacre for almost nothing ahead of real creatures). Engine weight 50/100.",
+ "baseline": {
+  "label": "stock order",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true"
+ },
+ "variants": [
+  {
+   "label": "value-ordered plays v2",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.valuePlay=true"
+  },
+  {
+   "label": "value-ordered plays v2, engine x0.5",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.valuePlay=true -Dsisko.valuePlay.engine=50"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 90
+}
