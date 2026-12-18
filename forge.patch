@@ -4186,10 +4186,10 @@ index 06ff492c..47aa645a 100644
              final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
 diff --git a/forge-ai/src/main/java/forge/ai/ValuePlay.java b/forge-ai/src/main/java/forge/ai/ValuePlay.java
 new file mode 100644
-index 00000000..7bf4108c
+index 00000000..d3eabc7e
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ValuePlay.java
-@@ -0,0 +1,237 @@
+@@ -0,0 +1,238 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -4302,7 +4302,8 @@ index 00000000..7bf4108c
 +
 +    private static boolean candidate(final SpellAbility sa, final Card c) {
 +        return sa.isSpell() && c != null && c.isPermanent() && !c.isLand() && c.isInZone(ZoneType.Hand)
-+                && c.getManaAbilities().isEmpty() && c.getController() != null;
++                && c.getManaAbilities().isEmpty() && c.getController() != null
++                && c.getManaCost().countX() == 0; // X spells: their value depends on X, which this does not know
 +    }
 +
 +    /** Board value now plus engine value over the rest of the game. */
