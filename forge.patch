@@ -5442,6 +5442,18 @@ index c6bb43a5..0fab53ff 100644
          } finally {
              rolloutDeadlineNanos = Long.MAX_VALUE;
          }
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloStats.java b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloStats.java
+index 7a0105d7..486e5acf 100644
+--- a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloStats.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloStats.java
+@@ -362,6 +362,7 @@ public final class FlatMonteCarloStats {
+                         "FLATMC-REACTIVE mode=%s points=%d empty=%d decisions=%d changed=%d passes=%d rollouts=%d avgMs=%.2f",
+                         e.getKey(), r[0], r[6], r[1], r[2], r[3], r[4], r[1] == 0 ? 0 : r[5] / 1e6 / r[1]));
+             }
++            sb.append('\n').append("FLATMC-REASONS ").append(render(BY_REASON, Integer.MAX_VALUE));
+             sb.append('\n').append("FLATMC-REJECTED ").append(render(REJECTED, Integer.MAX_VALUE));
+             sb.append('\n').append("FLATMC-REASONS ").append(render(BY_REASON, Integer.MAX_VALUE));
+             if (!UNSIMULATABLE.isEmpty()) {
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
 index bd4f2b2a..10d1d015 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
