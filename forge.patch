@@ -2023,7 +2023,7 @@ index 00000000..4a55acaa
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
-index 7802d28a..ab03dc92 100644
+index 7802d28a..3f77fffa 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
 @@ -79,8 +79,28 @@ import java.util.stream.Collectors;
@@ -2220,8 +2220,8 @@ index 7802d28a..ab03dc92 100644
          return damage;
      }
  
-+    /** -Dsisko.main1Permanents=true | creatures | false (default): cast permanents (or only creatures) in main phase 1 */
-+    public static final String MAIN1_PERMANENTS = System.getProperty("sisko.main1Permanents", "false");
++    /** -Dsisko.main1Permanents=true (default since Dec 18) | creatures | false: cast permanents (or only creatures) in main phase 1 */
++    public static final String MAIN1_PERMANENTS = System.getProperty("sisko.main1Permanents", "true");
 +
 +    /** -Dsisko.landPain=false: ignore Manabarbs-style land damage when judging a spell (see getDamageForPlaying) */
 +    public static final boolean LAND_PAIN = !"false".equals(System.getProperty("sisko.landPain"));
