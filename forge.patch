@@ -4186,10 +4186,10 @@ index 06ff492c..47aa645a 100644
              final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
 diff --git a/forge-ai/src/main/java/forge/ai/ValuePlay.java b/forge-ai/src/main/java/forge/ai/ValuePlay.java
 new file mode 100644
-index 00000000..d3eabc7e
+index 00000000..2a6dce28
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ValuePlay.java
-@@ -0,0 +1,238 @@
+@@ -0,0 +1,349 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -4260,21 +4260,7 @@ index 00000000..d3eabc7e
 +            cards.remove(cards.size() - 1); // keep the search small; the rest keep stock order after the chosen set
 +        }
 +        final int budget = Math.max(0, ComputerUtilMana.getAvailableManaEstimate(ai, false));
-+        int best = 0, bestValue = -1, bestMana = -1;
-+        for (int mask = 1; mask < (1 << cards.size()); mask++) {
-+            int mana = 0, v = 0;
-+            for (int j = 0; j < cards.size(); j++) {
-+                if ((mask & (1 << j)) != 0) {
-+                    mana += cards.get(j).getCMC();
-+                    v += value.get(cards.get(j));
-+                }
-+            }
-+            if (mana <= budget && (v > bestValue || v == bestValue && mana > bestMana)) {
-+                best = mask;
-+                bestValue = v;
-+                bestMana = mana;
-+            }
-+        }
++        final int best = plan(ai, cards, value, budget);
 +        final List<SpellAbility> order = new ArrayList<>();
 +        for (int j = 0; j < cards.size(); j++) {
 +            if ((best & (1 << j)) != 0) {
@@ -4300,6 +4286,71 @@ index 00000000..d3eabc7e
 +        }
 +    }
 +
++    /**
++     * Best set to cast this turn, planning this turn and the next PLAN_TURNS-1 (v3): each later turn has one more mana
++     * per land in hand (one land drop a turn) plus the lands already out; plays a turn later count 0.85 as much.
++     * Brute force over the best 8 cards.
++     */
++    private static int plan(final Player ai, final List<Card> cards, final Map<Card, Integer> value, final int budget) {
++        final int n = Math.min(cards.size(), PLAN_TURNS > 1 ? 8 : 12);
++        int landsInHand = 0;
++        for (final Card x : ai.getCardsIn(ZoneType.Hand)) {
++            if (x.isLand()) {
++                landsInHand++;
++            }
++        }
++        final int lands = ai.getLandsInPlay().size();
++        final int[] cap = new int[Math.max(1, PLAN_TURNS)];
++        cap[0] = budget;
++        for (int t = 1; t < cap.length; t++) {
++            cap[t] = lands + Math.min(t, landsInHand) + Math.max(0, budget - lands);
++        }
++        final int[] cost = new int[n], val = new int[n];
++        for (int j = 0; j < n; j++) {
++            cost[j] = cards.get(j).getCMC();
++            val[j] = value.get(cards.get(j));
++        }
++        final double[] bestScore = {-1};
++        final int[] bestFirst = {0};
++        final int[] assign = new int[n]; // 0 = not cast in the plan, 1..T = cast on that turn
++        search(0, n, cap, cost, val, assign, bestScore, bestFirst);
++        return bestFirst[0];
++    }
++
++    private static void search(final int j, final int n, final int[] cap, final int[] cost, final int[] val, final int[] assign,
++            final double[] bestScore, final int[] bestFirst) {
++        if (j == n) {
++            final int[] used = new int[cap.length];
++            double score = 0;
++            int first = 0, firstMana = 0;
++            for (int k = 0; k < n; k++) {
++                if (assign[k] > 0) {
++                    final int t = assign[k] - 1;
++                    used[t] += cost[k];
++                    if (used[t] > cap[t]) {
++                        return;
++                    }
++                    score += val[k] * Math.pow(0.85, t);
++                    if (t == 0) {
++                        first |= 1 << k;
++                        firstMana += cost[k];
++                    }
++                }
++            }
++            score += 0.01 * firstMana; // ties: spend more mana now
++            if (score > bestScore[0]) {
++                bestScore[0] = score;
++                bestFirst[0] = first;
++            }
++            return;
++        }
++        for (int t = 0; t <= cap.length; t++) {
++            assign[j] = t;
++            search(j + 1, n, cap, cost, val, assign, bestScore, bestFirst);
++        }
++        assign[j] = 0;
++    }
++
 +    private static boolean candidate(final SpellAbility sa, final Card c) {
 +        return sa.isSpell() && c != null && c.isPermanent() && !c.isLand() && c.isInZone(ZoneType.Hand)
 +                && c.getManaAbilities().isEmpty() && c.getController() != null
@@ -4309,7 +4360,67 @@ index 00000000..d3eabc7e
 +    /** Board value now plus engine value over the rest of the game. */
 +    public static int value(final Player ai, final Card c) {
 +        final int now = c.isCreature() ? EVAL.evaluateCreature(c) : 50 + 30 * c.getCMC();
-+        return now + engineValue(ai, c) * ENGINE_W / 100;
++        return now + (ETB ? selfTriggerValue(ai, c) : 0) + engineValue(ai, c) * ENGINE_W / 100;
++    }
++
++    static final boolean ETB = !"false".equals(System.getProperty("sisko.valuePlay.etb"));
++    static final int PLAN_TURNS = Integer.getInteger("sisko.valuePlay.turns", 3);
++
++    /** What the card does at once: its own enters and cast triggers, read from the script (v3). */
++    static int selfTriggerValue(final Player ai, final Card c) {
++        int v = 0;
++        for (final Trigger t : c.getTriggers()) {
++            final TriggerType mode = t.getMode();
++            final String valid = t.getParamOrDefault("ValidCard", "");
++            final boolean etb = mode == TriggerType.ChangesZone && "Battlefield".equals(t.getParam("Destination")) && valid.contains("Card.Self");
++            final boolean cast = mode == TriggerType.SpellCast && valid.contains("Card.Self");
++            if (etb || cast) {
++                v += effectValue(ai, c, t.getParam("Execute"), true);
++            }
++        }
++        return v;
++    }
++
++    /** Value of one effect; {@code once}: removal is valued by the best target it can hit now. */
++    static int effectValue(final Player ai, final Card c, final String execute, final boolean once) {
++        if (execute == null || !c.hasSVar(execute)) {
++            return 20;
++        }
++        final String s = c.getSVar(execute);
++        final boolean removal = (s.contains("DB$ Destroy") || s.contains("DB$ ChangeZone") && (s.contains("Destination$ Exile")
++                || s.contains("Destination$ Hand") || s.contains("Destination$ Library"))) && s.contains("ValidTgts$");
++        if (removal) {
++            return once ? bestOpposingTarget(ai, s.contains("ValidTgts$ Creature")) : 60;
++        }
++        if (s.contains("DB$ Draw") && !s.contains("Defined$ Player.Opponent")) {
++            return drawValue(ai) * number(s, "NumCards$", 1);
++        }
++        return perTrigger(ai, c, execute);
++    }
++
++    static int bestOpposingTarget(final Player ai, final boolean creaturesOnly) {
++        int best = 0;
++        for (final Player o : ai.getOpponents()) {
++            for (final Card x : o.getCardsIn(ZoneType.Battlefield)) {
++                if (x.isLand() || creaturesOnly && !x.isCreature()) {
++                    continue;
++                }
++                best = Math.max(best, x.isCreature() ? EVAL.evaluateCreature(x) : 50 + 30 * x.getCMC());
++            }
++        }
++        return best;
++    }
++
++    /** A drawn card is worth more when the hand has little to cast (v3; the user's rule). */
++    static int drawValue(final Player ai) {
++        int castable = 0;
++        final int mana = ai.getLandsInPlay().size() + 1;
++        for (final Card x : ai.getCardsIn(ZoneType.Hand)) {
++            if (!x.isLand() && x.getCMC() <= mana) {
++                castable++;
++            }
++        }
++        return castable == 0 ? 90 : castable == 1 ? 60 : castable <= 3 ? 40 : 25;
 +    }
 +
 +    public static int engineValue(final Player ai, final Card c) {
@@ -4398,7 +4509,7 @@ index 00000000..d3eabc7e
 +            return 6 * amount * (eachOpp ? opponents : 1);
 +        }
 +        if (s.contains("Draw")) {
-+            return 45 * amount;
++            return drawValue(ai) * amount;
 +        }
 +        if (s.contains("Token")) {
 +            return 70 * amount;

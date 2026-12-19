@@ -1,0 +1,18 @@
+# With 5 mana: Ravenous Chupacabra (kills Serra Angel on entering) beats Sengir Vampire. Stock Forge casts the most
+# expensive play first (Sengir) and cannot cast Chupacabra too. dev-ai value-ordered plays v3 count what a card does on
+# entering (-Dsisko.valuePlay=true, off by default; known=gap without it).
+[expect]
+players=2
+turns=1
+cast=Ravenous Chupacabra
+notcast=Sengir Vampire
+known=gap
+[state]
+turn=9
+activeplayer=p0
+activephase=MAIN1
+p0hand=Sengir Vampire;Ravenous Chupacabra
+p0battlefield=Swamp;Swamp;Swamp;Swamp;Swamp
+p0library=Swamp;Swamp;Swamp;Swamp;Swamp;Swamp;Swamp;Swamp
+p1battlefield=Plains;Plains;Plains;Plains;Plains;Serra Angel
+p1library=Plains;Plains;Plains;Plains;Plains;Plains
