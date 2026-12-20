@@ -1,5 +1,5 @@
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index befe46f9..95fe2080 100644
+index befe46f9..c6287022 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -1052,9 +1052,10 @@ public class AiController {
@@ -55,14 +55,16 @@ index befe46f9..95fe2080 100644
                  return AiPlayDecision.CantPlayAi;
              }
              if (sa.isActivatedAbility() && !sa.isSpell() && !sa.isManaAbility() && sa.costHasManaX()) {
-@@ -2438,6 +2456,17 @@ public class AiController {
+@@ -2438,6 +2456,19 @@ public class AiController {
                  FlatMonteCarloStats.noteFailure("controller: " + e);
                  chosenSa = approved.isEmpty() ? null : approved.get(0);
              }
 +        } else if (ModelPlanner.applies(player, game, mustRespond)) {
 +            // dev-ai modeled planner: the rules AI approves, the learned value model (plus a frozen-board plan for the
 +            // cards left in hand) picks among the approved plays
++            final long tApprove = ModelPlanner.STATS ? System.nanoTime() : 0;
 +            final List<SpellAbility> approved = chooseSpellAbilitiesToPlayFromList(saList, true, ModelPlanner.MAX, null);
++            if (ModelPlanner.STATS) ModelPlanner.T_APPROVE.addAndGet(System.nanoTime() - tApprove);
 +            try {
 +                chosenSa = ModelPlanner.choose(player, approved);
 +            } catch (final AITimeoutTracker.Expired e) {

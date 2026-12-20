@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..ecaa76bb
+index 00000000..56013b80
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,556 @@
+@@ -0,0 +1,594 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -2818,6 +2818,7 @@ index 00000000..ecaa76bb
 +        }
 +        final forge.game.phase.PhaseHandler ph = g.getPhaseHandler();
 +        final int turn = ph.getTurn();
++        final long tf = STATS ? System.nanoTime() : 0;
 +        try {
 +            ph.devModeSet(phase, p, false, turn);
 +            g.getTriggerHandler().runTrigger(forge.game.trigger.TriggerType.Phase, forge.game.ability.AbilityKey.mapFromPlayer(p), false);
@@ -2832,6 +2833,7 @@ index 00000000..ecaa76bb
 +            } catch (final RuntimeException e) {
 +                // leave the phase as it is
 +            }
++            if (STATS) T_PHASE.addAndGet(System.nanoTime() - tf);
 +        }
 +    }
 +
@@ -2854,7 +2856,9 @@ index 00000000..ecaa76bb
 +        Player cp = null;
 +        final List<int[]> rec1 = rec == null ? null : new ArrayList<>();
 +        try {
++            final long to = STATS ? System.nanoTime() : 0;
 +            final GameSimulator sim = new GameSimulator(g, p);
++            if (STATS) { N_COPY.incrementAndGet(); T_ORDER.addAndGet(System.nanoTime() - to); }
 +            cg = sim.getSimulatedGameState();
 +            cp = sim.getSimulatedAiPlayer();
 +            activateGreedy(cg, cp, rec1);
@@ -3017,6 +3021,29 @@ index 00000000..ecaa76bb
 +        return ON && NO_ORDER_RULES && p != null && RuleScope.applies(p);
 +    }
 +
++    /**
++     * -Dsisko.modelPlanner.stats=true: where the planner's time goes, one MPSTATS line per process at exit (calls, single
++     * choices, follow hits, full plans, candidates, game copies, and ms in approving, copying, the line and phase firing).
++     */
++    static final boolean STATS = Boolean.getBoolean("sisko.modelPlanner.stats");
++    static final java.util.concurrent.atomic.AtomicLong N_CALL = new java.util.concurrent.atomic.AtomicLong(),
++            N_SINGLE = new java.util.concurrent.atomic.AtomicLong(), N_FOLLOW = new java.util.concurrent.atomic.AtomicLong(),
++            N_PLAN = new java.util.concurrent.atomic.AtomicLong(), N_CAND = new java.util.concurrent.atomic.AtomicLong(),
++            N_COPY = new java.util.concurrent.atomic.AtomicLong(), T_APPROVE = new java.util.concurrent.atomic.AtomicLong(),
++            T_PLAN = new java.util.concurrent.atomic.AtomicLong(), T_APPLY = new java.util.concurrent.atomic.AtomicLong(),
++            T_LINE = new java.util.concurrent.atomic.AtomicLong(), T_PHASE = new java.util.concurrent.atomic.AtomicLong(),
++            T_ORDER = new java.util.concurrent.atomic.AtomicLong();
++    static final long T0 = System.nanoTime();
++    static {
++        if (STATS) {
++            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println(String.format(
++                    "MPSTATS calls=%d single=%d follow=%d plan=%d cand=%d copies=%d approve_ms=%d plan_ms=%d apply_ms=%d line_ms=%d phase_ms=%d ordercopy_ms=%d wall_ms=%d",
++                    N_CALL.get(), N_SINGLE.get(), N_FOLLOW.get(), N_PLAN.get(), N_CAND.get(), N_COPY.get(), T_APPROVE.get() / 1000000,
++                    T_PLAN.get() / 1000000, T_APPLY.get() / 1000000, T_LINE.get() / 1000000, T_PHASE.get() / 1000000,
++                    T_ORDER.get() / 1000000, (System.nanoTime() - T0) / 1000000))));
++        }
++    }
++
 +    public static boolean applies(final Player ai, final Game game, final boolean mustRespond) {
 +        return ON && !mustRespond && RuleScope.applies(ai) && game.getStack().isEmpty() && game.getPhaseHandler().isPlayerTurn(ai)
 +                && (game.getPhaseHandler().is(PhaseType.MAIN1) || game.getPhaseHandler().is(PhaseType.MAIN2));
@@ -3024,10 +3051,12 @@ index 00000000..ecaa76bb
 +
 +    /** The approved play to make now; the rules AI's first choice when there is nothing to compare or anything fails. */
 +    public static SpellAbility choose(final Player ai, final List<SpellAbility> approved) {
++        if (STATS) N_CALL.incrementAndGet();
 +        if (approved.isEmpty()) {
 +            return null;
 +        }
 +        if (approved.size() == 1) {
++            if (STATS) N_SINGLE.incrementAndGet();
 +            return approved.get(0);
 +        }
 +        final Game game = ai.getGame();
@@ -3040,6 +3069,7 @@ index 00000000..ecaa76bb
 +                for (final SpellAbility sa : approved) {
 +                    if (sa.getHostCard() != null && sa.getHostCard().getId() == step[0] && sa.isSpell() == (step[1] == 1)) {
 +                        plan.steps.pollFirst();
++                        if (STATS) N_FOLLOW.incrementAndGet();
 +                        if (DEBUG) System.out.println("MPLAN " + ai.getName() + " t" + turnNow + " follow -> " + sa.getHostCard().getName());
 +                        return sa;
 +                    }
@@ -3048,6 +3078,8 @@ index 00000000..ecaa76bb
 +            PLANS.remove(ai);
 +        }
 +        List<int[]> bestRec = null;
++        final long tPlan = STATS ? System.nanoTime() : 0;
++        if (STATS) N_PLAN.incrementAndGet();
 +        SpellAbility best = approved.get(0);
 +        double bestScore = Double.NEGATIVE_INFINITY;
 +        final StringBuilder dbg = DEBUG ? new StringBuilder("MPLAN ").append(ai.getName()).append(" t").append(game.getPhaseHandler().getTurn()) : null;
@@ -3056,13 +3088,18 @@ index 00000000..ecaa76bb
 +            double score;
 +            List<int[]> rec = null;
 +            try {
++                final long ta = STATS ? System.nanoTime() : 0;
 +                final GameSimulator sim = new GameSimulator(game, ai);
-+                if (!sim.applySpellAbility(sa, true)) {
++                final boolean applied = sim.applySpellAbility(sa, true);
++                if (STATS) { N_CAND.incrementAndGet(); N_COPY.incrementAndGet(); T_APPLY.addAndGet(System.nanoTime() - ta); }
++                if (!applied) {
 +                    continue;
 +                }
++                final long tl = STATS ? System.nanoTime() : 0;
 +                final Player p = sim.getSimulatedAiPlayer();
 +                rec = FOLLOW && ENGINE_TURNS ? new ArrayList<>() : null;
 +                score = ENGINE_TURNS ? engineLine(sim.getSimulatedGameState(), p, rec) : eval(sim.getSimulatedGameState(), p) + tail(p);
++                if (STATS) T_LINE.addAndGet(System.nanoTime() - tl);
 +            } catch (final AITimeoutTracker.Expired e) {
 +                throw e;
 +            } catch (final RuntimeException e) {
@@ -3077,6 +3114,7 @@ index 00000000..ecaa76bb
 +                bestRec = rec;
 +            }
 +        }
++        if (STATS) T_PLAN.addAndGet(System.nanoTime() - tPlan);
 +        if (FOLLOW && ENGINE_TURNS && bestRec != null && !bestRec.isEmpty()) {
 +            PLANS.put(ai, new Plan(turnNow, phaseNow, bestRec));
 +        }
