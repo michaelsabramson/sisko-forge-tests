@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..1e980c37
+index 00000000..ff2d879d
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,340 @@
+@@ -0,0 +1,438 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -2748,8 +2748,14 @@ index 00000000..1e980c37
 +     * from hand, and cast again. No draws (only permanents are cast later, nothing that draws is chosen on purpose),
 +     * no combat, opponents frozen, upkeep triggers not fired. Score: the learned value of where that leaves us.
 +     */
-+    static double engineLine(final Game g, final Player p) {
-+        castGreedy(g, p);
++    static double engineLine(Game g, Player p) {
++        if (ABILITIES) {
++            final Object[] r = bestOrder(g, p);
++            g = (Game) r[0];
++            p = (Player) r[1];
++        } else {
++            castGreedy(g, p);
++        }
 +        for (int t = 1; t < TURNS && !g.isGameOver(); t++) {
 +            AITimeoutTracker.check();
 +            for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
@@ -2774,9 +2780,101 @@ index 00000000..1e980c37
 +                    break;
 +                }
 +            }
-+            castGreedy(g, p);
++            if (ABILITIES) {
++                final Object[] r = bestOrder(g, p);
++                g = (Game) r[0];
++                p = (Player) r[1];
++            } else {
++                castGreedy(g, p);
++            }
 +        }
 +        return eval(g, p);
++    }
++
++    /** -Dsisko.modelPlanner.abilities=true: activated abilities compete with casts in each simulated turn. */
++    static final boolean ABILITIES = Boolean.getBoolean("sisko.modelPlanner.abilities");
++
++    /**
++     * Plays one simulated turn both ways on two copies, casts first then abilities, and abilities first then casts,
++     * and keeps the copy that scores better (so a 7-mana activation is not crowded out by cheap casts).
++     */
++    static Object[] bestOrder(final Game g, final Player p) {
++        Object[] best = null;
++        double bestScore = Double.NEGATIVE_INFINITY;
++        for (int order = 0; order < 2; order++) {
++            try {
++                final GameSimulator sim = new GameSimulator(g, p);
++                final Game cg = sim.getSimulatedGameState();
++                final Player cp = sim.getSimulatedAiPlayer();
++                if (order == 0) {
++                    castGreedy(cg, cp);
++                    activateGreedy(cg, cp);
++                } else {
++                    activateGreedy(cg, cp);
++                    castGreedy(cg, cp);
++                }
++                final double sc = eval(cg, cp);
++                if (sc > bestScore) {
++                    bestScore = sc;
++                    best = new Object[] {cg, cp};
++                }
++            } catch (final AITimeoutTracker.Expired e) {
++                throw e;
++            } catch (final RuntimeException e) {
++                // this order failed on the copy: the other one stands
++            }
++        }
++        if (best == null) {
++            castGreedy(g, p);
++            return new Object[] {g, p};
++        }
++        return best;
++    }
++
++    /**
++     * Activates the untargeted non-mana abilities of our permanents that the copy's rules AI approves and the mana
++     * pays for, at most twice each and six in all per turn, resolving each.
++     */
++    static void activateGreedy(final Game g, final Player p) {
++        if (!(p.getController() instanceof PlayerControllerAi)) {
++            return;
++        }
++        final AiController ai = ((PlayerControllerAi) p.getController()).getAi();
++        final java.util.Map<SpellAbility, Integer> uses = new java.util.HashMap<>();
++        for (int n = 0; n < 6 && !g.isGameOver(); n++) {
++            AITimeoutTracker.check();
++            boolean done = false;
++            for (final Card c : new ArrayList<>(p.getCardsIn(ZoneType.Battlefield))) {
++                for (final SpellAbility sa : c.getSpellAbilities()) {
++                    if (!sa.isActivatedAbility() || sa.isManaAbility() || uses.getOrDefault(sa, 0) >= 2) {
++                        continue;
++                    }
++                    try {
++                        sa.setActivatingPlayer(p);
++                        if (sa.usesTargeting() || !sa.canPlay() || !ComputerUtilMana.canPayManaCost(sa, p, 0, false)
++                                || ai.canPlaySa(sa) != AiPlayDecision.WillPlay) {
++                            continue;
++                        }
++                        if (ComputerUtil.handlePlayingSpellAbility(p, sa, null)) {
++                            GameSimulator.resolveStack(g, p.getWeakestOpponent());
++                            uses.merge(sa, 1, Integer::sum);
++                            done = true;
++                            break;
++                        }
++                    } catch (final AITimeoutTracker.Expired e) {
++                        throw e;
++                    } catch (final RuntimeException e) {
++                        // skip this ability on the copy
++                    }
++                }
++                if (done) {
++                    break;
++                }
++            }
++            if (!done) {
++                return;
++            }
++        }
 +    }
 +
 +    /** Casts the best-valued permanents in hand (no X) while the mana pays for them, resolving each. */
