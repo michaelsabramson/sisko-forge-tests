@@ -44,7 +44,7 @@ for i in $(seq 0 $((N-1))); do
   DECK=$TD; [ "$(echo "$ARMS" | jq -r ".[$i].swap")" = true ] && DECK=$TDS
   for p in $(seq 0 $((P-1))); do
     RES=forge-$REF/forge-gui/res
-    timeout ${MIN}m java $BASE $FL -Daudit=$D -Dstart=$((p*1000)) "-Dstrat=$D=@audit" -cp "eng-$REF/runner:eng-$REF/lib/*" Run $RES 100000 $((SB+p)) $GT nolog $DECK $OPP > out/${NAME}_${ITEM}_$p.log 2>out/${NAME}_${ITEM}_$p.err &
+    timeout -k 60s ${MIN}m java $BASE $FL -Daudit=$D -Dstart=$((p*1000)) "-Dstrat=$D=@audit" -cp "eng-$REF/runner:eng-$REF/lib/*" Run $RES 100000 $((SB+p)) $GT nolog $DECK $OPP > out/${NAME}_${ITEM}_$p.log 2>out/${NAME}_${ITEM}_$p.err &
   done
 done; wait
 true

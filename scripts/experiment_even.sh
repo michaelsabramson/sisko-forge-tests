@@ -17,7 +17,7 @@ for i in $(seq 0 $((N-1))); do
   NAME=$(echo "$ARMS" | jq -r ".[$i].name"); REF=$(echo "$ARMS" | jq -r ".[$i].ref" | tr '/' '_'); FL=$(echo "$ARMS" | jq -r ".[$i].flags")
   for p in $(seq 0 $((P-1))); do
     RES=forge-$REF/forge-gui/res
-    timeout ${MIN}m java $BASE -Dfixed=0 -Dfull=true $FL -Dstart=$((p*1000)) -cp "eng-$REF/runner:eng-$REF/lib/*" Run $RES 100000 $((SB+p)) 900 nolog $POOL > out/${NAME}_shard${SH}_$p.log 2>out/${NAME}_shard${SH}_$p.err &
+    timeout -k 60s ${MIN}m java $BASE -Dfixed=0 -Dfull=true $FL -Dstart=$((p*1000)) -cp "eng-$REF/runner:eng-$REF/lib/*" Run $RES 100000 $((SB+p)) 900 nolog $POOL > out/${NAME}_shard${SH}_$p.log 2>out/${NAME}_shard${SH}_$p.err &
   done
 done; wait
 true
