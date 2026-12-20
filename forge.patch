@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..4582cc7e
+index 00000000..618876a5
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,868 @@
+@@ -0,0 +1,882 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -2767,6 +2767,7 @@ index 00000000..4582cc7e
 +        if (PHASES) {
 +            firePhase(g, p, PhaseType.END_OF_TURN);
 +        }
++        double acc = PER_TURN ? eval(g, p) : 0, wsum = 1, w = 1;
 +        for (int t = 1; t < turns && !g.isGameOver(); t++) {
 +            AITimeoutTracker.check();
 +            for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
@@ -2804,9 +2805,22 @@ index 00000000..4582cc7e
 +            if (PHASES) {
 +                firePhase(g, p, PhaseType.END_OF_TURN);
 +            }
++            if (PER_TURN) {
++                w *= DISCOUNT;
++                acc += w * eval(g, p);
++                wsum += w;
++            }
 +        }
-+        return eval(g, p);
++        return PER_TURN ? acc / wsum : eval(g, p);
 +    }
++
++    /**
++     * -Dsisko.modelPlanner.perTurn=true (Dec 20): score a line by the value at the end of each of its turns (later turns
++     * 0.85 each), not only where it ends. Lines that end in the same place but get there sooner score higher: removal
++     * a turn earlier (Chupacabra before Sengir, the Serra Angel gone a turn sooner), an engine a turn earlier. Without
++     * it two such lines tie, since opponents and combat are frozen.
++     */
++    static final boolean PER_TURN = Boolean.getBoolean("sisko.modelPlanner.perTurn");
 +
 +    /** -Dsisko.modelPlanner.phases (default on with engineTurns): upkeep and end-step triggers fire on the copy. */
 +    static final boolean PHASES = !"false".equals(System.getProperty("sisko.modelPlanner.phases"));
