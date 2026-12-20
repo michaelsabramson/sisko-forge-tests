@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..aedbdc64
+index 00000000..ecaa76bb
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,477 @@
+@@ -0,0 +1,556 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -2749,12 +2749,17 @@ index 00000000..aedbdc64
 +     * no combat, opponents frozen, upkeep triggers not fired. Score: the learned value of where that leaves us.
 +     */
 +    static double engineLine(Game g, Player p) {
++        return engineLine(g, p, null);
++    }
++
++    /** As above; rec (may be null) gets this turn's steps of the line, {card id, 1 if a cast}, in order. */
++    static double engineLine(Game g, Player p, final List<int[]> rec) {
 +        if (ABILITIES) {
-+            final Object[] r = bestOrder(g, p);
++            final Object[] r = bestOrder(g, p, rec);
 +            g = (Game) r[0];
 +            p = (Player) r[1];
 +        } else {
-+            castGreedy(g, p);
++            castGreedy(g, p, rec);
 +        }
 +        if (PHASES) {
 +            firePhase(g, p, PhaseType.END_OF_TURN);
@@ -2787,11 +2792,11 @@ index 00000000..aedbdc64
 +                }
 +            }
 +            if (ABILITIES) {
-+                final Object[] r = bestOrder(g, p);
++                final Object[] r = bestOrder(g, p, null);
 +                g = (Game) r[0];
 +                p = (Player) r[1];
 +            } else {
-+                castGreedy(g, p);
++                castGreedy(g, p, null);
 +            }
 +            if (PHASES) {
 +                firePhase(g, p, PhaseType.END_OF_TURN);
@@ -2834,47 +2839,65 @@ index 00000000..aedbdc64
 +    static final boolean ABILITIES = Boolean.getBoolean("sisko.modelPlanner.abilities");
 +
 +    /**
-+     * Plays one simulated turn both ways on two copies, casts first then abilities, and abilities first then casts,
-+     * and keeps the copy that scores better (so a 7-mana activation is not crowded out by cheap casts).
++     * Plays one simulated turn both ways, casts first then abilities, and abilities first then casts, and keeps the
++     * one that scores better (so a 7-mana activation is not crowded out by cheap casts). Speed (Dec 20): casts-first
++     * runs on g itself and only abilities-first gets a copy; with no non-mana activated ability on our battlefield at
++     * the start of the turn the two orders are the same line, so no copy at all.
 +     */
-+    static Object[] bestOrder(final Game g, final Player p) {
-+        Object[] best = null;
-+        double bestScore = Double.NEGATIVE_INFINITY;
-+        for (int order = 0; order < 2; order++) {
-+            try {
-+                final GameSimulator sim = new GameSimulator(g, p);
-+                final Game cg = sim.getSimulatedGameState();
-+                final Player cp = sim.getSimulatedAiPlayer();
-+                if (order == 0) {
-+                    castGreedy(cg, cp);
-+                    activateGreedy(cg, cp);
-+                } else {
-+                    activateGreedy(cg, cp);
-+                    castGreedy(cg, cp);
-+                }
-+                final double sc = eval(cg, cp);
-+                if (sc > bestScore) {
-+                    bestScore = sc;
-+                    best = new Object[] {cg, cp};
-+                }
-+            } catch (final AITimeoutTracker.Expired e) {
-+                throw e;
-+            } catch (final RuntimeException e) {
-+                // this order failed on the copy: the other one stands
-+            }
-+        }
-+        if (best == null) {
-+            castGreedy(g, p);
++    static Object[] bestOrder(final Game g, final Player p, final List<int[]> rec) {
++        if (!hasActivated(p)) {
++            castGreedy(g, p, rec);
++            activateGreedy(g, p, rec);
 +            return new Object[] {g, p};
 +        }
-+        return best;
++        Game cg = null;
++        Player cp = null;
++        final List<int[]> rec1 = rec == null ? null : new ArrayList<>();
++        try {
++            final GameSimulator sim = new GameSimulator(g, p);
++            cg = sim.getSimulatedGameState();
++            cp = sim.getSimulatedAiPlayer();
++            activateGreedy(cg, cp, rec1);
++            castGreedy(cg, cp, rec1);
++        } catch (final AITimeoutTracker.Expired e) {
++            throw e;
++        } catch (final RuntimeException e) {
++            cg = null;
++        }
++        final List<int[]> rec0 = rec == null ? null : new ArrayList<>();
++        boolean ok0 = true;
++        try {
++            castGreedy(g, p, rec0);
++            activateGreedy(g, p, rec0);
++        } catch (final AITimeoutTracker.Expired e) {
++            throw e;
++        } catch (final RuntimeException e) {
++            ok0 = false;
++        }
++        if (cg != null && (!ok0 || eval(cg, cp) > eval(g, p))) {
++            if (rec != null) rec.addAll(rec1);
++            return new Object[] {cg, cp};
++        }
++        if (rec != null) rec.addAll(rec0);
++        return new Object[] {g, p};
++    }
++
++    static boolean hasActivated(final Player p) {
++        for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
++            for (final SpellAbility sa : c.getSpellAbilities()) {
++                if (sa.isActivatedAbility() && !sa.isManaAbility()) {
++                    return true;
++                }
++            }
++        }
++        return false;
 +    }
 +
 +    /**
 +     * Activates the untargeted non-mana abilities of our permanents that the copy's rules AI approves and the mana
 +     * pays for, at most twice each and six in all per turn, resolving each.
 +     */
-+    static void activateGreedy(final Game g, final Player p) {
++    static void activateGreedy(final Game g, final Player p, final List<int[]> rec) {
 +        if (!(p.getController() instanceof PlayerControllerAi)) {
 +            return;
 +        }
@@ -2897,6 +2920,7 @@ index 00000000..aedbdc64
 +                        if (ComputerUtil.handlePlayingSpellAbility(p, sa, null)) {
 +                            GameSimulator.resolveStack(g, p.getWeakestOpponent());
 +                            uses.merge(sa, 1, Integer::sum);
++                            if (rec != null) rec.add(new int[] {c.getId(), 0});
 +                            done = true;
 +                            break;
 +                        }
@@ -2917,7 +2941,7 @@ index 00000000..aedbdc64
 +    }
 +
 +    /** Casts the best-valued permanents in hand (no X) while the mana pays for them, resolving each. */
-+    static void castGreedy(final Game g, final Player p) {
++    static void castGreedy(final Game g, final Player p, final List<int[]> rec) {
 +        for (int guard = 0; guard < 10 && !g.isGameOver(); guard++) {
 +            AITimeoutTracker.check();
 +            final List<Card> hand = new ArrayList<>();
@@ -2944,8 +2968,10 @@ index 00000000..aedbdc64
 +                    if (spell.usesTargeting() || !spell.canPlay() || !ComputerUtilMana.canPayManaCost(spell, p, 0, false)) {
 +                        continue;
 +                    }
++                    final int id = c.getId();
 +                    if (ComputerUtil.handlePlayingSpellAbility(p, spell, null)) {
 +                        GameSimulator.resolveStack(g, p.getWeakestOpponent());
++                        if (rec != null) rec.add(new int[] {id, 1});
 +                        cast = true;
 +                        break;
 +                    }
@@ -2959,6 +2985,36 @@ index 00000000..aedbdc64
 +                return;
 +            }
 +        }
++    }
++
++    /**
++     * -Dsisko.modelPlanner.follow=true (speed, Dec 20): once a line is chosen, the rest of its steps this phase are
++     * played without planning again, as long as each next step is still a play the rules AI approves; otherwise plan anew.
++     */
++    static final boolean FOLLOW = Boolean.getBoolean("sisko.modelPlanner.follow");
++    private static final java.util.Map<Player, Plan> PLANS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
++
++    private static final class Plan {
++        final int turn;
++        final PhaseType phase;
++        final java.util.ArrayDeque<int[]> steps;
++
++        Plan(final int turn, final PhaseType phase, final List<int[]> steps) {
++            this.turn = turn;
++            this.phase = phase;
++            this.steps = new java.util.ArrayDeque<>(steps);
++        }
++    }
++
++    /**
++     * -Dsisko.modelPlanner.noOrderRules=true (user's idea, Dec 20): for the planner's own deck, drop the cast-order
++     * guard rails the planner should now cover by seeing outcomes: mana-positive first (Sol Ring before the five-drop),
++     * big-spell payoffs first, and cast payoffs first. Opponents keep them.
++     */
++    static final boolean NO_ORDER_RULES = Boolean.getBoolean("sisko.modelPlanner.noOrderRules");
++
++    public static boolean dropsOrderRules(final Player p) {
++        return ON && NO_ORDER_RULES && p != null && RuleScope.applies(p);
 +    }
 +
 +    public static boolean applies(final Player ai, final Game game, final boolean mustRespond) {
@@ -2975,19 +3031,38 @@ index 00000000..aedbdc64
 +            return approved.get(0);
 +        }
 +        final Game game = ai.getGame();
++        final int turnNow = game.getPhaseHandler().getTurn();
++        final PhaseType phaseNow = game.getPhaseHandler().getPhase();
++        if (FOLLOW && ENGINE_TURNS) {
++            final Plan plan = PLANS.get(ai);
++            if (plan != null && plan.turn == turnNow && plan.phase == phaseNow && !plan.steps.isEmpty()) {
++                final int[] step = plan.steps.peekFirst();
++                for (final SpellAbility sa : approved) {
++                    if (sa.getHostCard() != null && sa.getHostCard().getId() == step[0] && sa.isSpell() == (step[1] == 1)) {
++                        plan.steps.pollFirst();
++                        if (DEBUG) System.out.println("MPLAN " + ai.getName() + " t" + turnNow + " follow -> " + sa.getHostCard().getName());
++                        return sa;
++                    }
++                }
++            }
++            PLANS.remove(ai);
++        }
++        List<int[]> bestRec = null;
 +        SpellAbility best = approved.get(0);
 +        double bestScore = Double.NEGATIVE_INFINITY;
 +        final StringBuilder dbg = DEBUG ? new StringBuilder("MPLAN ").append(ai.getName()).append(" t").append(game.getPhaseHandler().getTurn()) : null;
 +        for (int i = 0; i < Math.min(MAX, approved.size()); i++) {
 +            final SpellAbility sa = approved.get(i);
 +            double score;
++            List<int[]> rec = null;
 +            try {
 +                final GameSimulator sim = new GameSimulator(game, ai);
 +                if (!sim.applySpellAbility(sa, true)) {
 +                    continue;
 +                }
 +                final Player p = sim.getSimulatedAiPlayer();
-+                score = ENGINE_TURNS ? engineLine(sim.getSimulatedGameState(), p) : eval(sim.getSimulatedGameState(), p) + tail(p);
++                rec = FOLLOW && ENGINE_TURNS ? new ArrayList<>() : null;
++                score = ENGINE_TURNS ? engineLine(sim.getSimulatedGameState(), p, rec) : eval(sim.getSimulatedGameState(), p) + tail(p);
 +            } catch (final AITimeoutTracker.Expired e) {
 +                throw e;
 +            } catch (final RuntimeException e) {
@@ -2999,7 +3074,11 @@ index 00000000..aedbdc64
 +            if (score > bestScore + 1e-9) {
 +                bestScore = score;
 +                best = sa;
++                bestRec = rec;
 +            }
++        }
++        if (FOLLOW && ENGINE_TURNS && bestRec != null && !bestRec.isEmpty()) {
++            PLANS.put(ai, new Plan(turnNow, phaseNow, bestRec));
 +        }
 +        if (dbg != null) {
 +            dbg.append(" -> ").append(best.getHostCard() == null ? best.toString() : best.getHostCard().getName())
