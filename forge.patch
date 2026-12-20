@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..1a03e0b4
+index 00000000..6890a414
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,689 @@
+@@ -0,0 +1,720 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -3103,12 +3103,39 @@ index 00000000..1a03e0b4
 +    static {
 +        if (STATS) {
 +            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println(String.format(
-+                    "MPSTATS calls=%d single=%d follow=%d plan=%d cand=%d copies=%d approve_ms=%d plan_ms=%d apply_ms=%d line_ms=%d phase_ms=%d ordercopy_ms=%d cast_ms=%d act_ms=%d pay_ms=%d pays=%d resolve_ms=%d wall_ms=%d",
++                    "MPSTATS calls=%d single=%d follow=%d plan=%d cand=%d copies=%d approve_ms=%d plan_ms=%d apply_ms=%d line_ms=%d phase_ms=%d loose=%d ordercopy_ms=%d cast_ms=%d act_ms=%d pay_ms=%d pays=%d resolve_ms=%d wall_ms=%d",
 +                    N_CALL.get(), N_SINGLE.get(), N_FOLLOW.get(), N_PLAN.get(), N_CAND.get(), N_COPY.get(), T_APPROVE.get() / 1000000,
 +                    T_PLAN.get() / 1000000, T_APPLY.get() / 1000000, T_LINE.get() / 1000000, T_PHASE.get() / 1000000,
-+                    T_ORDER.get() / 1000000, T_CAST.get() / 1000000, T_ACT.get() / 1000000, T_PAY.get() / 1000000, N_PAY.get(),
++                    ModelPlanner.N_LOOSE.get(), T_ORDER.get() / 1000000, T_CAST.get() / 1000000, T_ACT.get() / 1000000, T_PAY.get() / 1000000, N_PAY.get(),
 +                    T_RESOLVE.get() / 1000000, (System.nanoTime() - T0) / 1000000))));
 +        }
++    }
++
++    /**
++     * -Dsisko.modelPlanner.onlyWhenTight=true (barebones, Dec 20): plan only when the mana can't pay for every approved
++     * play this turn (sum of their mana values above what our untapped sources and pool can make); otherwise the rules
++     * AI's order stands.
++     */
++    static final boolean ONLY_WHEN_TIGHT = Boolean.getBoolean("sisko.modelPlanner.onlyWhenTight");
++    static final java.util.concurrent.atomic.AtomicLong N_LOOSE = new java.util.concurrent.atomic.AtomicLong();
++
++    static boolean tight(final Player ai, final List<SpellAbility> approved) {
++        int need = 0;
++        final java.util.Set<Integer> seen = new java.util.HashSet<>();
++        for (final SpellAbility sa : approved) {
++            if (sa.isLandAbility()) {
++                continue;
++            }
++            if (sa.isSpell() && sa.getHostCard() != null) {
++                if (!seen.add(sa.getHostCard().getId())) {
++                    continue;   // another way to cast the same card
++                }
++                need += sa.getHostCard().getCMC();
++            } else if (sa.getPayCosts() != null && sa.getPayCosts().getTotalMana() != null) {
++                need += sa.getPayCosts().getTotalMana().getCMC();
++            }
++        }
++        return need > untappedManaCeiling(ai);
 +    }
 +
 +    public static boolean applies(final Player ai, final Game game, final boolean mustRespond) {
@@ -3144,6 +3171,10 @@ index 00000000..1a03e0b4
 +                }
 +            }
 +            PLANS.remove(ai);
++        }
++        if (ONLY_WHEN_TIGHT && !tight(ai, approved)) {
++            if (STATS) N_LOOSE.incrementAndGet();
++            return approved.get(0);   // the mana pays for every approved play this turn: the order barely matters
 +        }
 +        List<int[]> bestRec = null;
 +        final long tPlan = STATS ? System.nanoTime() : 0;
