@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..b611c491
+index 00000000..e202df76
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,619 @@
+@@ -0,0 +1,686 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -2927,6 +2927,15 @@ index 00000000..b611c491
 +     * pays for, at most twice each and six in all per turn, resolving each.
 +     */
 +    static void activateGreedy(final Game g, final Player p, final List<int[]> rec) {
++        final long t0 = STATS ? System.nanoTime() : 0;
++        try {
++            activateGreedy0(g, p, rec);
++        } finally {
++            if (STATS) T_ACT.addAndGet(System.nanoTime() - t0);
++        }
++    }
++
++    private static void activateGreedy0(final Game g, final Player p, final List<int[]> rec) {
 +        if (!(p.getController() instanceof PlayerControllerAi)) {
 +            return;
 +        }
@@ -2971,11 +2980,28 @@ index 00000000..b611c491
 +
 +    /** Casts the best-valued permanents in hand (no X) while the mana pays for them, resolving each. */
 +    static void castGreedy(final Game g, final Player p, final List<int[]> rec) {
++        final long t0 = STATS ? System.nanoTime() : 0;
++        try {
++            castGreedy0(g, p, rec);
++        } finally {
++            if (STATS) T_CAST.addAndGet(System.nanoTime() - t0);
++        }
++    }
++
++    /**
++     * Speed (Dec 20): a card costing more than the untapped mana sources plus the floating pool can make is skipped
++     * without asking Forge whether the mana pays (that check is slow), and a card the mana could not pay for is not
++     * asked again this turn unless a cast added a mana source.
++     */
++    private static void castGreedy0(final Game g, final Player p, final List<int[]> rec) {
++        final java.util.Set<Integer> unpayable = new java.util.HashSet<>();
 +        for (int guard = 0; guard < 10 && !g.isGameOver(); guard++) {
 +            AITimeoutTracker.check();
++            final int avail = untappedManaCeiling(p);
 +            final List<Card> hand = new ArrayList<>();
 +            for (final Card c : p.getCardsIn(ZoneType.Hand)) {
-+                if (c.isPermanent() && !c.isLand() && c.getManaCost().countX() == 0) {
++                if (c.isPermanent() && !c.isLand() && c.getManaCost().countX() == 0
++                        && (c.getCMC() <= avail + 2 || reducesOwnCost(c)) && !unpayable.contains(c.getId())) {
 +                    hand.add(c);
 +                }
 +            }
@@ -2994,13 +3020,24 @@ index 00000000..b611c491
 +                }
 +                try {
 +                    spell.setActivatingPlayer(p);
-+                    if (spell.usesTargeting() || !spell.canPlay() || !ComputerUtilMana.canPayManaCost(spell, p, 0, false)) {
++                    if (spell.usesTargeting() || !spell.canPlay()) {
++                        continue;
++                    }
++                    final long tp = STATS ? System.nanoTime() : 0;
++                    final boolean pays = ComputerUtilMana.canPayManaCost(spell, p, 0, false);
++                    if (STATS) { T_PAY.addAndGet(System.nanoTime() - tp); N_PAY.incrementAndGet(); }
++                    if (!pays) {
++                        unpayable.add(c.getId());
 +                        continue;
 +                    }
 +                    final int id = c.getId();
++                    final boolean makesMana = !c.getManaAbilities().isEmpty() || !c.getStaticAbilities().isEmpty();   // a cost reducer counts too
 +                    if (ComputerUtil.handlePlayingSpellAbility(p, spell, null)) {
++                        final long tr = STATS ? System.nanoTime() : 0;
 +                        GameSimulator.resolveStack(g, p.getWeakestOpponent());
++                        if (STATS) T_RESOLVE.addAndGet(System.nanoTime() - tr);
 +                        if (rec != null) rec.add(new int[] {id, 1});
++                        if (makesMana) unpayable.clear();
 +                        cast = true;
 +                        break;
 +                    }
@@ -3057,15 +3094,18 @@ index 00000000..b611c491
 +            N_COPY = new java.util.concurrent.atomic.AtomicLong(), T_APPROVE = new java.util.concurrent.atomic.AtomicLong(),
 +            T_PLAN = new java.util.concurrent.atomic.AtomicLong(), T_APPLY = new java.util.concurrent.atomic.AtomicLong(),
 +            T_LINE = new java.util.concurrent.atomic.AtomicLong(), T_PHASE = new java.util.concurrent.atomic.AtomicLong(),
-+            T_ORDER = new java.util.concurrent.atomic.AtomicLong();
++            T_ORDER = new java.util.concurrent.atomic.AtomicLong(), T_CAST = new java.util.concurrent.atomic.AtomicLong(),
++            T_ACT = new java.util.concurrent.atomic.AtomicLong(), T_PAY = new java.util.concurrent.atomic.AtomicLong(),
++            N_PAY = new java.util.concurrent.atomic.AtomicLong(), T_RESOLVE = new java.util.concurrent.atomic.AtomicLong();
 +    static final long T0 = System.nanoTime();
 +    static {
 +        if (STATS) {
 +            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println(String.format(
-+                    "MPSTATS calls=%d single=%d follow=%d plan=%d cand=%d copies=%d approve_ms=%d plan_ms=%d apply_ms=%d line_ms=%d phase_ms=%d ordercopy_ms=%d wall_ms=%d",
++                    "MPSTATS calls=%d single=%d follow=%d plan=%d cand=%d copies=%d approve_ms=%d plan_ms=%d apply_ms=%d line_ms=%d phase_ms=%d ordercopy_ms=%d cast_ms=%d act_ms=%d pay_ms=%d pays=%d resolve_ms=%d wall_ms=%d",
 +                    N_CALL.get(), N_SINGLE.get(), N_FOLLOW.get(), N_PLAN.get(), N_CAND.get(), N_COPY.get(), T_APPROVE.get() / 1000000,
 +                    T_PLAN.get() / 1000000, T_APPLY.get() / 1000000, T_LINE.get() / 1000000, T_PHASE.get() / 1000000,
-+                    T_ORDER.get() / 1000000, (System.nanoTime() - T0) / 1000000))));
++                    T_ORDER.get() / 1000000, T_CAST.get() / 1000000, T_ACT.get() / 1000000, T_PAY.get() / 1000000, N_PAY.get(),
++                    T_RESOLVE.get() / 1000000, (System.nanoTime() - T0) / 1000000))));
 +        }
 +    }
 +
@@ -3232,6 +3272,33 @@ index 00000000..b611c491
 +            }
 +        }
 +        return n;
++    }
++
++    /** An upper bound on the mana we can make now: untapped sources (2 for a source that makes 2 or more) plus the pool. */
++    static int untappedManaCeiling(final Player p) {
++        int n = p.getManaPool().totalMana();
++        for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
++            if (c.isUntapped() && !c.getManaAbilities().isEmpty()) {
++                int best = 1;
++                for (final SpellAbility m : c.getManaAbilities()) {
++                    try {
++                        final String amt = m.getParamOrDefault("Amount", "1");
++                        best = Math.max(best, amt.matches("\\d+") ? Integer.parseInt(amt) : 3);
++                        final String prod = m.getParamOrDefault("Produced", "");
++                        if (prod.contains(" ")) best = Math.max(best, prod.split(" ").length);
++                    } catch (final RuntimeException e) {
++                        best = Math.max(best, 3);
++                    }
++                }
++                n += best;
++            }
++        }
++        return n;
++    }
++
++    static boolean reducesOwnCost(final Card c) {
++        return c.hasKeyword(Keyword.CONVOKE) || c.hasKeyword(Keyword.DELVE) || c.hasKeyword(Keyword.IMPROVISE)
++                || c.hasKeyword(Keyword.AFFINITY) || c.hasKeyword(Keyword.EMERGE) || !c.getStaticAbilities().isEmpty();
 +    }
 +
 +    static int untappedSources(final Player p) {
