@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..efc89918
+index 00000000..87ff8820
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,253 @@
+@@ -0,0 +1,254 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -2705,6 +2705,7 @@ index 00000000..efc89918
 +import forge.game.player.Player;
 +import forge.game.spellability.SpellAbility;
 +import forge.game.zone.ZoneType;
++import forge.util.AITimeoutTracker;
 +
 +/**
 + * Modeled planner (Deck Lab, dev-ai, -Dsisko.modelPlanner=true; tested deck only under RuleScope).
