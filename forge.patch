@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..56013b80
+index 00000000..c57a8926
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,594 @@
+@@ -0,0 +1,615 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -2821,8 +2821,29 @@ index 00000000..56013b80
 +        final long tf = STATS ? System.nanoTime() : 0;
 +        try {
 +            ph.devModeSet(phase, p, false, turn);
++            int nTrig = 0, nBefore = 0;
++            if (DEBUG) {
++                for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
++                    for (final forge.game.trigger.Trigger t : c.getTriggers()) {
++                        if (t.getMode() == forge.game.trigger.TriggerType.Phase) {
++                            nTrig++;
++                            System.out.println("MPHASE trig " + c.getName() + " phases=" + t.getParam("Phase") + " phasesCheck=" + t.phasesCheck(g)
++                                    + " reqCheck=" + t.requirementsCheck(g) + " active=" + g.getTriggerHandler().toString().length() + " ph=" + ph.getPhase() + " turnOf=" + ph.getPlayerTurn().getName()
++                                    + " frozen=" + g.getStack().isFrozen());
++                        }
++                    }
++                }
++                nBefore = p.getCardsIn(ZoneType.Battlefield).size();
++            }
 +            g.getTriggerHandler().runTrigger(forge.game.trigger.TriggerType.Phase, forge.game.ability.AbilityKey.mapFromPlayer(p), false);
++            if (DEBUG && nTrig > 0) {
++                System.out.println("MPHASE " + phase + " t" + turn + " phaseTriggers=" + nTrig + " simultaneous=" + g.getStack().hasSimultaneousStackEntries()
++                        + " stack=" + g.getStack().size());
++            }
 +            GameSimulator.resolveStack(g, p.getWeakestOpponent());
++            if (DEBUG && nTrig > 0) {
++                System.out.println("MPHASE after resolve: battlefield " + nBefore + " -> " + p.getCardsIn(ZoneType.Battlefield).size() + " life=" + p.getLife());
++            }
 +        } catch (final AITimeoutTracker.Expired e) {
 +            throw e;
 +        } catch (final RuntimeException e) {
