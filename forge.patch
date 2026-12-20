@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..17e0f744
+index 00000000..4582cc7e
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,778 @@
+@@ -0,0 +1,868 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -3284,7 +3284,97 @@ index 00000000..17e0f744
 +    }
 +
 +    /** The learned value of a position for {@code p}, as a logit (only differences matter). */
++    /**
++     * -Dsisko.modelPlanner.v4=true: the v4 value model (Dec 20 fit on 6,785 games, 228,834 seat-turns, logit per unit,
++     * same features as the stateLog v4 fields): life and opponents' life (log), commander damage, playable cards (log),
++     * other spells and lands in hand, creatures, power, toughness, creatures with each keyword, lands, engines, and the
++     * blocking-adjusted incoming attack with its survival clock (life / net attack, cap 10).
++     */
++    static final boolean V4 = Boolean.getBoolean("sisko.modelPlanner.v4");
++    static final double V4_LIFE = 0.97496, V4_OPP_LIFE = -0.73518, V4_CMD = -0.06630, V4_PLAYABLE = 0.03907, V4_OTHER_SPELLS = 0.02521,
++            V4_LANDS_HAND = 0.08341, V4_CREATURE = 0.01812, V4_POWER = 0.00866, V4_TOUGH = 0.00057, V4_LAND = 0.03796,
++            V4_SURVIVAL = 0.07846, V4_INCOMING = -0.02862, V4_ENGINE = 0.05071;
++    static final Keyword[] V4_KW = {Keyword.FLYING, Keyword.REACH, Keyword.TRAMPLE, Keyword.MENACE, Keyword.DEATHTOUCH,
++            Keyword.LIFELINK, Keyword.HASTE, Keyword.VIGILANCE, Keyword.HEXPROOF, Keyword.INDESTRUCTIBLE};
++    static final double[] V4_KW_C = {0.08556, 0.10345, -0.00361, 0.00045, 0.05419, 0.03321, -0.00469, 0.01798, -0.01806, 0.00124};
++
++    static int clip(final int v, final int m) {
++        return Math.max(0, Math.min(v, m));
++    }
++
++    static double evalV4(final Game game, final Player p) {
++        int oppN = 0;
++        double oppLog = 0, air = 0, unbl = 0, ground = 0;
++        for (final Player o : game.getPlayers()) {
++            if (o == p || !o.isOpponentOf(p) || o.hasLost()) {
++                continue;
++            }
++            oppN++;
++            oppLog += Math.log(Math.max(1, clip(o.getLife(), 100)));
++            int pw = 0, fly = 0, ub = 0;
++            for (final Card c : o.getCreaturesInPlay()) {
++                final int x = Math.max(0, c.getNetPower());
++                pw += x;
++                if (c.hasKeyword(Keyword.FLYING)) fly += x;
++                if (c.hasKeyword(Keyword.SHADOW) || c.hasKeyword(Keyword.HORSEMANSHIP) || c.hasKeyword("Unblockable")) ub += x;
++            }
++            air += clip(fly, 100);
++            unbl += clip(ub, 100);
++            ground += Math.max(0, clip(pw, 100) - clip(fly, 100) - clip(ub, 100));
++        }
++        if (oppN == 0) {
++            return 100;
++        }
++        air /= oppN;
++        unbl /= oppN;
++        ground /= oppN;
++        int cre = 0, pow = 0, tou = 0, ubT = 0, uaT = 0, eng = 0;
++        final int[] kw = new int[V4_KW.length];
++        for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
++            if (c.isCreature()) {
++                cre++;
++                final int t = Math.max(0, c.getNetToughness());
++                pow += Math.max(0, c.getNetPower());
++                tou += t;
++                if (c.isUntapped()) {
++                    ubT += t;
++                    if (c.hasKeyword(Keyword.FLYING) || c.hasKeyword(Keyword.REACH)) uaT += t;
++                }
++                for (int k = 0; k < V4_KW.length; k++) {
++                    if (c.hasKeyword(V4_KW[k]) || k == 8 && c.hasKeyword(Keyword.WARD)) kw[k]++;
++                }
++            }
++            if (repeatingTrigger(c)) eng++;   // as in the stateLog: lands too
++        }
++        final double inc = Math.max(0, air - clip(uaT, 100)) + Math.max(0, ground - clip(ubT - uaT, 100)) + unbl;
++        int maxCmd = 0;
++        for (final java.util.Map.Entry<Card, Integer> e : p.getCommanderDamage()) {
++            maxCmd = Math.max(maxCmd, e.getValue());
++        }
++        final int sources = sources(p);
++        int playable = 0, lands = 0, hand = 0;
++        for (final Card c : p.getCardsIn(ZoneType.Hand)) {
++            hand++;
++            if (c.isLand()) lands++;
++            else if (c.getCMC() <= sources + 1) playable++;
++        }
++        final int life = clip(p.getLife(), 100);
++        double v = V4_LIFE * Math.log(Math.max(1, life)) + V4_OPP_LIFE * oppLog / oppN
++                + V4_CMD * -Math.log(Math.max(1, 21 - clip(maxCmd, 20)))
++                + V4_PLAYABLE * Math.log1p(clip(playable, 15)) + V4_OTHER_SPELLS * (clip(hand, 15) - clip(playable, 15) - clip(lands, 15))
++                + V4_LANDS_HAND * clip(lands, 15) + V4_CREATURE * clip(cre, 30) + V4_POWER * clip(pow, 100) + V4_TOUGH * clip(tou, 100)
++                + V4_LAND * clip(p.getLandsInPlay().size(), 20) + V4_SURVIVAL * Math.min(10, life / Math.max(1.0, inc))
++                + V4_INCOMING * inc + V4_ENGINE * clip(eng, 30);
++        for (int k = 0; k < V4_KW.length; k++) {
++            v += V4_KW_C[k] * clip(kw[k], 30);
++        }
++        return v;
++    }
++
 +    public static double eval(final Game game, final Player p) {
++        if (V4) {
++            return evalV4(game, p);
++        }
 +        int oppN = 0;
 +        double oppLog = 0;
 +        int oppPower = 0, oppEvasive = 0;
