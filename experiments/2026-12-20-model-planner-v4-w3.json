@@ -1,0 +1,23 @@
+{
+ "id": "2026-12-20-model-planner-v4-w3",
+ "question": "Full planner (all Dec 20 fixes, order rules dropped) vs the rules AI, scored by the first value model vs by the v4 value model (keywords, lands in hand, blocking-adjusted attack and survival clock). Wave 3 of 4, 15 minutes. Tested deck only.",
+ "baseline": {
+  "label": "rules AI",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true"
+ },
+ "variants": [
+  {
+   "label": "planner",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.engineTurns=true -Dsisko.modelPlanner.abilities=true -Dsisko.modelPlanner.follow=true -Dsisko.modelPlanner.noOrderRules=true"
+  },
+  {
+   "label": "planner, v4 model",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.engineTurns=true -Dsisko.modelPlanner.abilities=true -Dsisko.modelPlanner.follow=true -Dsisko.modelPlanner.noOrderRules=true -Dsisko.modelPlanner.v4=true"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
