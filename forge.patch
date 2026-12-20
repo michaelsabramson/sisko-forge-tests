@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..c57a8926
+index 00000000..b611c491
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,615 @@
+@@ -0,0 +1,619 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -2821,6 +2821,9 @@ index 00000000..c57a8926
 +        final long tf = STATS ? System.nanoTime() : 0;
 +        try {
 +            ph.devModeSet(phase, p, false, turn);
++            // Forge keeps a list of the triggers that can go off in the current phase; a dev-mode phase change does
++            // not rebuild it, so without this an upkeep trigger never fires here and then fires in the end step instead
++            g.getTriggerHandler().resetActiveTriggers();
 +            int nTrig = 0, nBefore = 0;
 +            if (DEBUG) {
 +                for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
@@ -2851,6 +2854,7 @@ index 00000000..c57a8926
 +        } finally {
 +            try {
 +                ph.devModeSet(PhaseType.MAIN1, p, false, turn);
++                g.getTriggerHandler().resetActiveTriggers();
 +            } catch (final RuntimeException e) {
 +                // leave the phase as it is
 +            }
