@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..059b5670
+index 00000000..402f400f
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,723 @@
+@@ -0,0 +1,766 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -2846,7 +2846,7 @@ index 00000000..059b5670
 +                System.out.println("MPHASE " + phase + " t" + turn + " phaseTriggers=" + nTrig + " simultaneous=" + g.getStack().hasSimultaneousStackEntries()
 +                        + " stack=" + g.getStack().size());
 +            }
-+            GameSimulator.resolveStack(g, p.getWeakestOpponent());
++            resolve(g, p.getWeakestOpponent());
 +            if (DEBUG && nTrig > 0) {
 +                System.out.println("MPHASE after resolve: battlefield " + nBefore + " -> " + p.getCardsIn(ZoneType.Battlefield).size() + " life=" + p.getLife());
 +            }
@@ -2886,6 +2886,7 @@ index 00000000..059b5670
 +        try {
 +            final long to = STATS ? System.nanoTime() : 0;
 +            final GameSimulator sim = new GameSimulator(g, p);
++            if (LIGHT) GameSimulator.playByHeuristics(sim.getSimulatedGameState());
 +            if (STATS) { N_COPY.incrementAndGet(); T_ORDER.addAndGet(System.nanoTime() - to); }
 +            cg = sim.getSimulatedGameState();
 +            cp = sim.getSimulatedAiPlayer();
@@ -2944,22 +2945,24 @@ index 00000000..059b5670
 +        }
 +        final AiController ai = ((PlayerControllerAi) p.getController()).getAi();
 +        final java.util.Map<SpellAbility, Integer> uses = new java.util.HashMap<>();
++        final java.util.Set<SpellAbility> rejected = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
 +        for (int n = 0; n < 6 && !g.isGameOver(); n++) {
 +            AITimeoutTracker.check();
 +            boolean done = false;
 +            for (final Card c : new ArrayList<>(p.getCardsIn(ZoneType.Battlefield))) {
 +                for (final SpellAbility sa : c.getSpellAbilities()) {
-+                    if (!sa.isActivatedAbility() || sa.isManaAbility() || uses.getOrDefault(sa, 0) >= 2) {
++                    if (!sa.isActivatedAbility() || sa.isManaAbility() || uses.getOrDefault(sa, 0) >= 2 || LIGHT && rejected.contains(sa)) {
 +                        continue;
 +                    }
 +                    try {
 +                        sa.setActivatingPlayer(p);
 +                        if (sa.usesTargeting() || !sa.canPlay() || !ComputerUtilMana.canPayManaCost(sa, p, 0, false)
 +                                || ai.canPlaySa(sa) != AiPlayDecision.WillPlay) {
++                            rejected.add(sa);   // not asked again this turn (LIGHT)
 +                            continue;
 +                        }
 +                        if (ComputerUtil.handlePlayingSpellAbility(p, sa, null)) {
-+                            GameSimulator.resolveStack(g, p.getWeakestOpponent());
++                            resolve(g, p.getWeakestOpponent());
 +                            uses.merge(sa, 1, Integer::sum);
 +                            if (rec != null) rec.add(new int[] {c.getId(), 0});
 +                            done = true;
@@ -3037,7 +3040,7 @@ index 00000000..059b5670
 +                    final boolean makesMana = !c.getManaAbilities().isEmpty() || !c.getStaticAbilities().isEmpty();   // a cost reducer counts too
 +                    if (ComputerUtil.handlePlayingSpellAbility(p, spell, null)) {
 +                        final long tr = STATS ? System.nanoTime() : 0;
-+                        GameSimulator.resolveStack(g, p.getWeakestOpponent());
++                        resolve(g, p.getWeakestOpponent());
 +                        if (STATS) T_RESOLVE.addAndGet(System.nanoTime() - tr);
 +                        if (rec != null) rec.add(new int[] {id, 1});
 +                        if (makesMana) unpayable.clear();
@@ -3106,11 +3109,11 @@ index 00000000..059b5670
 +    static {
 +        if (STATS) {
 +            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println(String.format(
-+                    "MPSTATS calls=%d single=%d follow=%d plan=%d cand=%d copies=%d approve_ms=%d plan_ms=%d apply_ms=%d line_ms=%d phase_ms=%d loose=%d ordercopy_ms=%d cast_ms=%d act_ms=%d pay_ms=%d pays=%d resolve_ms=%d wall_ms=%d",
++                    "MPSTATS calls=%d single=%d follow=%d plan=%d cand=%d copies=%d approve_ms=%d plan_ms=%d apply_ms=%d line_ms=%d phase_ms=%d loose=%d ordercopy_ms=%d cast_ms=%d act_ms=%d pay_ms=%d pays=%d resolve_ms=%d resolveall_ms=%d wall_ms=%d",
 +                    N_CALL.get(), N_SINGLE.get(), N_FOLLOW.get(), N_PLAN.get(), N_CAND.get(), N_COPY.get(), T_APPROVE.get() / 1000000,
 +                    T_PLAN.get() / 1000000, T_APPLY.get() / 1000000, T_LINE.get() / 1000000, T_PHASE.get() / 1000000,
 +                    ModelPlanner.N_LOOSE.get(), T_ORDER.get() / 1000000, T_CAST.get() / 1000000, T_ACT.get() / 1000000, T_PAY.get() / 1000000, N_PAY.get(),
-+                    T_RESOLVE.get() / 1000000, (System.nanoTime() - T0) / 1000000))));
++                    T_RESOLVE.get() / 1000000, ModelPlanner.T_RESOLVE_ALL.get() / 1000000, (System.nanoTime() - T0) / 1000000))));
 +        }
 +    }
 +
@@ -3140,6 +3143,45 @@ index 00000000..059b5670
 +        }
 +        return need > untappedManaCeiling(ai);
 +    }
++
++    /**
++     * -Dsisko.modelPlanner.light=true (speed, Dec 20): the copies decide by heuristics instead of Forge's own simulation
++     * search (which GameCopier gives copied players), the stack is resolved with one opponent AI per copy instead of a
++     * new one per resolution, and an ability the AI turned down is not asked about again in the same simulated turn.
++     */
++    static final boolean LIGHT = Boolean.getBoolean("sisko.modelPlanner.light");
++    private static final java.util.Map<Game, PlayerControllerAi> RESOLVERS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
++
++    static void resolve(final Game game, final Player opponent) {
++        if (!LIGHT) {
++            final long tr = STATS ? System.nanoTime() : 0;
++            GameSimulator.resolveStack(game, opponent);
++            if (STATS) T_RESOLVE_ALL.addAndGet(System.nanoTime() - tr);
++            return;
++        }
++        final long tr = STATS ? System.nanoTime() : 0;
++        AITimeoutTracker.check();
++        PlayerControllerAi pc = RESOLVERS.get(game);
++        if (pc == null || pc.getPlayer() != opponent) {
++            pc = new PlayerControllerAi(game, opponent, opponent.getLobbyPlayer());
++            pc.getAi().setUseSimulation(null);
++            RESOLVERS.put(game, pc);
++        }
++        opponent.runWithController(() -> {
++            final java.util.Set<Card> affected = new java.util.HashSet<>();
++            game.getAction().checkStateEffects(false, affected);
++            game.getStack().addAllTriggeredAbilitiesToStack();
++            while (!game.getStack().isEmpty() && !game.isGameOver()) {
++                AITimeoutTracker.check();
++                game.getStack().resolveStack();
++                game.getAction().checkStateEffects(false, affected);
++                game.getStack().addAllTriggeredAbilitiesToStack();
++            }
++        }, pc);
++        if (STATS) T_RESOLVE_ALL.addAndGet(System.nanoTime() - tr);
++    }
++
++    static final java.util.concurrent.atomic.AtomicLong T_RESOLVE_ALL = new java.util.concurrent.atomic.AtomicLong();
 +
 +    public static boolean applies(final Player ai, final Game game, final boolean mustRespond) {
 +        return ON && !mustRespond && RuleScope.applies(ai) && game.getStack().isEmpty() && game.getPhaseHandler().isPlayerTurn(ai)
@@ -3192,6 +3234,7 @@ index 00000000..059b5670
 +            try {
 +                final long ta = STATS ? System.nanoTime() : 0;
 +                final GameSimulator sim = new GameSimulator(game, ai);
++                if (LIGHT) GameSimulator.playByHeuristics(sim.getSimulatedGameState());
 +                final boolean applied = sim.applySpellAbility(sa, true);
 +                if (STATS) { N_CAND.incrementAndGet(); N_COPY.incrementAndGet(); T_APPLY.addAndGet(System.nanoTime() - ta); }
 +                if (!applied) {
