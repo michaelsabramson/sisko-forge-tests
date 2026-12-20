@@ -107,7 +107,7 @@ jobs:
         if: always()
         run: |
           for f in out/*.err; do n=$(grep -ac Exception "$f"); [ "$n" -gt 0 ] && { echo "== $f: $n errors"; grep -a -m1 -A12 Exception "$f"; }; done || true
-          for f in out/*.log; do grep -aE '^(G[0-9]|POD |MCDEC |FLATMC-STATS |SEEN	|BLANKED	|PASS	|CRASH	)' "$f" > "$f.t" && mv "$f.t" "$f"; done; for f in out/*.err; do grep -a Exception "$f" | head -200 > "$f.t"; mv "$f.t" "$f"; done
+          for f in out/*.log; do grep -aE '^(G[0-9]|POD |MCDEC |FLATMC-STATS |SEEN	|BLANKED	|PASS	|CRASH	|STATE	|WINNER	)' "$f" > "$f.t" && mv "$f.t" "$f"; done; for f in out/*.err; do grep -a Exception "$f" | head -200 > "$f.t"; mv "$f.t" "$f"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "games-${{ strategy.job-index }}", path: out/, retention-days: 7 }
@@ -132,4 +132,6 @@ jobs:
         env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
         run: |
           mkdir -p led/results && cp report.md "led/${{ needs.plan.outputs.id }}.md" && cp result.json "led/results/${{ needs.plan.outputs.id }}.json"
+          # per-turn states (-Dsisko.stateLog): kept only in the private backend, one FILE line per process log
+          if grep -aqs '^STATE' res/*/*.log; then mkdir -p led/states; for f in res/*/*.log; do grep -aq '^STATE' "$f" && { printf 'FILE\t%s\n' "$(basename "$f")"; grep -aE '^(STATE|WINNER)	' "$f"; }; done | gzip -9 > "led/states/${{ needs.plan.outputs.id }}.tsv.gz"; fi
           scripts/backend_push.sh led experiments "Experiment ${{ needs.plan.outputs.id }}"
