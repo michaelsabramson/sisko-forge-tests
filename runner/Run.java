@@ -304,6 +304,11 @@ public class Run {
       // board are worth in win chance. STATE turn active | seat life hand lands creatures power otherNonland lost untappedManaSources castable evasivePower engines(repeating triggers only) commanderCasts maxCommanderDamageTaken
         // triggers by kind: enters, cast, phase, leaves-battlefield, attack, other ... ;
       // WINNER at the end of the game.
+    final java.util.Map<String,Integer> drawn=new java.util.HashMap<>(), discarded=new java.util.HashMap<>();
+    if(Boolean.getBoolean("sisko.stateLog")) game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void zc(forge.game.event.GameEventCardChangeZone e){
+      if(e.from()==null || e.to()==null || e.from().player()==null) return; String who=e.from().player().getName();
+      if(e.from().zoneType()==forge.game.zone.ZoneType.Library && e.to().zoneType()==forge.game.zone.ZoneType.Hand) drawn.merge(who,1,Integer::sum);
+      else if(e.from().zoneType()==forge.game.zone.ZoneType.Hand && e.to().zoneType()==forge.game.zone.ZoneType.Graveyard) discarded.merge(who,1,Integer::sum); } });
     if(Boolean.getBoolean("sisko.stateLog")) game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void sPhase(forge.game.event.GameEventTurnPhase e){
         if(e.phase()!=forge.game.phase.PhaseType.END_OF_TURN) return;
         var ph=game.getPhaseHandler(); StringBuilder b=new StringBuilder("STATE\t"+ph.getTurn()+"\t"+ph.getPlayerTurn().getName());
@@ -328,7 +333,24 @@ public class Run {
           int cc=0; for(var c:p.getCommanders()) cc+=p.getCommanderCast(c);
           int cd=0; for(var en:p.getCommanderDamage()) cd=Math.max(cd,en.getValue());
           b.append(' ').append(cast).append(' ').append(ev).append(' ').append(eng).append(' ').append(cc).append(' ').append(cd);
-          for(int k=0;k<6;k++) b.append(' ').append(ek[k]); }
+          for(int k=0;k<6;k++) b.append(' ').append(ek[k]);
+          // v4 fields (Dec 20, user's simple model): toughness; untapped creatures at the end of this turn (= blockers on the
+          // opponents' turns) and their toughness; untapped flying/reach blockers and their toughness; flying power;
+          // unblockable-ish power (shadow, horsemanship, can't be blocked); creatures with each keyword (flying reach trample
+          // menace deathtouch lifelink haste vigilance hexproof-or-ward indestructible); lands in hand; cards drawn and
+          // discarded so far this game
+          int tou=0,ub=0,ubT=0,ua=0,uaT=0,flyP=0,unbP=0; int[] kw=new int[10];
+          var K=new forge.game.keyword.Keyword[]{forge.game.keyword.Keyword.FLYING,forge.game.keyword.Keyword.REACH,forge.game.keyword.Keyword.TRAMPLE,forge.game.keyword.Keyword.MENACE,forge.game.keyword.Keyword.DEATHTOUCH,forge.game.keyword.Keyword.LIFELINK,forge.game.keyword.Keyword.HASTE,forge.game.keyword.Keyword.VIGILANCE,forge.game.keyword.Keyword.HEXPROOF,forge.game.keyword.Keyword.INDESTRUCTIBLE};
+          for(var c:p.getCreaturesInPlay()){ int t=Math.max(0,c.getNetToughness()), pw0=Math.max(0,c.getNetPower()); tou+=t;
+            boolean fly=c.hasKeyword(forge.game.keyword.Keyword.FLYING), air=fly||c.hasKeyword(forge.game.keyword.Keyword.REACH);
+            if(fly) flyP+=pw0; if(c.hasKeyword(forge.game.keyword.Keyword.SHADOW)||c.hasKeyword(forge.game.keyword.Keyword.HORSEMANSHIP)||c.hasKeyword("Unblockable")) unbP+=pw0;
+            if(c.isUntapped()){ ub++; ubT+=t; if(air){ ua++; uaT+=t; } }
+            for(int k=0;k<K.length;k++) if(c.hasKeyword(K[k]) || k==8 && c.hasKeyword(forge.game.keyword.Keyword.WARD)) kw[k]++; }
+          int lih=0; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Hand)) if(c.isLand()) lih++;
+          b.append(' ').append(tou).append(' ').append(ub).append(' ').append(ubT).append(' ').append(ua).append(' ').append(uaT)
+           .append(' ').append(flyP).append(' ').append(unbP);
+          for(int k=0;k<10;k++) b.append(' ').append(kw[k]);
+          b.append(' ').append(lih).append(' ').append(drawn.getOrDefault(p.getName(),0)).append(' ').append(discarded.getOrDefault(p.getName(),0)); }
         System.out.println(b); } });
       if(auditDeck!=null) game.subscribeToEvents(new Object(){
         boolean mine(forge.game.card.Card c){ return c!=null && !c.isToken() && !c.isCommander() && !c.isFaceDown() && c.getName()!=null && !c.getName().isEmpty() && c.getOwner()!=null && c.getOwner().getName().equals(auditDeck); }
