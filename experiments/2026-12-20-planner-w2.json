@@ -1,0 +1,23 @@
+{
+ "id": "2026-12-20-planner-w2",
+ "question": "Baseline for within-turn chains: Forge's built-in sequence planner (tries real sequences of plays on game copies, up to 3 deep, scored by Forge's 1v1 board score) choosing the tested deck's plays, vs the rules AI. Also with the multiplayer board score. Before plugging in the learned value model. Wave 2 of 6 (15-minute waves, new seeds each; pooled across waves).",
+ "baseline": {
+  "label": "rules AI",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true"
+ },
+ "variants": [
+  {
+   "label": "sequence planner, stock score",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.fullSim=tracked"
+  },
+  {
+   "label": "sequence planner, multiplayer score",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.fullSim=tracked -Dsisko.mpScore=true -Dsisko.mpScore.life=8"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
