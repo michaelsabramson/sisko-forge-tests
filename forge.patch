@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..618876a5
+index 00000000..e9934868
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,882 @@
+@@ -0,0 +1,912 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -3305,12 +3305,24 @@ index 00000000..618876a5
 +     * blocking-adjusted incoming attack with its survival clock (life / net attack, cap 10).
 +     */
 +    static final boolean V4 = Boolean.getBoolean("sisko.modelPlanner.v4");
-+    static final double V4_LIFE = 0.97496, V4_OPP_LIFE = -0.73518, V4_CMD = -0.06630, V4_PLAYABLE = 0.03907, V4_OTHER_SPELLS = 0.02521,
-+            V4_LANDS_HAND = 0.08341, V4_CREATURE = 0.01812, V4_POWER = 0.00866, V4_TOUGH = 0.00057, V4_LAND = 0.03796,
-+            V4_SURVIVAL = 0.07846, V4_INCOMING = -0.02862, V4_ENGINE = 0.05071;
++    /**
++     * -Dsisko.modelPlanner.v5=true (implies v4 features): v4 plus the opponents' board, averaged over live opponents
++     * (creatures, power, toughness, flyers, engines, lands), refit on the same data (held-out log loss 0.5402 vs 0.5428).
++     * Without it the model barely values removal: at 40 life the attack clock is capped and a dead 4/4 flyer is worth
++     * almost nothing (Chupacabra lost to Sengir Vampire).
++     */
++    static final boolean V5 = Boolean.getBoolean("sisko.modelPlanner.v5");
++    static final double V4_LIFE = V5 ? 0.92470 : 0.97496, V4_OPP_LIFE = V5 ? -0.83493 : -0.73518, V4_CMD = V5 ? -0.04967 : -0.06630,
++            V4_PLAYABLE = V5 ? 0.04976 : 0.03907, V4_OTHER_SPELLS = V5 ? 0.00865 : 0.02521, V4_LANDS_HAND = V5 ? 0.05695 : 0.08341,
++            V4_CREATURE = V5 ? 0.02940 : 0.01812, V4_POWER = V5 ? 0.00565 : 0.00866, V4_TOUGH = V5 ? 0.00592 : 0.00057,
++            V4_LAND = V5 ? 0.07975 : 0.03796, V4_SURVIVAL = V5 ? 0.06770 : 0.07846, V4_INCOMING = V5 ? -0.00275 : -0.02862,
++            V4_ENGINE = V5 ? 0.06504 : 0.05071,
++            V5_OPP_CRE = -0.03492, V5_OPP_POW = 0.00791, V5_OPP_TOUGH = -0.01901, V5_OPP_FLY = -0.08325, V5_OPP_ENG = -0.06076,
++            V5_OPP_LAND = -0.07490;
 +    static final Keyword[] V4_KW = {Keyword.FLYING, Keyword.REACH, Keyword.TRAMPLE, Keyword.MENACE, Keyword.DEATHTOUCH,
 +            Keyword.LIFELINK, Keyword.HASTE, Keyword.VIGILANCE, Keyword.HEXPROOF, Keyword.INDESTRUCTIBLE};
-+    static final double[] V4_KW_C = {0.08556, 0.10345, -0.00361, 0.00045, 0.05419, 0.03321, -0.00469, 0.01798, -0.01806, 0.00124};
++    static final double[] V4_KW_C = V5 ? new double[] {0.07652, 0.09205, -0.01141, 0.00357, 0.06025, 0.04961, -0.00828, 0.03137, -0.02099, -0.00308}
++            : new double[] {0.08556, 0.10345, -0.00361, 0.00045, 0.05419, 0.03321, -0.00469, 0.01798, -0.01806, 0.00124};
 +
 +    static int clip(final int v, final int m) {
 +        return Math.max(0, Math.min(v, m));
@@ -3318,23 +3330,38 @@ index 00000000..618876a5
 +
 +    static double evalV4(final Game game, final Player p) {
 +        int oppN = 0;
-+        double oppLog = 0, air = 0, unbl = 0, ground = 0;
++        double oppLog = 0, air = 0, unbl = 0, ground = 0, oCre = 0, oPow = 0, oTou = 0, oFly = 0, oEng = 0, oLand = 0;
 +        for (final Player o : game.getPlayers()) {
 +            if (o == p || !o.isOpponentOf(p) || o.hasLost()) {
 +                continue;
 +            }
 +            oppN++;
 +            oppLog += Math.log(Math.max(1, clip(o.getLife(), 100)));
-+            int pw = 0, fly = 0, ub = 0;
++            int pw = 0, fly = 0, ub = 0, nc = 0, tu = 0, nf = 0;
 +            for (final Card c : o.getCreaturesInPlay()) {
 +                final int x = Math.max(0, c.getNetPower());
 +                pw += x;
++                nc++;
++                tu += Math.max(0, c.getNetToughness());
++                if (c.hasKeyword(Keyword.FLYING)) nf++;
 +                if (c.hasKeyword(Keyword.FLYING)) fly += x;
 +                if (c.hasKeyword(Keyword.SHADOW) || c.hasKeyword(Keyword.HORSEMANSHIP) || c.hasKeyword("Unblockable")) ub += x;
 +            }
 +            air += clip(fly, 100);
 +            unbl += clip(ub, 100);
 +            ground += Math.max(0, clip(pw, 100) - clip(fly, 100) - clip(ub, 100));
++            if (V5) {
++                int ne = 0;
++                for (final Card c : o.getCardsIn(ZoneType.Battlefield)) {
++                    if (repeatingTrigger(c)) ne++;
++                }
++                oCre += clip(nc, 30);
++                oPow += clip(pw, 100);
++                oTou += clip(tu, 100);
++                oFly += clip(nf, 30);
++                oEng += clip(ne, 30);
++                oLand += clip(o.getLandsInPlay().size(), 20);
++            }
 +        }
 +        if (oppN == 0) {
 +            return 100;
@@ -3382,11 +3409,14 @@ index 00000000..618876a5
 +        for (int k = 0; k < V4_KW.length; k++) {
 +            v += V4_KW_C[k] * clip(kw[k], 30);
 +        }
++        if (V5) {
++            v += (V5_OPP_CRE * oCre + V5_OPP_POW * oPow + V5_OPP_TOUGH * oTou + V5_OPP_FLY * oFly + V5_OPP_ENG * oEng + V5_OPP_LAND * oLand) / oppN;
++        }
 +        return v;
 +    }
 +
 +    public static double eval(final Game game, final Player p) {
-+        if (V4) {
++        if (V4 || V5) {
 +            return evalV4(game, p);
 +        }
 +        int oppN = 0;
