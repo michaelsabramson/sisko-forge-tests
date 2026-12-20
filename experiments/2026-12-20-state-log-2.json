@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-20-state-log-2",
+ "question": "Data run 2 (training cycle 1): per-turn states for every seat (stateLog v3: engines counted only for repeating triggers, plus trigger counts by kind) and the winner, 23 archetype decks vs database opponents. Arm 1: dev-ai rules-only (every seat). Arm 2: dev-ai with its new rules off for every seat (close to main), for different games and a broader spread of play. States go to the private backend.",
+ "baseline": {
+  "label": "dev-ai rules-only, state log",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.stateLog=true"
+ },
+ "variants": [
+  {
+   "label": "dev-ai new rules off, state log",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.stateLog=true -Dsisko.newRulesOnly=-none-"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 90
+}
