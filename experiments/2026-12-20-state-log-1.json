@@ -1,6 +1,6 @@
 {
  "id": "2026-12-20-state-log-1",
- "question": "Data run, not a comparison: every seat's state at the end of every turn (stateLog v2: life, hand, castable hand, lands, mana sources, creatures, power, evasive power, engines, commander casts and damage) plus the winner, on the 23 archetype decks against database opponents, dev-ai rules-only. Both arms play identically (the second carries an unused flag only so the planner accepts it) to double the data. States go to the private backend (experiments/states/), to train a state-value model.",
+ "question": "Data run: every seat's state at the end of every turn (stateLog v2: life, hand, castable hand, lands, mana sources, creatures, power, evasive power, engines, commander casts and damage) plus the winner, on the 23 archetype decks against database opponents, dev-ai rules-only. Rules-only games are deterministic on shared seeds, so the second arm plays differently (stock cast timing) to add data rather than duplicate it; it also re-measures before-combat casting. States go to the private backend (experiments/states/) to train a state-value model.",
  "baseline": {
   "label": "rules-only, state log",
   "ref": "dev-ai",
@@ -8,9 +8,9 @@
  },
  "variants": [
   {
-   "label": "rules-only, state log (replicate)",
+   "label": "rules-only, state log, main-1 permanents off",
    "ref": "dev-ai",
-   "flags": "-Dsisko.mc=off -Dsisko.stateLog=true -Dsisko.stateLog.replicate=1"
+   "flags": "-Dsisko.mc=off -Dsisko.stateLog=true -Dsisko.main1Permanents=false"
   }
  ],
  "decks": "archetypes",
