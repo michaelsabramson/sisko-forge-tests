@@ -1,0 +1,18 @@
+# Two mana, Bitterblossom and Vampire Interloper in hand: Bitterblossom now makes a flying token every upkeep. Stock
+# Forge casts the creature first. The extra-turns planner sees the tokens only if upkeep triggers fire on the copy
+# (-Dsisko.modelPlanner=true -Dsisko.modelPlanner.engineTurns=true; known=gap without them).
+[expect]
+players=2
+turns=1
+cast=Bitterblossom
+notcast=Vampire Interloper
+known=gap
+[state]
+turn=7
+activeplayer=p0
+activephase=MAIN1
+p0hand=Bitterblossom;Vampire Interloper
+p0battlefield=Swamp;Swamp
+p0library=Swamp;Swamp;Swamp;Swamp;Swamp;Swamp;Swamp;Swamp
+p1battlefield=Plains;Plains;Plains
+p1library=Plains;Plains;Plains;Plains;Plains;Plains

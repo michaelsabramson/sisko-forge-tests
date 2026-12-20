@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..ff2d879d
+index 00000000..aedbdc64
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,438 @@
+@@ -0,0 +1,477 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -2756,6 +2756,9 @@ index 00000000..ff2d879d
 +        } else {
 +            castGreedy(g, p);
 +        }
++        if (PHASES) {
++            firePhase(g, p, PhaseType.END_OF_TURN);
++        }
 +        for (int t = 1; t < TURNS && !g.isGameOver(); t++) {
 +            AITimeoutTracker.check();
 +            for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
@@ -2764,6 +2767,9 @@ index 00000000..ff2d879d
 +                }
 +            }
 +            p.setLandsPlayedThisTurn(0);
++            if (PHASES) {
++                firePhase(g, p, PhaseType.UPKEEP);
++            }
 +            for (final Card c : p.getCardsIn(ZoneType.Hand)) {
 +                if (c.isLand()) {
 +                    for (final SpellAbility sa : c.getAllSpellAbilities()) {
@@ -2787,8 +2793,41 @@ index 00000000..ff2d879d
 +            } else {
 +                castGreedy(g, p);
 +            }
++            if (PHASES) {
++                firePhase(g, p, PhaseType.END_OF_TURN);
++            }
 +        }
 +        return eval(g, p);
++    }
++
++    /** -Dsisko.modelPlanner.phases (default on with engineTurns): upkeep and end-step triggers fire on the copy. */
++    static final boolean PHASES = !"false".equals(System.getProperty("sisko.modelPlanner.phases"));
++
++    /**
++     * Fires the AI's "at the beginning of [phase]" triggers on the copy and resolves them, then puts the copy back in
++     * its main phase so the line can keep casting. Opponents' phase triggers are not fired (their turns are skipped).
++     */
++    static void firePhase(final Game g, final Player p, final PhaseType phase) {
++        if (g.isGameOver()) {
++            return;
++        }
++        final forge.game.phase.PhaseHandler ph = g.getPhaseHandler();
++        final int turn = ph.getTurn();
++        try {
++            ph.devModeSet(phase, p, false, turn);
++            g.getTriggerHandler().runTrigger(forge.game.trigger.TriggerType.Phase, forge.game.ability.AbilityKey.mapFromPlayer(p), false);
++            GameSimulator.resolveStack(g, p.getWeakestOpponent());
++        } catch (final AITimeoutTracker.Expired e) {
++            throw e;
++        } catch (final RuntimeException e) {
++            // a trigger that fails on the copy: carry on without it
++        } finally {
++            try {
++                ph.devModeSet(PhaseType.MAIN1, p, false, turn);
++            } catch (final RuntimeException e) {
++                // leave the phase as it is
++            }
++        }
 +    }
 +
 +    /** -Dsisko.modelPlanner.abilities=true: activated abilities compete with casts in each simulated turn. */
