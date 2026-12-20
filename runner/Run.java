@@ -168,6 +168,11 @@ public class Run {
         for(Player pl:game.getPlayers()) if(pl.getController() instanceof PlayerControllerAi){
           String m=trackedNames.contains(pl.getName()) ? mt : mo;
           ((PlayerControllerAi)pl.getController()).getAi().setFlatMonteCarloOverride(!m.equals("off")); } }
+      // -Dsisko.fullSim=tracked|all (Dec 20, 2026): Forge's sequence planner (SpellAbilityPicker: tries real sequences of
+      // plays on copies of the game, up to 3 deep, keeps the best plan) chooses the plays instead of the rules AI
+      { String fs=System.getProperty("sisko.fullSim","off");
+        if(!fs.equals("off")) for(Player pl:game.getPlayers()) if(pl.getController() instanceof PlayerControllerAi && (fs.equals("all") || trackedNames.contains(pl.getName())))
+          ((PlayerControllerAi)pl.getController()).getAi().setUseSimulation(forge.ai.AIOption.USE_FULL_SIMULATION); }
       // testing: -Dsisko.smartCombat=tracked switches the SmartCombat attack planner on for the tracked deck only (=all: the AI turns it on for everyone)
       if("tracked".equals(System.getProperty("sisko.smartCombat"))) for(Player pl:game.getPlayers()) if(pl.getController() instanceof PlayerControllerAi && trackedNames.contains(pl.getName())){
         try{ Object ai=((PlayerControllerAi)pl.getController()).getAi(); ai.getClass().getField("smartCombat").setBoolean(ai,true); }catch(Throwable x){} }
