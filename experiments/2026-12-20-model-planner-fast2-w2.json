@@ -1,0 +1,23 @@
+{
+ "id": "2026-12-20-model-planner-fast2-w2",
+ "question": "Repeat after the upkeep-trigger fix (Dec 20): faster extra-turns + abilities planner (follows its chosen line within a phase; fewer game copies) vs the rules AI, and the same planner with the cast-order rules (mana-positive first, payoff first) dropped for its deck. Wave 2 of 4, 15 minutes. Tested deck only.",
+ "baseline": {
+  "label": "rules AI",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true"
+ },
+ "variants": [
+  {
+   "label": "fast planner",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.engineTurns=true -Dsisko.modelPlanner.abilities=true -Dsisko.modelPlanner.follow=true"
+  },
+  {
+   "label": "fast planner, no order rules",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.engineTurns=true -Dsisko.modelPlanner.abilities=true -Dsisko.modelPlanner.follow=true -Dsisko.modelPlanner.noOrderRules=true"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
