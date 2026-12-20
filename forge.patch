@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..6890a414
+index 00000000..059b5670
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,720 @@
+@@ -0,0 +1,723 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -2749,11 +2749,11 @@ index 00000000..6890a414
 +     * no combat, opponents frozen, upkeep triggers not fired. Score: the learned value of where that leaves us.
 +     */
 +    static double engineLine(Game g, Player p) {
-+        return engineLine(g, p, null);
++        return engineLine(g, p, null, TURNS);
 +    }
 +
 +    /** As above; rec (may be null) gets this turn's steps of the line, {card id, 1 if a cast}, in order. */
-+    static double engineLine(Game g, Player p, final List<int[]> rec) {
++    static double engineLine(Game g, Player p, final List<int[]> rec, final int turns) {
 +        if (ABILITIES) {
 +            final Object[] r = bestOrder(g, p, rec);
 +            g = (Game) r[0];
@@ -2761,10 +2761,13 @@ index 00000000..6890a414
 +        } else {
 +            castGreedy(g, p, rec);
 +        }
++        if (turns <= 1) {
++            return eval(g, p);
++        }
 +        if (PHASES) {
 +            firePhase(g, p, PhaseType.END_OF_TURN);
 +        }
-+        for (int t = 1; t < TURNS && !g.isGameOver(); t++) {
++        for (int t = 1; t < turns && !g.isGameOver(); t++) {
 +            AITimeoutTracker.check();
 +            for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
 +                if (c.isTapped()) {
@@ -3112,11 +3115,11 @@ index 00000000..6890a414
 +    }
 +
 +    /**
-+     * -Dsisko.modelPlanner.onlyWhenTight=true (barebones, Dec 20): plan only when the mana can't pay for every approved
-+     * play this turn (sum of their mana values above what our untapped sources and pool can make); otherwise the rules
-+     * AI's order stands.
++     * -Dsisko.modelPlanner.shortWhenLoose=true (speed, Dec 20): when the mana pays for every approved play this turn
++     * (sum of their mana values within what our untapped sources and pool can make), plan this turn only; the order is
++     * still compared on the engine for every candidate (payoffs before the spells they pay off on). Tight mana: all turns.
 +     */
-+    static final boolean ONLY_WHEN_TIGHT = Boolean.getBoolean("sisko.modelPlanner.onlyWhenTight");
++    static final boolean SHORT_WHEN_LOOSE = Boolean.getBoolean("sisko.modelPlanner.shortWhenLoose");
 +    static final java.util.concurrent.atomic.AtomicLong N_LOOSE = new java.util.concurrent.atomic.AtomicLong();
 +
 +    static boolean tight(final Player ai, final List<SpellAbility> approved) {
@@ -3172,10 +3175,10 @@ index 00000000..6890a414
 +            }
 +            PLANS.remove(ai);
 +        }
-+        if (ONLY_WHEN_TIGHT && !tight(ai, approved)) {
-+            if (STATS) N_LOOSE.incrementAndGet();
-+            return approved.get(0);   // the mana pays for every approved play this turn: the order barely matters
-+        }
++        // the mana pays for every approved play: every line casts the same cards this turn, so only this turn's order
++        // differs between them and the later turns are left out (the order itself is still played out on the engine)
++        final int turns = SHORT_WHEN_LOOSE && !tight(ai, approved) ? 1 : TURNS;
++        if (STATS && turns == 1) N_LOOSE.incrementAndGet();
 +        List<int[]> bestRec = null;
 +        final long tPlan = STATS ? System.nanoTime() : 0;
 +        if (STATS) N_PLAN.incrementAndGet();
@@ -3197,7 +3200,7 @@ index 00000000..6890a414
 +                final long tl = STATS ? System.nanoTime() : 0;
 +                final Player p = sim.getSimulatedAiPlayer();
 +                rec = FOLLOW && ENGINE_TURNS ? new ArrayList<>() : null;
-+                score = ENGINE_TURNS ? engineLine(sim.getSimulatedGameState(), p, rec) : eval(sim.getSimulatedGameState(), p) + tail(p);
++                score = ENGINE_TURNS ? engineLine(sim.getSimulatedGameState(), p, rec, turns) : eval(sim.getSimulatedGameState(), p) + tail(p);
 +                if (STATS) T_LINE.addAndGet(System.nanoTime() - tl);
 +            } catch (final AITimeoutTracker.Expired e) {
 +                throw e;
