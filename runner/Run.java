@@ -296,7 +296,7 @@ public class Run {
       // cards don't count, nor do tokens, the commander, or cards seen only in mulligan hands. "SEEN" line before the G line.
       final Map<String,Integer> seenA=new LinkedHashMap<>(); final int[] seenT={0}; final boolean[] seenGo={false}; final List<String> keptHand=new ArrayList<>();   // the kept opening hand (after mulligans): "HAND" line
       // -Dsisko.stateLog (Dec 18, 2026): every seat's state at the end of every turn, for fitting what life, cards, lands and
-      // board are worth in win chance. STATE turn active | seat life hand lands creatures power otherNonland lost untappedManaSources ... ;
+      // board are worth in win chance. STATE turn active | seat life hand lands creatures power otherNonland lost untappedManaSources castable evasivePower engines commanderCasts maxCommanderDamageTaken ... ;
       // WINNER at the end of the game.
     if(Boolean.getBoolean("sisko.stateLog")) game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void sPhase(forge.game.event.GameEventTurnPhase e){
         if(e.phase()!=forge.game.phase.PhaseType.END_OF_TURN) return;
@@ -305,7 +305,18 @@ public class Run {
           int unt=0; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Battlefield)){ if(c.isUntapped() && !c.getManaAbilities().isEmpty()) unt++; if(c.isCreature()) pw+=Math.max(0,c.getNetPower()); else if(!c.isLand()) other++; }
           b.append("\t").append(p.getName()).append(' ').append(p.getLife()).append(' ').append(p.getCardsIn(forge.game.zone.ZoneType.Hand).size())
            .append(' ').append(p.getLandsInPlay().size()).append(' ').append(p.getCreaturesInPlay().size()).append(' ').append(pw)
-           .append(' ').append(other).append(' ').append(p.hasLost()?1:0).append(' ').append(unt); }
+           .append(' ').append(other).append(' ').append(p.hasLost()?1:0).append(' ').append(unt);
+          // v2 fields: castable cards in hand (mana value <= mana sources + 1), evasive power (flying, trample, menace,
+          // unblockable, shadow, horsemanship), engines (permanents with a battlefield trigger), commander casts so far,
+          // the most commander damage taken from one commander
+          int srcs=0; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Battlefield)) if(!c.getManaAbilities().isEmpty()) srcs++;
+          int cast=0; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Hand)) if(!c.isLand() && c.getCMC()<=srcs+1) cast++;
+          int ev=0, eng=0; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Battlefield)){
+            if(c.isCreature() && (c.hasKeyword(forge.game.keyword.Keyword.FLYING)||c.hasKeyword(forge.game.keyword.Keyword.TRAMPLE)||c.hasKeyword(forge.game.keyword.Keyword.MENACE)||c.hasKeyword(forge.game.keyword.Keyword.SHADOW)||c.hasKeyword(forge.game.keyword.Keyword.HORSEMANSHIP)||c.hasKeyword("Unblockable"))) ev+=Math.max(0,c.getNetPower());
+            for(var t:c.getTriggers()) if(t.getParamOrDefault("TriggerZones","Battlefield").contains("Battlefield")){ eng++; break; } }
+          int cc=0; for(var c:p.getCommanders()) cc+=p.getCommanderCast(c);
+          int cd=0; for(var en:p.getCommanderDamage()) cd=Math.max(cd,en.getValue());
+          b.append(' ').append(cast).append(' ').append(ev).append(' ').append(eng).append(' ').append(cc).append(' ').append(cd); }
         System.out.println(b); } });
       if(auditDeck!=null) game.subscribeToEvents(new Object(){
         boolean mine(forge.game.card.Card c){ return c!=null && !c.isToken() && !c.isCommander() && !c.isFaceDown() && c.getName()!=null && !c.getName().isEmpty() && c.getOwner()!=null && c.getOwner().getName().equals(auditDeck); }
