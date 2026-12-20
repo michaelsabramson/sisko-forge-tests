@@ -1,0 +1,23 @@
+{
+ "id": "2026-12-20-value-play-v3",
+ "question": "Value-ordered plays v3: v2 plus what a card does at once (its own enter/cast triggers: removal valued by the best target it can hit, draw by castable cards in hand, tokens, damage), draw value from castable cards in hand rather than game round, and a 3-turn mana plan (lands in hand give one more mana a turn; later plays count 0.85). Rules-only, tested deck only.",
+ "baseline": {
+  "label": "stock order",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true"
+ },
+ "variants": [
+  {
+   "label": "value-ordered plays v3",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.valuePlay=true"
+  },
+  {
+   "label": "v3, one-turn plan",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.valuePlay=true -Dsisko.valuePlay.turns=1"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 90
+}
