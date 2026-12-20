@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-20-state-log-3-w1",
+ "question": "Data run 3, wave 1 of 4 (15 minutes, new seeds): per-turn states for every seat with stateLog v4 (adds toughness, untapped blockers incl. flying/reach, flying and unblockable power, keyword counts, lands in hand, cards drawn and discarded) plus the winner; 23 archetype decks vs database opponents. Arm 2 = dev-ai new rules off (different games). For the user's simple value model with a blocking-adjusted attack term. States go to the private backend only.",
+ "baseline": {
+  "label": "dev-ai rules-only, state log",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.stateLog=true"
+ },
+ "variants": [
+  {
+   "label": "dev-ai new rules off, state log",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.stateLog=true -Dsisko.newRulesOnly=-none-"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
