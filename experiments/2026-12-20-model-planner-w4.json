@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-20-model-planner-w4",
+ "question": "Modeled planner vs the rules AI, wave 4 of 4 (15 minutes, new seeds): the rules AI approves plays; the planner plays each approved play on a game copy, scores the result with the learned value model (user's simple form) plus a frozen-board plan for the hand over 3 turns, and makes the best one. Tested deck only.",
+ "baseline": {
+  "label": "rules AI",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true"
+ },
+ "variants": [
+  {
+   "label": "modeled planner",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.modelPlanner=true"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
