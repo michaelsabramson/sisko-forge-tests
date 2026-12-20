@@ -1,0 +1,18 @@
+# Two mana, Impact Tremors and Goblin Piker in hand: Tremors now, so the Piker cast next turn pings the opponent.
+# Stock Forge casts the creature first (same mana value, creatures first). dev-ai modeled planner with extra turns
+# (-Dsisko.modelPlanner=true -Dsisko.modelPlanner.engineTurns=true, off by default; known=gap without them).
+[expect]
+players=2
+turns=1
+cast=Impact Tremors
+notcast=Goblin Piker
+known=gap
+[state]
+turn=7
+activeplayer=p0
+activephase=MAIN1
+p0hand=Impact Tremors;Goblin Piker;Mountain
+p0battlefield=Mountain;Mountain
+p0library=Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Mountain
+p1battlefield=Plains;Plains;Plains
+p1library=Plains;Plains;Plains;Plains;Plains;Plains

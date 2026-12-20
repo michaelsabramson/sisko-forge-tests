@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..87ff8820
+index 00000000..1e980c37
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,254 @@
+@@ -0,0 +1,340 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -2738,6 +2738,92 @@ index 00000000..87ff8820
 +        return v == null ? d : Double.parseDouble(v);
 +    }
 +
++    /** -Dsisko.modelPlanner.engineTurns=true: the extra-turns version (see {@link #engineLine}). */
++    static final boolean ENGINE_TURNS = Boolean.getBoolean("sisko.modelPlanner.engineTurns");
++
++    /**
++     * Extra-turns line on the copy (user's design, Dec 20): after the candidate play, keep casting the best permanents
++     * left in hand that the mana pays for, for real on the copy (every trigger, doubler and replacement fires); then
++     * for each of the next TURNS-1 turns of the AI only (opponents' turns skipped): untap its permanents, play a land
++     * from hand, and cast again. No draws (only permanents are cast later, nothing that draws is chosen on purpose),
++     * no combat, opponents frozen, upkeep triggers not fired. Score: the learned value of where that leaves us.
++     */
++    static double engineLine(final Game g, final Player p) {
++        castGreedy(g, p);
++        for (int t = 1; t < TURNS && !g.isGameOver(); t++) {
++            AITimeoutTracker.check();
++            for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
++                if (c.isTapped()) {
++                    c.untap();
++                }
++            }
++            p.setLandsPlayedThisTurn(0);
++            for (final Card c : p.getCardsIn(ZoneType.Hand)) {
++                if (c.isLand()) {
++                    for (final SpellAbility sa : c.getAllSpellAbilities()) {
++                        if (sa.isLandAbility()) {
++                            try {
++                                sa.setActivatingPlayer(p);
++                                p.playLand(c, sa);
++                            } catch (final RuntimeException e) {
++                                // a land that cannot be played: skip it
++                            }
++                            break;
++                        }
++                    }
++                    break;
++                }
++            }
++            castGreedy(g, p);
++        }
++        return eval(g, p);
++    }
++
++    /** Casts the best-valued permanents in hand (no X) while the mana pays for them, resolving each. */
++    static void castGreedy(final Game g, final Player p) {
++        for (int guard = 0; guard < 10 && !g.isGameOver(); guard++) {
++            AITimeoutTracker.check();
++            final List<Card> hand = new ArrayList<>();
++            for (final Card c : p.getCardsIn(ZoneType.Hand)) {
++                if (c.isPermanent() && !c.isLand() && c.getManaCost().countX() == 0) {
++                    hand.add(c);
++                }
++            }
++            hand.sort((a, b) -> Double.compare(boardValue(b), boardValue(a)));
++            boolean cast = false;
++            for (final Card c : hand) {
++                SpellAbility spell = null;
++                for (final SpellAbility sa : c.getSpellAbilities()) {
++                    if (sa.isSpell()) {
++                        spell = sa;
++                        break;
++                    }
++                }
++                if (spell == null) {
++                    continue;
++                }
++                try {
++                    spell.setActivatingPlayer(p);
++                    if (spell.usesTargeting() || !spell.canPlay() || !ComputerUtilMana.canPayManaCost(spell, p, 0, false)) {
++                        continue;
++                    }
++                    if (ComputerUtil.handlePlayingSpellAbility(p, spell, null)) {
++                        GameSimulator.resolveStack(g, p.getWeakestOpponent());
++                        cast = true;
++                        break;
++                    }
++                } catch (final AITimeoutTracker.Expired e) {
++                    throw e;
++                } catch (final RuntimeException e) {
++                    // could not cast it on the copy: try the next card
++                }
++            }
++            if (!cast) {
++                return;
++            }
++        }
++    }
++
 +    public static boolean applies(final Player ai, final Game game, final boolean mustRespond) {
 +        return ON && !mustRespond && RuleScope.applies(ai) && game.getStack().isEmpty() && game.getPhaseHandler().isPlayerTurn(ai)
 +                && (game.getPhaseHandler().is(PhaseType.MAIN1) || game.getPhaseHandler().is(PhaseType.MAIN2));
@@ -2764,7 +2850,7 @@ index 00000000..87ff8820
 +                    continue;
 +                }
 +                final Player p = sim.getSimulatedAiPlayer();
-+                score = eval(sim.getSimulatedGameState(), p) + tail(p);
++                score = ENGINE_TURNS ? engineLine(sim.getSimulatedGameState(), p) : eval(sim.getSimulatedGameState(), p) + tail(p);
 +            } catch (final AITimeoutTracker.Expired e) {
 +                throw e;
 +            } catch (final RuntimeException e) {
