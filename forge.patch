@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..e202df76
+index 00000000..1a03e0b4
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,686 @@
+@@ -0,0 +1,689 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -3061,11 +3061,13 @@ index 00000000..e202df76
 +    private static final java.util.Map<Player, Plan> PLANS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 +
 +    private static final class Plan {
++        final java.lang.ref.WeakReference<Game> game;
 +        final int turn;
 +        final PhaseType phase;
 +        final java.util.ArrayDeque<int[]> steps;
 +
-+        Plan(final int turn, final PhaseType phase, final List<int[]> steps) {
++        Plan(final Game game, final int turn, final PhaseType phase, final List<int[]> steps) {
++            this.game = new java.lang.ref.WeakReference<>(game);
 +            this.turn = turn;
 +            this.phase = phase;
 +            this.steps = new java.util.ArrayDeque<>(steps);
@@ -3129,7 +3131,8 @@ index 00000000..e202df76
 +        final PhaseType phaseNow = game.getPhaseHandler().getPhase();
 +        if (FOLLOW && ENGINE_TURNS) {
 +            final Plan plan = PLANS.get(ai);
-+            if (plan != null && plan.turn == turnNow && plan.phase == phaseNow && !plan.steps.isEmpty()) {
++            // players compare by id, so a plan left from an earlier game in this process would match: check the game too
++            if (plan != null && plan.game.get() == game && plan.turn == turnNow && plan.phase == phaseNow && !plan.steps.isEmpty()) {
 +                final int[] step = plan.steps.peekFirst();
 +                for (final SpellAbility sa : approved) {
 +                    if (sa.getHostCard() != null && sa.getHostCard().getId() == step[0] && sa.isSpell() == (step[1] == 1)) {
@@ -3181,7 +3184,7 @@ index 00000000..e202df76
 +        }
 +        if (STATS) T_PLAN.addAndGet(System.nanoTime() - tPlan);
 +        if (FOLLOW && ENGINE_TURNS && bestRec != null && !bestRec.isEmpty()) {
-+            PLANS.put(ai, new Plan(turnNow, phaseNow, bestRec));
++            PLANS.put(ai, new Plan(game, turnNow, phaseNow, bestRec));
 +        }
 +        if (dbg != null) {
 +            dbg.append(" -> ").append(best.getHostCard() == null ? best.toString() : best.getHostCard().getName())
