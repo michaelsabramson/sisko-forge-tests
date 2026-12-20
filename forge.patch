@@ -2686,6 +2686,265 @@ index 00000000..3c1b5a5f
 +        return false;
 +    }
 +}
+diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
+new file mode 100644
+index 00000000..efc89918
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
+@@ -0,0 +1,253 @@
++package forge.ai;
++
++import java.util.ArrayList;
++import java.util.List;
++
++import forge.ai.simulation.GameSimulator;
++import forge.game.Game;
++import forge.game.card.Card;
++import forge.game.keyword.Keyword;
++import forge.game.phase.PhaseType;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.zone.ZoneType;
++
++/**
++ * Modeled planner (Deck Lab, dev-ai, -Dsisko.modelPlanner=true; tested deck only under RuleScope).
++ *
++ * The rules AI still decides what is allowed: the planner only chooses among the plays it approves (up to 6), in the
++ * AI's own main phase with an empty stack. For each approved play it plays it for real on a copy of the game (every
++ * trigger, doubler and replacement fires), scores the position with the learned value model (the user's simple
++ * form, {@link #eval}) and adds a frozen-board plan for the permanents left in hand over the rest of this turn and
++ * the next two (one land drop a turn from lands in hand, no draws, opponents and combat ignored, later turns 0.85).
++ * It plays the first step of the best line and plans again at the next priority. Any failure falls back to the
++ * rules AI's first choice.
++ */
++public final class ModelPlanner {
++    private ModelPlanner() { }
++
++    public static final boolean ON = Boolean.getBoolean("sisko.modelPlanner");
++    static final boolean DEBUG = Boolean.getBoolean("sisko.modelPlanner.debug");
++    static final int MAX = Integer.getInteger("sisko.modelPlanner.candidates", 6);
++    static final int TURNS = Integer.getInteger("sisko.modelPlanner.turns", 3);
++
++    // learned value model, logit per unit (fit of Dec 20 on 12,964 games; overridable: -Dsisko.lv.<name>=<double>)
++    static final double LIFE = c("life", 1.1415), OPP_LIFE = c("oppLife", -0.6477), CMD = c("cmd", -0.2137),
++            PLAYABLE = c("playable", 0.0545), UNPLAYABLE = c("unplayable", 0.0624), CREATURE = c("creature", 0.0533),
++            POWER = c("power", 0.0087), EVASIVE = c("evasive", 0.0100), TOUGH = c("toughness", 0.0), LAND = c("land", 0.0320),
++            OTHER = c("other", 0.0300), OPP_POWER = c("oppPower", -0.0122), OPP_EVASIVE = c("oppEvasive", -0.0081),
++            ENGINE = c("engine", 0.0), DISCOUNT = c("discount", 0.85);
++
++    private static double c(final String k, final double d) {
++        final String v = System.getProperty("sisko.lv." + k);
++        return v == null ? d : Double.parseDouble(v);
++    }
++
++    public static boolean applies(final Player ai, final Game game, final boolean mustRespond) {
++        return ON && !mustRespond && RuleScope.applies(ai) && game.getStack().isEmpty() && game.getPhaseHandler().isPlayerTurn(ai)
++                && (game.getPhaseHandler().is(PhaseType.MAIN1) || game.getPhaseHandler().is(PhaseType.MAIN2));
++    }
++
++    /** The approved play to make now; the rules AI's first choice when there is nothing to compare or anything fails. */
++    public static SpellAbility choose(final Player ai, final List<SpellAbility> approved) {
++        if (approved.isEmpty()) {
++            return null;
++        }
++        if (approved.size() == 1) {
++            return approved.get(0);
++        }
++        final Game game = ai.getGame();
++        SpellAbility best = approved.get(0);
++        double bestScore = Double.NEGATIVE_INFINITY;
++        final StringBuilder dbg = DEBUG ? new StringBuilder("MPLAN ").append(ai.getName()).append(" t").append(game.getPhaseHandler().getTurn()) : null;
++        for (int i = 0; i < Math.min(MAX, approved.size()); i++) {
++            final SpellAbility sa = approved.get(i);
++            double score;
++            try {
++                final GameSimulator sim = new GameSimulator(game, ai);
++                if (!sim.applySpellAbility(sa, true)) {
++                    continue;
++                }
++                final Player p = sim.getSimulatedAiPlayer();
++                score = eval(sim.getSimulatedGameState(), p) + tail(p);
++            } catch (final AITimeoutTracker.Expired e) {
++                throw e;
++            } catch (final RuntimeException e) {
++                continue;
++            }
++            if (dbg != null) {
++                dbg.append(" | ").append(sa.getHostCard() == null ? sa.toString() : sa.getHostCard().getName()).append(String.format("=%.4f", score));
++            }
++            if (score > bestScore + 1e-9) {
++                bestScore = score;
++                best = sa;
++            }
++        }
++        if (dbg != null) {
++            dbg.append(" -> ").append(best.getHostCard() == null ? best.toString() : best.getHostCard().getName())
++               .append(" (rules: ").append(approved.get(0).getHostCard() == null ? approved.get(0).toString() : approved.get(0).getHostCard().getName()).append(')');
++            System.out.println(dbg);
++        }
++        return best;
++    }
++
++    /** The learned value of a position for {@code p}, as a logit (only differences matter). */
++    public static double eval(final Game game, final Player p) {
++        int oppN = 0;
++        double oppLog = 0;
++        int oppPower = 0, oppEvasive = 0;
++        for (final Player o : game.getPlayers()) {
++            if (o == p || !o.isOpponentOf(p) || o.hasLost()) {
++                continue;
++            }
++            oppN++;
++            oppLog += Math.log(Math.max(1, Math.min(100, o.getLife())));
++            for (final Card c : o.getCreaturesInPlay()) {
++                final int pw = Math.max(0, Math.min(100, c.getNetPower()));
++                oppPower += pw;
++                if (evasive(c)) {
++                    oppEvasive += pw;
++                }
++            }
++        }
++        int maxCmd = 0;
++        for (final java.util.Map.Entry<Card, Integer> e : p.getCommanderDamage()) {
++            maxCmd = Math.max(maxCmd, e.getValue());
++        }
++        final int sources = sources(p);
++        int playable = 0, unplayable = 0;
++        for (final Card c : p.getCardsIn(ZoneType.Hand)) {
++            if (!c.isLand() && c.getCMC() <= sources + 1) {
++                playable++;
++            } else {
++                unplayable++;
++            }
++        }
++        double v = LIFE * Math.log(Math.max(1, Math.min(100, p.getLife()))) + (oppN > 0 ? OPP_LIFE * oppLog / oppN : 0)
++                - CMD * Math.log(Math.max(1, 21 - Math.min(20, maxCmd))) + PLAYABLE * Math.log1p(playable) + UNPLAYABLE * unplayable
++                + LAND * Math.min(20, p.getLandsInPlay().size()) + OPP_POWER * oppPower + OPP_EVASIVE * oppEvasive;
++        for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
++            if (c.isCreature()) {
++                v += creature(c);
++            } else if (!c.isLand()) {
++                v += OTHER;
++            }
++            if (ENGINE != 0 && !c.isLand() && repeatingTrigger(c)) {
++                v += ENGINE;
++            }
++        }
++        return v;
++    }
++
++    static double creature(final Card c) {
++        final int pw = Math.max(0, Math.min(100, c.getNetPower()));
++        return CREATURE + POWER * pw + TOUGH * Math.max(0, Math.min(100, c.getNetToughness())) + (evasive(c) ? EVASIVE * pw : 0);
++    }
++
++    static boolean evasive(final Card c) {
++        return c.hasKeyword(Keyword.FLYING) || c.hasKeyword(Keyword.TRAMPLE) || c.hasKeyword(Keyword.MENACE)
++                || c.hasKeyword(Keyword.SHADOW) || c.hasKeyword(Keyword.HORSEMANSHIP) || c.hasKeyword("Unblockable");
++    }
++
++    static boolean repeatingTrigger(final Card c) {
++        for (final forge.game.trigger.Trigger t : c.getTriggers()) {
++            if (!t.getParamOrDefault("TriggerZones", "Battlefield").contains("Battlefield")) {
++                continue;
++            }
++            final String vc = t.getParamOrDefault("ValidCard", "");
++            final String m = t.getMode().name();
++            if (vc.contains("Card.Self") && ("ChangesZone".equals(m) || "SpellCast".equals(m))) {
++                continue;
++            }
++            return true;
++        }
++        return false;
++    }
++
++    static int sources(final Player p) {
++        int n = 0;
++        for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
++            if (!c.getManaAbilities().isEmpty()) {
++                n++;
++            }
++        }
++        return n;
++    }
++
++    static int untappedSources(final Player p) {
++        int n = 0;
++        for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
++            if (c.isUntapped() && !c.getManaAbilities().isEmpty()) {
++                n++;
++            }
++        }
++        return n;
++    }
++
++    /**
++     * Frozen-board plan for the permanents left in hand: the rest of this turn (untapped mana now) and the next
++     * TURNS-1 turns (all mana sources, one more a turn per land in hand). A card cast on turn t adds its board value,
++     * minus what it was worth in hand, times DISCOUNT^t. Best assignment of the best 7 by brute force.
++     */
++    static double tail(final Player p) {
++        final List<Card> cards = new ArrayList<>();
++        int landsInHand = 0;
++        for (final Card c : p.getCardsIn(ZoneType.Hand)) {
++            if (c.isLand()) {
++                landsInHand++;
++            } else if (c.isPermanent() && c.getManaCost().countX() == 0) {
++                cards.add(c);
++            }
++        }
++        if (cards.isEmpty() || TURNS < 1) {
++            return 0;
++        }
++        final int sources = sources(p);
++        int playable = 0;
++        for (final Card c : p.getCardsIn(ZoneType.Hand)) {
++            if (!c.isLand() && c.getCMC() <= sources + 1) {
++                playable++;
++            }
++        }
++        final double handLoss = PLAYABLE / (1.0 + playable) ; // what one playable card is worth in hand
++        final double[] val = new double[Math.min(7, cards.size())];
++        final int[] cost = new int[val.length];
++        cards.sort((a, b) -> Double.compare(boardValue(b), boardValue(a)));
++        for (int j = 0; j < val.length; j++) {
++            val[j] = boardValue(cards.get(j)) - handLoss;
++            cost[j] = cards.get(j).getCMC();
++        }
++        final int[] cap = new int[TURNS];
++        cap[0] = untappedSources(p);
++        for (int t = 1; t < TURNS; t++) {
++            cap[t] = sources + Math.min(t, landsInHand);
++        }
++        final double[] best = {0};
++        search(0, val, cost, cap, new int[cap.length], 0, best);
++        return best[0];
++    }
++
++    private static void search(final int j, final double[] val, final int[] cost, final int[] cap, final int[] used, final double acc, final double[] best) {
++        if (j == val.length) {
++            best[0] = Math.max(best[0], acc);
++            return;
++        }
++        search(j + 1, val, cost, cap, used, acc, best); // not cast within the plan
++        if (val[j] <= 0) {
++            return;
++        }
++        double f = 1;
++        for (int t = 0; t < cap.length; t++) {
++            if (used[t] + cost[j] <= cap[t]) {
++                used[t] += cost[j];
++                search(j + 1, val, cost, cap, used, acc + val[j] * f, best);
++                used[t] -= cost[j];
++            }
++            f *= DISCOUNT;
++        }
++    }
++
++    static double boardValue(final Card c) {
++        return c.isCreature() ? creature(c) : OTHER + (ENGINE != 0 && repeatingTrigger(c) ? ENGINE : 0);
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/MullReplay.java b/forge-ai/src/main/java/forge/ai/MullReplay.java
 new file mode 100644
 index 00000000..a172fc33
