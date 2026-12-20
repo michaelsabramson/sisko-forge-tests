@@ -5,6 +5,13 @@ on:
   workflow_dispatch:
     inputs:
       spec: { description: 'experiments/<id>.json', required: true }
+  # magic-the-science/sisko-forge-helper (experiment-helper.yml) calls this to run a wave on the organization's runners
+  # (its own job limit); everything is checked out from this repo, whoever calls
+  workflow_call:
+    inputs:
+      spec: { type: string, required: true }
+    secrets:
+      BACKEND_TOKEN: { required: false }
 permissions:
   contents: read
 concurrency:
@@ -24,7 +31,7 @@ jobs:
       arms: ${{ steps.p.outputs.arms }}
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
+        with: { repository: michaelsabramson/sisko-forge-tests, fetch-depth: 0 }
       - id: p
         run: python3 scripts/experiment_plan.py "${{ inputs.spec }}"
   build:
@@ -35,7 +42,7 @@ jobs:
       matrix: { ref: "${{ fromJson(needs.plan.outputs.refs) }}" }
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
+        with: { repository: michaelsabramson/sisko-forge-tests, fetch-depth: 0 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
       - uses: actions/cache@v4
@@ -80,7 +87,7 @@ jobs:
       matrix: { deck: "${{ fromJson(needs.plan.outputs.decks) }}" }
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
+        with: { repository: michaelsabramson/sisko-forge-tests, fetch-depth: 0 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
       - uses: actions/download-artifact@v4
@@ -117,6 +124,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { repository: michaelsabramson/sisko-forge-tests }
       - uses: actions/download-artifact@v4
         with: { pattern: "games-*", path: res }
       - name: "Archetype labels (even-table design, from the backend)"
