@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..402f400f
+index 00000000..17e0f744
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,766 @@
+@@ -0,0 +1,778 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -3150,7 +3150,10 @@ index 00000000..402f400f
 +     * new one per resolution, and an ability the AI turned down is not asked about again in the same simulated turn.
 +     */
 +    static final boolean LIGHT = Boolean.getBoolean("sisko.modelPlanner.light");
-+    private static final java.util.Map<Game, PlayerControllerAi> RESOLVERS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
++    // per decision only, cleared when choose() returns: a controller holds its game, and a process-wide cache kept every
++    // copy alive (it did on Dec 20: the heap filled, games slowed and the planner's deck won ~20 points less)
++    private static final ThreadLocal<java.util.Map<Game, PlayerControllerAi>> RESOLVERS =
++            ThreadLocal.withInitial(java.util.IdentityHashMap::new);
 +
 +    static void resolve(final Game game, final Player opponent) {
 +        if (!LIGHT) {
@@ -3161,12 +3164,13 @@ index 00000000..402f400f
 +        }
 +        final long tr = STATS ? System.nanoTime() : 0;
 +        AITimeoutTracker.check();
-+        PlayerControllerAi pc = RESOLVERS.get(game);
++        PlayerControllerAi pc = RESOLVERS.get().get(game);
 +        if (pc == null || pc.getPlayer() != opponent) {
 +            pc = new PlayerControllerAi(game, opponent, opponent.getLobbyPlayer());
 +            pc.getAi().setUseSimulation(null);
-+            RESOLVERS.put(game, pc);
++            RESOLVERS.get().put(game, pc);
 +        }
++        final PlayerControllerAi resolver = pc;
 +        opponent.runWithController(() -> {
 +            final java.util.Set<Card> affected = new java.util.HashSet<>();
 +            game.getAction().checkStateEffects(false, affected);
@@ -3177,7 +3181,7 @@ index 00000000..402f400f
 +                game.getAction().checkStateEffects(false, affected);
 +                game.getStack().addAllTriggeredAbilitiesToStack();
 +            }
-+        }, pc);
++        }, resolver);
 +        if (STATS) T_RESOLVE_ALL.addAndGet(System.nanoTime() - tr);
 +    }
 +
@@ -3190,6 +3194,14 @@ index 00000000..402f400f
 +
 +    /** The approved play to make now; the rules AI's first choice when there is nothing to compare or anything fails. */
 +    public static SpellAbility choose(final Player ai, final List<SpellAbility> approved) {
++        try {
++            return choose0(ai, approved);
++        } finally {
++            RESOLVERS.get().clear();
++        }
++    }
++
++    private static SpellAbility choose0(final Player ai, final List<SpellAbility> approved) {
 +        if (STATS) N_CALL.incrementAndGet();
 +        if (approved.isEmpty()) {
 +            return null;
