@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..e9934868
+index 00000000..80facdec
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,912 @@
+@@ -0,0 +1,924 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -2768,6 +2768,7 @@ index 00000000..e9934868
 +            firePhase(g, p, PhaseType.END_OF_TURN);
 +        }
 +        double acc = PER_TURN ? eval(g, p) : 0, wsum = 1, w = 1;
++        if (DEBUG) System.out.println("MLINE t0 " + lineDbg(g, p));
 +        for (int t = 1; t < turns && !g.isGameOver(); t++) {
 +            AITimeoutTracker.check();
 +            for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
@@ -2805,6 +2806,7 @@ index 00000000..e9934868
 +            if (PHASES) {
 +                firePhase(g, p, PhaseType.END_OF_TURN);
 +            }
++            if (DEBUG) System.out.println("MLINE t" + t + " " + lineDbg(g, p));
 +            if (PER_TURN) {
 +                w *= DISCOUNT;
 +                acc += w * eval(g, p);
@@ -2820,6 +2822,16 @@ index 00000000..e9934868
 +     * a turn earlier (Chupacabra before Sengir, the Serra Angel gone a turn sooner), an engine a turn earlier. Without
 +     * it two such lines tie, since opponents and combat are frozen.
 +     */
++    static String lineDbg(final Game g, final Player p) {
++        final StringBuilder b = new StringBuilder(String.format("eval=%.4f life=%d mine=", eval(g, p), p.getLife()));
++        for (final Card c : p.getCreaturesInPlay()) b.append(c.getName()).append(',');
++        b.append(" opp=");
++        for (final Player o : g.getPlayers()) {
++            if (o != p && !o.hasLost()) for (final Card c : o.getCreaturesInPlay()) b.append(c.getName()).append(',');
++        }
++        return b.toString();
++    }
++
 +    static final boolean PER_TURN = Boolean.getBoolean("sisko.modelPlanner.perTurn");
 +
 +    /** -Dsisko.modelPlanner.phases (default on with engineTurns): upkeep and end-step triggers fire on the copy. */
