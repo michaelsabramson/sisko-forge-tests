@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..819cc246
+index 00000000..a366cb11
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,1039 @@
+@@ -0,0 +1,1157 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -2774,9 +2774,18 @@ index 00000000..819cc246
 +        if (DEBUG) System.out.println("MLINE t0 " + lineDbg(g, p));
 +        for (int t = 1; t < turns && !g.isGameOver(); t++) {
 +            AITimeoutTracker.check();
++            if (OPP_TURNS) {
++                opponentsAttack(g, p);
++                if (g.isGameOver() || p.hasLost()) {
++                    break;
++                }
++            }
 +            for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
 +                if (c.isTapped()) {
 +                    c.untap();
++                }
++                if (SICKNESS_FIX) {
++                    c.setSickness(false);   // our new turn: creatures we've controlled since the last one can attack and tap
 +                }
 +            }
 +            p.setLandsPlayedThisTurn(0);
@@ -2858,6 +2867,58 @@ index 00000000..819cc246
 +    }
 +
 +    static final java.util.concurrent.atomic.AtomicLong T_COMBAT = new java.util.concurrent.atomic.AtomicLong();
++
++    /**
++     * Fix (Dec 20), on with -Dsisko.modelPlanner.sickness (default true): at each simulated new turn our creatures lose
++     * summoning sickness, as in the real untap step. Before, a creature cast earlier in the line could never tap for mana,
++     * use a tap ability or attack in the line's later turns.
++     */
++    static final boolean SICKNESS_FIX = !"false".equals(System.getProperty("sisko.modelPlanner.sickness"));
++
++    /**
++     * -Dsisko.modelPlanner.oppTurns=true (Dec 20): between our simulated turns each opponent gets a combat: its creatures
++     * untap, its rules AI attacks (anyone), our AI and the others block, damage and triggers happen. They cast nothing and
++     * draw nothing (their hands stay hidden and frozen). So their attackers, our blockers and removal of their creatures
++     * show in the score through life and the board.
++     */
++    static final boolean OPP_TURNS = Boolean.getBoolean("sisko.modelPlanner.oppTurns");
++
++    static void opponentsAttack(final Game g, final Player p) {
++        final forge.game.phase.PhaseHandler ph = g.getPhaseHandler();
++        final int turn = ph.getTurn();
++        final long t0 = STATS ? System.nanoTime() : 0;
++        try {
++            for (final Player o : new ArrayList<>(g.getPlayers())) {
++                if (o == p || o.hasLost() || g.isGameOver()) {
++                    continue;
++                }
++                try {
++                    for (final Card c : o.getCardsIn(ZoneType.Battlefield)) {
++                        if (c.isTapped()) c.untap();
++                        c.setSickness(false);
++                    }
++                    ph.devModeSet(PhaseType.MAIN1, o, false, turn);
++                    g.getTriggerHandler().resetActiveTriggers();
++                    ph.devAdvanceToPhase(PhaseType.MAIN2, () -> resolve(g, p));
++                    resolve(g, p);
++                } catch (final AITimeoutTracker.Expired e) {
++                    throw e;
++                } catch (final RuntimeException e) {
++                    // this opponent's combat failed on the copy: carry on with the next
++                }
++            }
++        } finally {
++            try {
++                ph.devModeSet(PhaseType.MAIN1, p, false, turn);
++                g.getTriggerHandler().resetActiveTriggers();
++            } catch (final RuntimeException e) {
++                // leave it
++            }
++            if (STATS) T_OPP.addAndGet(System.nanoTime() - t0);
++        }
++    }
++
++    static final java.util.concurrent.atomic.AtomicLong T_OPP = new java.util.concurrent.atomic.AtomicLong();
 +
 +    static String lineDbg(final Game g, final Player p) {
 +        final StringBuilder b = new StringBuilder(String.format("eval=%.4f life=%d mine=", eval(g, p), p.getLife()));
@@ -2943,6 +3004,41 @@ index 00000000..819cc246
 +            activateGreedy(g, p, rec);
 +            return new Object[] {g, p};
 +        }
++        if (!activatableNow(p)) {
++            // Speed, exact (Dec 20): nothing can be activated now, so "abilities first" is just the casts. Cast once; copy
++            // only if something can be activated after the casts, and keep the better of with and without activating.
++            castGreedy(g, p, rec);
++            if (!activatableNow(p)) {
++                return new Object[] {g, p};
++            }
++            Game cg = null;
++            Player cp = null;
++            try {
++                final long to = STATS ? System.nanoTime() : 0;
++                final GameSimulator sim = new GameSimulator(g, p);
++                if (STATS) { N_COPY.incrementAndGet(); T_ORDER.addAndGet(System.nanoTime() - to); }
++                cg = sim.getSimulatedGameState();
++                cp = sim.getSimulatedAiPlayer();
++            } catch (final AITimeoutTracker.Expired e) {
++                throw e;
++            } catch (final RuntimeException e) {
++                cg = null;
++            }
++            final List<int[]> rec0 = rec == null ? null : new ArrayList<>();
++            boolean ok0 = true;
++            try {
++                activateGreedy(g, p, rec0);
++            } catch (final AITimeoutTracker.Expired e) {
++                throw e;
++            } catch (final RuntimeException e) {
++                ok0 = false;
++            }
++            if (cg != null && (!ok0 || eval(cg, cp) > eval(g, p))) {
++                return new Object[] {cg, cp};
++            }
++            if (rec != null) rec.addAll(rec0);
++            return new Object[] {g, p};
++        }
 +        Game cg = null;
 +        Player cp = null;
 +        final List<int[]> rec1 = rec == null ? null : new ArrayList<>();
@@ -2976,6 +3072,26 @@ index 00000000..819cc246
 +        }
 +        if (rec != null) rec.addAll(rec0);
 +        return new Object[] {g, p};
++    }
++
++    /** Any untargeted non-mana activated ability of ours that can be played and paid for right now. */
++    static boolean activatableNow(final Player p) {
++        for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
++            for (final SpellAbility sa : c.getSpellAbilities()) {
++                if (!sa.isActivatedAbility() || sa.isManaAbility()) {
++                    continue;
++                }
++                try {
++                    sa.setActivatingPlayer(p);
++                    if (!sa.usesTargeting() && sa.canPlay() && ComputerUtilMana.canPayManaCost(sa, p, 0, false)) {
++                        return true;
++                    }
++                } catch (final RuntimeException e) {
++                    return true;   // unsure: take the exact path
++                }
++            }
++        }
++        return false;
 +    }
 +
 +    static boolean hasActivated(final Player p) {
@@ -3172,11 +3288,13 @@ index 00000000..819cc246
 +    static {
 +        if (STATS) {
 +            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println(String.format(
-+                    "MPSTATS calls=%d single=%d follow=%d plan=%d cand=%d copies=%d approve_ms=%d plan_ms=%d apply_ms=%d line_ms=%d phase_ms=%d loose=%d ordercopy_ms=%d cast_ms=%d act_ms=%d pay_ms=%d pays=%d resolve_ms=%d resolveall_ms=%d wall_ms=%d",
++                    "MPSTATS calls=%d single=%d follow=%d plan=%d cand=%d copies=%d approve_ms=%d plan_ms=%d apply_ms=%d line_ms=%d phase_ms=%d loose=%d ordercopy_ms=%d cast_ms=%d act_ms=%d pay_ms=%d pays=%d resolve_ms=%d resolveall_ms=%d gc_ms=%d wall_ms=%d",
 +                    N_CALL.get(), N_SINGLE.get(), N_FOLLOW.get(), N_PLAN.get(), N_CAND.get(), N_COPY.get(), T_APPROVE.get() / 1000000,
 +                    T_PLAN.get() / 1000000, T_APPLY.get() / 1000000, T_LINE.get() / 1000000, T_PHASE.get() / 1000000,
 +                    ModelPlanner.N_LOOSE.get(), T_ORDER.get() / 1000000, T_CAST.get() / 1000000, T_ACT.get() / 1000000, T_PAY.get() / 1000000, N_PAY.get(),
-+                    T_RESOLVE.get() / 1000000, ModelPlanner.T_RESOLVE_ALL.get() / 1000000, (System.nanoTime() - T0) / 1000000))));
++                    T_RESOLVE.get() / 1000000, ModelPlanner.T_RESOLVE_ALL.get() / 1000000,
++                    java.lang.management.ManagementFactory.getGarbageCollectorMXBeans().stream().mapToLong(java.lang.management.GarbageCollectorMXBean::getCollectionTime).sum(),
++                    (System.nanoTime() - T0) / 1000000))));
 +        }
 +    }
 +
@@ -6855,7 +6973,7 @@ index 7a0105d7..486e5acf 100644
              sb.append('\n').append("FLATMC-REASONS ").append(render(BY_REASON, Integer.MAX_VALUE));
              if (!UNSIMULATABLE.isEmpty()) {
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
-index bd4f2b2a..10d1d015 100644
+index bd4f2b2a..4b5df73f 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
 +++ b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
 @@ -160,8 +160,18 @@ public class GameCopier {
@@ -6879,6 +6997,46 @@ index bd4f2b2a..10d1d015 100644
              ((PlayerZoneBattlefield) newPlayer.getZone(ZoneType.Battlefield)).setTriggers(true);
          }
          newGame.getTriggerHandler().clearSuppression(TriggerType.ChangesZone);
+@@ -403,6 +413,29 @@ public class GameCopier {
+     private static PaperCard hidden_info_card = new PaperCard(CardRules.fromScript(Lists.newArrayList("Name:hidden", "Types:Artifact", "Oracle:")), "", CardRarity.Common);
+     private static final boolean PRUNE_HIDDEN_INFO = false;
+     private static final boolean USE_FROM_PAPER_CARD = true;
++    /**
++     * -Dsisko.copy.oppLibraryKeep=N (Deck Lab, Dec 20, user's idea): in a copy made for the AI player, an opponent's
++     * library card below its top N becomes a blank stand-in (same id, owner and position; no rules text). Building every
++     * card of three 99-card libraries from its script is most of what a copy costs, and the planner's lines never draw
++     * for opponents. Library sizes stay exact, and the top N stay real for effects that look at or play the top of an
++     * opponent's library (Etali). Off (-1) by default.
++     */
++    private static final int OPP_LIBRARY_KEEP = Integer.getInteger("sisko.copy.oppLibraryKeep", -1);
++
++    private static boolean deepInOpponentsLibrary(final Card c, final Player aiPlayer) {
++        if (OPP_LIBRARY_KEEP < 0 || aiPlayer == null || c.getOwner() == null || c.getOwner() == aiPlayer || !c.isInZone(ZoneType.Library)) {
++            return false;
++        }
++        int i = 0;   // index 0 is the top of the library
++        for (final Card x : c.getOwner().getCardsIn(ZoneType.Library)) {
++            if (x == c) {
++                return i >= OPP_LIBRARY_KEEP;
++            }
++            i++;
++        }
++        return false;
++    }
++
+     private Card createCardCopy(Game newGame, Player newOwner, Card c, Player aiPlayer) {
+         if (c.isToken() && !c.isImmutable()) {
+             Card result = new TokenInfo(c).makeOneToken(newOwner, c.getId());
+@@ -420,7 +453,8 @@ public class GameCopier {
+         }
+         if (USE_FROM_PAPER_CARD && !c.isImmutable() && c.getPaperCard() != null) {
+             Card newCard;
+-            if (PRUNE_HIDDEN_INFO && aiPlayer != null && !c.getView().canBeShownTo(aiPlayer.getView())) {
++            if (PRUNE_HIDDEN_INFO && aiPlayer != null && !c.getView().canBeShownTo(aiPlayer.getView())
++                    || deepInOpponentsLibrary(c, aiPlayer)) {
+                 // TODO also check REVEALED_CARDS memory
+                 newCard = new Card(c.getId(), hidden_info_card, newGame);
+                 newCard.setOwner(newOwner);
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameStateEvaluator.java b/forge-ai/src/main/java/forge/ai/simulation/GameStateEvaluator.java
 index f03354e1..23fbbd6f 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/GameStateEvaluator.java
