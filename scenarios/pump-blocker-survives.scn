@@ -1,0 +1,16 @@
+# An opponent's 4/4 attacks; our 3/3 blocks it; we hold Giant Growth with mana open: pump the blocker so it survives and
+# kills the attacker (planner-decided responses, -Dsisko.modelPlanner=true -Dsisko.modelPlanner.respond=true).
+[expect]
+players=2
+turns=1
+cast=Giant Growth
+known=gap
+[state]
+turn=7
+activeplayer=p1
+activephase=MAIN1
+p0hand=Giant Growth
+p0battlefield=Forest;Forest;Forest;Centaur Courser
+p0library=Forest;Forest;Forest
+p1battlefield=Mountain;Mountain;Mountain;Mountain;Gray Ogre;Hill Giant;Craw Wurm
+p1library=Mountain;Mountain;Mountain
