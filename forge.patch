@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..a366cb11
+index 00000000..b19750f0
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,1157 @@
+@@ -0,0 +1,1160 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -2897,14 +2897,17 @@ index 00000000..a366cb11
 +                        if (c.isTapped()) c.untap();
 +                        c.setSickness(false);
 +                    }
++                    final int lifeBefore = p.getLife();
 +                    ph.devModeSet(PhaseType.MAIN1, o, false, turn);
 +                    g.getTriggerHandler().resetActiveTriggers();
-+                    ph.devAdvanceToPhase(PhaseType.MAIN2, () -> resolve(g, p));
++                    final boolean ok = ph.devAdvanceToPhase(PhaseType.MAIN2, () -> resolve(g, p));
 +                    resolve(g, p);
++                    if (DEBUG) System.out.println("MOPP " + o.getName() + " ok=" + ok + " phase=" + ph.getPhase() + " turnOf=" + ph.getPlayerTurn().getName()
++                            + " myLife " + lifeBefore + "->" + p.getLife() + " oppCreatures=" + o.getCreaturesInPlay().size());
 +                } catch (final AITimeoutTracker.Expired e) {
 +                    throw e;
 +                } catch (final RuntimeException e) {
-+                    // this opponent's combat failed on the copy: carry on with the next
++                    if (DEBUG) System.out.println("MOPP error " + e);
 +                }
 +            }
 +        } finally {
