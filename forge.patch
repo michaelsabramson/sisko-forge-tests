@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..e7bc9fe8
+index 00000000..43e60319
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,1367 @@
+@@ -0,0 +1,1474 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -2814,38 +2814,29 @@ index 00000000..e7bc9fe8
 +                }
 +            }
 +            p.setLandsPlayedThisTurn(0);
-+            if (PHASES) {
-+                firePhase(g, p, PhaseType.UPKEEP);
-+            }
-+            for (final Card c : p.getCardsIn(ZoneType.Hand)) {
-+                if (c.isLand()) {
-+                    for (final SpellAbility sa : c.getAllSpellAbilities()) {
-+                        if (sa.isLandAbility()) {
-+                            try {
-+                                sa.setActivatingPlayer(p);
-+                                p.playLand(c, sa);
-+                            } catch (final RuntimeException e) {
-+                                // a land that cannot be played: skip it
-+                            }
-+                            break;
-+                        }
++            if (QUIET && !OPP_TURNS && !COMBAT_ALL && quiet(g, p)) {
++                // nothing can happen in this turn or any later one of the line: each ends where this one starts
++                GameSimulator check = null;
++                if (QUIET_CHECK) {
++                    try {
++                        check = new GameSimulator(g, p);
++                    } catch (final RuntimeException e) {
++                        check = null;
 +                    }
-+                    break;
 +                }
++                final double eq = eval(g, p);
++                for (int k = t; k < turns; k++) {
++                    evs.add(eq);
++                }
++                if (STATS) N_QUIET.addAndGet(turns - t);
++                if (check != null) {
++                    quietCheck(check.getSimulatedGameState(), check.getSimulatedAiPlayer(), t, turns, eq);
++                }
++                break;
 +            }
-+            if (ABILITIES) {
-+                final Object[] r = bestOrder(g, p, null);
-+                g = (Game) r[0];
-+                p = (Player) r[1];
-+            } else {
-+                castGreedy(g, p, null);
-+            }
-+            if (COMBAT_ALL && combat(g, p)) {
-+                castGreedy(g, p, null);
-+            }
-+            if (PHASES) {
-+                firePhase(g, p, PhaseType.END_OF_TURN);
-+            }
++            final Object[] rt = restOfTurn(g, p);
++            g = (Game) rt[0];
++            p = (Player) rt[1];
 +            if (DEBUG) System.out.println("MLINE t" + t + " " + lineDbg(g, p));
 +            evs.add(eval(g, p));
 +        }
@@ -2875,6 +2866,121 @@ index 00000000..e7bc9fe8
 +            wsum += w;
 +        }
 +        return acc / wsum;
++    }
++
++    /** The rest of a simulated turn after the untap: upkeep, land drop, casts and abilities, (combat), end step. */
++    static Object[] restOfTurn(Game g, Player p) {
++        if (PHASES) {
++            firePhase(g, p, PhaseType.UPKEEP);
++        }
++        for (final Card c : p.getCardsIn(ZoneType.Hand)) {
++            if (c.isLand()) {
++                for (final SpellAbility sa : c.getAllSpellAbilities()) {
++                    if (sa.isLandAbility()) {
++                        try {
++                            sa.setActivatingPlayer(p);
++                            p.playLand(c, sa);
++                        } catch (final RuntimeException e) {
++                            // a land that cannot be played: skip it
++                        }
++                        break;
++                    }
++                }
++                break;
++            }
++        }
++        if (ABILITIES) {
++            final Object[] r = bestOrder(g, p, null);
++            g = (Game) r[0];
++            p = (Player) r[1];
++        } else {
++            castGreedy(g, p, null);
++        }
++        if (COMBAT_ALL && combat(g, p)) {
++            castGreedy(g, p, null);
++        }
++        if (PHASES) {
++            firePhase(g, p, PhaseType.END_OF_TURN);
++        }
++        return new Object[] {g, p};
++    }
++
++    /**
++     * -Dsisko.modelPlanner.quiet (default on; user's idea, Dec 21): plan only as far as the hand and mana go. At the
++     * start of a simulated turn (after the untap), when no land is in hand, no permanent the line would cast can be paid
++     * for, no ability can be activated, and nothing triggers at upkeep or the end step (nor any delayed trigger), nothing
++     * can change for the rest of the line: every remaining turn ends where this one starts, so its value is used for
++     * each of them instead of simulating them (exact by design; the turn-by-turn average is unchanged).
++     * -Dsisko.modelPlanner.quietCheck also simulates those turns on a copy and counts any score that differs (MPQUIET).
++     */
++    static final boolean QUIET = !"false".equals(System.getProperty("sisko.modelPlanner.quiet"));
++    static final boolean QUIET_CHECK = Boolean.getBoolean("sisko.modelPlanner.quietCheck");
++    static final java.util.concurrent.atomic.AtomicLong N_QUIET = new java.util.concurrent.atomic.AtomicLong(),
++            N_QCHECK = new java.util.concurrent.atomic.AtomicLong(), N_QDIFF = new java.util.concurrent.atomic.AtomicLong();
++
++    static boolean quiet(final Game g, final Player p) {
++        try {
++            for (final Card c : p.getCardsIn(ZoneType.Hand)) {
++                if (c.isLand()) {
++                    return false;
++                }
++                if (!c.isPermanent() || c.getManaCost().countX() != 0) {
++                    continue;   // the line never casts these
++                }
++                for (final SpellAbility sa : c.getSpellAbilities()) {
++                    if (sa.isSpell()) {
++                        sa.setActivatingPlayer(p);
++                        if (!sa.usesTargeting() && sa.canPlay() && ComputerUtilMana.canPayManaCost(sa, p, 0, false)) {
++                            return false;
++                        }
++                        break;
++                    }
++                }
++            }
++            if (ABILITIES && activatableNow(p)) {
++                return false;
++            }
++            if (PHASES && (!nothingInPhase(g, PhaseType.UPKEEP) || !nothingInPhase(g, PhaseType.END_OF_TURN))) {
++                return false;
++            }
++            return !g.getTriggerHandler().hasDelayedTriggers();
++        } catch (final AITimeoutTracker.Expired e) {
++            throw e;
++        } catch (final RuntimeException e) {
++            return false;   // unsure: simulate
++        }
++    }
++
++    /** The check: simulate the remaining turns the full way on a copy and compare each turn's value with the shortcut's. */
++    static void quietCheck(Game g, Player p, final int t0, final int turns, final double eq) {
++        try {
++            boolean same = true;
++            for (int t = t0; t < turns && !g.isGameOver(); t++) {
++                if (t > t0) {
++                    for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
++                        if (c.isTapped()) c.untap();
++                        if (SICKNESS_FIX) c.setSickness(false);
++                    }
++                    p.setLandsPlayedThisTurn(0);
++                }
++                final Object[] r = restOfTurn(g, p);
++                g = (Game) r[0];
++                p = (Player) r[1];
++                final double e = eval(g, p);
++                if (Math.abs(e - eq) > 1e-9) {
++                    same = false;
++                    if (N_QDIFF.get() < 30) {
++                        System.out.println("MPQUIET diff t" + t + " shortcut=" + eq + " full=" + e + " " + lineDbg(g, p));
++                    }
++                }
++            }
++            N_QCHECK.incrementAndGet();
++            if (!same) N_QDIFF.incrementAndGet();
++        } catch (final AITimeoutTracker.Expired e) {
++            throw e;
++        } catch (final RuntimeException e) {
++            // the check itself failed on the copy: not counted
++        }
 +    }
 +
 +    /**
@@ -3468,7 +3574,7 @@ index 00000000..e7bc9fe8
 +    static {
 +        if (STATS) {
 +            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println(String.format(
-+                    "MPSTATS calls=%d single=%d follow=%d plan=%d cand=%d copies=%d approve_ms=%d plan_ms=%d apply_ms=%d line_ms=%d phase_ms=%d loose=%d ordercopy_ms=%d cast_ms=%d act_ms=%d pay_ms=%d pays=%d resolve_ms=%d resolveall_ms=%d gc_ms=%d hit=%d miss=%d skipcombat=%d skipphase=%d verify=%d verifydiff=%d wall_ms=%d",
++                    "MPSTATS calls=%d single=%d follow=%d plan=%d cand=%d copies=%d approve_ms=%d plan_ms=%d apply_ms=%d line_ms=%d phase_ms=%d loose=%d ordercopy_ms=%d cast_ms=%d act_ms=%d pay_ms=%d pays=%d resolve_ms=%d resolveall_ms=%d gc_ms=%d hit=%d miss=%d skipcombat=%d skipphase=%d verify=%d verifydiff=%d quiet=%d qcheck=%d qdiff=%d wall_ms=%d",
 +                    N_CALL.get(), N_SINGLE.get(), N_FOLLOW.get(), N_PLAN.get(), N_CAND.get(), N_COPY.get(), T_APPROVE.get() / 1000000,
 +                    T_PLAN.get() / 1000000, T_APPLY.get() / 1000000, T_LINE.get() / 1000000, T_PHASE.get() / 1000000,
 +                    ModelPlanner.N_LOOSE.get(), T_ORDER.get() / 1000000, T_CAST.get() / 1000000, T_ACT.get() / 1000000, T_PAY.get() / 1000000, N_PAY.get(),
@@ -3476,6 +3582,7 @@ index 00000000..e7bc9fe8
 +                    java.lang.management.ManagementFactory.getGarbageCollectorMXBeans().stream().mapToLong(java.lang.management.GarbageCollectorMXBean::getCollectionTime).sum(),
 +                    ModelPlanner.N_HIT.get(), ModelPlanner.N_MISS.get(), ModelPlanner.N_SKIP_COMBAT.get(), ModelPlanner.N_SKIP_PHASE.get(),
 +                    ModelPlanner.N_VERIFY.get(), ModelPlanner.N_VERIFY_DIFF.get(),
++                    ModelPlanner.N_QUIET.get(), ModelPlanner.N_QCHECK.get(), ModelPlanner.N_QDIFF.get(),
 +                    (System.nanoTime() - T0) / 1000000))));
 +        }
 +    }
