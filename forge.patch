@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..80facdec
+index 00000000..845cf4e3
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,924 @@
+@@ -0,0 +1,961 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -2761,6 +2761,9 @@ index 00000000..80facdec
 +        } else {
 +            castGreedy(g, p, rec);
 +        }
++        if (COMBAT_NOW && combat(g, p)) {
++            castGreedy(g, p, null);   // second main phase
++        }
 +        if (turns <= 1) {
 +            return eval(g, p);
 +        }
@@ -2803,6 +2806,9 @@ index 00000000..80facdec
 +            } else {
 +                castGreedy(g, p, null);
 +            }
++            if (COMBAT_ALL && combat(g, p)) {
++                castGreedy(g, p, null);
++            }
 +            if (PHASES) {
 +                firePhase(g, p, PhaseType.END_OF_TURN);
 +            }
@@ -2822,6 +2828,37 @@ index 00000000..80facdec
 +     * a turn earlier (Chupacabra before Sengir, the Serra Angel gone a turn sooner), an engine a turn earlier. Without
 +     * it two such lines tie, since opponents and combat are frozen.
 +     */
++    /**
++     * -Dsisko.modelPlanner.combat=now|all (Dec 20, user's request): play a real combat on the copy after the line's casts
++     * in its first main phase (now: this turn only; all: every simulated turn). Forge's own steps run: our rules AI declares
++     * attackers, the opponents' AI blocks, damage, triggers. So haste, a pump or a removal spell before combat, and a
++     * blocker killed first, all show in the score. Only from the first main phase (from the second, combat is over).
++     */
++    static final String COMBAT = System.getProperty("sisko.modelPlanner.combat", "");
++    static final boolean COMBAT_NOW = "now".equals(COMBAT) || "all".equals(COMBAT), COMBAT_ALL = "all".equals(COMBAT);
++
++    /** True if a combat was played (the copy is then in its second main phase). */
++    static boolean combat(final Game g, final Player p) {
++        if (g.isGameOver() || !g.getPhaseHandler().is(PhaseType.MAIN1) || !g.getPhaseHandler().isPlayerTurn(p)) {
++            return false;
++        }
++        final long t0 = STATS ? System.nanoTime() : 0;
++        try {
++            final Player opp = p.getWeakestOpponent();
++            g.getPhaseHandler().devAdvanceToPhase(PhaseType.MAIN2, () -> resolve(g, opp));
++            resolve(g, opp);
++            return !g.isGameOver();
++        } catch (final AITimeoutTracker.Expired e) {
++            throw e;
++        } catch (final RuntimeException e) {
++            return false;
++        } finally {
++            if (STATS) T_COMBAT.addAndGet(System.nanoTime() - t0);
++        }
++    }
++
++    static final java.util.concurrent.atomic.AtomicLong T_COMBAT = new java.util.concurrent.atomic.AtomicLong();
++
 +    static String lineDbg(final Game g, final Player p) {
 +        final StringBuilder b = new StringBuilder(String.format("eval=%.4f life=%d mine=", eval(g, p), p.getLife()));
 +        for (final Card c : p.getCreaturesInPlay()) b.append(c.getName()).append(',');
