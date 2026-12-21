@@ -4810,10 +4810,10 @@ index 00000000..88722c5a
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/RespondProtect.java b/forge-ai/src/main/java/forge/ai/RespondProtect.java
 new file mode 100644
-index 00000000..555a4348
+index 00000000..efa56fe0
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/RespondProtect.java
-@@ -0,0 +1,185 @@
+@@ -0,0 +1,195 @@
 +package forge.ai;
 +
 +import forge.game.GameObject;
@@ -4942,7 +4942,17 @@ index 00000000..555a4348
 +        for (final SpellAbility sa : options) {
 +            try {
 +                sa.setActivatingPlayer(ai);
-+                if (!sa.canPlay()) {
++                if (sa instanceof forge.game.spellability.Spell sp) {
++                    // as the AI's own check does before a spell is cast: the face it is cast from, and its cast ability
++                    final Card alt = sp.canPlayFromHost();
++                    if (alt == null) {
++                        continue;
++                    }
++                    if (sa.getHostCard() != alt) {
++                        sa.setHostCard(alt);
++                    }
++                    alt.setCastSA(sa);
++                } else if (!sa.canPlay()) {
 +                    continue;
 +                }
 +                if (decide(ai, sa) != AiPlayDecision.WillPlay) {
