@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-21-resp-data-w2",
+ "question": "Data for responding (wave 2 of 4, 15 minutes): stateLog v5 + TGT (removal aimed at another player's permanent, with the answers that player could afford) and RESP (responses while their permanent is targeted), rules AI in every seat. Arm 2 = old rules. States to the private backend only.",
+ "baseline": {
+  "label": "dev-ai rules-only, state log v5",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.stateLog=true"
+ },
+ "variants": [
+  {
+   "label": "dev-ai new rules off, state log v5",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.stateLog=true -Dsisko.newRulesOnly=-none-"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
