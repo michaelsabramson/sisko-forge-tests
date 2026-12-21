@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..43e60319
+index 00000000..34b73bc1
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,1474 @@
+@@ -0,0 +1,1588 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -3574,7 +3574,7 @@ index 00000000..43e60319
 +    static {
 +        if (STATS) {
 +            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println(String.format(
-+                    "MPSTATS calls=%d single=%d follow=%d plan=%d cand=%d copies=%d approve_ms=%d plan_ms=%d apply_ms=%d line_ms=%d phase_ms=%d loose=%d ordercopy_ms=%d cast_ms=%d act_ms=%d pay_ms=%d pays=%d resolve_ms=%d resolveall_ms=%d gc_ms=%d hit=%d miss=%d skipcombat=%d skipphase=%d verify=%d verifydiff=%d quiet=%d qcheck=%d qdiff=%d wall_ms=%d",
++                    "MPSTATS calls=%d single=%d follow=%d plan=%d cand=%d copies=%d approve_ms=%d plan_ms=%d apply_ms=%d line_ms=%d phase_ms=%d loose=%d ordercopy_ms=%d cast_ms=%d act_ms=%d pay_ms=%d pays=%d resolve_ms=%d resolveall_ms=%d gc_ms=%d hit=%d miss=%d skipcombat=%d skipphase=%d verify=%d verifydiff=%d quiet=%d qcheck=%d qdiff=%d twin=%d same=%d followany=%d wall_ms=%d",
 +                    N_CALL.get(), N_SINGLE.get(), N_FOLLOW.get(), N_PLAN.get(), N_CAND.get(), N_COPY.get(), T_APPROVE.get() / 1000000,
 +                    T_PLAN.get() / 1000000, T_APPLY.get() / 1000000, T_LINE.get() / 1000000, T_PHASE.get() / 1000000,
 +                    ModelPlanner.N_LOOSE.get(), T_ORDER.get() / 1000000, T_CAST.get() / 1000000, T_ACT.get() / 1000000, T_PAY.get() / 1000000, N_PAY.get(),
@@ -3583,6 +3583,7 @@ index 00000000..43e60319
 +                    ModelPlanner.N_HIT.get(), ModelPlanner.N_MISS.get(), ModelPlanner.N_SKIP_COMBAT.get(), ModelPlanner.N_SKIP_PHASE.get(),
 +                    ModelPlanner.N_VERIFY.get(), ModelPlanner.N_VERIFY_DIFF.get(),
 +                    ModelPlanner.N_QUIET.get(), ModelPlanner.N_QCHECK.get(), ModelPlanner.N_QDIFF.get(),
++                    ModelPlanner.N_TWIN.get(), ModelPlanner.N_SAME.get(), ModelPlanner.N_FOLLOW_ANY.get(),
 +                    (System.nanoTime() - T0) / 1000000))));
 +        }
 +    }
@@ -3656,6 +3657,56 @@ index 00000000..43e60319
 +    }
 +
 +    static final java.util.concurrent.atomic.AtomicLong T_RESOLVE_ALL = new java.util.concurrent.atomic.AtomicLong();
++
++    /**
++     * -Dsisko.modelPlanner.twins (default on; speed, exact, Dec 21): candidates that are the same card in hand (two
++     * Forests, two copies of a basic), played the same way, give the same line: only the first is simulated.
++     */
++    static final boolean TWINS = !"false".equals(System.getProperty("sisko.modelPlanner.twins"));
++
++    static String twinKey(final SpellAbility sa) {
++        final Card c = sa.getHostCard();
++        if (c == null || c.getZone() == null || !c.getZone().is(ZoneType.Hand)) {
++            return null;
++        }
++        return c.getName() + "|" + (sa.isLandAbility() ? "land" : sa.isSpell() ? "spell" : String.valueOf(sa.getApi())) + "|"
++                + sa.getDescription() + "|" + (sa.getPayCosts() == null ? "" : sa.getPayCosts().toSimpleString());
++    }
++
++    /**
++     * -Dsisko.modelPlanner.samePosition (default on; speed, exact, Dec 21): when the AI is asked again in exactly the
++     * position of its last plan (same fingerprint: board, hands, libraries, life, mana, phase), it gives the same answer
++     * without planning again, once (a second time it plans, so a play that keeps failing can't loop).
++     */
++    static final boolean SAME_POSITION = !"false".equals(System.getProperty("sisko.modelPlanner.samePosition"));
++    static final java.util.concurrent.atomic.AtomicLong N_TWIN = new java.util.concurrent.atomic.AtomicLong(), N_SAME = new java.util.concurrent.atomic.AtomicLong();
++    private static final java.util.Map<Player, Last> LAST = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
++
++    private static final class Last {
++        final java.lang.ref.WeakReference<Game> game;
++        final long fp;
++        final int hostId;
++        final boolean spell;
++        final String desc;
++        boolean reused;
++
++        Last(final Game game, final long fp, final SpellAbility sa) {
++            this.game = new java.lang.ref.WeakReference<>(game);
++            this.fp = fp;
++            this.hostId = sa.getHostCard() == null ? -1 : sa.getHostCard().getId();
++            this.spell = sa.isSpell();
++            this.desc = String.valueOf(sa.getDescription());
++        }
++    }
++
++    /**
++     * -Dsisko.modelPlanner.followAny=true (speed, NOT exact; user's pick, Dec 21): when the plan's next card isn't among
++     * the plays the rules AI approved, play it anyway if it is legal and paid for, instead of planning again.
++     */
++    static final boolean FOLLOW_ANY = Boolean.getBoolean("sisko.modelPlanner.followAny");
++    static final java.util.concurrent.atomic.AtomicLong N_FOLLOW_ANY = new java.util.concurrent.atomic.AtomicLong();
++    /** All legal plays at this decision (set by AiController around choose, for followAny). */
++    public static final ThreadLocal<List<SpellAbility>> ALL_PLAYS = new ThreadLocal<>();
 +
 +    public static boolean applies(final Player ai, final Game game, final boolean mustRespond) {
 +        return ON && !mustRespond && RuleScope.applies(ai) && game.getStack().isEmpty() && game.getPhaseHandler().isPlayerTurn(ai)
@@ -3777,7 +3828,53 @@ index 00000000..43e60319
 +        }
 +    }
 +
++    /** The plan's next step for this decision, or null (the plan is dropped then). */
++    static SpellAbility followStep(final Player ai, final List<SpellAbility> approved, final Game game, final int turnNow, final PhaseType phaseNow) {
++        final Plan plan = PLANS.get(ai);
++        // players compare by id, so a plan left from an earlier game in this process would match: check the game too
++        if (plan != null && plan.game.get() == game && plan.turn == turnNow && plan.phase == phaseNow && !plan.steps.isEmpty()) {
++            final int[] step = plan.steps.peekFirst();
++            for (final SpellAbility sa : approved) {
++                if (sa.getHostCard() != null && sa.getHostCard().getId() == step[0] && sa.isSpell() == (step[1] == 1)) {
++                    plan.steps.pollFirst();
++                    if (STATS) N_FOLLOW.incrementAndGet();
++                    if (DEBUG) System.out.println("MPLAN " + ai.getName() + " t" + turnNow + " follow -> " + sa.getHostCard().getName());
++                    return sa;
++                }
++            }
++            if (FOLLOW_ANY && ALL_PLAYS.get() != null) {
++                // the plan's next step was not approved by the rules AI: play it anyway if it is legal and paid for
++                for (final SpellAbility sa : ALL_PLAYS.get()) {
++                    if (sa.getHostCard() == null || sa.getHostCard().getId() != step[0] || sa.isSpell() != (step[1] == 1)) {
++                        continue;
++                    }
++                    try {
++                        sa.setActivatingPlayer(ai);
++                        if (!sa.usesTargeting() && sa.canPlay() && ComputerUtilMana.canPayManaCost(sa, ai, 0, false)) {
++                            plan.steps.pollFirst();
++                            if (STATS) N_FOLLOW_ANY.incrementAndGet();
++                            return sa;
++                        }
++                    } catch (final RuntimeException e) {
++                        // not playable: plan again
++                    }
++                    break;
++                }
++            }
++        }
++        PLANS.remove(ai);
++        return null;
++    }
++
 +    private static SpellAbility choose0(final Player ai, final List<SpellAbility> approved) {
++        if (FOLLOW_ANY && FOLLOW && ENGINE_TURNS) {
++            // checked before anything else, so the plan is followed even when the rules AI approves nothing
++            final Game g0 = ai.getGame();
++            final SpellAbility f = followStep(ai, approved, g0, g0.getPhaseHandler().getTurn(), g0.getPhaseHandler().getPhase());
++            if (f != null) {
++                return f;
++            }
++        }
 +        if (STATS) N_CALL.incrementAndGet();
 +        if (approved.isEmpty()) {
 +            return null;
@@ -3789,21 +3886,27 @@ index 00000000..43e60319
 +        final Game game = ai.getGame();
 +        final int turnNow = game.getPhaseHandler().getTurn();
 +        final PhaseType phaseNow = game.getPhaseHandler().getPhase();
-+        if (FOLLOW && ENGINE_TURNS) {
-+            final Plan plan = PLANS.get(ai);
-+            // players compare by id, so a plan left from an earlier game in this process would match: check the game too
-+            if (plan != null && plan.game.get() == game && plan.turn == turnNow && plan.phase == phaseNow && !plan.steps.isEmpty()) {
-+                final int[] step = plan.steps.peekFirst();
++        long fpNow = 0;
++        if (SAME_POSITION) {
++            // the same position as the last plan (nothing changed since): the same answer, once
++            fpNow = fingerprint(game, ai);
++            final Last last = LAST.get(ai);
++            if (last != null && last.game.get() == game && last.fp == fpNow && !last.reused) {
 +                for (final SpellAbility sa : approved) {
-+                    if (sa.getHostCard() != null && sa.getHostCard().getId() == step[0] && sa.isSpell() == (step[1] == 1)) {
-+                        plan.steps.pollFirst();
-+                        if (STATS) N_FOLLOW.incrementAndGet();
-+                        if (DEBUG) System.out.println("MPLAN " + ai.getName() + " t" + turnNow + " follow -> " + sa.getHostCard().getName());
++                    if (sa.getHostCard() != null && sa.getHostCard().getId() == last.hostId && sa.isSpell() == last.spell
++                            && String.valueOf(sa.getDescription()).equals(last.desc)) {
++                        last.reused = true;
++                        if (STATS) N_SAME.incrementAndGet();
 +                        return sa;
 +                    }
 +                }
 +            }
-+            PLANS.remove(ai);
++        }
++        if (FOLLOW && ENGINE_TURNS && !FOLLOW_ANY) {
++            final SpellAbility f = followStep(ai, approved, game, turnNow, phaseNow);
++            if (f != null) {
++                return f;
++            }
 +        }
 +        // the mana pays for every approved play: every line casts the same cards this turn, so only this turn's order
 +        // differs between them and the later turns are left out (the order itself is still played out on the engine)
@@ -3815,8 +3918,16 @@ index 00000000..43e60319
 +        SpellAbility best = approved.get(0);
 +        double bestScore = Double.NEGATIVE_INFINITY;
 +        final StringBuilder dbg = DEBUG ? new StringBuilder("MPLAN ").append(ai.getName()).append(" t").append(game.getPhaseHandler().getTurn()) : null;
++        final java.util.Set<String> twinsSeen = TWINS ? new java.util.HashSet<>() : null;
 +        for (int i = 0; i < Math.min(MAX, approved.size()); i++) {
 +            final SpellAbility sa = approved.get(i);
++            if (twinsSeen != null) {
++                final String tk = twinKey(sa);
++                if (tk != null && !twinsSeen.add(tk)) {
++                    if (STATS) N_TWIN.incrementAndGet();
++                    continue;   // the same card from hand, played the same way, as an earlier candidate: the same line
++                }
++            }
 +            double score;
 +            List<int[]> rec = null;
 +            try {
@@ -3848,6 +3959,9 @@ index 00000000..43e60319
 +            }
 +        }
 +        if (STATS) T_PLAN.addAndGet(System.nanoTime() - tPlan);
++        if (SAME_POSITION && best != null) {
++            LAST.put(ai, new Last(game, fpNow, best));
++        }
 +        if (FOLLOW && ENGINE_TURNS && bestRec != null && !bestRec.isEmpty()) {
 +            PLANS.put(ai, new Plan(game, turnNow, phaseNow, bestRec));
 +        }
