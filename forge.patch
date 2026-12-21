@@ -4808,6 +4808,153 @@ index 00000000..88722c5a
 +        return held;
 +    }
 +}
+diff --git a/forge-ai/src/main/java/forge/ai/RespondProtect.java b/forge-ai/src/main/java/forge/ai/RespondProtect.java
+new file mode 100644
+index 00000000..5b8414ea
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/RespondProtect.java
+@@ -0,0 +1,141 @@
++package forge.ai;
++
++import forge.game.GameObject;
++import forge.game.ability.ApiType;
++import forge.game.card.Card;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.zone.MagicStack;
++
++import java.util.ArrayList;
++import java.util.List;
++
++/**
++ * Answer removal aimed at our permanents (Dec 21, 2026; Deck Lab, general rule, no card names). Data: with an affordable
++ * answer in hand the AI answered only 12.5% of the removal aimed at its permanents, 17% when it was its commander.
++ * When an opponent's spell or ability on top of the stack targets one of our permanents and this spell or ability can
++ * stop it, play it, if what it saves is worth at least the answer: its mana value (a commander adds 2 plus its tax).
++ * Answers: a counterspell aimed at that spell; a grant of hexproof, shroud or protection to the target; indestructible or
++ * regeneration against destruction and damage; blinking, bouncing or phasing out our own target. -Dsisko.respondProtect.
++ */
++public final class RespondProtect {
++    private RespondProtect() { }
++
++    public static final boolean ON = Boolean.getBoolean("sisko.respondProtect");
++
++    /** null: no opinion (the usual logic decides); WillPlay with the target set when this answers the threat. */
++    public static AiPlayDecision decide(final Player ai, final SpellAbility sa) {
++        if (!ON || sa == null || !RuleScope.applies(ai)) {
++            return null;
++        }
++        final MagicStack stack = ai.getGame().getStack();
++        if (stack.isEmpty()) {
++            return null;
++        }
++        final SpellAbility top = stack.peekAbility();
++        if (top == null || top.getActivatingPlayer() == null || !top.getActivatingPlayer().isOpponentOf(ai)) {
++            return null;
++        }
++        // what of ours it aims at, and how it would take it out
++        final List<Card> mine = new ArrayList<>();
++        boolean destroys = false, other = false;
++        for (SpellAbility s = top; s != null; s = s.getSubAbility()) {
++            boolean hits = false;
++            for (final Card c : s.getTargets().getTargetCards()) {
++                if (ai.equals(c.getController()) && c.isInPlay()) {
++                    mine.add(c);
++                    hits = true;
++                }
++            }
++            if (hits) {
++                final ApiType api = s.getApi();
++                if (api == ApiType.Destroy || api == ApiType.DealDamage) {
++                    destroys = true;
++                } else {
++                    other = true;
++                }
++            }
++        }
++        if (mine.isEmpty()) {
++            return null;
++        }
++        Card best = null;
++        int bestWorth = -1;
++        for (final Card c : mine) {
++            final int w = worth(ai, c);
++            if (w > bestWorth) {
++                bestWorth = w;
++                best = c;
++            }
++        }
++        final Card host = sa.getHostCard();
++        final int cost = host == null ? 0 : (sa.isSpell() ? host.getCMC()
++                : sa.getPayCosts() != null && sa.getPayCosts().getTotalMana() != null ? sa.getPayCosts().getTotalMana().getCMC() : 0);
++        final boolean spendsCard = sa.isSpell();
++        if (spendsCard && bestWorth < cost) {
++            return null;   // not worth the card: the usual logic decides
++        }
++        try {
++            // a counterspell aimed at that spell
++            if (sa.getApi() == ApiType.Counter && top.isSpell() && sa.usesTargeting()) {
++                sa.resetTargets();
++                if (sa.canTarget(top)) {
++                    sa.getTargets().add(top);
++                    return AiPlayDecision.WillPlay;
++                }
++                sa.resetTargets();
++                return null;
++            }
++            if (!saves(sa, destroys, other) || !sa.usesTargeting()) {
++                return null;
++            }
++            sa.resetTargets();
++            if (sa.canTarget(best)) {
++                sa.getTargets().add((GameObject) best);
++                return AiPlayDecision.WillPlay;
++            }
++            sa.resetTargets();
++        } catch (final RuntimeException e) {
++            sa.resetTargets();
++        }
++        return null;
++    }
++
++    /** What a permanent of ours is worth here: its mana value; a commander adds 2 and the tax to cast it again. */
++    static int worth(final Player ai, final Card c) {
++        int w = c.isToken() ? 1 : c.getCMC();
++        if (c.isCommander()) {
++            w += 2 + 2 * ai.getCommanderCast(c);
++        }
++        return w;
++    }
++
++    /** Whether this (targeted, on our permanent) effect stops the threat. */
++    static boolean saves(final SpellAbility sa, final boolean destroys, final boolean other) {
++        for (SpellAbility s = sa; s != null; s = s.getSubAbility()) {
++            final ApiType api = s.getApi();
++            if (api == null) {
++                continue;
++            }
++            final String kw = s.getParamOrDefault("KW", "") + " " + s.getParamOrDefault("Gains", "");
++            if ((api == ApiType.Pump || api == ApiType.Protection) && (kw.contains("Hexproof") || kw.contains("Shroud")
++                    || kw.contains("Protection") || api == ApiType.Protection)) {
++                return true;   // the removal loses its target
++            }
++            if (api == ApiType.Pump && kw.contains("Indestructible") && destroys && !other) {
++                return true;
++            }
++            if (api == ApiType.Regenerate && destroys && !other) {
++                return true;
++            }
++            if (api == ApiType.Phases) {
++                return true;
++            }
++            if (api == ApiType.ChangeZone && s.getParamOrDefault("Origin", "").contains("Battlefield")
++                    && s.getParamOrDefault("ValidTgts", "").contains("YouCtrl")) {
++                return true;   // blink or bounce our own target
++            }
++        }
++        return false;
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/RuleScope.java b/forge-ai/src/main/java/forge/ai/RuleScope.java
 new file mode 100644
 index 00000000..2281ec9d

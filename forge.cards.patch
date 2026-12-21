@@ -1,5 +1,5 @@
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index befe46f9..b69820d2 100644
+index befe46f9..c9aea8a1 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -1052,9 +1052,10 @@ public class AiController {
@@ -14,7 +14,17 @@ index befe46f9..b69820d2 100644
              return dd;
          } finally {
              // in addition to engine some AI api can also switch host
-@@ -1148,8 +1149,12 @@ public class AiController {
+@@ -1078,6 +1079,9 @@ public class AiController {
+         // local testing patches: board protection (Teferi's Protection, Dawn's Truce) is never cast by the API's own logic;
+         // instant tutors/draw wait for the end step before our turn (EotHold). The cost is still checked below.
+         AiPlayDecision canPlay = ProtectAll.decide(player, sa);
++        if (canPlay == null) {
++            canPlay = RespondProtect.decide(player, sa);   // dev-ai: answer removal aimed at our permanents
++        }
+         if (canPlay == null) {
+             canPlay = EotHold.timing(player, sa);
+             if (canPlay != null && canPlay != AiPlayDecision.WillPlay) {
+@@ -1148,8 +1152,12 @@ public class AiController {
          return false;
      }
  
@@ -27,7 +37,7 @@ index befe46f9..b69820d2 100644
              return AiPlayDecision.CantPlayAi; // it could not be put on the stack earlier this turn
          }
          if (deckPlan(player).combos.outletMustWait(player, sa)) {
-@@ -1162,6 +1167,7 @@ public class AiController {
+@@ -1162,6 +1170,7 @@ public class AiController {
              return AiPlayDecision.AnotherTime; // Breakthrough without the Diamond and a dredger only empties the hand
          }
          if (!checkAiSpecificRestrictions(sa)) {
@@ -35,7 +45,7 @@ index befe46f9..b69820d2 100644
              return AiPlayDecision.CantPlayAi;
          }
          if (ComputerUtil.cannotPayPact(player, sa)) {
-@@ -1205,7 +1211,19 @@ public class AiController {
+@@ -1205,7 +1214,19 @@ public class AiController {
              Sentry.removeExtra("Card");
              Sentry.removeExtra("SA");
  
@@ -55,7 +65,7 @@ index befe46f9..b69820d2 100644
                  return AiPlayDecision.CantPlayAi;
              }
              if (sa.isActivatedAbility() && !sa.isSpell() && !sa.isManaAbility() && sa.costHasManaX()) {
-@@ -2438,6 +2456,26 @@ public class AiController {
+@@ -2438,6 +2459,26 @@ public class AiController {
                  FlatMonteCarloStats.noteFailure("controller: " + e);
                  chosenSa = approved.isEmpty() ? null : approved.get(0);
              }
@@ -82,7 +92,7 @@ index befe46f9..b69820d2 100644
          } else {
              chosenSa = chooseSpellAbilityToPlayFromList(saList, true);
          }
-@@ -3130,6 +3168,9 @@ public class AiController {
+@@ -3130,6 +3171,9 @@ public class AiController {
      }
  
      /** Like {@link #chooseSpellAbilityToPlayFromList} but keeps looking until {@code maxResults} plays are approved. */
@@ -92,7 +102,7 @@ index befe46f9..b69820d2 100644
      private List<SpellAbility> chooseSpellAbilitiesToPlayFromList(final List<SpellAbility> all, boolean skipCounter, final int maxResults) {
          return chooseSpellAbilitiesToPlayFromList(all, skipCounter, maxResults, null);
      }
-@@ -3251,7 +3292,11 @@ public class AiController {
+@@ -3251,7 +3295,11 @@ public class AiController {
                                  + "\toffered=" + (extrasOut != null) + "\t" + game.getPhaseHandler().getPhase());
                      }
  
