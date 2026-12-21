@@ -1,0 +1,23 @@
+{
+ "id": "2026-12-20-model-planner-confirm-w1",
+ "question": "Confirmation repeat of the best setup (full planner, v5 value model, turn-by-turn scoring, order rules dropped) vs the rules AI; second arm adds a real combat this turn. Wave 1 of 4, 15 minutes. Tested deck only.",
+ "baseline": {
+  "label": "rules AI",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true"
+ },
+ "variants": [
+  {
+   "label": "planner v5 per-turn",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.engineTurns=true -Dsisko.modelPlanner.abilities=true -Dsisko.modelPlanner.follow=true -Dsisko.modelPlanner.noOrderRules=true -Dsisko.modelPlanner.v5=true -Dsisko.modelPlanner.perTurn=true"
+  },
+  {
+   "label": "planner v5 per-turn + combat",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.engineTurns=true -Dsisko.modelPlanner.abilities=true -Dsisko.modelPlanner.follow=true -Dsisko.modelPlanner.noOrderRules=true -Dsisko.modelPlanner.v5=true -Dsisko.modelPlanner.perTurn=true -Dsisko.modelPlanner.combat=now"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
