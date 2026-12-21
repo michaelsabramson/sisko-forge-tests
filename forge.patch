@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..63798624
+index 00000000..d8370eb6
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,1730 @@
+@@ -0,0 +1,1785 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -3748,7 +3748,15 @@ index 00000000..63798624
 +
 +    /** The response to play, or null to pass. */
 +    public static SpellAbility respond(final Player ai, final List<SpellAbility> candidates) {
-+        if (candidates.isEmpty()) {
++        return respond(ai, candidates, java.util.Collections.emptyList());
++    }
++
++    /**
++     * @param aimed extra candidates as {spell or ability, target}: the same trick tried on each of our creatures in the
++     *              combat (fix, Dec 21: the planner saw only the pumps the rules AI offered, on the target it chose)
++     */
++    public static SpellAbility respond(final Player ai, final List<SpellAbility> candidates, final List<Object[]> aimed) {
++        if (candidates.isEmpty() && aimed.isEmpty()) {
 +            return null;
 +        }
 +        REAL_GAME.set(ai.getGame());
@@ -3772,6 +3780,38 @@ index 00000000..63798624
 +                    best = sa;
 +                }
 +            }
++            Object bestTarget = null;
++            int m = 0;
++            for (final Object[] at : aimed) {
++                if (m++ >= MAX * 2) {
++                    break;
++                }
++                final SpellAbility sa = (SpellAbility) at[0];
++                if (!aimAt(sa, at[1])) {
++                    continue;
++                }
++                final double sc = responseScore(ai, sa);
++                if (DEBUG) System.out.println(String.format("MPRESP %s pass=%.4f %s -> %s=%.4f", ai.getName(), pass, sa, at[1], sc));
++                if (!Double.isNaN(sc) && sc > bestScore + 1e-9) {
++                    bestScore = sc;
++                    best = sa;
++                    bestTarget = at[1];
++                }
++            }
++            if (bestTarget != null && !aimAt(best, bestTarget)) {
++                return null;
++            }
++            if (best instanceof forge.game.spellability.Spell sp) {
++                // as the AI's own approval does before a spell is cast (a spell picked here may not have been through it)
++                final Card alt = sp.canPlayFromHost();
++                if (alt == null) {
++                    return null;
++                }
++                if (best.getHostCard() != alt) {
++                    best.setHostCard(alt);
++                }
++                alt.setCastSA(best);
++            }
 +            if (best != null && STATS) {
 +                N_RESP_PLAYED.incrementAndGet();
 +                final String kind = (best.isSpell() ? "" : "ability-") + String.valueOf(best.getApi());
@@ -3783,6 +3823,21 @@ index 00000000..63798624
 +            RESOLVERS.get().clear();
 +            REAL_GAME.remove();
 +        }
++    }
++
++    /** Sets a single target (a card of ours in the combat) on a trick; false if it can't take it. */
++    static boolean aimAt(final SpellAbility sa, final Object target) {
++        try {
++            sa.resetTargets();
++            if (sa.canTarget((forge.game.GameObject) target)) {
++                sa.getTargets().add((forge.game.GameObject) target);
++                return true;
++            }
++        } catch (final RuntimeException e) {
++            // not this target
++        }
++        sa.resetTargets();
++        return false;
 +    }
 +
 +    /** Play the response (or nothing) on a copy, resolve the stack, finish a combat in progress, and score. */
