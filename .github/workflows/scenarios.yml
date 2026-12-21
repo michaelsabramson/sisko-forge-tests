@@ -46,4 +46,4 @@ jobs:
           grep -a -A6 Exception scn.err | head -60 || true
           grep -a "^HOLDDBG" scn.err | sort | uniq -c | sort -rn | head -60 || true
           grep -a '^  ' scn.out | head -150 || true
-          grep -a -E '^(MPLAN|MPHASE|MLINE|MOPP|MPQUIET)' scn.out | head -200 || true
+          grep -a -E '^(MPLAN|MPHASE|MLINE|MOPP|MPQUIET|RPDBG)' scn.out | head -200 || true

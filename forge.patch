@@ -4810,10 +4810,10 @@ index 00000000..88722c5a
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/RespondProtect.java b/forge-ai/src/main/java/forge/ai/RespondProtect.java
 new file mode 100644
-index 00000000..5b8414ea
+index 00000000..56d2f2f0
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/RespondProtect.java
-@@ -0,0 +1,141 @@
+@@ -0,0 +1,145 @@
 +package forge.ai;
 +
 +import forge.game.GameObject;
@@ -4838,6 +4838,7 @@ index 00000000..5b8414ea
 +    private RespondProtect() { }
 +
 +    public static final boolean ON = Boolean.getBoolean("sisko.respondProtect");
++    static final boolean DEBUG = Boolean.getBoolean("sisko.respondProtect.debug");
 +
 +    /** null: no opinion (the usual logic decides); WillPlay with the target set when this answers the threat. */
 +    public static AiPlayDecision decide(final Player ai, final SpellAbility sa) {
@@ -4849,6 +4850,9 @@ index 00000000..5b8414ea
 +            return null;
 +        }
 +        final SpellAbility top = stack.peekAbility();
++        if (DEBUG) {
++            System.out.println("RPDBG " + ai.getName() + " considers " + sa + " vs top " + top);
++        }
 +        if (top == null || top.getActivatingPlayer() == null || !top.getActivatingPlayer().isOpponentOf(ai)) {
 +            return null;
 +        }
