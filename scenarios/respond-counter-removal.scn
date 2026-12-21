@@ -1,0 +1,17 @@
+# An opponent casts Murder on our 6-drop while we hold Counterspell with mana open: counter it (dev-ai RespondProtect,
+# -Dsisko.respondProtect=true; known=gap without it).
+[expect]
+players=2
+turns=1
+cast=Counterspell
+known=gap
+[state]
+turn=7
+activeplayer=p1
+activephase=MAIN1
+p0hand=Counterspell
+p0battlefield=Island;Island;Island;Island;Island;Island;Sphinx of the Final Word
+p0library=Island;Island;Island
+p1hand=Murder
+p1battlefield=Swamp;Swamp;Swamp;Swamp
+p1library=Swamp;Swamp;Swamp

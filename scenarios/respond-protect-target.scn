@@ -1,0 +1,17 @@
+# An opponent casts Murder on our best creature (a 6-drop) while we hold Blossoming Defense with mana open: give it
+# hexproof in response (dev-ai RespondProtect, -Dsisko.respondProtect=true; known=gap without it).
+[expect]
+players=2
+turns=1
+cast=Blossoming Defense
+known=gap
+[state]
+turn=7
+activeplayer=p1
+activephase=MAIN1
+p0hand=Blossoming Defense
+p0battlefield=Forest;Forest;Forest;Forest;Forest;Forest;Thragtusk
+p0library=Forest;Forest;Forest
+p1hand=Murder
+p1battlefield=Swamp;Swamp;Swamp;Swamp
+p1library=Swamp;Swamp;Swamp
