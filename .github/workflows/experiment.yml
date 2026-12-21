@@ -114,8 +114,8 @@ jobs:
         if: always()
         run: |
           for f in out/*.err; do n=$(grep -ac Exception "$f"); [ "$n" -gt 0 ] && { echo "== $f: $n errors"; grep -a -m1 -A12 Exception "$f"; }; done || true
-          for f in out/*.log; do grep -aE '^(G[0-9]|POD |MCDEC |FLATMC-STATS |MPSTATS |MPSHADOW |MPVERIFY |SEEN	|BLANKED	|PASS	|CRASH	|STATE	|WINNER	)' "$f" > "$f.t" && mv "$f.t" "$f"; done; for f in out/*.err; do grep -a Exception "$f" | head -200 > "$f.t"; mv "$f.t" "$f"; done
-          grep -ahE '^(MPSTATS|MPSHADOW|MPVERIFY)' out/*.log | head -300 || true
+          for f in out/*.log; do grep -aE '^(G[0-9]|POD |MCDEC |FLATMC-STATS |MPSTATS |MPSHADOW |MPVERIFY |MPQUIET |SEEN	|BLANKED	|PASS	|CRASH	|STATE	|WINNER	)' "$f" > "$f.t" && mv "$f.t" "$f"; done; for f in out/*.err; do grep -a Exception "$f" | head -200 > "$f.t"; mv "$f.t" "$f"; done
+          grep -ahE '^(MPSTATS|MPSHADOW|MPVERIFY|MPQUIET)' out/*.log | head -300 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "games-${{ strategy.job-index }}", path: out/, retention-days: 7 }
