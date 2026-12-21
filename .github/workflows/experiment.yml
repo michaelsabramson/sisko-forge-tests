@@ -143,4 +143,6 @@ jobs:
           mkdir -p led/results && cp report.md "led/${{ needs.plan.outputs.id }}.md" && cp result.json "led/results/${{ needs.plan.outputs.id }}.json"
           # per-turn states (-Dsisko.stateLog): kept only in the private backend, one FILE line per process log
           if grep -aqs '^STATE' res/*/*.log; then mkdir -p led/states; for f in res/*/*.log; do grep -aq '^STATE' "$f" && { printf 'FILE\t%s\n' "$(basename "$f")"; grep -aE '^(STATE|HOLD|USE|TGT|RESP|WINNER)	' "$f"; }; done | gzip -9 > "led/states/${{ needs.plan.outputs.id }}.tsv.gz"; fi
+          # card rankings (ids containing 'rankcmp'): what each tested deck saw and who won, per game (FILE, SEEN, G lines)
+          case "${{ needs.plan.outputs.id }}" in *rankcmp*) mkdir -p led/seen; for f in res/*/*.log; do printf 'FILE\t%s\n' "$(basename "$f")"; grep -aE '^(SEEN	|G[0-9]+ winner=)' "$f"; done | gzip -9 > "led/seen/${{ needs.plan.outputs.id }}.tsv.gz";; esac
           scripts/backend_push.sh led experiments "Experiment ${{ needs.plan.outputs.id }}"

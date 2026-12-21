@@ -1,0 +1,58 @@
+{
+ "id": "2026-12-21-rankcmp-b",
+ "question": "Card rankings with 4 planner AIs vs 4 rules AIs (part b of 2, 60 minutes): SiskoFinal, Willy and NorinB3 against the database pool, every seat piloted the same way in each arm (dev-ai rules for everyone; planner = champion defaults). SEEN and game lines archived to the private backend (led/seen) to compute each card's ranking per arm.",
+ "baseline": {
+  "label": "4 rules AIs",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off"
+ },
+ "variants": [
+  {
+   "label": "4 planner AIs",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.modelPlanner=true"
+  }
+ ],
+ "decks": [
+  "SiskoFinal@0",
+  "SiskoFinal@1",
+  "SiskoFinal@2",
+  "SiskoFinal@3",
+  "SiskoFinal@4",
+  "SiskoFinal@5",
+  "SiskoFinal@6",
+  "SiskoFinal@7",
+  "SiskoFinal@8",
+  "SiskoFinal@9",
+  "SiskoFinal@10",
+  "SiskoFinal@11",
+  "SiskoFinal@12",
+  "Willy@0",
+  "Willy@1",
+  "Willy@2",
+  "Willy@3",
+  "Willy@4",
+  "Willy@5",
+  "Willy@6",
+  "Willy@7",
+  "Willy@8",
+  "Willy@9",
+  "Willy@10",
+  "Willy@11",
+  "Willy@12",
+  "NorinB3@0",
+  "NorinB3@1",
+  "NorinB3@2",
+  "NorinB3@3",
+  "NorinB3@4",
+  "NorinB3@5",
+  "NorinB3@6",
+  "NorinB3@7",
+  "NorinB3@8",
+  "NorinB3@9",
+  "NorinB3@10",
+  "NorinB3@11",
+  "NorinB3@12"
+ ],
+ "minutes": 60
+}
