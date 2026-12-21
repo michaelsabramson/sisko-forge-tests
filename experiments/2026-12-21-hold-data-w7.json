@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-21-hold-data-w7",
+ "question": "Data for holding interaction (wave 7 of 8, 15 minutes): stateLog v5 with HOLD (each seat's instant-speed options held and untapped mana at every turn end) and USE (instant-speed spells/abilities used, by whom, on whose turn) lines, plus STATE and WINNER, rules AI in every seat. Arm 2 = old rules (different games, more data). States to the private backend only.",
+ "baseline": {
+  "label": "dev-ai rules-only, state log v5",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.stateLog=true"
+ },
+ "variants": [
+  {
+   "label": "dev-ai new rules off, state log v5",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.stateLog=true -Dsisko.newRulesOnly=-none-"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
