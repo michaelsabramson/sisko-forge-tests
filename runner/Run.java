@@ -342,6 +342,34 @@ public class Run {
             int mv=x.getPayCosts()==null || x.getPayCosts().getTotalMana()==null ? 0 : x.getPayCosts().getTotalMana().getCMC();
             b.append(" ability-").append(holdType(x,null)).append(':').append(mv); } }
         System.out.println(b); }
+      // TGT (Dec 21): a removal-type spell or ability aimed at another player's permanent, with what that player could
+      // answer it with right now (affordable protection and counters in hand, protection abilities); RESP: a player
+      // casting or activating something while an opponent's spell or ability that targets their permanent is on the stack
+      @com.google.common.eventbus.Subscribe public void hTarget(forge.game.event.GameEventSpellAbilityCast e){
+        if(e.sa()==null) return; forge.game.spellability.SpellAbility sa=null;
+        for(var si:game.getStack()){ var x=si.getSpellAbility(); if(x!=null && x.getId()==e.sa().getId()){ sa=x; break; } }
+        if(sa==null || sa.getActivatingPlayer()==null || sa.getHostCard()==null) return;
+        Player caster=sa.getActivatingPlayer(); var ph=game.getPhaseHandler();
+        // RESP: is something of another player's on the stack aimed at one of the caster's permanents?
+        if(!sa.isManaAbility()) for(var si:game.getStack()){ var x=si.getSpellAbility(); if(x==null || x.getId()==sa.getId() || x.getActivatingPlayer()==null || x.getActivatingPlayer()==caster) continue;
+          String hit=null; for(var s2=x; s2!=null && hit==null; s2=s2.getSubAbility()) for(var tc:s2.getTargets().getTargetCards()) if(tc.getController()==caster){ hit=tc.getName(); break; }
+          if(hit!=null){ System.out.println("RESP\t"+ph.getTurn()+"\t"+ph.getPlayerTurn().getName()+"\t"+caster.getName()+"\t"+(sa.isSpell()?"":"ability-")+holdType(sa,sa.isSpell()?sa.getHostCard():null)+"\t"+sa.getHostCard().getName()+"\t"+(x.getHostCard()==null?"?":x.getHostCard().getName())+"\t"+hit); break; } }
+        // TGT
+        String kind=holdType(sa,null); if(!"removal".equals(kind) && !(sa.getApi()==forge.game.ability.ApiType.Pump && sa.getParamOrDefault("NumDef","").startsWith("-"))) return;
+        for(var s2=sa; s2!=null; s2=s2.getSubAbility()) for(var tc:s2.getTargets().getTargetCards()){
+          Player v=tc.getController(); if(v==null || v==caster || !tc.isInZone(forge.game.zone.ZoneType.Battlefield)) continue;
+          int unt=0; for(var c:v.getCardsIn(forge.game.zone.ZoneType.Battlefield)) if(c.isUntapped() && !c.getManaAbilities().isEmpty()) unt++;
+          int prot=0, ctr=0, aprot=0;
+          for(var c:v.getCardsIn(forge.game.zone.ZoneType.Hand)){ if(c.isLand() || !(c.isInstant() || c.hasKeyword(forge.game.keyword.Keyword.FLASH)) || c.getCMC()>unt) continue;
+            forge.game.spellability.SpellAbility sp=null; for(var x:c.getSpellAbilities()) if(x.isSpell()){ sp=x; break; }
+            String t=sp==null?"":holdType(sp,c); if("protect".equals(t)) prot++; else if("counter".equals(t)) ctr++; }
+          for(var c:v.getCardsIn(forge.game.zone.ZoneType.Battlefield)) for(var x:c.getSpellAbilities()){
+            if(!x.isActivatedAbility() || x.isManaAbility() || x.getRestrictions()==null || x.getRestrictions().isSorcerySpeed()) continue;
+            int mv=x.getPayCosts()==null || x.getPayCosts().getTotalMana()==null ? 0 : x.getPayCosts().getTotalMana().getCMC();
+            if(mv<=unt && "protect".equals(holdType(x,null))) aprot++; }
+          System.out.println("TGT\t"+ph.getTurn()+"\t"+ph.getPlayerTurn().getName()+"\t"+caster.getName()+"\t"+v.getName()+"\t"+sa.getHostCard().getName()+"\t"+tc.getName()
+            +"\t"+tc.getCMC()+"\t"+(tc.isCreature()?tc.getNetPower():-1)+"\t"+(tc.isCommander()?1:0)+"\t"+unt+"\t"+prot+"\t"+ctr+"\t"+aprot); }
+      }
       @com.google.common.eventbus.Subscribe public void hUse(forge.game.event.GameEventSpellAbilityCast e){
         if(e.sa()==null) return; forge.game.spellability.SpellAbility sa=null;
         for(var si:game.getStack()){ var x=si.getSpellAbility(); if(x!=null && x.getId()==e.sa().getId()){ sa=x; break; } }
