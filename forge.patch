@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..d8370eb6
+index 00000000..12d5ff4e
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,1785 @@
+@@ -0,0 +1,1786 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -3738,6 +3738,7 @@ index 00000000..d8370eb6
 +            return top != null && top.getActivatingPlayer() != null && top.getActivatingPlayer().isOpponentOf(ai);
 +        }
 +        final forge.game.phase.PhaseHandler ph = game.getPhaseHandler();
++        if (DEBUG && ph.inCombat()) System.out.println("MPRESP " + ai.getName() + " combat priority at " + ph.getPhase());
 +        if (ph.inCombat() && (ph.is(PhaseType.COMBAT_DECLARE_BLOCKERS) || ph.is(PhaseType.COMBAT_FIRST_STRIKE_DAMAGE))) {
 +            final forge.game.combat.Combat combat = ph.getCombat();
 +            return combat != null && (combat.getAttackingPlayer() == ai || combat.isPlayerAttacked(ai)
