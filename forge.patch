@@ -2688,7 +2688,7 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..34b73bc1
+index 00000000..54647722
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 @@ -0,0 +1,1588 @@
@@ -2913,7 +2913,7 @@ index 00000000..34b73bc1
 +     * each of them instead of simulating them (exact by design; the turn-by-turn average is unchanged).
 +     * -Dsisko.modelPlanner.quietCheck also simulates those turns on a copy and counts any score that differs (MPQUIET).
 +     */
-+    static final boolean QUIET = !"false".equals(System.getProperty("sisko.modelPlanner.quiet"));
++    static final boolean QUIET = Boolean.getBoolean("sisko.modelPlanner.quiet");   // OFF by default: the check found it not exact (128 of 657, Dec 21)
 +    static final boolean QUIET_CHECK = Boolean.getBoolean("sisko.modelPlanner.quietCheck");
 +    static final java.util.concurrent.atomic.AtomicLong N_QUIET = new java.util.concurrent.atomic.AtomicLong(),
 +            N_QCHECK = new java.util.concurrent.atomic.AtomicLong(), N_QDIFF = new java.util.concurrent.atomic.AtomicLong();
