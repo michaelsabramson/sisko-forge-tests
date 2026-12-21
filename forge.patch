@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..54647722
+index 00000000..37b8212a
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,1588 @@
+@@ -0,0 +1,1630 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -3501,6 +3501,12 @@ index 00000000..54647722
 +                        unpayable.add(c.getId());
 +                        continue;
 +                    }
++                    if (LINE_VETO && p.getController() instanceof PlayerControllerAi
++                            && ((PlayerControllerAi) p.getController()).getAi().canPlaySa(spell) != AiPlayDecision.WillPlay) {
++                        unpayable.add(c.getId());   // the rules AI would not cast it now: the line doesn't either
++                        if (STATS) N_LINE_VETO.incrementAndGet();
++                        continue;
++                    }
 +                    final int id = c.getId();
 +                    final boolean makesMana = !c.getManaAbilities().isEmpty() || !c.getStaticAbilities().isEmpty();   // a cost reducer counts too
 +                    if (ComputerUtil.handlePlayingSpellAbility(p, spell, null)) {
@@ -3574,7 +3580,7 @@ index 00000000..54647722
 +    static {
 +        if (STATS) {
 +            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println(String.format(
-+                    "MPSTATS calls=%d single=%d follow=%d plan=%d cand=%d copies=%d approve_ms=%d plan_ms=%d apply_ms=%d line_ms=%d phase_ms=%d loose=%d ordercopy_ms=%d cast_ms=%d act_ms=%d pay_ms=%d pays=%d resolve_ms=%d resolveall_ms=%d gc_ms=%d hit=%d miss=%d skipcombat=%d skipphase=%d verify=%d verifydiff=%d quiet=%d qcheck=%d qdiff=%d twin=%d same=%d followany=%d wall_ms=%d",
++                    "MPSTATS calls=%d single=%d follow=%d plan=%d cand=%d copies=%d approve_ms=%d plan_ms=%d apply_ms=%d line_ms=%d phase_ms=%d loose=%d ordercopy_ms=%d cast_ms=%d act_ms=%d pay_ms=%d pays=%d resolve_ms=%d resolveall_ms=%d gc_ms=%d hit=%d miss=%d skipcombat=%d skipphase=%d verify=%d verifydiff=%d quiet=%d qcheck=%d qdiff=%d twin=%d same=%d followany=%d lineveto=%d wall_ms=%d",
 +                    N_CALL.get(), N_SINGLE.get(), N_FOLLOW.get(), N_PLAN.get(), N_CAND.get(), N_COPY.get(), T_APPROVE.get() / 1000000,
 +                    T_PLAN.get() / 1000000, T_APPLY.get() / 1000000, T_LINE.get() / 1000000, T_PHASE.get() / 1000000,
 +                    ModelPlanner.N_LOOSE.get(), T_ORDER.get() / 1000000, T_CAST.get() / 1000000, T_ACT.get() / 1000000, T_PAY.get() / 1000000, N_PAY.get(),
@@ -3583,7 +3589,7 @@ index 00000000..54647722
 +                    ModelPlanner.N_HIT.get(), ModelPlanner.N_MISS.get(), ModelPlanner.N_SKIP_COMBAT.get(), ModelPlanner.N_SKIP_PHASE.get(),
 +                    ModelPlanner.N_VERIFY.get(), ModelPlanner.N_VERIFY_DIFF.get(),
 +                    ModelPlanner.N_QUIET.get(), ModelPlanner.N_QCHECK.get(), ModelPlanner.N_QDIFF.get(),
-+                    ModelPlanner.N_TWIN.get(), ModelPlanner.N_SAME.get(), ModelPlanner.N_FOLLOW_ANY.get(),
++                    ModelPlanner.N_TWIN.get(), ModelPlanner.N_SAME.get(), ModelPlanner.N_FOLLOW_ANY.get(), ModelPlanner.N_LINE_VETO.get(),
 +                    (System.nanoTime() - T0) / 1000000))));
 +        }
 +    }
@@ -3745,6 +3751,8 @@ index 00000000..54647722
 +    public static SpellAbility choose(final Player ai, final List<SpellAbility> approved, final List<SpellAbility> extras,
 +                                      final java.util.Map<SpellAbility, String> reasons) {
 +        REAL_GAME.set(ai.getGame());
++        final long tDecision = STATS ? System.nanoTime() : 0;
++        boolean expired = false;
 +        try {
 +            if (VERIFY_FAST && approved.size() > 1) {
 +                // reference first, the slow way, with the follow plan as it was; then the fast way, which is played
@@ -3781,11 +3789,45 @@ index 00000000..54647722
 +                }
 +            }
 +            return chosen;
++        } catch (final AITimeoutTracker.Expired e) {
++            expired = true;
++            throw e;
 +        } finally {
 +            RESOLVERS.get().clear();
 +            REAL_GAME.remove();
++            if (STATS) {
++                final long ms = (System.nanoTime() - tDecision) / 1000000;
++                final long[] d = BY_DECK.computeIfAbsent(ai.getName(), k -> new long[4]);
++                synchronized (d) {
++                    d[0]++;
++                    d[1] += ms;
++                    if (ms > 2000) d[2]++;
++                    if (expired) d[3]++;
++                }
++            }
 +        }
 +    }
++
++    /** Per player (deck): decisions, total ms, decisions over 2 s, decisions that hit the AI's deadline (MPDECK). */
++    static final java.util.Map<String, long[]> BY_DECK = new java.util.concurrent.ConcurrentHashMap<>();
++    static {
++        if (Boolean.getBoolean("sisko.modelPlanner.stats")) {
++            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
++                final StringBuilder b = new StringBuilder("MPDECK");
++                BY_DECK.forEach((k, d) -> b.append(' ').append(k.replace(' ', '_')).append('=').append(d[0]).append('/').append(d[1])
++                        .append('/').append(d[2]).append('/').append(d[3]));
++                System.out.println(b);
++            }));
++        }
++    }
++
++    /**
++     * -Dsisko.modelPlanner.lineVeto=true (user's idea, Dec 21): in a simulated line, a permanent the rules AI would not
++     * cast now is not cast by the line either, so the plan is made of plays that will be approved (fewer plans that
++     * break at their next step and have to be made again).
++     */
++    static final boolean LINE_VETO = Boolean.getBoolean("sisko.modelPlanner.lineVeto");
++    static final java.util.concurrent.atomic.AtomicLong N_LINE_VETO = new java.util.concurrent.atomic.AtomicLong();
 +
 +    /** Scores a play (null: pass) the way choose0 does; NaN if it can't be played on the copy. */
 +    static double lineScore(final Player ai, final SpellAbility sa) {
