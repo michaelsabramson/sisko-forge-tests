@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..845cf4e3
+index 00000000..819cc246
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,961 @@
+@@ -0,0 +1,1039 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -3257,10 +3257,88 @@ index 00000000..845cf4e3
 +
 +    /** The approved play to make now; the rules AI's first choice when there is nothing to compare or anything fails. */
 +    public static SpellAbility choose(final Player ai, final List<SpellAbility> approved) {
++        return choose(ai, approved, null, null);
++    }
++
++    /**
++     * -Dsisko.modelPlanner.shadow=true (diagnostic, Dec 20): after choosing, also score up to SHADOW_MAX legal plays the
++     * rules AI turned down (the same engine line), and count, by the reason it gave, how often one would have scored
++     * better than what was chosen (or than passing, when nothing was approved). They are never played. One MPSHADOW line
++     * per process at exit: reason=evaluated/better, then the plays that scored better most often.
++     */
++    static final boolean SHADOW = Boolean.getBoolean("sisko.modelPlanner.shadow");
++    static final int SHADOW_MAX = Integer.getInteger("sisko.modelPlanner.shadowMax", 4);
++    static final java.util.Map<String, long[]> SHADOW_BY_REASON = new java.util.concurrent.ConcurrentHashMap<>();
++    static final java.util.Map<String, long[]> SHADOW_BY_PLAY = new java.util.concurrent.ConcurrentHashMap<>();
++    static {
++        if (SHADOW) {
++            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
++                final StringBuilder b = new StringBuilder("MPSHADOW reasons");
++                SHADOW_BY_REASON.entrySet().stream().sorted((x, y) -> Long.compare(y.getValue()[1], x.getValue()[1]))
++                        .forEach(e -> b.append(' ').append(e.getKey()).append('=').append(e.getValue()[0]).append('/').append(e.getValue()[1]));
++                b.append(" | plays");
++                SHADOW_BY_PLAY.entrySet().stream().sorted((x, y) -> Long.compare(y.getValue()[1], x.getValue()[1])).limit(40)
++                        .forEach(e -> b.append(' ').append(e.getKey().replace(' ', '_')).append('=').append(e.getValue()[0]).append('/').append(e.getValue()[1]));
++                System.out.println(b);
++            }));
++        }
++    }
++
++    public static SpellAbility choose(final Player ai, final List<SpellAbility> approved, final List<SpellAbility> extras,
++                                      final java.util.Map<SpellAbility, String> reasons) {
 +        try {
-+            return choose0(ai, approved);
++            final SpellAbility chosen = choose0(ai, approved);
++            if (SHADOW && extras != null && !extras.isEmpty()) {
++                try {
++                    shadow(ai, approved, chosen, extras, reasons);
++                } catch (final RuntimeException e) {   // includes the AI's deadline: the choice above stands
++                    // a diagnostic: never let it change the game
++                }
++            }
++            return chosen;
 +        } finally {
 +            RESOLVERS.get().clear();
++        }
++    }
++
++    /** Scores a play (null: pass) the way choose0 does; NaN if it can't be played on the copy. */
++    static double lineScore(final Player ai, final SpellAbility sa) {
++        final Game game = ai.getGame();
++        final GameSimulator sim = new GameSimulator(game, ai);
++        if (sa != null && !sim.applySpellAbility(sa, true)) {
++            return Double.NaN;
++        }
++        final Player p = sim.getSimulatedAiPlayer();
++        return ENGINE_TURNS ? engineLine(sim.getSimulatedGameState(), p, null, TURNS) : eval(sim.getSimulatedGameState(), p) + tail(p);
++    }
++
++    static void shadow(final Player ai, final List<SpellAbility> approved, final SpellAbility chosen, final List<SpellAbility> extras,
++                       final java.util.Map<SpellAbility, String> reasons) {
++        final double base = lineScore(ai, chosen);   // what was chosen (or passing)
++        if (Double.isNaN(base)) {
++            return;
++        }
++        int n = 0;
++        for (final SpellAbility sa : extras) {
++            if (n >= SHADOW_MAX || approved.contains(sa)) {
++                continue;
++            }
++            sa.setActivatingPlayer(ai);
++            if (!ComputerUtilMana.canPayManaCost(sa, ai, 0, false)) {
++                continue;
++            }
++            final double sc = lineScore(ai, sa);
++            if (Double.isNaN(sc)) {
++                continue;
++            }
++            n++;
++            final boolean better = sc > base + 1e-6;
++            final String reason = reasons == null ? "?" : reasons.getOrDefault(sa, "?");
++            final long[] r = SHADOW_BY_REASON.computeIfAbsent(reason, k -> new long[2]);
++            synchronized (r) { r[0]++; if (better) r[1]++; }
++            final String play = (sa.getHostCard() == null ? "?" : sa.getHostCard().getName()) + ":" + (sa.isSpell() ? "cast" : String.valueOf(sa.getApi())) + ":" + reason;
++            final long[] q = SHADOW_BY_PLAY.computeIfAbsent(play, k -> new long[2]);
++            synchronized (q) { q[0]++; if (better) q[1]++; }
 +        }
 +    }
 +
