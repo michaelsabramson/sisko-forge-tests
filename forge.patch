@@ -2688,7 +2688,7 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..8a0aa195
+index 00000000..63798624
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 @@ -0,0 +1,1730 @@
@@ -3788,7 +3788,7 @@ index 00000000..8a0aa195
 +    /** Play the response (or nothing) on a copy, resolve the stack, finish a combat in progress, and score. */
 +    static double responseScore(final Player ai, final SpellAbility sa) {
 +        try {
-+            final GameSimulator sim = new GameSimulator(ai.getGame(), ai);
++            final GameSimulator sim = new GameSimulator(ai.getGame(), ai, true);   // with the stack: what we answer is on it
 +            final Game g = sim.getSimulatedGameState();
 +            final Player p = sim.getSimulatedAiPlayer();
 +            if (sa != null && !sim.applySpellAbility(sa, false)) {
