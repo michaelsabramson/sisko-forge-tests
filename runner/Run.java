@@ -2,6 +2,21 @@ import forge.*; import forge.ai.*; import forge.deck.*; import forge.deck.io.Dec
 import forge.util.*; import java.io.File; import java.util.*; import java.util.concurrent.*;
 public class Run {
   /** the tested deck's cards reached in the last full-deck game (-Dsisko.blankReached) */
+  // -Dsisko.stateLog v5 (Dec 21, holding interaction): what kind of instant-speed option a spell or ability is
+  static String holdType(forge.game.spellability.SpellAbility sa, forge.game.card.Card c){
+    if(c!=null && sa!=null && sa.isSpell() && c.isPermanent()) return c.isCreature()?"flashcreature":"flashperm";
+    for(var s=sa; s!=null; s=s.getSubAbility()){ var a=s.getApi(); if(a==null) continue;
+      switch(a){
+        case Counter: return "counter";
+        case Destroy: case DestroyAll: case DealDamage: case DamageAll: case Sacrifice: case SacrificeAll: return "removal";
+        case ChangeZone: case ChangeZoneAll: { String o=s.getParamOrDefault("Origin",""); if(o.contains("Battlefield")) return "removal"; if(o.contains("Library")) return "draw"; break; }
+        case Pump: case PumpAll: case Protection: case ProtectionAll: case Regenerate: case Phases: return "protect";
+        case Draw: case Dig: return "draw";
+        case Fog: case PreventDamage: return "fog";
+        case Token: return "token";
+        default: break; } }
+    return "other";
+  }
   static final Set<String> LAST_SEEN=new HashSet<>();
   /** Take one game from this runner's pool for the arm. The pool file holds {played, granted}; it starts at -DpoolMax
    *  games. With batches on (-DbatchArm/-DbatchRunner), an empty pool claims another batch of -Dbatch games from the
@@ -309,6 +324,34 @@ public class Run {
       if(e.from()==null || e.to()==null || e.from().player()==null) return; String who=e.from().player().getName();
       if(e.from().zoneType()==forge.game.zone.ZoneType.Library && e.to().zoneType()==forge.game.zone.ZoneType.Hand) drawn.merge(who,1,Integer::sum);
       else if(e.from().zoneType()==forge.game.zone.ZoneType.Hand && e.to().zoneType()==forge.game.zone.ZoneType.Graveyard) discarded.merge(who,1,Integer::sum); } });
+    // stateLog v5 (Dec 21): HOLD = at the end of each turn, every seat's instant-speed options (instants and flash in hand,
+    // non-mana abilities that aren't sorcery-speed) as type:manaValue, with its untapped mana sources; USE = every
+    // instant-speed spell or ability used, by whom, on whose turn, its type and mana value
+    if(Boolean.getBoolean("sisko.stateLog")) game.subscribeToEvents(new Object(){
+      @com.google.common.eventbus.Subscribe public void hPhase(forge.game.event.GameEventTurnPhase e){
+        if(e.phase()!=forge.game.phase.PhaseType.END_OF_TURN) return;
+        var ph=game.getPhaseHandler(); StringBuilder b=new StringBuilder("HOLD\t"+ph.getTurn()+"\t"+ph.getPlayerTurn().getName());
+        for(Player p:game.getRegisteredPlayers()){ if(p.hasLost()) continue; int unt=0;
+          for(var c:p.getCardsIn(forge.game.zone.ZoneType.Battlefield)) if(c.isUntapped() && !c.getManaAbilities().isEmpty()) unt++;
+          b.append("\t").append(p.getName()).append(' ').append(unt);
+          for(var c:p.getCardsIn(forge.game.zone.ZoneType.Hand)){ if(c.isLand() || !(c.isInstant() || c.hasKeyword(forge.game.keyword.Keyword.FLASH))) continue;
+            forge.game.spellability.SpellAbility sp=null; for(var x:c.getSpellAbilities()) if(x.isSpell()){ sp=x; break; }
+            if(sp!=null) b.append(' ').append(holdType(sp,c)).append(':').append(c.getCMC()); }
+          for(var c:p.getCardsIn(forge.game.zone.ZoneType.Battlefield)) for(var x:c.getSpellAbilities()){
+            if(!x.isActivatedAbility() || x.isManaAbility() || x.getRestrictions()==null || x.getRestrictions().isSorcerySpeed()) continue;
+            int mv=x.getPayCosts()==null || x.getPayCosts().getTotalMana()==null ? 0 : x.getPayCosts().getTotalMana().getCMC();
+            b.append(" ability-").append(holdType(x,null)).append(':').append(mv); } }
+        System.out.println(b); }
+      @com.google.common.eventbus.Subscribe public void hUse(forge.game.event.GameEventSpellAbilityCast e){
+        if(e.sa()==null) return; forge.game.spellability.SpellAbility sa=null;
+        for(var si:game.getStack()){ var x=si.getSpellAbility(); if(x!=null && x.getId()==e.sa().getId()){ sa=x; break; } }
+        if(sa==null || sa.getHostCard()==null || sa.getActivatingPlayer()==null || sa.isManaAbility() || sa.isTrigger()) return;
+        var c=sa.getHostCard(); boolean spell=sa.isSpell();
+        if(spell && !(c.isInstant() || c.hasKeyword(forge.game.keyword.Keyword.FLASH))) return;
+        var ph=game.getPhaseHandler(); Player who=sa.getActivatingPlayer();
+        int mv=spell ? c.getCMC() : (sa.getPayCosts()==null || sa.getPayCosts().getTotalMana()==null ? 0 : sa.getPayCosts().getTotalMana().getCMC());
+        System.out.println("USE\t"+ph.getTurn()+"\t"+ph.getPlayerTurn().getName()+"\t"+who.getName()+"\t"+(spell?"":"ability-")+holdType(sa,spell?c:null)+"\t"+mv+"\t"+ph.getPhase()+"\t"+c.getName()); }
+    });
     if(Boolean.getBoolean("sisko.stateLog")) game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void sPhase(forge.game.event.GameEventTurnPhase e){
         if(e.phase()!=forge.game.phase.PhaseType.END_OF_TURN) return;
         var ph=game.getPhaseHandler(); StringBuilder b=new StringBuilder("STATE\t"+ph.getTurn()+"\t"+ph.getPlayerTurn().getName());
