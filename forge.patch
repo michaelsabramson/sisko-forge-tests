@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..37b8212a
+index 00000000..8a0aa195
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,1630 @@
+@@ -0,0 +1,1730 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -3580,7 +3580,7 @@ index 00000000..37b8212a
 +    static {
 +        if (STATS) {
 +            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println(String.format(
-+                    "MPSTATS calls=%d single=%d follow=%d plan=%d cand=%d copies=%d approve_ms=%d plan_ms=%d apply_ms=%d line_ms=%d phase_ms=%d loose=%d ordercopy_ms=%d cast_ms=%d act_ms=%d pay_ms=%d pays=%d resolve_ms=%d resolveall_ms=%d gc_ms=%d hit=%d miss=%d skipcombat=%d skipphase=%d verify=%d verifydiff=%d quiet=%d qcheck=%d qdiff=%d twin=%d same=%d followany=%d lineveto=%d wall_ms=%d",
++                    "MPSTATS calls=%d single=%d follow=%d plan=%d cand=%d copies=%d approve_ms=%d plan_ms=%d apply_ms=%d line_ms=%d phase_ms=%d loose=%d ordercopy_ms=%d cast_ms=%d act_ms=%d pay_ms=%d pays=%d resolve_ms=%d resolveall_ms=%d gc_ms=%d hit=%d miss=%d skipcombat=%d skipphase=%d verify=%d verifydiff=%d quiet=%d qcheck=%d qdiff=%d twin=%d same=%d followany=%d lineveto=%d respdec=%d resp=%d wall_ms=%d",
 +                    N_CALL.get(), N_SINGLE.get(), N_FOLLOW.get(), N_PLAN.get(), N_CAND.get(), N_COPY.get(), T_APPROVE.get() / 1000000,
 +                    T_PLAN.get() / 1000000, T_APPLY.get() / 1000000, T_LINE.get() / 1000000, T_PHASE.get() / 1000000,
 +                    ModelPlanner.N_LOOSE.get(), T_ORDER.get() / 1000000, T_CAST.get() / 1000000, T_ACT.get() / 1000000, T_PAY.get() / 1000000, N_PAY.get(),
@@ -3589,7 +3589,7 @@ index 00000000..37b8212a
 +                    ModelPlanner.N_HIT.get(), ModelPlanner.N_MISS.get(), ModelPlanner.N_SKIP_COMBAT.get(), ModelPlanner.N_SKIP_PHASE.get(),
 +                    ModelPlanner.N_VERIFY.get(), ModelPlanner.N_VERIFY_DIFF.get(),
 +                    ModelPlanner.N_QUIET.get(), ModelPlanner.N_QCHECK.get(), ModelPlanner.N_QDIFF.get(),
-+                    ModelPlanner.N_TWIN.get(), ModelPlanner.N_SAME.get(), ModelPlanner.N_FOLLOW_ANY.get(), ModelPlanner.N_LINE_VETO.get(),
++                    ModelPlanner.N_TWIN.get(), ModelPlanner.N_SAME.get(), ModelPlanner.N_FOLLOW_ANY.get(), ModelPlanner.N_LINE_VETO.get(), ModelPlanner.N_RESP_DECISIONS.get(), ModelPlanner.N_RESP_PLAYED.get(),
 +                    (System.nanoTime() - T0) / 1000000))));
 +        }
 +    }
@@ -3713,6 +3713,106 @@ index 00000000..37b8212a
 +    static final java.util.concurrent.atomic.AtomicLong N_FOLLOW_ANY = new java.util.concurrent.atomic.AtomicLong();
 +    /** All legal plays at this decision (set by AiController around choose, for followAny). */
 +    public static final ThreadLocal<List<SpellAbility>> ALL_PLAYS = new ThreadLocal<>();
++
++    /**
++     * -Dsisko.modelPlanner.respond=true (Dec 21; user's request, "iron out counters, removal, pump and protection"): the
++     * planner also decides responses. When the AI has priority with an opponent's spell or ability on top of the stack,
++     * or in a combat step after blockers are declared, each candidate response (what the rules AI approves, the counter it
++     * picks, and any counterspell or protection that answers a threat to our permanents, with its target set) and passing
++     * are played on a copy of the game: the response is cast, the whole stack resolves, the combat (if any) is finished,
++     * and the position is scored with the value model. The best one is played; passing wins ties (an answer spent for
++     * nothing loses the card). Opponents' later actions are not foreseen: each answer is valued as a single exchange.
++     */
++    static final boolean RESPOND = Boolean.getBoolean("sisko.modelPlanner.respond");
++    static final java.util.concurrent.atomic.AtomicLong N_RESP_DECISIONS = new java.util.concurrent.atomic.AtomicLong(),
++            N_RESP_PLAYED = new java.util.concurrent.atomic.AtomicLong();
++    static final java.util.Map<String, long[]> RESP_BY_KIND = new java.util.concurrent.ConcurrentHashMap<>();
++
++    /** Whether the planner decides this priority as a response. */
++    public static boolean respondApplies(final Player ai, final Game game, final boolean mustRespond) {
++        if (!ON || !RESPOND || mustRespond || !RuleScope.applies(ai)) {
++            return false;
++        }
++        if (!game.getStack().isEmpty()) {
++            final SpellAbility top = game.getStack().peekAbility();
++            return top != null && top.getActivatingPlayer() != null && top.getActivatingPlayer().isOpponentOf(ai);
++        }
++        final forge.game.phase.PhaseHandler ph = game.getPhaseHandler();
++        if (ph.inCombat() && (ph.is(PhaseType.COMBAT_DECLARE_BLOCKERS) || ph.is(PhaseType.COMBAT_FIRST_STRIKE_DAMAGE))) {
++            final forge.game.combat.Combat combat = ph.getCombat();
++            return combat != null && (combat.getAttackingPlayer() == ai || combat.isPlayerAttacked(ai)
++                    || !combat.getAttackersOf(ai).isEmpty());
++        }
++        return false;
++    }
++
++    /** The response to play, or null to pass. */
++    public static SpellAbility respond(final Player ai, final List<SpellAbility> candidates) {
++        if (candidates.isEmpty()) {
++            return null;
++        }
++        REAL_GAME.set(ai.getGame());
++        try {
++            if (STATS) N_RESP_DECISIONS.incrementAndGet();
++            final double pass = responseScore(ai, null);
++            if (Double.isNaN(pass)) {
++                return null;
++            }
++            SpellAbility best = null;
++            double bestScore = pass;
++            int n = 0;
++            for (final SpellAbility sa : candidates) {
++                if (n++ >= MAX) {
++                    break;
++                }
++                final double sc = responseScore(ai, sa);
++                if (DEBUG) System.out.println(String.format("MPRESP %s pass=%.4f %s=%.4f", ai.getName(), pass, sa, sc));
++                if (!Double.isNaN(sc) && sc > bestScore + 1e-9) {
++                    bestScore = sc;
++                    best = sa;
++                }
++            }
++            if (best != null && STATS) {
++                N_RESP_PLAYED.incrementAndGet();
++                final String kind = (best.isSpell() ? "" : "ability-") + String.valueOf(best.getApi());
++                final long[] k = RESP_BY_KIND.computeIfAbsent(kind, x -> new long[1]);
++                synchronized (k) { k[0]++; }
++            }
++            return best;
++        } finally {
++            RESOLVERS.get().clear();
++            REAL_GAME.remove();
++        }
++    }
++
++    /** Play the response (or nothing) on a copy, resolve the stack, finish a combat in progress, and score. */
++    static double responseScore(final Player ai, final SpellAbility sa) {
++        try {
++            final GameSimulator sim = new GameSimulator(ai.getGame(), ai);
++            final Game g = sim.getSimulatedGameState();
++            final Player p = sim.getSimulatedAiPlayer();
++            if (sa != null && !sim.applySpellAbility(sa, false)) {
++                return Double.NaN;
++            }
++            resolve(g, p.getWeakestOpponent());
++            final forge.game.phase.PhaseHandler ph = g.getPhaseHandler();
++            if (!g.isGameOver() && ph.inCombat()) {
++                try {
++                    ph.devAdvanceToPhase(PhaseType.COMBAT_END, () -> resolve(g, p.getWeakestOpponent()));
++                    resolve(g, p.getWeakestOpponent());
++                } catch (final AITimeoutTracker.Expired e) {
++                    throw e;
++                } catch (final RuntimeException e) {
++                    // score the position as it stands
++                }
++            }
++            return p.hasLost() ? -100 : eval(g, p);
++        } catch (final AITimeoutTracker.Expired e) {
++            throw e;
++        } catch (final RuntimeException e) {
++            return Double.NaN;
++        }
++    }
 +
 +    public static boolean applies(final Player ai, final Game game, final boolean mustRespond) {
 +        return ON && !mustRespond && RuleScope.applies(ai) && game.getStack().isEmpty() && game.getPhaseHandler().isPlayerTurn(ai)
@@ -4810,10 +4910,10 @@ index 00000000..88722c5a
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/RespondProtect.java b/forge-ai/src/main/java/forge/ai/RespondProtect.java
 new file mode 100644
-index 00000000..efa56fe0
+index 00000000..74a90e3d
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/RespondProtect.java
-@@ -0,0 +1,195 @@
+@@ -0,0 +1,203 @@
 +package forge.ai;
 +
 +import forge.game.GameObject;
@@ -4842,7 +4942,15 @@ index 00000000..efa56fe0
 +
 +    /** null: no opinion (the usual logic decides); WillPlay with the target set when this answers the threat. */
 +    public static AiPlayDecision decide(final Player ai, final SpellAbility sa) {
-+        if (!ON || sa == null || !RuleScope.applies(ai)) {
++        if (!ON) {
++            return null;
++        }
++        return decide(ai, sa, true);
++    }
++
++    /** @param worthGate false: no worth check (the planner's response scoring weighs the answer against passing) */
++    public static AiPlayDecision decide(final Player ai, final SpellAbility sa, final boolean worthGate) {
++        if (sa == null || !RuleScope.applies(ai)) {
 +            return null;
 +        }
 +        final MagicStack stack = ai.getGame().getStack();
@@ -4892,7 +5000,7 @@ index 00000000..efa56fe0
 +        final int cost = host == null ? 0 : (sa.isSpell() ? host.getCMC()
 +                : sa.getPayCosts() != null && sa.getPayCosts().getTotalMana() != null ? sa.getPayCosts().getTotalMana().getCMC() : 0);
 +        final boolean spendsCard = sa.isSpell();
-+        if (spendsCard && bestWorth < cost) {
++        if (worthGate && spendsCard && bestWorth < cost) {
 +            return null;   // not worth the card: the usual logic decides
 +        }
 +        try {

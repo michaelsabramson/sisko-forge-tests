@@ -1,5 +1,5 @@
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index befe46f9..01f5a4eb 100644
+index befe46f9..afc9cebd 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -1052,9 +1052,10 @@ public class AiController {
@@ -67,7 +67,38 @@ index befe46f9..01f5a4eb 100644
  
          if (waitsForMainPhase()) {
              return null; // nothing to do before the first main phase
-@@ -2438,6 +2461,26 @@ public class AiController {
+@@ -2287,6 +2310,30 @@ public class AiController {
+ 
+         // Monte Carlo on the opponent's turn (or in response to their spell): then the heuristic counter is only one of
+         // the candidates, to be compared with passing and with what else the AI could do with the mana.
++        if (ModelPlanner.respondApplies(player, game, mustRespond)) {
++            // dev-ai: the planner decides responses (counter, protect, removal, pump, or pass) by playing each on a copy
++            try {
++                final List<SpellAbility> all = new ArrayList<>(ComputerUtilAbility.getSpellAbilities(cards, player));
++                all.removeIf(SpellAbility::isLandAbility);
++                final List<SpellAbility> cands = new ArrayList<>(chooseSpellAbilitiesToPlayFromList(all, false, ModelPlanner.MAX, null));
++                if (!game.getStack().isEmpty()) {
++                    final SpellAbility counter = chooseCounterSpell(getPlayableCounters(cards));
++                    if (counter != null && !cands.contains(counter)) cands.add(counter);
++                    for (final SpellAbility sa : all) {   // answers the rules AI didn't approve, target set on the threatened permanent
++                        if (cands.size() >= ModelPlanner.MAX * 2 || cands.contains(sa)) continue;
++                        if (!(sa.isSpell() ? sa.getHostCard().isInstant() || sa.getHostCard().hasKeyword(Keyword.FLASH) : sa.isActivatedAbility() && !sa.isManaAbility())) continue;
++                        sa.setActivatingPlayer(player);
++                        if (RespondProtect.decide(player, sa, false) == AiPlayDecision.WillPlay
++                                && ComputerUtilCost.canPayCost(sa, player, false)) cands.add(sa);
++                    }
++                }
++                return ModelPlanner.respond(player, cands);
++            } catch (final AITimeoutTracker.Expired e) {
++                throw e;
++            } catch (final RuntimeException e) {
++                // fall through to the usual response logic
++            }
++        }
+         final FlatMonteCarloPicker.Mode reactiveMode = reactiveMonteCarloMode(mustRespond);
+         SpellAbility heuristicCounter = null;
+         if (!game.getStack().isEmpty()) {
+@@ -2438,6 +2485,26 @@ public class AiController {
                  FlatMonteCarloStats.noteFailure("controller: " + e);
                  chosenSa = approved.isEmpty() ? null : approved.get(0);
              }
@@ -94,7 +125,7 @@ index befe46f9..01f5a4eb 100644
          } else {
              chosenSa = chooseSpellAbilityToPlayFromList(saList, true);
          }
-@@ -3130,6 +3173,9 @@ public class AiController {
+@@ -3130,6 +3197,9 @@ public class AiController {
      }
  
      /** Like {@link #chooseSpellAbilityToPlayFromList} but keeps looking until {@code maxResults} plays are approved. */
@@ -104,7 +135,7 @@ index befe46f9..01f5a4eb 100644
      private List<SpellAbility> chooseSpellAbilitiesToPlayFromList(final List<SpellAbility> all, boolean skipCounter, final int maxResults) {
          return chooseSpellAbilitiesToPlayFromList(all, skipCounter, maxResults, null);
      }
-@@ -3251,7 +3297,11 @@ public class AiController {
+@@ -3251,7 +3321,11 @@ public class AiController {
                                  + "\toffered=" + (extrasOut != null) + "\t" + game.getPhaseHandler().getPhase());
                      }
  
