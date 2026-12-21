@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..efc7a9b5
+index 00000000..e7bc9fe8
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,1365 @@
+@@ -0,0 +1,1367 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -2886,8 +2886,10 @@ index 00000000..efc7a9b5
 +     * plays each decision both ways and counts any difference (MPVERIFY).
 +     */
 +    static final boolean FAST = Boolean.getBoolean("sisko.modelPlanner.fast");
-+    static final boolean VERIFY_FAST = Boolean.getBoolean("sisko.modelPlanner.verifyFast");
-+    private static final ThreadLocal<Boolean> FAST_NOW = ThreadLocal.withInitial(() -> FAST || VERIFY_FAST);
++    static final boolean VERIFY_FAST = Boolean.getBoolean("sisko.modelPlanner.verifyFast") || Boolean.getBoolean("sisko.modelPlanner.verifySame");
++    /** -Dsisko.modelPlanner.verifySame: the control for verifyFast, both runs the full way (how often a decision repeats). */
++    static final boolean VERIFY_SAME = Boolean.getBoolean("sisko.modelPlanner.verifySame");
++    private static final ThreadLocal<Boolean> FAST_NOW = ThreadLocal.withInitial(() -> FAST || VERIFY_FAST && !Boolean.getBoolean("sisko.modelPlanner.verifySame"));
 +    static boolean fast() {
 +        return FAST_NOW.get();
 +    }
@@ -3598,7 +3600,7 @@ index 00000000..efc7a9b5
 +                } catch (final RuntimeException e) {
 +                    ref = null;
 +                } finally {
-+                    FAST_NOW.set(true);
++                    FAST_NOW.set(!VERIFY_SAME);
 +                    RESOLVERS.get().clear();
 +                }
 +                if (saved != null) PLANS.put(ai, saved); else PLANS.remove(ai);
