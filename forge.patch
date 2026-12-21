@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..b19750f0
+index 00000000..efc7a9b5
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,1160 @@
+@@ -0,0 +1,1365 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -2722,6 +2722,16 @@ index 00000000..b19750f0
 +    private ModelPlanner() { }
 +
 +    public static final boolean ON = Boolean.getBoolean("sisko.modelPlanner");
++
++    /**
++     * Champion defaults (Dec 21, user's OK): with -Dsisko.modelPlanner=true these are on unless set to false: extra
++     * turns, abilities, follow, order rules dropped, v5 value model, turn-by-turn scoring, combat this turn (and, in
++     * GameCopier, opponents' libraries below the top 3 as stand-ins). 12 waves: +4.0 points (22.5% -> 26.4%).
++     */
++    static boolean champ(final String key) {
++        final String v = System.getProperty(key);
++        return v == null ? ON : Boolean.parseBoolean(v);
++    }
 +    static final boolean DEBUG = Boolean.getBoolean("sisko.modelPlanner.debug");
 +    static final int MAX = Integer.getInteger("sisko.modelPlanner.candidates", 6);
 +    static final int TURNS = Integer.getInteger("sisko.modelPlanner.turns", 3);
@@ -2739,7 +2749,7 @@ index 00000000..b19750f0
 +    }
 +
 +    /** -Dsisko.modelPlanner.engineTurns=true: the extra-turns version (see {@link #engineLine}). */
-+    static final boolean ENGINE_TURNS = Boolean.getBoolean("sisko.modelPlanner.engineTurns");
++    static final boolean ENGINE_TURNS = champ("sisko.modelPlanner.engineTurns");
 +
 +    /**
 +     * Extra-turns line on the copy (user's design, Dec 20): after the candidate play, keep casting the best permanents
@@ -2770,10 +2780,25 @@ index 00000000..b19750f0
 +        if (PHASES) {
 +            firePhase(g, p, PhaseType.END_OF_TURN);
 +        }
-+        double acc = PER_TURN ? eval(g, p) : 0, wsum = 1, w = 1;
++        final double e0 = eval(g, p);
 +        if (DEBUG) System.out.println("MLINE t0 " + lineDbg(g, p));
++        final boolean fast = fast();
++        final List<Double> evs = new ArrayList<>();
++        final long[] keys = new long[turns];
++        double[] hit = null;
++        int lastT = 0;
 +        for (int t = 1; t < turns && !g.isGameOver(); t++) {
 +            AITimeoutTracker.check();
++            if (fast) {
++                keys[t] = fingerprint(g, p) * 1000003L + (turns - t);
++                hit = lineCache().get(keys[t]);
++                if (hit != null) {
++                    if (STATS) N_HIT.incrementAndGet();
++                    break;
++                }
++                if (STATS) N_MISS.incrementAndGet();
++            }
++            lastT = t;
 +            if (OPP_TURNS) {
 +                opponentsAttack(g, p);
 +                if (g.isGameOver() || p.hasLost()) {
@@ -2822,13 +2847,155 @@ index 00000000..b19750f0
 +                firePhase(g, p, PhaseType.END_OF_TURN);
 +            }
 +            if (DEBUG) System.out.println("MLINE t" + t + " " + lineDbg(g, p));
-+            if (PER_TURN) {
-+                w *= DISCOUNT;
-+                acc += w * eval(g, p);
-+                wsum += w;
++            evs.add(eval(g, p));
++        }
++        // the rest of the line from each turn's start: its end-of-turn values, then the value where it ends
++        final int nTail = hit == null ? 0 : hit.length - 1;
++        final double[] all = new double[evs.size() + nTail + 1];
++        for (int i = 0; i < evs.size(); i++) all[i] = evs.get(i);
++        if (hit != null) {
++            System.arraycopy(hit, 0, all, evs.size(), hit.length);
++        } else {
++            all[all.length - 1] = eval(g, p);
++        }
++        if (fast) {
++            for (int t = 1; t <= lastT; t++) {
++                if (keys[t] != 0) {
++                    lineCache().put(keys[t], java.util.Arrays.copyOfRange(all, t - 1, all.length));
++                }
 +            }
 +        }
-+        return PER_TURN ? acc / wsum : eval(g, p);
++        if (!PER_TURN) {
++            return all[all.length - 1];
++        }
++        double acc = e0, wsum = 1, w = 1;
++        for (int i = 0; i < all.length - 1; i++) {
++            w *= DISCOUNT;
++            acc += w * all[i];
++            wsum += w;
++        }
++        return acc / wsum;
++    }
++
++    /**
++     * -Dsisko.modelPlanner.fast=true (speed, exact by design, Dec 21): (1) the rest of a line from the start of a
++     * simulated turn depends only on the copy's state then (opponents frozen, no draws, our casting fixed), so it is
++     * cached by a fingerprint of that state and reused when another line, or a later decision, reaches the same state;
++     * (2) a combat or an upkeep/end step is skipped when nothing can happen in it (no creature of ours can attack and
++     * nothing triggers on combat; no trigger for that step); delayed triggers always run it. -Dsisko.modelPlanner.verifyFast
++     * plays each decision both ways and counts any difference (MPVERIFY).
++     */
++    static final boolean FAST = Boolean.getBoolean("sisko.modelPlanner.fast");
++    static final boolean VERIFY_FAST = Boolean.getBoolean("sisko.modelPlanner.verifyFast");
++    private static final ThreadLocal<Boolean> FAST_NOW = ThreadLocal.withInitial(() -> FAST || VERIFY_FAST);
++    static boolean fast() {
++        return FAST_NOW.get();
++    }
++    static final java.util.concurrent.atomic.AtomicLong N_HIT = new java.util.concurrent.atomic.AtomicLong(), N_MISS = new java.util.concurrent.atomic.AtomicLong(),
++            N_SKIP_COMBAT = new java.util.concurrent.atomic.AtomicLong(), N_SKIP_PHASE = new java.util.concurrent.atomic.AtomicLong(),
++            N_VERIFY = new java.util.concurrent.atomic.AtomicLong(), N_VERIFY_DIFF = new java.util.concurrent.atomic.AtomicLong();
++    // one cache per real game, kept with it (weak key), bounded
++    private static final java.util.Map<Game, java.util.Map<Long, double[]>> LINE_CACHES = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
++    private static final ThreadLocal<Game> REAL_GAME = new ThreadLocal<>();
++    static java.util.Map<Long, double[]> lineCache() {
++        final Game real = REAL_GAME.get();
++        if (real == null) {
++            return new java.util.HashMap<>();   // no real game known: no reuse
++        }
++        return LINE_CACHES.computeIfAbsent(real, k -> new java.util.LinkedHashMap<Long, double[]>(256, 0.75f, true) {
++            @Override protected boolean removeEldestEntry(final java.util.Map.Entry<Long, double[]> e) {
++                return size() > 20000;
++            }
++        });
++    }
++
++    static long mix(long h, final long x) {
++        h ^= x + 0x9E3779B97F4A7C15L + (h << 6) + (h >>> 2);
++        return h * 0xBF58476D1CE4E5B9L;
++    }
++
++    /** A fingerprint of everything in the copy the rest of a line can depend on. */
++    static long fingerprint(final Game g, final Player me) {
++        long h = mix(17, g.getPhaseHandler().getTurn());
++        h = mix(h, g.getPhaseHandler().getPhase().ordinal());
++        h = mix(h, me.getId());
++        for (final Player pl : g.getPlayers()) {
++            h = mix(h, pl.getId());
++            h = mix(h, pl.getLife());
++            h = mix(h, pl.hasLost() ? 1 : 0);
++            h = mix(h, pl.getLandsPlayedThisTurn());
++            h = mix(h, pl.getManaPool().totalMana());
++            h = mix(h, pl.getCounters().hashCode());
++            for (final java.util.Map.Entry<Card, Integer> e : pl.getCommanderDamage()) {
++                h = mix(h, e.getKey().getId());
++                h = mix(h, e.getValue());
++            }
++            for (final ZoneType z : new ZoneType[] {ZoneType.Battlefield, ZoneType.Hand, ZoneType.Graveyard, ZoneType.Exile, ZoneType.Command, ZoneType.Library}) {
++                h = mix(h, 1000 + z.ordinal());
++                for (final Card c : pl.getCardsIn(z)) {
++                    h = mix(h, c.getId());
++                    if (z == ZoneType.Library || z == ZoneType.Hand) {
++                        continue;
++                    }
++                    h = mix(h, c.getController() == null ? -1 : c.getController().getId());
++                    h = mix(h, (c.isTapped() ? 1 : 0) | (c.hasSickness() ? 2 : 0) | (c.isFaceDown() ? 4 : 0) | (c.isPhasedOut() ? 8 : 0));
++                    h = mix(h, c.getCurrentStateName().ordinal());
++                    h = mix(h, c.getNetPower());
++                    h = mix(h, c.getNetToughness());
++                    h = mix(h, c.getDamage());
++                    h = mix(h, c.getCounters().hashCode());
++                    h = mix(h, c.getAttachedTo() == null ? -1 : c.getAttachedTo().getId());
++                    h = mix(h, c.getKeywords().size());
++                }
++            }
++        }
++        h = mix(h, g.getStack().size());
++        return h == 0 ? 1 : h;
++    }
++
++    /** True if nothing can happen in a combat of ours now. */
++    static boolean nothingInCombat(final Game g, final Player p) {
++        if (g.getTriggerHandler().hasDelayedTriggers()) {
++            return false;
++        }
++        for (final Card c : p.getCreaturesInPlay()) {
++            if (!c.isTapped() && !c.hasSickness() && !c.hasKeyword(Keyword.DEFENDER)) {
++                return false;
++            }
++        }
++        for (final Player pl : g.getPlayers()) {
++            for (final Card c : pl.getCardsIn(new ZoneType[] {ZoneType.Battlefield, ZoneType.Command, ZoneType.Graveyard, ZoneType.Exile})) {
++                for (final forge.game.trigger.Trigger t : c.getTriggers()) {
++                    final String m = t.getMode().name();
++                    if (m.contains("Attack") || m.contains("Block") || m.contains("Combat") || m.contains("Damage")
++                            || "Phase".equals(m) && !t.getParamOrDefault("Phase", "").contains("Upkeep") && !t.getParamOrDefault("Phase", "").contains("End of Turn")
++                            && !t.getParamOrDefault("Phase", "").contains("Draw") && !t.getParamOrDefault("Phase", "").contains("Main")) {
++                        return false;
++                    }
++                }
++            }
++        }
++        return true;
++    }
++
++    /** True if nothing triggers at the beginning of this step. */
++    static boolean nothingInPhase(final Game g, final PhaseType phase) {
++        if (g.getTriggerHandler().hasDelayedTriggers()) {
++            return false;
++        }
++        for (final Player pl : g.getPlayers()) {
++            for (final Card c : pl.getCardsIn(new ZoneType[] {ZoneType.Battlefield, ZoneType.Command, ZoneType.Graveyard, ZoneType.Exile, ZoneType.Hand})) {
++                for (final forge.game.trigger.Trigger t : c.getTriggers()) {
++                    if ("Phase".equals(t.getMode().name())) {
++                        final String ph = t.getParam("Phase");
++                        if (ph == null || ph.contains(phase.nameForScripts) || ph.equalsIgnoreCase(phase.name())) {
++                            return false;
++                        }
++                    }
++                }
++            }
++        }
++        return true;
 +    }
 +
 +    /**
@@ -2843,12 +3010,16 @@ index 00000000..b19750f0
 +     * attackers, the opponents' AI blocks, damage, triggers. So haste, a pump or a removal spell before combat, and a
 +     * blocker killed first, all show in the score. Only from the first main phase (from the second, combat is over).
 +     */
-+    static final String COMBAT = System.getProperty("sisko.modelPlanner.combat", "");
++    static final String COMBAT = System.getProperty("sisko.modelPlanner.combat", ON ? "now" : "");
 +    static final boolean COMBAT_NOW = "now".equals(COMBAT) || "all".equals(COMBAT), COMBAT_ALL = "all".equals(COMBAT);
 +
 +    /** True if a combat was played (the copy is then in its second main phase). */
 +    static boolean combat(final Game g, final Player p) {
 +        if (g.isGameOver() || !g.getPhaseHandler().is(PhaseType.MAIN1) || !g.getPhaseHandler().isPlayerTurn(p)) {
++            return false;
++        }
++        if (fast() && nothingInCombat(g, p)) {
++            if (STATS) N_SKIP_COMBAT.incrementAndGet();
 +            return false;
 +        }
 +        final long t0 = STATS ? System.nanoTime() : 0;
@@ -2933,7 +3104,7 @@ index 00000000..b19750f0
 +        return b.toString();
 +    }
 +
-+    static final boolean PER_TURN = Boolean.getBoolean("sisko.modelPlanner.perTurn");
++    static final boolean PER_TURN = champ("sisko.modelPlanner.perTurn");
 +
 +    /** -Dsisko.modelPlanner.phases (default on with engineTurns): upkeep and end-step triggers fire on the copy. */
 +    static final boolean PHASES = !"false".equals(System.getProperty("sisko.modelPlanner.phases"));
@@ -2944,6 +3115,10 @@ index 00000000..b19750f0
 +     */
 +    static void firePhase(final Game g, final Player p, final PhaseType phase) {
 +        if (g.isGameOver()) {
++            return;
++        }
++        if (fast() && nothingInPhase(g, phase)) {
++            if (STATS) N_SKIP_PHASE.incrementAndGet();
 +            return;
 +        }
 +        final forge.game.phase.PhaseHandler ph = g.getPhaseHandler();
@@ -2993,7 +3168,7 @@ index 00000000..b19750f0
 +    }
 +
 +    /** -Dsisko.modelPlanner.abilities=true: activated abilities compete with casts in each simulated turn. */
-+    static final boolean ABILITIES = Boolean.getBoolean("sisko.modelPlanner.abilities");
++    static final boolean ABILITIES = champ("sisko.modelPlanner.abilities");
 +
 +    /**
 +     * Plays one simulated turn both ways, casts first then abilities, and abilities first then casts, and keeps the
@@ -3245,7 +3420,7 @@ index 00000000..b19750f0
 +     * -Dsisko.modelPlanner.follow=true (speed, Dec 20): once a line is chosen, the rest of its steps this phase are
 +     * played without planning again, as long as each next step is still a play the rules AI approves; otherwise plan anew.
 +     */
-+    static final boolean FOLLOW = Boolean.getBoolean("sisko.modelPlanner.follow");
++    static final boolean FOLLOW = champ("sisko.modelPlanner.follow");
 +    private static final java.util.Map<Player, Plan> PLANS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 +
 +    private static final class Plan {
@@ -3267,7 +3442,7 @@ index 00000000..b19750f0
 +     * guard rails the planner should now cover by seeing outcomes: mana-positive first (Sol Ring before the five-drop),
 +     * big-spell payoffs first, and cast payoffs first. Opponents keep them.
 +     */
-+    static final boolean NO_ORDER_RULES = Boolean.getBoolean("sisko.modelPlanner.noOrderRules");
++    static final boolean NO_ORDER_RULES = champ("sisko.modelPlanner.noOrderRules");
 +
 +    public static boolean dropsOrderRules(final Player p) {
 +        return ON && NO_ORDER_RULES && p != null && RuleScope.applies(p);
@@ -3291,12 +3466,14 @@ index 00000000..b19750f0
 +    static {
 +        if (STATS) {
 +            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println(String.format(
-+                    "MPSTATS calls=%d single=%d follow=%d plan=%d cand=%d copies=%d approve_ms=%d plan_ms=%d apply_ms=%d line_ms=%d phase_ms=%d loose=%d ordercopy_ms=%d cast_ms=%d act_ms=%d pay_ms=%d pays=%d resolve_ms=%d resolveall_ms=%d gc_ms=%d wall_ms=%d",
++                    "MPSTATS calls=%d single=%d follow=%d plan=%d cand=%d copies=%d approve_ms=%d plan_ms=%d apply_ms=%d line_ms=%d phase_ms=%d loose=%d ordercopy_ms=%d cast_ms=%d act_ms=%d pay_ms=%d pays=%d resolve_ms=%d resolveall_ms=%d gc_ms=%d hit=%d miss=%d skipcombat=%d skipphase=%d verify=%d verifydiff=%d wall_ms=%d",
 +                    N_CALL.get(), N_SINGLE.get(), N_FOLLOW.get(), N_PLAN.get(), N_CAND.get(), N_COPY.get(), T_APPROVE.get() / 1000000,
 +                    T_PLAN.get() / 1000000, T_APPLY.get() / 1000000, T_LINE.get() / 1000000, T_PHASE.get() / 1000000,
 +                    ModelPlanner.N_LOOSE.get(), T_ORDER.get() / 1000000, T_CAST.get() / 1000000, T_ACT.get() / 1000000, T_PAY.get() / 1000000, N_PAY.get(),
 +                    T_RESOLVE.get() / 1000000, ModelPlanner.T_RESOLVE_ALL.get() / 1000000,
 +                    java.lang.management.ManagementFactory.getGarbageCollectorMXBeans().stream().mapToLong(java.lang.management.GarbageCollectorMXBean::getCollectionTime).sum(),
++                    ModelPlanner.N_HIT.get(), ModelPlanner.N_MISS.get(), ModelPlanner.N_SKIP_COMBAT.get(), ModelPlanner.N_SKIP_PHASE.get(),
++                    ModelPlanner.N_VERIFY.get(), ModelPlanner.N_VERIFY_DIFF.get(),
 +                    (System.nanoTime() - T0) / 1000000))));
 +        }
 +    }
@@ -3407,7 +3584,34 @@ index 00000000..b19750f0
 +
 +    public static SpellAbility choose(final Player ai, final List<SpellAbility> approved, final List<SpellAbility> extras,
 +                                      final java.util.Map<SpellAbility, String> reasons) {
++        REAL_GAME.set(ai.getGame());
 +        try {
++            if (VERIFY_FAST && approved.size() > 1) {
++                // reference first, the slow way, with the follow plan as it was; then the fast way, which is played
++                final Plan saved = PLANS.get(ai);
++                FAST_NOW.set(false);
++                SpellAbility ref;
++                try {
++                    ref = choose0(ai, approved);
++                } catch (final AITimeoutTracker.Expired e) {
++                    throw e;
++                } catch (final RuntimeException e) {
++                    ref = null;
++                } finally {
++                    FAST_NOW.set(true);
++                    RESOLVERS.get().clear();
++                }
++                if (saved != null) PLANS.put(ai, saved); else PLANS.remove(ai);
++                final SpellAbility got = choose0(ai, approved);
++                N_VERIFY.incrementAndGet();
++                if (got != ref) {
++                    N_VERIFY_DIFF.incrementAndGet();
++                    if (DEBUG || N_VERIFY_DIFF.get() <= 50) {
++                        System.out.println("MPVERIFY diff " + ai.getName() + " t" + ai.getGame().getPhaseHandler().getTurn() + " ref=" + ref + " fast=" + got);
++                    }
++                }
++                return got;
++            }
 +            final SpellAbility chosen = choose0(ai, approved);
 +            if (SHADOW && extras != null && !extras.isEmpty()) {
 +                try {
@@ -3419,6 +3623,7 @@ index 00000000..b19750f0
 +            return chosen;
 +        } finally {
 +            RESOLVERS.get().clear();
++            REAL_GAME.remove();
 +        }
 +    }
 +
@@ -3559,7 +3764,7 @@ index 00000000..b19750f0
 +     * Without it the model barely values removal: at 40 life the attack clock is capped and a dead 4/4 flyer is worth
 +     * almost nothing (Chupacabra lost to Sengir Vampire).
 +     */
-+    static final boolean V5 = Boolean.getBoolean("sisko.modelPlanner.v5");
++    static final boolean V5 = champ("sisko.modelPlanner.v5");
 +    static final double V4_LIFE = V5 ? 0.92470 : 0.97496, V4_OPP_LIFE = V5 ? -0.83493 : -0.73518, V4_CMD = V5 ? -0.04967 : -0.06630,
 +            V4_PLAYABLE = V5 ? 0.04976 : 0.03907, V4_OTHER_SPELLS = V5 ? 0.00865 : 0.02521, V4_LANDS_HAND = V5 ? 0.05695 : 0.08341,
 +            V4_CREATURE = V5 ? 0.02940 : 0.01812, V4_POWER = V5 ? 0.00565 : 0.00866, V4_TOUGH = V5 ? 0.00592 : 0.00057,
@@ -6976,7 +7181,7 @@ index 7a0105d7..486e5acf 100644
              sb.append('\n').append("FLATMC-REASONS ").append(render(BY_REASON, Integer.MAX_VALUE));
              if (!UNSIMULATABLE.isEmpty()) {
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
-index bd4f2b2a..4b5df73f 100644
+index bd4f2b2a..f15dc655 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
 +++ b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
 @@ -160,8 +160,18 @@ public class GameCopier {
@@ -7011,7 +7216,7 @@ index bd4f2b2a..4b5df73f 100644
 +     * for opponents. Library sizes stay exact, and the top N stay real for effects that look at or play the top of an
 +     * opponent's library (Etali). Off (-1) by default.
 +     */
-+    private static final int OPP_LIBRARY_KEEP = Integer.getInteger("sisko.copy.oppLibraryKeep", -1);
++    private static final int OPP_LIBRARY_KEEP = Integer.getInteger("sisko.copy.oppLibraryKeep", Boolean.getBoolean("sisko.modelPlanner") ? 3 : -1);   // champion default: 3 with the planner on
 +
 +    private static boolean deepInOpponentsLibrary(final Card c, final Player aiPlayer) {
 +        if (OPP_LIBRARY_KEEP < 0 || aiPlayer == null || c.getOwner() == null || c.getOwner() == aiPlayer || !c.isInZone(ZoneType.Library)) {
@@ -8087,6 +8292,22 @@ index 7f5a1939..eb5893da 100644
              default:
                  return false;
          }
+diff --git a/forge-game/src/main/java/forge/game/trigger/TriggerHandler.java b/forge-game/src/main/java/forge/game/trigger/TriggerHandler.java
+index 24a1c2da..7e348d04 100644
+--- a/forge-game/src/main/java/forge/game/trigger/TriggerHandler.java
++++ b/forge-game/src/main/java/forge/game/trigger/TriggerHandler.java
+@@ -55,6 +55,11 @@ public class TriggerHandler {
+         game = gameState;
+     }
+ 
++    /** Deck Lab (planner speed check): whether any delayed trigger of any kind is waiting. */
++    public final boolean hasDelayedTriggers() {
++        return !delayedTriggers.isEmpty() || !thisTurnDelayedTriggers.isEmpty() || !playerDefinedDelayedTriggers.isEmpty();
++    }
++
+     public final void registerDelayedTrigger(final Trigger trig) {
+         delayedTriggers.add(trig);
+     }
 diff --git a/forge-game/src/main/java/forge/game/zone/MagicStack.java b/forge-game/src/main/java/forge/game/zone/MagicStack.java
 index 6b20029a..01de8248 100644
 --- a/forge-game/src/main/java/forge/game/zone/MagicStack.java
