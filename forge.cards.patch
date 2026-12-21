@@ -1,5 +1,5 @@
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index befe46f9..c9aea8a1 100644
+index befe46f9..01f5a4eb 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -1052,9 +1052,10 @@ public class AiController {
@@ -14,17 +14,7 @@ index befe46f9..c9aea8a1 100644
              return dd;
          } finally {
              // in addition to engine some AI api can also switch host
-@@ -1078,6 +1079,9 @@ public class AiController {
-         // local testing patches: board protection (Teferi's Protection, Dawn's Truce) is never cast by the API's own logic;
-         // instant tutors/draw wait for the end step before our turn (EotHold). The cost is still checked below.
-         AiPlayDecision canPlay = ProtectAll.decide(player, sa);
-+        if (canPlay == null) {
-+            canPlay = RespondProtect.decide(player, sa);   // dev-ai: answer removal aimed at our permanents
-+        }
-         if (canPlay == null) {
-             canPlay = EotHold.timing(player, sa);
-             if (canPlay != null && canPlay != AiPlayDecision.WillPlay) {
-@@ -1148,8 +1152,12 @@ public class AiController {
+@@ -1148,8 +1149,12 @@ public class AiController {
          return false;
      }
  
@@ -37,7 +27,7 @@ index befe46f9..c9aea8a1 100644
              return AiPlayDecision.CantPlayAi; // it could not be put on the stack earlier this turn
          }
          if (deckPlan(player).combos.outletMustWait(player, sa)) {
-@@ -1162,6 +1170,7 @@ public class AiController {
+@@ -1162,6 +1167,7 @@ public class AiController {
              return AiPlayDecision.AnotherTime; // Breakthrough without the Diamond and a dredger only empties the hand
          }
          if (!checkAiSpecificRestrictions(sa)) {
@@ -45,7 +35,7 @@ index befe46f9..c9aea8a1 100644
              return AiPlayDecision.CantPlayAi;
          }
          if (ComputerUtil.cannotPayPact(player, sa)) {
-@@ -1205,7 +1214,19 @@ public class AiController {
+@@ -1205,7 +1211,19 @@ public class AiController {
              Sentry.removeExtra("Card");
              Sentry.removeExtra("SA");
  
@@ -65,7 +55,19 @@ index befe46f9..c9aea8a1 100644
                  return AiPlayDecision.CantPlayAi;
              }
              if (sa.isActivatedAbility() && !sa.isSpell() && !sa.isManaAbility() && sa.costHasManaX()) {
-@@ -2438,6 +2459,26 @@ public class AiController {
+@@ -1982,6 +2000,11 @@ public class AiController {
+         if (sacResponse != null) {
+             return singleSpellAbilityList(sacResponse);
+         }
++        // dev-ai: removal on the stack aimed at one of our permanents, an answer in hand or on the board (RespondProtect)
++        final SpellAbility answer = RespondProtect.choose(player);
++        if (answer != null) {
++            return singleSpellAbilityList(answer);
++        }
+ 
+         if (waitsForMainPhase()) {
+             return null; // nothing to do before the first main phase
+@@ -2438,6 +2461,26 @@ public class AiController {
                  FlatMonteCarloStats.noteFailure("controller: " + e);
                  chosenSa = approved.isEmpty() ? null : approved.get(0);
              }
@@ -92,7 +94,7 @@ index befe46f9..c9aea8a1 100644
          } else {
              chosenSa = chooseSpellAbilityToPlayFromList(saList, true);
          }
-@@ -3130,6 +3171,9 @@ public class AiController {
+@@ -3130,6 +3173,9 @@ public class AiController {
      }
  
      /** Like {@link #chooseSpellAbilityToPlayFromList} but keeps looking until {@code maxResults} plays are approved. */
@@ -102,7 +104,7 @@ index befe46f9..c9aea8a1 100644
      private List<SpellAbility> chooseSpellAbilitiesToPlayFromList(final List<SpellAbility> all, boolean skipCounter, final int maxResults) {
          return chooseSpellAbilitiesToPlayFromList(all, skipCounter, maxResults, null);
      }
-@@ -3251,7 +3295,11 @@ public class AiController {
+@@ -3251,7 +3297,11 @@ public class AiController {
                                  + "\toffered=" + (extrasOut != null) + "\t" + game.getPhaseHandler().getPhase());
                      }
  

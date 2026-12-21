@@ -4810,10 +4810,10 @@ index 00000000..88722c5a
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/RespondProtect.java b/forge-ai/src/main/java/forge/ai/RespondProtect.java
 new file mode 100644
-index 00000000..56d2f2f0
+index 00000000..555a4348
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/RespondProtect.java
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,185 @@
 +package forge.ai;
 +
 +import forge.game.GameObject;
@@ -4917,6 +4917,46 @@ index 00000000..56d2f2f0
 +            sa.resetTargets();
 +        } catch (final RuntimeException e) {
 +            sa.resetTargets();
++        }
++        return null;
++    }
++
++    /** The answer to play now, with its target set and its cost payable, or null. */
++    public static SpellAbility choose(final Player ai) {
++        if (!ON || !RuleScope.applies(ai) || ai.getGame().getStack().isEmpty()) {
++            return null;
++        }
++        final List<SpellAbility> options = new ArrayList<>();
++        for (final Card c : ai.getCardsIn(forge.game.zone.ZoneType.Hand)) {
++            if (c.isInstant() || c.hasKeyword(forge.game.keyword.Keyword.FLASH)) {
++                for (final SpellAbility sa : c.getSpellAbilities()) {
++                    if (sa.isSpell()) options.add(sa);
++                }
++            }
++        }
++        for (final Card c : ai.getCardsIn(forge.game.zone.ZoneType.Battlefield)) {
++            for (final SpellAbility sa : c.getSpellAbilities()) {
++                if (sa.isActivatedAbility() && !sa.isManaAbility()) options.add(sa);
++            }
++        }
++        for (final SpellAbility sa : options) {
++            try {
++                sa.setActivatingPlayer(ai);
++                if (!sa.canPlay()) {
++                    continue;
++                }
++                if (decide(ai, sa) != AiPlayDecision.WillPlay) {
++                    continue;
++                }
++                if (sa.usesTargeting() && !sa.isTargetNumberValid() || !ComputerUtilCost.canPayCost(sa, ai, false)) {
++                    sa.resetTargets();
++                    continue;
++                }
++                if (DEBUG) System.out.println("RPDBG " + ai.getName() + " answers with " + sa);
++                return sa;
++            } catch (final RuntimeException e) {
++                sa.resetTargets();
++            }
 +        }
 +        return null;
 +    }
