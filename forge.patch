@@ -1,5 +1,18 @@
+diff --git a/forge-ai/src/main/java/forge/ai/AiAttackController.java b/forge-ai/src/main/java/forge/ai/AiAttackController.java
+index 7183cd2e..f6ba0057 100644
+--- a/forge-ai/src/main/java/forge/ai/AiAttackController.java
++++ b/forge-ai/src/main/java/forge/ai/AiAttackController.java
+@@ -234,7 +234,7 @@ public class AiAttackController {
+         Map<Player, Integer> threatScores = Maps.newHashMap();
+         for (Player opp : opponents) {
+             final int life = opp.getLife();
+-            int score = ComputerUtil.evaluateBoardPosition(ai, opp);
++            int score = TableThreat.on(ai) ? TableThreat.attackScore(ai, opp) : ComputerUtil.evaluateBoardPosition(ai, opp);
+             int lowLifeThreshold = Math.min(20, opp.getStartingLife());
+             if (life > 0 && life < lowLifeThreshold) {
+                 // TODO commander damage
 diff --git a/forge-ai/src/main/java/forge/ai/AiBlockController.java b/forge-ai/src/main/java/forge/ai/AiBlockController.java
-index 4dfcdd59..6e30e15f 100644
+index 4dfcdd59..638a9f3d 100644
 --- a/forge-ai/src/main/java/forge/ai/AiBlockController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiBlockController.java
 @@ -177,7 +177,7 @@ public class AiBlockController {
@@ -155,7 +168,7 @@ index 4dfcdd59..6e30e15f 100644
 +        // unless losing the blocker leaves us dead to another opponent's swing next turn
 +        if (SmartCombat.blocks(ai)) {
 +            if (ComputerUtilCard.evaluateCreature(attacker, true, false) < ComputerUtilCard.evaluateCreature(blocker, true, false)) return false;
-+            if (SmartCombat.precious(blocker) && !SmartCombat.leader(attacker.getController())) return false;
++            if (SmartCombat.precious(blocker) && !SmartCombat.leader(attacker.getController(), ai)) return false;
 +            return !SmartCombat.blockerNeeded(ai, blocker, attacker.getController());
 +        }
          // Determines if the AI would like to randomly trade its blocker for the attacker in given combat
@@ -2271,10 +2284,10 @@ index c70eb965..2a4dbdb1 100644
              int s = cmc + getSpellAbilityPriority(sa);
              // if both are creature spells sort them after
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
-index 2c1a1b0d..5b95f002 100644
+index 2c1a1b0d..327e9ab5 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
-@@ -617,6 +617,11 @@ public class ComputerUtilCard {
+@@ -617,9 +617,18 @@ public class ComputerUtilCard {
      }
  
      public static Card getBestRemovalTargetAI(final Player ai, final Iterable<Card> list) {
@@ -2286,6 +2299,13 @@ index 2c1a1b0d..5b95f002 100644
          if (Iterables.isEmpty(list)) {
              return null;
          }
++        if (TableThreat.on(ai)) {
++            // cards of the player who leads the table (or is about to win) count for more
++            return Aggregates.itemWithMax(list, c -> (int) Math.round(evaluateRemovalTargetPriority(ai, c) * TableThreat.ownerWeight(ai, c.getController())));
++        }
+         return Aggregates.itemWithMax(list, c -> evaluateRemovalTargetPriority(ai, c));
+     }
+ 
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCost.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCost.java
 index 288f00aa..2d2629ee 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilCost.java
@@ -5861,10 +5881,10 @@ index 00000000..668a925a
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/SmartCombat.java b/forge-ai/src/main/java/forge/ai/SmartCombat.java
 new file mode 100644
-index 00000000..cd002a58
+index 00000000..f5a1fb1f
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/SmartCombat.java
-@@ -0,0 +1,731 @@
+@@ -0,0 +1,752 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -6229,7 +6249,7 @@ index 00000000..cd002a58
 +        String bm = rank3 ? "hyb" + System.getProperty("sisko.trail", "TP") : MODE;
 +        if (hyb && opps.size() > 1) {
 +            int best = Integer.MIN_VALUE, second = Integer.MIN_VALUE;
-+            for (Player o : opps) { int sc = score(me, o); if (sc > best) { second = best; best = sc; top = o; } else if (sc > second) second = sc; }
++            for (Player o : opps) { int sc = TableThreat.on(me) ? TableThreat.attackScore(me, o) : score(me, o); if (sc > best) { second = best; best = sc; top = o; } else if (sc > second) second = sc; }
 +            int mine = score(me, me);
 +            behind = mine <= best;
 +            if ((rank3 || EARLY_CHIP) && behind) {
@@ -6376,7 +6396,7 @@ index 00000000..cd002a58
 +        }
 +        if (turtle) {   // TP: police the top threat only when it is about to win; evasive chip damage at it otherwise
 +            List<Card> tb = blockers(top);
-+            boolean winning = leaderWinning(top);
++            boolean winning = leaderWinning(top, me);
 +            boolean sent = false;
 +            for (Card c : spare) {
 +                if (!canAttack(c, top)) continue;
@@ -6536,7 +6556,28 @@ index 00000000..cd002a58
 +        try { return AiAttackController.choosePreferredDefenderPlayer(q, true); } catch (Throwable t) { return null; }
 +    }
 +
++    /** lethal on some opponent next turn with an all-out swing? */
++    static boolean lethalNextTurn(Player p) {
++        List<Card> att = attackersOf(p);
++        for (Player r : p.getGame().getPlayers()) {
++            if (r == p || r.hasLost() || !r.isOpponentOf(p) || !r.canLoseLife()) continue;
++            if (unblocked(att, r.getCreaturesInPlay()) >= r.getLife()) return true;
++        }
++        return false;
++    }
++
++    /** As leader(q), judged from ai's seat: with -Dsisko.leaderModel, the model's runaway leader (or about to win). */
++    static boolean leader(Player q, Player ai) {
++        if (TableThreat.on(ai)) return TableThreat.runaway(q);
++        return leader(q);
++    }
++
 +    /** is p about to win: a runaway board, or lethal on some player next turn? */
++    static boolean leaderWinning(Player p, Player ai) {
++        if (TableThreat.on(ai)) return TableThreat.aboutToWin(p) || TableThreat.runaway(p);
++        return leaderWinning(p);
++    }
++
 +    static boolean leaderWinning(Player p) {
 +        if (leader(p)) return true;
 +        List<Card> att = attackersOf(p);
@@ -6619,6 +6660,147 @@ index 06ff492c..47aa645a 100644
          if (sa.hasParam("AILogic")) {
              final String logic = sa.getParam("AILogic");
              final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
+diff --git a/forge-ai/src/main/java/forge/ai/TableThreat.java b/forge-ai/src/main/java/forge/ai/TableThreat.java
+new file mode 100644
+index 00000000..4c00c11a
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/TableThreat.java
+@@ -0,0 +1,135 @@
++package forge.ai;
++
++import java.util.HashMap;
++import java.util.Map;
++
++import forge.game.Game;
++import forge.game.card.Card;
++import forge.game.player.Player;
++import forge.game.zone.ZoneType;
++
++/**
++ * Who leads the table (user's design, Dec 21): -Dsisko.leaderModel=true (off by default; the deciding AI's seat only,
++ * as RuleScope says). Each live player is scored by the value model from its own seat (the planner's eval: life,
++ * board, engines, cards in hand, commander damage); a player's share = its win chance / the sum over live players.
++ * The leader is the opponent with the largest share; a runaway leader has at least -Dsisko.leaderModel.runaway (1.75)
++ * times the next player's share. The model is blind to combos and lethal, so "about to win" overrides it: lethal on
++ * someone next turn (an all-out swing), or a combo in play one piece (or none) from assembled (ComboShortcut).
++ * Used by: the attack target, combat's "top threat" and "runaway leader" checks, and removal targets (cards of
++ * players who lead count for more).
++ */
++public final class TableThreat {
++    static final boolean ON = Boolean.getBoolean("sisko.leaderModel");
++    static final double RUNAWAY = Double.parseDouble(System.getProperty("sisko.leaderModel.runaway", "1.75"));
++
++    private TableThreat() { }
++
++    public static boolean on(final Player ai) {
++        return ON && ai != null && RuleScope.applies(ai);
++    }
++
++    private static final ThreadLocal<Object[]> CACHE = new ThreadLocal<>();
++
++    /** Every live player's share of the table's win chance (cached while the position is unchanged). */
++    public static Map<Player, Double> shares(final Game g) {
++        long key = g.getPhaseHandler().getTurn() * 31L + g.getPhaseHandler().getPhase().ordinal();
++        key = key * 31 + g.getStack().size();
++        for (final Player p : g.getPlayers()) {
++            key = key * 31 + p.getLife();
++            key = key * 31 + p.getCardsIn(ZoneType.Battlefield).size();
++            key = key * 31 + p.getCardsIn(ZoneType.Hand).size();
++        }
++        final Object[] c = CACHE.get();
++        if (c != null && c[0] == g && (Long) c[1] == key) {
++            @SuppressWarnings("unchecked") final Map<Player, Double> m = (Map<Player, Double>) c[2];
++            return m;
++        }
++        final Map<Player, Double> m = new HashMap<>();
++        double sum = 0;
++        for (final Player p : g.getPlayers()) {
++            if (p.hasLost()) continue;
++            double w;
++            try {
++                w = 1.0 / (1.0 + Math.exp(-ModelPlanner.eval(g, p)));
++            } catch (final RuntimeException e) {
++                w = 0.25;
++            }
++            m.put(p, w);
++            sum += w;
++        }
++        if (sum > 0) {
++            for (final Map.Entry<Player, Double> e : m.entrySet()) e.setValue(e.getValue() / sum);
++        }
++        CACHE.set(new Object[] {g, key, m});
++        return m;
++    }
++
++    public static double share(final Player p) {
++        return shares(p.getGame()).getOrDefault(p, 0.0);
++    }
++
++    /** Lethal on some opponent next turn, or a combo in play one piece (or none) from assembled. */
++    public static boolean aboutToWin(final Player p) {
++        if (p.hasLost()) return false;
++        try {
++            if (SmartCombat.lethalNextTurn(p)) return true;
++        } catch (final RuntimeException e) {
++            // no verdict
++        }
++        try {
++            for (final Player o : p.getOpponents()) {
++                if (o.hasLost()) continue;
++                for (final Card c : ComboShortcut.comboThreats(o)) {
++                    if (c.getController() == p) return true;
++                }
++                break;   // one viewpoint is enough
++            }
++        } catch (final RuntimeException e) {
++            // no verdict
++        }
++        return false;
++    }
++
++    /** At least RUNAWAY times the next player's share, or about to win. */
++    public static boolean runaway(final Player q) {
++        if (aboutToWin(q)) return true;
++        final Map<Player, Double> m = shares(q.getGame());
++        final double mine = m.getOrDefault(q, 0.0);
++        double next = 0;
++        for (final Map.Entry<Player, Double> e : m.entrySet()) {
++            if (e.getKey() != q) next = Math.max(next, e.getValue());
++        }
++        return mine >= RUNAWAY * Math.max(1e-6, next);
++    }
++
++    /** The opponent of ai who leads: one about to win first, then the largest share. */
++    public static Player leader(final Player ai) {
++        Player best = null;
++        double bestV = -1;
++        for (final Player o : ai.getOpponents()) {
++            if (o.hasLost()) continue;
++            final double v = (aboutToWin(o) ? 10 : 0) + share(o);
++            if (v > bestV) {
++                bestV = v;
++                best = o;
++            }
++        }
++        return best;
++    }
++
++    /** How much more a card of this player is worth removing: 0.5 for a trailing player, 1 for the leader, 2 if about to win. */
++    public static double ownerWeight(final Player ai, final Player owner) {
++        if (owner == null || owner == ai || !owner.isOpponentOf(ai)) return 1.0;
++        if (aboutToWin(owner)) return 2.0;
++        double max = 1e-6;
++        for (final Player o : ai.getOpponents()) {
++            if (!o.hasLost()) max = Math.max(max, share(o));
++        }
++        return 0.5 + 0.5 * Math.min(1.0, share(owner) / max);
++    }
++
++    /** Attack-target score in the units of Forge's threat score (higher = attack them). */
++    public static int attackScore(final Player ai, final Player opp) {
++        return (int) Math.round(1000 * share(opp)) + (aboutToWin(opp) ? 1000 : 0);
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/ValuePlay.java b/forge-ai/src/main/java/forge/ai/ValuePlay.java
 new file mode 100644
 index 00000000..2a6dce28
