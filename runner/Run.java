@@ -17,6 +17,17 @@ public class Run {
         default: break; } }
     return "other";
   }
+  static final java.util.Map<String,Integer> GY_FOCUS=new java.util.concurrent.ConcurrentHashMap<>();
+  /** Does the card use the graveyard: moves or casts cards from a graveyard (reanimation, regrowth, flashback-style
+   *  keywords), or triggers on cards going to the graveyard? */
+  static boolean usesGraveyard(forge.game.card.Card c){
+    for(var k:new forge.game.keyword.Keyword[]{forge.game.keyword.Keyword.FLASHBACK,forge.game.keyword.Keyword.ESCAPE,forge.game.keyword.Keyword.UNEARTH,forge.game.keyword.Keyword.EMBALM,forge.game.keyword.Keyword.ETERNALIZE,forge.game.keyword.Keyword.JUMP_START,forge.game.keyword.Keyword.RETRACE,forge.game.keyword.Keyword.DELVE,forge.game.keyword.Keyword.DREDGE,forge.game.keyword.Keyword.SCAVENGE})
+      if(c.hasKeyword(k)) return true;
+    for(var sa:c.getAllSpellAbilities()) for(var x=sa; x!=null; x=x.getSubAbility()){ if(x.getParamOrDefault("Origin","").contains("Graveyard")) return true; }
+    for(var t:c.getTriggers()) if(t.getParamOrDefault("Destination","").contains("Graveyard") || t.getParamOrDefault("Origin","").contains("Graveyard")) return true;
+    for(var st:c.getStaticAbilities()) if(st.getParamOrDefault("AffectedZone","").contains("Graveyard")) return true;
+    return false;
+  }
   static final Set<String> LAST_SEEN=new HashSet<>();
   /** Take one game from this runner's pool for the arm. The pool file holds {played, granted}; it starts at -DpoolMax
    *  games. With batches on (-DbatchArm/-DbatchRunner), an empty pool claims another batch of -Dbatch games from the
@@ -451,7 +462,29 @@ public class Run {
           b.append(' ').append(p.getPoisonCounters()).append(' ').append(mvSum).append(' ').append(cmdBf).append(' ').append(stat).append(' ').append(act).append(' ').append(loy);
           for(int k=0;k<10;k++) b.append(' ').append(kwP[k]);
           b.append(' ').append(dtTr).append(' ').append(flDt).append(' ').append(llEv).append(' ').append(dsP).append(' ').append(infP)
-           .append(' ').append(hc).append(' ').append(hr).append(' ').append(hp).append(' ').append(hf); }
+           .append(' ').append(hc).append(' ').append(hr).append(' ').append(hp).append(' ').append(hf);
+          // v7 fields (Dec 22): pieces the closest known combo lacks (9 = none known); mana production (sum over mana
+          // permanents of the most one ability makes); library size; graveyard size, creatures in it and their total
+          // mana value; graveyard focus of the deck (share of the deck's cards that use the graveyard, per mille) and such
+          // cards in hand or on the battlefield now; equipment and auras attached to own creatures; +1/+1-type counters
+          // on own creatures; creature tokens and their power; monarch; initiative
+          int combo=forge.ai.ComboShortcut.closestComboMissing(p);
+          int manaProd=0; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Battlefield)){ int best=0;
+            for(var ma:c.getManaAbilities()){ int amt=1; try{ amt=Integer.parseInt(ma.getParamOrDefault("Amount","1").trim()); }catch(RuntimeException ex){ amt=1; }
+              String prod=ma.getParamOrDefault("Produced",""); int sym=prod.isEmpty()||prod.startsWith("Combo")||prod.startsWith("Any")?1:Math.max(1,prod.trim().split(" +").length);
+              best=Math.max(best,amt*sym); }
+            manaProd+=best; }
+          int gy=p.getCardsIn(forge.game.zone.ZoneType.Graveyard).size(), gyCre=0, gyCreMv=0;
+          for(var c:p.getCardsIn(forge.game.zone.ZoneType.Graveyard)) if(c.isCreature()){ gyCre++; gyCreMv+=c.getCMC(); }
+          int lib=p.getCardsIn(forge.game.zone.ZoneType.Library).size();
+          int focus=GY_FOCUS.computeIfAbsent(game.getId()+":"+p.getName(), k->{ int all=0, use=0; for(var c:game.getCardsInGame()) if(c.getOwner()==p && !c.isToken()){ all++; if(usesGraveyard(c)) use++; } return all==0?0:1000*use/all; });
+          int gyNow=0; for(var z:new forge.game.zone.ZoneType[]{forge.game.zone.ZoneType.Hand,forge.game.zone.ZoneType.Battlefield}) for(var c:p.getCardsIn(z)) if(usesGraveyard(c)) gyNow++;
+          int attached=0, ctrs=0, tok=0, tokP=0;
+          for(var c:p.getCreaturesInPlay()){ for(var a:c.getAttachedCards()) if(a.isEquipment()||a.isAura()) attached++;
+            ctrs+=c.getCounters(forge.game.card.CounterEnumType.P1P1); if(c.isToken()){ tok++; tokP+=Math.max(0,c.getNetPower()); } }
+          b.append(' ').append(combo).append(' ').append(manaProd).append(' ').append(lib).append(' ').append(gy).append(' ').append(gyCre).append(' ').append(gyCreMv)
+           .append(' ').append(focus).append(' ').append(gyNow).append(' ').append(attached).append(' ').append(ctrs).append(' ').append(tok).append(' ').append(tokP)
+           .append(' ').append(p.isMonarch()?1:0).append(' ').append(p.hasInitiative()?1:0); }
         System.out.println(b); } });
       if(auditDeck!=null) game.subscribeToEvents(new Object(){
         boolean mine(forge.game.card.Card c){ return c!=null && !c.isToken() && !c.isCommander() && !c.isFaceDown() && c.getName()!=null && !c.getName().isEmpty() && c.getOwner()!=null && c.getOwner().getName().equals(auditDeck); }
