@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-21-posted-w4",
+ "question": "Posted owner-chain card worth (user's design): answers price each card by how much its owner's own 3-turn chain loses without it, beyond its body; posted once per card per turn for every seat (rules-AI seats simulated by the first respondent). Champion vs champion + planner responses with posted worth. Tested deck only vs rules-AI opponents. Wave 4 of 4, 15 min.",
+ "baseline": {
+  "label": "champion",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.stateLog=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+ },
+ "variants": [
+  {
+   "label": "+ responses with posted worth",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.stateLog=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.modelPlanner.respond=true -Dsisko.modelPlanner.posted=true"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
