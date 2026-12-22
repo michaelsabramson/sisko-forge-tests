@@ -6806,10 +6806,10 @@ index 00000000..4c00c11a
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/V6Model.java b/forge-ai/src/main/java/forge/ai/V6Model.java
 new file mode 100644
-index 00000000..9f497922
+index 00000000..820c4d8a
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/V6Model.java
-@@ -0,0 +1,294 @@
+@@ -0,0 +1,309 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -6846,7 +6846,14 @@ index 00000000..9f497922
 +    static double[] linW;
 +
 +    static {
-+        if (ON) load();
++        if (ON) {
++            try {
++                load();
++            } catch (final RuntimeException e) {
++                System.out.println("MPV6CHECK load failed: " + e);
++                throw e;
++            }
++        }
 +    }
 +
 +    private V6Model() { }
@@ -6859,7 +6866,7 @@ index 00000000..9f497922
 +        final List<double[]> tests = new ArrayList<>();
 +        for (final String line : V6ModelData.text().split("\n")) {
 +            if (line.startsWith("B ")) {
-+                base = Double.parseDouble(line.substring(2).trim());
++                base = num(line.substring(2).trim());
 +            } else if (line.startsWith("T ")) {
 +                final String[] nodes = line.substring(2).split(";");
 +                final int n = nodes.length;
@@ -6869,22 +6876,22 @@ index 00000000..9f497922
 +                for (int i = 0; i < n; i++) {
 +                    final String[] x = nodes[i].split(",");
 +                    fi[i] = Integer.parseInt(x[0]);
-+                    th[i] = Double.parseDouble(x[1]);
++                    th[i] = num(x[1]);
 +                    li[i] = Integer.parseInt(x[2]);
 +                    ri[i] = Integer.parseInt(x[3]);
 +                    le[i] = !"0".equals(x[4]);
-+                    va[i] = Double.parseDouble(x[5]);
++                    va[i] = num(x[5]);
 +                }
 +                f.add(fi); t.add(th); l.add(li); r.add(ri); lf.add(le); v.add(va);
 +            } else if (line.startsWith("L ")) {
 +                final String[] x = line.substring(2).trim().split(" ");
-+                linB = Double.parseDouble(x[0]);
++                linB = num(x[0]);
 +                linW = new double[x.length - 1];
-+                for (int i = 1; i < x.length; i++) linW[i - 1] = Double.parseDouble(x[i]);
++                for (int i = 1; i < x.length; i++) linW[i - 1] = num(x[i]);
 +            } else if (line.startsWith("V ")) {
 +                final String[] x = line.substring(2).trim().split(" ");
 +                final double[] d = new double[x.length];
-+                for (int i = 0; i < x.length; i++) d[i] = Double.parseDouble(x[i]);
++                for (int i = 0; i < x.length; i++) d[i] = num(x[i]);
 +                tests.add(d);
 +            }
 +        }
@@ -6898,6 +6905,14 @@ index 00000000..9f497922
 +            maxL = Math.max(maxL, Math.abs(linear(x) - d[1]));
 +        }
 +        System.out.println(String.format("MPV6CHECK mode=%s trees=%d tests=%d maxdiff_trees=%.2e maxdiff_linear=%.2e", MODE, feat.length, tests.size(), maxT, maxL));
++    }
++
++    static double num(final String v) {
++        final String t = v.trim();
++        if ("nan".equals(t)) return Double.NaN;
++        if ("inf".equals(t)) return Double.POSITIVE_INFINITY;
++        if ("-inf".equals(t)) return Double.NEGATIVE_INFINITY;
++        return Double.parseDouble(t);
 +    }
 +
 +    static double trees(final double[] x) {
