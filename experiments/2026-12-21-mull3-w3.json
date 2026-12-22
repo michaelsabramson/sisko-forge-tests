@@ -1,0 +1,23 @@
+{
+ "id": "2026-12-21-mull3-w3",
+ "question": "Confirm run: champion vs the user's chain mulligan (mean bar, low noise) and + margin 0.03. mull2 showed +4.5 but its shadow arm (same keeps as champion) showed +2.6, so part was luck. Wave 3 of 4, 15 min, tested deck only.",
+ "baseline": {
+  "label": "champion",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+ },
+ "variants": [
+  {
+   "label": "chain mulligan, low noise",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.mull.chain=mean -Dsisko.mull.handSamples=16 -Dsisko.mull.samples=64"
+  },
+  {
+   "label": "chain mulligan, low noise, margin 0.03",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.mull.chain=mean -Dsisko.mull.handSamples=16 -Dsisko.mull.samples=64 -Dsisko.mull.margin=0.03"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
