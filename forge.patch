@@ -4572,10 +4572,10 @@ index 00000000..5e4a337f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/MullChain.java b/forge-ai/src/main/java/forge/ai/MullChain.java
 new file mode 100644
-index 00000000..def32ca0
+index 00000000..855e8547
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/MullChain.java
-@@ -0,0 +1,188 @@
+@@ -0,0 +1,190 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -4615,6 +4615,8 @@ index 00000000..def32ca0
 +    static final int SAMPLES = Integer.getInteger("sisko.mull.samples", 24);
 +    static final int TURNS = Integer.getInteger("sisko.mull.turns", 3);
 +    static final int MIN_KEEP = 4;
++    /** -Dsisko.mull.margin: mulligan only when the hand scores below the bar by more than this (default 0). */
++    static final double MARGIN = Double.parseDouble(System.getProperty("sisko.mull.margin", "0"));
 +    /** -Dsisko.mull.shadow=true: score and log (MPMULL) but let the standard rule decide: who would it mulligan? */
 +    static final boolean SHADOW = Boolean.getBoolean("sisko.mull.shadow");
 +    /** Random draws the line gets (random library cards, never the real top: no peeking): turns - 1, + 1 on the draw. */
@@ -4650,7 +4652,7 @@ index 00000000..def32ca0
 +            if (Double.isNaN(mine) || Double.isNaN(bar)) {
 +                return null;
 +            }
-+            final boolean keep = mine >= bar;
++            final boolean keep = mine >= bar - MARGIN;
 +            System.out.println(String.format("MPMULL %s decision=%d back=%d score=%.4f bar=%.4f keep=%b mean7=%.4f", ai.getName(), n, cardsToReturn, mine, bar, keep, mean(s[0])));
 +            return SHADOW ? null : keep;
 +        } catch (final RuntimeException e) {
