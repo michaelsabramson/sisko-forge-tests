@@ -2688,7 +2688,7 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..65a9a9ed
+index 00000000..5e4a337f
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 @@ -0,0 +1,1878 @@
@@ -3898,7 +3898,7 @@ index 00000000..65a9a9ed
 +                }
 +            }
 +            if (STATS) N_WORTH.incrementAndGet();
-+            return engineLine(cg, co, null, WORTH_TURNS) - now;
++            return DISCOUNT * (engineLine(cg, co, null, WORTH_TURNS) - now);   // a turn away: worth less than now (a win next turn < a win now)
 +        } catch (final AITimeoutTracker.Expired e) {
 +            throw e;
 +        } catch (final RuntimeException e) {
