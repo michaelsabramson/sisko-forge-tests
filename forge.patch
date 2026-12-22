@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..5e4a337f
+index 00000000..fbaa0d66
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,1878 @@
+@@ -0,0 +1,2024 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -3580,7 +3580,7 @@ index 00000000..5e4a337f
 +    static {
 +        if (STATS) {
 +            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println(String.format(
-+                    "MPSTATS calls=%d single=%d follow=%d plan=%d cand=%d copies=%d approve_ms=%d plan_ms=%d apply_ms=%d line_ms=%d phase_ms=%d loose=%d ordercopy_ms=%d cast_ms=%d act_ms=%d pay_ms=%d pays=%d resolve_ms=%d resolveall_ms=%d gc_ms=%d hit=%d miss=%d skipcombat=%d skipphase=%d verify=%d verifydiff=%d quiet=%d qcheck=%d qdiff=%d twin=%d same=%d followany=%d lineveto=%d respdec=%d resp=%d worth=%d worth_ms=%d wall_ms=%d",
++                    "MPSTATS calls=%d single=%d follow=%d plan=%d cand=%d copies=%d approve_ms=%d plan_ms=%d apply_ms=%d line_ms=%d phase_ms=%d loose=%d ordercopy_ms=%d cast_ms=%d act_ms=%d pay_ms=%d pays=%d resolve_ms=%d resolveall_ms=%d gc_ms=%d hit=%d miss=%d skipcombat=%d skipphase=%d verify=%d verifydiff=%d quiet=%d qcheck=%d qdiff=%d twin=%d same=%d followany=%d lineveto=%d respdec=%d resp=%d worth=%d worth_ms=%d posted=%d posted_hit=%d posted_ms=%d wall_ms=%d",
 +                    N_CALL.get(), N_SINGLE.get(), N_FOLLOW.get(), N_PLAN.get(), N_CAND.get(), N_COPY.get(), T_APPROVE.get() / 1000000,
 +                    T_PLAN.get() / 1000000, T_APPLY.get() / 1000000, T_LINE.get() / 1000000, T_PHASE.get() / 1000000,
 +                    ModelPlanner.N_LOOSE.get(), T_ORDER.get() / 1000000, T_CAST.get() / 1000000, T_ACT.get() / 1000000, T_PAY.get() / 1000000, N_PAY.get(),
@@ -3591,6 +3591,7 @@ index 00000000..5e4a337f
 +                    ModelPlanner.N_QUIET.get(), ModelPlanner.N_QCHECK.get(), ModelPlanner.N_QDIFF.get(),
 +                    ModelPlanner.N_TWIN.get(), ModelPlanner.N_SAME.get(), ModelPlanner.N_FOLLOW_ANY.get(), ModelPlanner.N_LINE_VETO.get(), ModelPlanner.N_RESP_DECISIONS.get(), ModelPlanner.N_RESP_PLAYED.get(),
 +                    ModelPlanner.N_WORTH.get(), ModelPlanner.T_WORTH.get() / 1000000,
++                    ModelPlanner.N_POSTED.get(), ModelPlanner.N_POSTED_HIT.get(), ModelPlanner.T_POSTED.get() / 1000000,
 +                    (System.nanoTime() - T0) / 1000000))));
 +        }
 +    }
@@ -3748,6 +3749,139 @@ index 00000000..5e4a337f
 +        return false;
 +    }
 +
++    /**
++     * -Dsisko.modelPlanner.posted (user's design, Dec 21): answers use each card's worth in its owner's own chain. A
++     * card's worth = how much its owner's line (the owner's next TURNS turns, played from its seat on a copy with its
++     * real hand: the owner's own chain) loses without the card, beyond what the card's body is worth right now (the
++     * value model already counts that). An engine gets credit for what it enables; a payoff for what it does.
++     * Posted once per card and turn in a table every seat reads (a planner seat would compute its own on its turn;
++     * for a seat without the planner, the first respondent that needs it simulates it and posts it): answers then cost
++     * nothing extra per respondent. Only cards that differ between the outcomes of passing and answering are priced.
++     */
++    static final boolean POSTED = Boolean.getBoolean("sisko.modelPlanner.posted");
++    static final ThreadLocal<Object[]> LAST_OUTCOME = new ThreadLocal<>();
++    static final java.util.Map<Game, java.util.Map<String, Double>> POSTED_WORTH =
++            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
++    static final java.util.concurrent.atomic.AtomicLong N_POSTED = new java.util.concurrent.atomic.AtomicLong(),
++            N_POSTED_HIT = new java.util.concurrent.atomic.AtomicLong(), T_POSTED = new java.util.concurrent.atomic.AtomicLong();
++
++    static Object[] outcome(final SpellAbility sa, final Object target, final double score) {
++        final Object[] o = LAST_OUTCOME.get();
++        return new Object[] {sa, target, score, o == null ? null : o[0], o == null ? null : o[1]};
++    }
++
++    static boolean priced(final Card c) {
++        return c.isPermanent() && !c.isLand() && !c.isToken();
++    }
++
++    /** Adds to each outcome the posted worth of the cards it keeps that another outcome loses (ours +, opponents' -). */
++    static void addPostedWorth(final Player ai, final List<Object[]> outs) {
++        final java.util.Map<Integer, Integer> seen = new java.util.HashMap<>();   // card id -> outcomes it is in
++        int valid = 0;
++        for (final Object[] o : outs) {
++            if (o[3] == null) continue;
++            valid++;
++            for (final Card c : ((Game) o[3]).getCardsIn(ZoneType.Battlefield)) {
++                if (priced(c)) seen.merge(c.getId(), 1, Integer::sum);
++            }
++        }
++        if (valid < 2) return;
++        final Game real = REAL_GAME.get() != null ? REAL_GAME.get() : ai.getGame();
++        final java.util.Map<String, Double> table = POSTED_WORTH.computeIfAbsent(real, k -> new java.util.concurrent.ConcurrentHashMap<>());
++        final int turn = real.getPhaseHandler().getTurn();
++        final int nOpp = Math.max(1, (int) ai.getOpponents().stream().filter(x -> !x.hasLost()).count());
++        for (final Object[] o : outs) {
++            if (o[3] == null) continue;
++            final Game g = (Game) o[3];
++            final Player me = (Player) o[4];
++            double adj = 0;
++            for (final Card c : g.getCardsIn(ZoneType.Battlefield)) {
++                if (!priced(c) || seen.getOrDefault(c.getId(), 0) == valid) continue;   // in every outcome: no difference
++                final String key = turn + ":" + c.getId();
++                Double w = table.get(key);
++                if (w == null) {
++                    w = cardWorth(g, c);
++                    table.put(key, w);
++                } else if (STATS) {
++                    N_POSTED_HIT.incrementAndGet();
++                }
++                if (Double.isNaN(w)) continue;
++                adj += c.getController().getId() == me.getId() ? w : -w / nOpp;
++            }
++            o[2] = (Double) o[2] + WORTH_W * adj;
++            if (DEBUG) System.out.println(String.format("MPPOSTED %s %s adj=%.4f -> %.4f", ai.getName(), o[0] == null ? "pass" : o[0], adj, (Double) o[2]));
++        }
++    }
++
++    /** The card's worth in its owner's chain beyond its body now; NaN if it can't be simulated. */
++    static double cardWorth(final Game g, final Card c) {
++        final long t0 = STATS ? System.nanoTime() : 0;
++        try {
++            final Player owner = c.getController();
++            final double with = ownerLine(g, owner, -1);
++            final double without = ownerLine(g, owner, c.getId());
++            if (STATS) N_POSTED.incrementAndGet();
++            if (Double.isNaN(with) || Double.isNaN(without)) return Double.NaN;
++            return with - without;
++        } finally {
++            if (STATS) T_POSTED.addAndGet(System.nanoTime() - t0);
++        }
++    }
++
++    /** The owner's chain from its seat on a copy (without the card with id drop, if >= 0), minus where it starts. */
++    static double ownerLine(final Game g, final Player owner, final int drop) {
++        try {
++            final GameSimulator s = new GameSimulator(g, owner);
++            final Game cg = s.getSimulatedGameState();
++            final Player co = s.getSimulatedAiPlayer();
++            if (drop >= 0) {
++                final Card cc = cg.findById(drop);
++                if (cc == null) return Double.NaN;
++                cg.getZoneOf(cc).remove(cc);
++                co.getZone(ZoneType.Exile).add(cc, null);
++            }
++            final double now = eval(cg, co);
++            final forge.game.phase.PhaseHandler ph = cg.getPhaseHandler();
++            ph.devModeSet(PhaseType.MAIN1, co, false, ph.getTurn());
++            cg.getTriggerHandler().resetActiveTriggers();
++            for (final Card c : co.getCardsIn(ZoneType.Battlefield)) {
++                if (c.isTapped()) c.untap();
++                c.setSickness(false);
++            }
++            co.setLandsPlayedThisTurn(0);
++            final Object[] rt = restOfTurnFrom(cg, co);
++            return engineLine((Game) rt[0], (Player) rt[1], null, TURNS) - now;
++        } catch (final AITimeoutTracker.Expired e) {
++            throw e;
++        } catch (final RuntimeException e) {
++            return Double.NaN;
++        }
++    }
++
++    /** Upkeep and a land, then the line takes over (its first turn casts what the mana allows). */
++    static Object[] restOfTurnFrom(final Game g, final Player p) {
++        if (PHASES) {
++            firePhase(g, p, PhaseType.UPKEEP);
++        }
++        for (final Card c : p.getCardsIn(ZoneType.Hand)) {
++            if (c.isLand()) {
++                for (final SpellAbility sa : c.getAllSpellAbilities()) {
++                    if (sa.isLandAbility()) {
++                        try {
++                            sa.setActivatingPlayer(p);
++                            p.playLand(c, sa);
++                        } catch (final RuntimeException e) {
++                            // skip it
++                        }
++                        break;
++                    }
++                }
++                break;
++            }
++        }
++        return new Object[] {g, p};
++    }
++
 +    /** The response to play, or null to pass. */
 +    public static SpellAbility respond(final Player ai, final List<SpellAbility> candidates) {
 +        return respond(ai, candidates, java.util.Collections.emptyList());
@@ -3764,25 +3898,24 @@ index 00000000..5e4a337f
 +        REAL_GAME.set(ai.getGame());
 +        try {
 +            if (STATS) N_RESP_DECISIONS.incrementAndGet();
++            // every outcome: {sa or null (pass), target or null, score, outcome copy, our player in it}
++            final List<Object[]> outs = new ArrayList<>();
++            LAST_OUTCOME.remove();
 +            final double pass = responseScore(ai, null);
 +            if (Double.isNaN(pass)) {
 +                return null;
 +            }
-+            SpellAbility best = null;
-+            double bestScore = pass;
++            outs.add(outcome(null, null, pass));
 +            int n = 0;
 +            for (final SpellAbility sa : candidates) {
 +                if (n++ >= MAX) {
 +                    break;
 +                }
++                LAST_OUTCOME.remove();
 +                final double sc = responseScore(ai, sa);
 +                if (DEBUG) System.out.println(String.format("MPRESP %s pass=%.4f %s=%.4f", ai.getName(), pass, sa, sc));
-+                if (!Double.isNaN(sc) && sc > bestScore + 1e-9) {
-+                    bestScore = sc;
-+                    best = sa;
-+                }
++                if (!Double.isNaN(sc)) outs.add(outcome(sa, null, sc));
 +            }
-+            Object bestTarget = null;
 +            int m = 0;
 +            for (final Object[] at : aimed) {
 +                if (m++ >= MAX * 2) {
@@ -3792,12 +3925,24 @@ index 00000000..5e4a337f
 +                if (!aimAt(sa, at[1])) {
 +                    continue;
 +                }
++                LAST_OUTCOME.remove();
 +                final double sc = responseScore(ai, sa);
 +                if (DEBUG) System.out.println(String.format("MPRESP %s pass=%.4f %s -> %s=%.4f", ai.getName(), pass, sa, at[1], sc));
-+                if (!Double.isNaN(sc) && sc > bestScore + 1e-9) {
++                if (!Double.isNaN(sc)) outs.add(outcome(sa, at[1], sc));
++            }
++            LAST_OUTCOME.remove();
++            if (POSTED && outs.size() > 1) {
++                addPostedWorth(ai, outs);
++            }
++            SpellAbility best = null;
++            Object bestTarget = null;
++            double bestScore = (Double) outs.get(0)[2];   // passing wins ties
++            for (int i = 1; i < outs.size(); i++) {
++                final double sc = (Double) outs.get(i)[2];
++                if (sc > bestScore + 1e-9) {
 +                    bestScore = sc;
-+                    best = sa;
-+                    bestTarget = at[1];
++                    best = (SpellAbility) outs.get(i)[0];
++                    bestTarget = outs.get(i)[1];
 +                }
 +            }
 +            if (bestTarget != null && !aimAt(best, bestTarget)) {
@@ -3947,6 +4092,7 @@ index 00000000..5e4a337f
 +            if (p.hasLost()) {
 +                return -100;
 +            }
++            if (POSTED) LAST_OUTCOME.set(new Object[] {g, p});
 +            double score = eval(g, p);
 +            if (WORTH && !g.isGameOver()) {
 +                final double mine = outlook(g, p);
