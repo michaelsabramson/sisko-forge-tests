@@ -974,10 +974,10 @@ index 00000000..15bb02ab
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComboShortcut.java b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
 new file mode 100644
-index 00000000..c78b6382
+index 00000000..8b08cc36
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
-@@ -0,0 +1,1070 @@
+@@ -0,0 +1,1073 @@
 +package forge.ai;
 +
 +import java.io.BufferedReader;
@@ -1700,11 +1700,14 @@ index 00000000..c78b6382
 +        return out;
 +    }
 +
-+    /** Pieces the closest of p's known combos still lacks (0 = assembled); 9 when p's deck has no known combo. For the state log. */
++    /** Pieces the closest of p's known winning combos (engine + payoff included, bare engines not) still lacks (0 = assembled); 9 when p's deck has none. For the state log. */
 +    public static int closestComboMissing(final Player p) {
 +        int best = 9;
 +        try {
 +            for (Combo combo : combos(p)) {
++                if (combo.kind.startsWith("bare:")) {
++                    continue;   // an engine with no payoff (infinite mana or cards) wins nothing by itself
++                }
 +                best = Math.min(best, missing(p, combo).size());
 +            }
 +        } catch (final RuntimeException e) {
