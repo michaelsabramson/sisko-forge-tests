@@ -2688,10 +2688,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..12d5ff4e
+index 00000000..65a9a9ed
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,1786 @@
+@@ -0,0 +1,1878 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -3580,7 +3580,7 @@ index 00000000..12d5ff4e
 +    static {
 +        if (STATS) {
 +            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println(String.format(
-+                    "MPSTATS calls=%d single=%d follow=%d plan=%d cand=%d copies=%d approve_ms=%d plan_ms=%d apply_ms=%d line_ms=%d phase_ms=%d loose=%d ordercopy_ms=%d cast_ms=%d act_ms=%d pay_ms=%d pays=%d resolve_ms=%d resolveall_ms=%d gc_ms=%d hit=%d miss=%d skipcombat=%d skipphase=%d verify=%d verifydiff=%d quiet=%d qcheck=%d qdiff=%d twin=%d same=%d followany=%d lineveto=%d respdec=%d resp=%d wall_ms=%d",
++                    "MPSTATS calls=%d single=%d follow=%d plan=%d cand=%d copies=%d approve_ms=%d plan_ms=%d apply_ms=%d line_ms=%d phase_ms=%d loose=%d ordercopy_ms=%d cast_ms=%d act_ms=%d pay_ms=%d pays=%d resolve_ms=%d resolveall_ms=%d gc_ms=%d hit=%d miss=%d skipcombat=%d skipphase=%d verify=%d verifydiff=%d quiet=%d qcheck=%d qdiff=%d twin=%d same=%d followany=%d lineveto=%d respdec=%d resp=%d worth=%d worth_ms=%d wall_ms=%d",
 +                    N_CALL.get(), N_SINGLE.get(), N_FOLLOW.get(), N_PLAN.get(), N_CAND.get(), N_COPY.get(), T_APPROVE.get() / 1000000,
 +                    T_PLAN.get() / 1000000, T_APPLY.get() / 1000000, T_LINE.get() / 1000000, T_PHASE.get() / 1000000,
 +                    ModelPlanner.N_LOOSE.get(), T_ORDER.get() / 1000000, T_CAST.get() / 1000000, T_ACT.get() / 1000000, T_PAY.get() / 1000000, N_PAY.get(),
@@ -3590,6 +3590,7 @@ index 00000000..12d5ff4e
 +                    ModelPlanner.N_VERIFY.get(), ModelPlanner.N_VERIFY_DIFF.get(),
 +                    ModelPlanner.N_QUIET.get(), ModelPlanner.N_QCHECK.get(), ModelPlanner.N_QDIFF.get(),
 +                    ModelPlanner.N_TWIN.get(), ModelPlanner.N_SAME.get(), ModelPlanner.N_FOLLOW_ANY.get(), ModelPlanner.N_LINE_VETO.get(), ModelPlanner.N_RESP_DECISIONS.get(), ModelPlanner.N_RESP_PLAYED.get(),
++                    ModelPlanner.N_WORTH.get(), ModelPlanner.T_WORTH.get() / 1000000,
 +                    (System.nanoTime() - T0) / 1000000))));
 +        }
 +    }
@@ -3841,6 +3842,87 @@ index 00000000..12d5ff4e
 +        return false;
 +    }
 +
++    /**
++     * Card worth from the owner's view (user's design, Dec 21). The value model prices a permanent mostly by its body, so an
++     * engine that does nothing on its own (or a 7-drop about to land) looks barely worth answering. Here each player's own
++     * next turn(s) are played out on a copy from that player's seat, with its real hand (the owner knows its hand, as an
++     * experienced player at the table reads what an engine will do for its owner): untap, a land, its best casts and
++     * abilities (the engine line). Outlook = how much that improves the player's position over where it stands now.
++     * -Dsisko.modelPlanner.worth: responses add (our outlook - the opponents' mean outlook) to the score.
++     * -Dsisko.modelPlanner.worthLine: main-phase candidates subtract the opponents' mean outlook (removal on an engine).
++     * -Dsisko.modelPlanner.worthTurns (default 1), -Dsisko.modelPlanner.worthWeight (default 1).
++     */
++    static final boolean WORTH = Boolean.getBoolean("sisko.modelPlanner.worth");
++    static final boolean WORTH_LINE = Boolean.getBoolean("sisko.modelPlanner.worthLine");
++    static final int WORTH_TURNS = Integer.getInteger("sisko.modelPlanner.worthTurns", 1);
++    static final double WORTH_W = Double.parseDouble(System.getProperty("sisko.modelPlanner.worthWeight", "1"));
++    static final java.util.concurrent.atomic.AtomicLong N_WORTH = new java.util.concurrent.atomic.AtomicLong(),
++            T_WORTH = new java.util.concurrent.atomic.AtomicLong();
++
++    /** How much who's own next turn(s), played from its seat on a copy of g, improve its position (NaN if it fails). */
++    static double outlook(final Game g, final Player who) {
++        if (who.hasLost() || g.isGameOver()) {
++            return 0;
++        }
++        final long t0 = STATS ? System.nanoTime() : 0;
++        try {
++            final GameSimulator s = new GameSimulator(g, who);
++            final Game cg = s.getSimulatedGameState();
++            final Player co = s.getSimulatedAiPlayer();
++            final double now = eval(cg, co);
++            final forge.game.phase.PhaseHandler ph = cg.getPhaseHandler();
++            ph.devModeSet(PhaseType.MAIN1, co, false, ph.getTurn());
++            cg.getTriggerHandler().resetActiveTriggers();
++            for (final Card c : co.getCardsIn(ZoneType.Battlefield)) {
++                if (c.isTapped()) c.untap();
++                c.setSickness(false);
++            }
++            co.setLandsPlayedThisTurn(0);
++            if (PHASES) {
++                firePhase(cg, co, PhaseType.UPKEEP);
++            }
++            for (final Card c : co.getCardsIn(ZoneType.Hand)) {
++                if (c.isLand()) {
++                    for (final SpellAbility sa : c.getAllSpellAbilities()) {
++                        if (sa.isLandAbility()) {
++                            try {
++                                sa.setActivatingPlayer(co);
++                                co.playLand(c, sa);
++                            } catch (final RuntimeException e) {
++                                // skip it
++                            }
++                            break;
++                        }
++                    }
++                    break;
++                }
++            }
++            if (STATS) N_WORTH.incrementAndGet();
++            return engineLine(cg, co, null, WORTH_TURNS) - now;
++        } catch (final AITimeoutTracker.Expired e) {
++            throw e;
++        } catch (final RuntimeException e) {
++            return Double.NaN;
++        } finally {
++            if (STATS) T_WORTH.addAndGet(System.nanoTime() - t0);
++        }
++    }
++
++    /** The opponents' mean outlook (failed ones left out). */
++    static double oppOutlook(final Game g, final Player p) {
++        double sum = 0;
++        int n = 0;
++        for (final Player o : p.getOpponents()) {
++            if (o.hasLost()) continue;
++            final double v = outlook(g, o);
++            if (!Double.isNaN(v)) {
++                sum += v;
++                n++;
++            }
++        }
++        return n == 0 ? 0 : sum / n;
++    }
++
 +    /** Play the response (or nothing) on a copy, resolve the stack, finish a combat in progress, and score. */
 +    static double responseScore(final Player ai, final SpellAbility sa) {
 +        try {
@@ -3862,7 +3944,15 @@ index 00000000..12d5ff4e
 +                    // score the position as it stands
 +                }
 +            }
-+            return p.hasLost() ? -100 : eval(g, p);
++            if (p.hasLost()) {
++                return -100;
++            }
++            double score = eval(g, p);
++            if (WORTH && !g.isGameOver()) {
++                final double mine = outlook(g, p);
++                score += WORTH_W * ((Double.isNaN(mine) ? 0 : mine) - oppOutlook(g, p));
++            }
++            return score;
 +        } catch (final AITimeoutTracker.Expired e) {
 +            throw e;
 +        } catch (final RuntimeException e) {
@@ -4140,7 +4230,9 @@ index 00000000..12d5ff4e
 +                final long tl = STATS ? System.nanoTime() : 0;
 +                final Player p = sim.getSimulatedAiPlayer();
 +                rec = FOLLOW && ENGINE_TURNS ? new ArrayList<>() : null;
++                final double opp = WORTH_LINE ? oppOutlook(sim.getSimulatedGameState(), p) : 0;   // before the line changes the copy
 +                score = ENGINE_TURNS ? engineLine(sim.getSimulatedGameState(), p, rec, turns) : eval(sim.getSimulatedGameState(), p) + tail(p);
++                score -= WORTH_W * opp;
 +                if (STATS) T_LINE.addAndGet(System.nanoTime() - tl);
 +            } catch (final AITimeoutTracker.Expired e) {
 +                throw e;
