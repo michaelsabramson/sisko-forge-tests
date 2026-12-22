@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-21-leader2-w3",
+ "question": "Confirm run: champion vs + model leader (runaway 1.75). First run: +1.06 (-1.52..+3.65), 1371 games. One variant so all games go to it. Wave 3 of 4, 15 min, tested deck only.",
+ "baseline": {
+  "label": "champion",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+ },
+ "variants": [
+  {
+   "label": "+ model leader",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.leaderModel=true"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
