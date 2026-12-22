@@ -421,7 +421,37 @@ public class Run {
           b.append(' ').append(tou).append(' ').append(ub).append(' ').append(ubT).append(' ').append(ua).append(' ').append(uaT)
            .append(' ').append(flyP).append(' ').append(unbP);
           for(int k=0;k<10;k++) b.append(' ').append(kw[k]);
-          b.append(' ').append(lih).append(' ').append(drawn.getOrDefault(p.getName(),0)).append(' ').append(discarded.getOrDefault(p.getName(),0)); }
+          b.append(' ').append(lih).append(' ').append(drawn.getOrDefault(p.getName(),0)).append(' ').append(discarded.getOrDefault(p.getName(),0));
+          // v6 fields (Dec 22): poison counters; total mana value of nonland, nontoken permanents; commanders on the
+          // battlefield; nonland permanents with static abilities (anthems, cost reducers, doublers) and with non-mana
+          // activated abilities; planeswalker loyalty; power of creatures with each keyword (same 10 as above); power on
+          // same-creature pairs: deathtouch+trample, flying+deathtouch, lifelink with flying or trample; double strike
+          // power; infect/toxic power; castable answers held (instants/flash in hand with mana value <= untapped mana
+          // sources, or free): counter, removal, protect, fog
+          int mvSum=0, cmdBf=0, stat=0, act=0, loy=0; int[] kwP=new int[10]; int dtTr=0, flDt=0, llEv=0, dsP=0, infP=0;
+          for(var c:p.getCardsIn(forge.game.zone.ZoneType.Battlefield)){ if(c.isLand()) continue;
+            if(!c.isToken()) mvSum+=c.getCMC(); if(c.isCommander()) cmdBf++;
+            if(!c.getStaticAbilities().isEmpty()) stat++;
+            boolean a=false; for(var x:c.getSpellAbilities()) if(x.isActivatedAbility() && !x.isManaAbility()){ a=true; break; } if(a) act++;
+            if(c.isPlaneswalker()) loy+=Math.max(0,c.getCurrentLoyalty());
+            if(c.isCreature()){ int pw0=Math.max(0,c.getNetPower());
+              for(int k=0;k<K.length;k++) if(c.hasKeyword(K[k]) || k==8 && c.hasKeyword(forge.game.keyword.Keyword.WARD)) kwP[k]+=pw0;
+              boolean dt=c.hasKeyword(forge.game.keyword.Keyword.DEATHTOUCH), trm=c.hasKeyword(forge.game.keyword.Keyword.TRAMPLE), fl=c.hasKeyword(forge.game.keyword.Keyword.FLYING);
+              if(dt&&trm) dtTr+=pw0; if(fl&&dt) flDt+=pw0; if(c.hasKeyword(forge.game.keyword.Keyword.LIFELINK)&&(fl||trm)) llEv+=pw0;
+              if(c.hasKeyword(forge.game.keyword.Keyword.DOUBLE_STRIKE)) dsP+=pw0;
+              if(c.hasKeyword(forge.game.keyword.Keyword.INFECT) || c.hasKeyword(forge.game.keyword.Keyword.TOXIC)) infP+=pw0; } }
+          int hc=0,hr=0,hp=0,hf=0;
+          for(var c:p.getCardsIn(forge.game.zone.ZoneType.Hand)){ if(c.isLand() || !(c.isInstant() || c.hasKeyword(forge.game.keyword.Keyword.FLASH))) continue;
+            forge.game.spellability.SpellAbility sp=null; boolean free=false;
+            for(var x:c.getSpellAbilities()){ if(x.isSpell()){ sp=x; break; } }
+            // free: an alternative cost of 0 (e.g. "if you control a commander, cast it without paying its mana cost")
+            for(var st:c.getStaticAbilities()) if("AlternativeCost".equals(st.getParamOrDefault("Mode","")) && "0".equals(st.getParamOrDefault("Cost","").trim()) && cmdBf>0) free=true;
+            if(sp==null || !(free || c.getCMC()<=unt)) continue; String t=holdType(sp,c);
+            if("counter".equals(t)) hc++; else if("removal".equals(t)) hr++; else if("protect".equals(t)) hp++; else if("fog".equals(t)) hf++; }
+          b.append(' ').append(p.getPoisonCounters()).append(' ').append(mvSum).append(' ').append(cmdBf).append(' ').append(stat).append(' ').append(act).append(' ').append(loy);
+          for(int k=0;k<10;k++) b.append(' ').append(kwP[k]);
+          b.append(' ').append(dtTr).append(' ').append(flDt).append(' ').append(llEv).append(' ').append(dsP).append(' ').append(infP)
+           .append(' ').append(hc).append(' ').append(hr).append(' ').append(hp).append(' ').append(hf); }
         System.out.println(b); } });
       if(auditDeck!=null) game.subscribeToEvents(new Object(){
         boolean mine(forge.game.card.Card c){ return c!=null && !c.isToken() && !c.isCommander() && !c.isFaceDown() && c.getName()!=null && !c.getName().isEmpty() && c.getOwner()!=null && c.getOwner().getName().equals(auditDeck); }
