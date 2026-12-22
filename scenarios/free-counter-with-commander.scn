@@ -1,0 +1,16 @@
+# Fierce Guardianship with no untapped mana but a commander in play: it is free, so counter the wipe
+[expect]
+players=2
+turns=2
+cast=Fierce Guardianship
+has=p0:battlefield:Serra Angel
+[state]
+turn=7
+activeplayer=p1
+activephase=MAIN1
+p0hand=Fierce Guardianship
+p0battlefield=Island|Tapped;Island|Tapped;Island|Tapped;Serra Angel;Isamaru, Hound of Konda|IsCommander
+p0library=Island;Island;Island;Island;Island;Island;Island;Island;Island;Island
+p1hand=Wrath of God
+p1battlefield=Plains;Plains;Plains;Plains
+p1library=Plains;Plains;Plains;Plains;Plains;Plains;Plains;Plains

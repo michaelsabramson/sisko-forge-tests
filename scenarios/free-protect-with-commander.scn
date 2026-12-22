@@ -1,0 +1,16 @@
+# Flawless Maneuver with no untapped mana but a commander in play: it is free, so save the board from the wipe
+[expect]
+players=2
+turns=2
+cast=Flawless Maneuver
+has=p0:battlefield:Serra Angel
+[state]
+turn=7
+activeplayer=p1
+activephase=MAIN1
+p0hand=Flawless Maneuver
+p0battlefield=Plains|Tapped;Plains|Tapped;Plains|Tapped;Serra Angel;Isamaru, Hound of Konda|IsCommander
+p0library=Plains;Plains;Plains;Plains;Plains;Plains;Plains;Plains;Plains;Plains
+p1hand=Damnation
+p1battlefield=Swamp;Swamp;Swamp;Swamp
+p1library=Swamp;Swamp;Swamp;Swamp;Swamp;Swamp;Swamp;Swamp
