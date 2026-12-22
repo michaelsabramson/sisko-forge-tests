@@ -299,10 +299,10 @@ index 2a4dbdb1..cb8d5b7d 100644
  
      private static boolean sortCreatureSpells(final List<SpellAbility> all) {
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
-index de60776b..70b89f48 100644
+index de60776b..07611b1b 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 +++ b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
-@@ -900,6 +900,17 @@ public class PlayerControllerAi extends PlayerController {
+@@ -900,9 +900,26 @@ public class PlayerControllerAi extends PlayerController {
  
      @Override
      public boolean mulliganKeepHand(Player firstPlayer, int cardsToReturn)  {
@@ -320,7 +320,16 @@ index de60776b..70b89f48 100644
          if (isBasicLandDeckVariant()) {
              return true; // Momir Basic / MoJhoSto: the deck is all basic lands and the avatar does the work, there is nothing to mulligan for
          }
-@@ -916,6 +927,16 @@ public class PlayerControllerAi extends PlayerController {
++        if (MullChain.on() && RuleScope.applies(player)) {
++            final Boolean k = MullChain.keep(player, cardsToReturn, firstPlayer == player, brains.deckPlan(player));
++            if (k != null) {
++                return k;
++            }
++        }
+         if (brains.useSmartMulligan()) {
+             try {
+                 return OpeningHand.keep(player, player.getCardsIn(ZoneType.Hand), cardsToReturn,
+@@ -916,6 +933,16 @@ public class PlayerControllerAi extends PlayerController {
  
      @Override
      public CardCollectionView tuckCardsViaMulligan(CardCollectionView hand, int cardsToReturn) {
@@ -337,7 +346,7 @@ index de60776b..70b89f48 100644
          if (brains.useSmartMulligan()) {
              try {
                  return CardCollection.getView(OpeningHand.toBottom(player, hand, cardsToReturn,
-@@ -1663,6 +1684,13 @@ public class PlayerControllerAi extends PlayerController {
+@@ -1663,6 +1690,13 @@ public class PlayerControllerAi extends PlayerController {
  
      @Override
      public TargetChoices chooseNewTargetsFor(SpellAbility ability, Predicate<GameObject> filter, boolean optional) {

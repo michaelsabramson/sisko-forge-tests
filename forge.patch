@@ -4570,6 +4570,200 @@ index 00000000..5e4a337f
 +        return c.isCreature() ? creature(c) : OTHER + (ENGINE != 0 && repeatingTrigger(c) ? ENGINE : 0);
 +    }
 +}
+diff --git a/forge-ai/src/main/java/forge/ai/MullChain.java b/forge-ai/src/main/java/forge/ai/MullChain.java
+new file mode 100644
+index 00000000..def32ca0
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/MullChain.java
+@@ -0,0 +1,188 @@
++package forge.ai;
++
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.List;
++import java.util.Map;
++import java.util.Random;
++import java.util.WeakHashMap;
++import java.util.concurrent.ConcurrentHashMap;
++
++import forge.ai.simulation.DeckPlan;
++import forge.ai.simulation.GameSimulator;
++import forge.ai.simulation.OpeningHand;
++import forge.game.Game;
++import forge.game.card.Card;
++import forge.game.card.CardCollection;
++import forge.game.card.CardCollectionView;
++import forge.game.phase.PhaseType;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.zone.PlayerZone;
++import forge.game.zone.ZoneType;
++
++/**
++ * Mulligans by chain score (user's design, Dec 21): -Dsisko.mull.chain=mean|backward (off by default).
++ * A hand's chain score is the planner's engine line from turn 1 with only that hand (after the bottoming the London
++ * mulligan asks for, chosen as the deck-plan rule chooses it): untap, land, best casts and abilities, for
++ * -Dsisko.mull.turns turns (default 3, no draws), scored by the value model. Once per deck and process, N random hands
++ * (-Dsisko.mull.samples, default 24) are scored at each kept size 7, 6, 5 (4 and below are always kept).
++ * Keep the hand when it scores at least the value of mulliganing: "mean" = the average hand of the next size;
++ * "backward" = what the next size is worth when we would also mulligan its bad hands (E[max(hand, the size after)]).
++ * The first mulligan is free (Commander): the 7 we are looking at first is compared with another 7.
++ */
++public final class MullChain {
++    static final String MODE = System.getProperty("sisko.mull.chain", "off");
++    static final boolean ON = "mean".equals(MODE) || "backward".equals(MODE) || Boolean.getBoolean("sisko.mull.shadow");
++    static final int SAMPLES = Integer.getInteger("sisko.mull.samples", 24);
++    static final int TURNS = Integer.getInteger("sisko.mull.turns", 3);
++    static final int MIN_KEEP = 4;
++    /** -Dsisko.mull.shadow=true: score and log (MPMULL) but let the standard rule decide: who would it mulligan? */
++    static final boolean SHADOW = Boolean.getBoolean("sisko.mull.shadow");
++    /** Random draws the line gets (random library cards, never the real top: no peeking): turns - 1, + 1 on the draw. */
++    static final int HAND_DRAW_SAMPLES = Integer.getInteger("sisko.mull.handSamples", 4);
++
++    /** Per deck: the sampled scores of hands kept at 7, 6, 5 cards (index = cards put back). */
++    static final Map<String, double[][]> SAMPLED = new ConcurrentHashMap<>();
++    /** Decisions made so far by each player this game. */
++    static final Map<Player, Integer> DECISIONS = Collections.synchronizedMap(new WeakHashMap<>());
++
++    private MullChain() { }
++
++    public static boolean on() {
++        return ON;
++    }
++
++    /** Keep or mulligan; null when it can't judge (the standard rule decides). */
++    public static Boolean keep(final Player ai, final int cardsToReturn, final boolean onPlay, final DeckPlan plan) {
++        try {
++            final int n = DECISIONS.merge(ai, 1, Integer::sum) - 1;
++            final int finalSize = ai.getCardsIn(ZoneType.Hand).size() - cardsToReturn;
++            if (finalSize <= MIN_KEEP) {
++                return true;
++            }
++            final int next = n == 0 && cardsToReturn == 0 ? 0 : cardsToReturn + 1;   // the first mulligan is free
++            final double[][] s = sampled(ai, onPlay, plan);
++            final double bar = value(s, next);
++            final Random rnd = new Random(31L * ai.getGame().getId() + ai.getId() * 7L + n);
++            double mine = 0;
++            for (int i = 0; i < HAND_DRAW_SAMPLES; i++) {
++                mine += score(ai, new CardCollection(ai.getCardsIn(ZoneType.Hand)), cardsToReturn, onPlay, plan, rnd) / HAND_DRAW_SAMPLES;
++            }
++            if (Double.isNaN(mine) || Double.isNaN(bar)) {
++                return null;
++            }
++            final boolean keep = mine >= bar;
++            System.out.println(String.format("MPMULL %s decision=%d back=%d score=%.4f bar=%.4f keep=%b mean7=%.4f", ai.getName(), n, cardsToReturn, mine, bar, keep, mean(s[0])));
++            return SHADOW ? null : keep;
++        } catch (final RuntimeException e) {
++            return null;
++        }
++    }
++
++    /** What mulliganing to the given number of cards put back is worth (index 3 = 4 cards: always kept). */
++    static double value(final double[][] s, final int back) {
++        final int b = Math.min(back, 3);
++        if ("mean".equals(MODE) || b == 3) {
++            return mean(s[b]);
++        }
++        final double after = value(s, b + 1);
++        double sum = 0;
++        for (final double x : s[b]) sum += Math.max(x, after);
++        return sum / s[b].length;
++    }
++
++    static double mean(final double[] xs) {
++        double sum = 0;
++        for (final double x : xs) sum += x;
++        return sum / xs.length;
++    }
++
++    /** Scores of random hands at each kept size, once per deck and process (index = cards put back: 0, 1, 2, 3). */
++    static double[][] sampled(final Player ai, final boolean onPlay, final DeckPlan plan) {
++        final List<Card> pool = new ArrayList<>(ai.getCardsIn(ZoneType.Hand));
++        pool.addAll(ai.getCardsIn(ZoneType.Library));
++        final StringBuilder key = new StringBuilder(onPlay ? "P" : "D");
++        final List<String> names = new ArrayList<>();
++        for (final Card c : pool) names.add(c.getName());
++        Collections.sort(names);
++        key.append(names.hashCode());
++        return SAMPLED.computeIfAbsent(key.toString(), k -> {
++            final Random rnd = new Random(k.hashCode());
++            final double[][] out = new double[4][];
++            for (int back = 0; back < 4; back++) {
++                final List<Double> xs = new ArrayList<>();
++                for (int i = 0; i < SAMPLES; i++) {
++                    Collections.shuffle(pool, rnd);
++                    final double v = score(ai, new CardCollection(pool.subList(0, 7)), back, onPlay, plan, rnd);
++                    if (!Double.isNaN(v)) xs.add(v);
++                }
++                out[back] = xs.stream().mapToDouble(Double::doubleValue).toArray();
++                if (out[back].length == 0) out[back] = new double[] {Double.NaN};
++            }
++            System.out.println(String.format("MPMULLBAR %s mean7=%.4f mean6=%.4f mean5=%.4f mean4=%.4f", ai.getName(),
++                    mean(out[0]), mean(out[1]), mean(out[2]), mean(out[3])));
++            return out;
++        });
++    }
++
++    /** The chain score of these 7 cards as an opening hand, after putting back the given number. */
++    static double score(final Player ai, final CardCollectionView seven, final int back, final boolean onPlay, final DeckPlan plan, final Random rnd) {
++        try {
++            final Game game = ai.getGame();
++            final GameSimulator sim = new GameSimulator(game, ai);
++            final Game g = sim.getSimulatedGameState();
++            final Player p = sim.getSimulatedAiPlayer();
++            final PlayerZone hand = p.getZone(ZoneType.Hand);
++            final PlayerZone lib = p.getZone(ZoneType.Library);
++            for (final Card c : new ArrayList<>(hand.getCards())) {
++                hand.remove(c);
++                lib.add(c, null);
++            }
++            final CardCollection h = new CardCollection();
++            for (final Card c : seven) {
++                final Card cc = g.findById(c.getId());
++                if (cc == null) return Double.NaN;
++                lib.remove(cc);
++                hand.add(cc, null);
++                h.add(cc);
++            }
++            if (back > 0) {
++                for (final Card c : OpeningHand.toBottom(p, h, back, onPlay, plan)) {
++                    hand.remove(c);
++                    lib.add(c, null);
++                }
++            }
++            // the draws of the turns the line plays: random cards of the library (not its real top)
++            final List<Card> rest = new ArrayList<>(lib.getCards());
++            Collections.shuffle(rest, rnd);
++            final int draws = Math.min(rest.size(), TURNS - 1 + (onPlay ? 0 : 1));
++            for (int i = 0; i < draws; i++) {
++                lib.remove(rest.get(i));
++                hand.add(rest.get(i), null);
++            }
++            g.getPhaseHandler().devModeSet(PhaseType.MAIN1, p, false, 1);
++            g.getTriggerHandler().resetActiveTriggers();
++            p.setLandsPlayedThisTurn(0);
++            for (final Card c : p.getCardsIn(ZoneType.Hand)) {
++                if (c.isLand()) {
++                    for (final SpellAbility sa : c.getAllSpellAbilities()) {
++                        if (sa.isLandAbility()) {
++                            try {
++                                sa.setActivatingPlayer(p);
++                                p.playLand(c, sa);
++                            } catch (final RuntimeException e) {
++                                // skip it
++                            }
++                            break;
++                        }
++                    }
++                    break;
++                }
++            }
++            return ModelPlanner.engineLine(g, p, null, TURNS);
++        } catch (final RuntimeException e) {
++            return Double.NaN;
++        }
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/MullReplay.java b/forge-ai/src/main/java/forge/ai/MullReplay.java
 new file mode 100644
 index 00000000..a172fc33
