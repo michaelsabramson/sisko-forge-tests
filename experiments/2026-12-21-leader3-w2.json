@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-21-leader3-w2",
+ "question": "Big overnight sample (user): champion vs + model leader (runaway 1.75). Wave 2 of 12, 15 min, tested deck only.",
+ "baseline": {
+  "label": "champion",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+ },
+ "variants": [
+  {
+   "label": "+ model leader",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.leaderModel=true"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
