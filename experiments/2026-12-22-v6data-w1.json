@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-22-v6data-w1",
+ "question": "Training data for the v6 value model: state log with v6 fields (poison, permanent mana value, commanders, static/activated permanents, loyalty, keyword power, same-creature keyword pairs, infect/toxic power, held answers). Champion vs rules AI in the tested seat (both kinds of play in the data). Wave 1 of 12, 15 min.",
+ "baseline": {
+  "label": "rules AI",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.stateLog=true"
+ },
+ "variants": [
+  {
+   "label": "champion",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.stateLog=true -Dsisko.modelPlanner=true"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
