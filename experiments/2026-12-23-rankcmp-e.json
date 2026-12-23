@@ -10,7 +10,7 @@
   {
    "label": "4 planner AIs (timers on)",
    "ref": "dev-ai",
-   "flags": "-Dsisko.mc=off -Dsisko.modelPlanner=true"
+   "flags": "-Dsisko.mc=off -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
   }
  ],
  "decks": [
