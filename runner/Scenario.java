@@ -9,7 +9,9 @@ import forge.util.*; import java.io.File; import java.nio.file.*; import java.ut
  *    turns=1                    (turns to play from the start; default 1)
  *    cast=Heroic Intervention   (p0 must cast it; repeat the line for more)
  *    notcast=Teferi's Protection (p0 must not cast it)
- *    has=p0:battlefield:Craterhoof Behemoth   /  hasnot=p1:battlefield:Grizzly Bears   /  lost=p1
+ *    has=p0:battlefield:Craterhoof Behemoth   /  hasnot=p1:battlefield:Grizzly Bears   /  lost=p1  /  alive=p0
+ *    order=Guttersnipe<Preordain  (p0 casts both, the first before the second)
+ *    attack=Serra Angel  /  noattack=Serra Angel   (p0 does / does not attack with it)
  *    known=gap                  (a behaviour we know the AI lacks: reported as GAP, not counted as a failure)
  *    [state]
  *    turn=5
@@ -106,6 +108,15 @@ public class Scenario {
     for(String c:exp.getOrDefault("notcast",List.of())) if(cast.stream().anyMatch(m->m.contains(c))) return "cast "+c;
     for(String h:exp.getOrDefault("has",List.of())) if(!zoneHas(game,h)) return "missing "+h;
     for(String h:exp.getOrDefault("hasnot",List.of())) if(zoneHas(game,h)) return "unexpected "+h;
+    for(String o:exp.getOrDefault("order",List.of())){ String[] ab=o.split("<",2); int ia=-1, ib=-1;
+      // the game log lists newest first: a spell's first cast has its highest index
+      for(int k=0;k<cast.size();k++){ if(cast.get(k).contains(ab[0].trim())) ia=k; if(cast.get(k).contains(ab[1].trim())) ib=k; }
+      if(ia<0||ib<0) return "order "+o+": not both cast (cast: "+shortList(cast)+")"; if(ia<ib) return "order "+o+": cast in the other order"; }
+    List<String> att=new ArrayList<>();
+    for(var e:game.getGameLog().getLogEntries(null)){ if(e.type()!=forge.game.GameLogEntryType.COMBAT) continue; String m=e.message(); if(m.startsWith("p0 assigned")) att.add(m); }
+    for(String c:exp.getOrDefault("attack",List.of())) if(att.stream().noneMatch(m->m.contains(c))) return "did not attack with "+c+" ("+shortList(att)+")";
+    for(String c:exp.getOrDefault("noattack",List.of())) if(att.stream().anyMatch(m->m.contains(c))) return "attacked with "+c+" ("+shortList(att)+")";
+    for(String w:exp.getOrDefault("alive",List.of())) if(game.getRegisteredPlayers().stream().anyMatch(x->x.getName().equals(w)&&x.hasLost())) return w+" lost";
     for(String w:exp.getOrDefault("lost",List.of())) if(game.getRegisteredPlayers().stream().noneMatch(x->x.getName().equals(w)&&x.hasLost())) return w+" did not lose";
     return null;
   }
