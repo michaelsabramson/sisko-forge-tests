@@ -1115,10 +1115,10 @@ index 00000000..29dee071
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComboShortcut.java b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
 new file mode 100644
-index 00000000..78c6f70f
+index 00000000..e51b6820
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
-@@ -0,0 +1,1235 @@
+@@ -0,0 +1,1286 @@
 +package forge.ai;
 +
 +import java.io.BufferedReader;
@@ -1970,6 +1970,57 @@ index 00000000..78c6f70f
 +            }
 +        }
 +        return false;
++    }
++
++    /**
++     * Assemble to win, last step (Dec 22, from the combo trace: Aurelia + Helm of the Host never fired in 337 games):
++     * with every piece of a winning combo in play but its stated attachment not made (attach:Helm>Aurelia), equip it.
++     * Part of -Dsisko.comboComplete; tested seat only.
++     */
++    public static SpellAbility equipForCombo(final Player ai) {
++        if (!Boolean.getBoolean("sisko.comboShortcut") || !Boolean.getBoolean("sisko.comboComplete") || !RuleScope.applies(ai)) {
++            return null;
++        }
++        final Game game = ai.getGame();
++        final PhaseHandler ph = game.getPhaseHandler();
++        if (!ph.isPlayerTurn(ai) || ph.getPhase() == null || !ph.getPhase().isMain() || !game.getStack().isEmpty()) {
++            return null;
++        }
++        try {
++            for (final Combo combo : combos(ai)) {
++                if (combo.kind.startsWith("bare:") || !combo.reqs.containsKey("attach") || !missing(ai, combo).isEmpty() || hated(ai, combo)) {
++                    continue;
++                }
++                final String[] ab = combo.reqs.get("attach").split(">");
++                if (ab.length != 2 || prerequisitesMet(ai, combo)) {
++                    continue;
++                }
++                Card target = null;
++                for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
++                    if (nameMatches(c, ab[1])) target = c;
++                }
++                if (target == null) continue;
++                for (final Card e : ai.getCardsIn(ZoneType.Battlefield)) {
++                    if (!nameMatches(e, ab[0])) continue;
++                    for (final SpellAbility sa : e.getSpellAbilities()) {
++                        if (sa.getApi() != forge.game.ability.ApiType.Attach || !sa.isActivatedAbility()) continue;
++                        sa.setActivatingPlayer(ai);
++                        if (!sa.canPlay()) continue;
++                        sa.resetTargets();
++                        if (!sa.canTarget(target)) continue;
++                        sa.getTargets().add(target);
++                        if (ComputerUtilCost.canPayCost(sa, ai, false)) {
++                            System.out.println("COMBOEQUIP " + ai.getName() + " attaches " + e.getName() + " to " + target.getName() + " for " + combo.id);
++                            return sa;
++                        }
++                        sa.resetTargets();
++                    }
++                }
++            }
++        } catch (final RuntimeException ex) {
++            // no opinion
++        }
++        return null;
 +    }
 +
 +    /** The combo on the stack (opponents answer it: see respond). */
