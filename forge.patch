@@ -974,7 +974,7 @@ index 00000000..15bb02ab
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComboShortcut.java b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
 new file mode 100644
-index 00000000..c11b6445
+index 00000000..05696201
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
 @@ -0,0 +1,1148 @@
@@ -1679,7 +1679,7 @@ index 00000000..c11b6445
 +     * so pieces aren't exposed early for nothing.
 +     */
 +    public static SpellAbility complete(final Player ai) {
-+        if (!Boolean.getBoolean("sisko.comboShortcut") || !Boolean.getBoolean("sisko.comboComplete")) {
++        if (!Boolean.getBoolean("sisko.comboShortcut") || !Boolean.getBoolean("sisko.comboComplete") || !RuleScope.applies(ai)) {
 +            return null;
 +        }
 +        final Game game = ai.getGame();
