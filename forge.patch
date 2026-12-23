@@ -974,7 +974,7 @@ index 00000000..15bb02ab
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComboProtect.java b/forge-ai/src/main/java/forge/ai/ComboProtect.java
 new file mode 100644
-index 00000000..29dee071
+index 00000000..6e5cd5b4
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ComboProtect.java
 @@ -0,0 +1,135 @@
@@ -1002,7 +1002,7 @@ index 00000000..29dee071
 + *  - our combo is on the stack beneath it (an answer to the combo itself): a counter.
 + */
 +public final class ComboProtect {
-+    static final boolean ON = Boolean.getBoolean("sisko.comboProtect");
++    static final boolean ON = ModelPlanner.champ("sisko.comboProtect");   // champion default (Dec 23)
 +
 +    private ComboProtect() { }
 +
@@ -1115,7 +1115,7 @@ index 00000000..29dee071
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComboShortcut.java b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
 new file mode 100644
-index 00000000..e51b6820
+index 00000000..231fa241
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
 @@ -0,0 +1,1286 @@
@@ -1820,7 +1820,7 @@ index 00000000..e51b6820
 +     * so pieces aren't exposed early for nothing.
 +     */
 +    public static SpellAbility complete(final Player ai) {
-+        if (!Boolean.getBoolean("sisko.comboShortcut") || !Boolean.getBoolean("sisko.comboComplete") || !RuleScope.applies(ai)) {
++        if (!Boolean.getBoolean("sisko.comboShortcut") || !ModelPlanner.champ("sisko.comboComplete") || !RuleScope.applies(ai)) {
 +            return null;
 +        }
 +        final Game game = ai.getGame();
@@ -1893,7 +1893,7 @@ index 00000000..e51b6820
 +     * Uses the full combo list the shortcut wins with (the deck plan's own catalogue is smaller).
 +     */
 +    public static Card tutorTarget(final Player ai, final Iterable<Card> pool) {
-+        if (!Boolean.getBoolean("sisko.comboShortcut") || !Boolean.getBoolean("sisko.comboTutor") || !RuleScope.applies(ai) || pool == null) {
++        if (!Boolean.getBoolean("sisko.comboShortcut") || !ModelPlanner.champ("sisko.comboTutor") || !RuleScope.applies(ai) || pool == null) {
 +            return null;
 +        }
 +        try {
@@ -1978,7 +1978,7 @@ index 00000000..e51b6820
 +     * Part of -Dsisko.comboComplete; tested seat only.
 +     */
 +    public static SpellAbility equipForCombo(final Player ai) {
-+        if (!Boolean.getBoolean("sisko.comboShortcut") || !Boolean.getBoolean("sisko.comboComplete") || !RuleScope.applies(ai)) {
++        if (!Boolean.getBoolean("sisko.comboShortcut") || !ModelPlanner.champ("sisko.comboComplete") || !RuleScope.applies(ai)) {
 +            return null;
 +        }
 +        final Game game = ai.getGame();
@@ -7221,7 +7221,7 @@ index 00000000..953e3e00
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/V6Model.java b/forge-ai/src/main/java/forge/ai/V6Model.java
 new file mode 100644
-index 00000000..673838a8
+index 00000000..85eab2f0
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/V6Model.java
 @@ -0,0 +1,505 @@
@@ -7247,7 +7247,7 @@ index 00000000..673838a8
 + * board terms (10). The score is the log-odds that p wins, as v5's.
 + */
 +public final class V6Model {
-+    static final String MODE = System.getProperty("sisko.modelPlanner.v6", "");
++    static final String MODE = System.getProperty("sisko.modelPlanner.v6", ModelPlanner.ON ? "seat" : "");   // champion (Dec 23): the seat model
 +    /** v7trees / v7linear: the v7c model (91 inputs: v6c + combo closeness, mana production, library, graveyard and focus,
 +     *  attachments, counters, tokens, monarch, initiative, commander casts, opponents' hand and untapped sources). */
 +    static final boolean V7 = MODE.startsWith("v7");
