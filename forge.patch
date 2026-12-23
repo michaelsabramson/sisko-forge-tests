@@ -1115,10 +1115,10 @@ index 00000000..29dee071
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComboShortcut.java b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
 new file mode 100644
-index 00000000..f19ddb62
+index 00000000..78c6f70f
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
-@@ -0,0 +1,1233 @@
+@@ -0,0 +1,1235 @@
 +package forge.ai;
 +
 +import java.io.BufferedReader;
@@ -2009,7 +2009,9 @@ index 00000000..f19ddb62
 +                if (combo.kind.startsWith("bare:")) {
 +                    continue;   // an engine with no payoff (infinite mana or cards) wins nothing by itself
 +                }
-+                best = Math.min(best, missing(p, combo).size());
++                final int miss = missing(p, combo).size();
++                // all pieces found but a stated prerequisite unmet (Helm not equipped to Aurelia, life too low...): one step away
++                best = Math.min(best, miss == 0 && !prerequisitesMet(p, combo) ? 1 : miss);
 +            }
 +        } catch (final RuntimeException e) {
 +            // no verdict
