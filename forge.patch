@@ -974,10 +974,10 @@ index 00000000..15bb02ab
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComboShortcut.java b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
 new file mode 100644
-index 00000000..05696201
+index 00000000..9ee2a058
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
-@@ -0,0 +1,1148 @@
+@@ -0,0 +1,1180 @@
 +package forge.ai;
 +
 +import java.io.BufferedReader;
@@ -1742,6 +1742,38 @@ index 00000000..05696201
 +                    }
 +                }
 +            }
++        }
++        return null;
++    }
++
++    /**
++     * Tutor for the win (user's rule, Dec 22): -Dsisko.comboTutor=true. When a winning combo (not a bare engine, not
++     * stopped by a hate piece) lacks exactly one piece and that piece is among the cards a tutor can find, fetch it.
++     * Uses the full combo list the shortcut wins with (the deck plan's own catalogue is smaller).
++     */
++    public static Card tutorTarget(final Player ai, final Iterable<Card> pool) {
++        if (!Boolean.getBoolean("sisko.comboShortcut") || !Boolean.getBoolean("sisko.comboTutor") || !RuleScope.applies(ai) || pool == null) {
++            return null;
++        }
++        try {
++            for (final Combo combo : combos(ai)) {
++                if (combo.kind.startsWith("bare:") || hated(ai, combo)) {
++                    continue;
++                }
++                final List<Piece> m = missing(ai, combo);
++                if (m.size() != 1) {
++                    continue;
++                }
++                final Piece last = m.get(0);
++                for (final Card c : pool) {
++                    if (last.name.startsWith("#") ? fitsTemplate(c, last.name) : nameMatches(c, last.name)) {
++                        System.out.println("COMBOTUTOR " + ai.getName() + " fetches " + c.getName() + " for " + combo.id);
++                        return c;
++                    }
++                }
++            }
++        } catch (final RuntimeException e) {
++            // no opinion
 +        }
 +        return null;
 +    }
@@ -8535,10 +8567,23 @@ index aea5be29..ef1fb1eb 100644
              if (!(part instanceof CostSacrifice) || part.payCostFromSource()) {
                  continue;
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/DeckPlan.java b/forge-ai/src/main/java/forge/ai/simulation/DeckPlan.java
-index 40a5ec37..4ff6c122 100644
+index 40a5ec37..727afd8f 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/DeckPlan.java
 +++ b/forge-ai/src/main/java/forge/ai/simulation/DeckPlan.java
-@@ -334,6 +334,11 @@ public final class DeckPlan {
+@@ -318,6 +318,12 @@ public final class DeckPlan {
+         if (ai == null || pool == null || n <= 0) {
+             return null;
+         }
++        if (n == 1) {
++            final Card win = forge.ai.ComboShortcut.tutorTarget(ai, pool);   // testing: the last piece of a winning combo
++            if (win != null) {
++                return new CardCollection(win);
++            }
++        }
+         final CardCollection fromTide = TidePlan.picks(ai, pool, n); // High Tide: the finisher, High Tide, an untap
+         if (fromTide != null) {
+             return fromTide;
+@@ -334,6 +340,11 @@ public final class DeckPlan {
          if (n != 1) {
              return null;
          }
