@@ -1,0 +1,16 @@
+# Aurelia + Helm of the Host both in play, Helm unattached, mana to equip: equip Helm to Aurelia (the combo's stated
+# condition); the shortcut then wins
+[expect]
+players=2
+turns=1
+lost=p1
+[state]
+turn=7
+activeplayer=p0
+activephase=MAIN1
+p0life=30
+p0battlefield=Plains;Plains;Plains;Mountain;Mountain;Mountain;Aurelia, the Warleader;Helm of the Host
+p0library=Plains;Plains;Plains;Plains;Plains;Plains;Plains;Plains;Plains;Plains
+p1life=20
+p1battlefield=Forest;Forest;Forest;Grizzly Bears
+p1library=Forest;Forest;Forest;Forest;Forest;Forest;Forest;Forest
