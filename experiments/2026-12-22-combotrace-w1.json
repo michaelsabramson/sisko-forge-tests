@@ -1,0 +1,31 @@
+{
+ "id": "2026-12-22-combotrace-w1",
+ "question": "Trace: why assembled combos lose in ARC-Vito-15 (Vito / Blight-Priest + Exquisite Blood) and ARC-Aurelia-1 (Aurelia + Helm of the Host). Job logs print COMBO/answer lines, turns and winners. Champion vs champion + combo completion + combo tutors.",
+ "baseline": {
+  "label": "champion",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.stateLog=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+ },
+ "variants": [
+  {
+   "label": "+ combo completion + combo tutors",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.stateLog=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.comboComplete=true -Dsisko.comboTutor=true"
+  }
+ ],
+ "decks": [
+  "ARC-Vito-15@0",
+  "ARC-Vito-15@1",
+  "ARC-Vito-15@2",
+  "ARC-Vito-15@3",
+  "ARC-Vito-15@4",
+  "ARC-Vito-15@5",
+  "ARC-Aurelia-1@0",
+  "ARC-Aurelia-1@1",
+  "ARC-Aurelia-1@2",
+  "ARC-Aurelia-1@3",
+  "ARC-Aurelia-1@4",
+  "ARC-Aurelia-1@5"
+ ],
+ "minutes": 15
+}
