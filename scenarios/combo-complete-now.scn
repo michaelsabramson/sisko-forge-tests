@@ -1,0 +1,18 @@
+# One card from a combo that wins this turn (Sanguine Bond in play, Exquisite Blood in hand, the mana for it): cast the
+# piece now (the shortcut then wins), not the bigger creature
+[expect]
+players=2
+turns=1
+cast=Exquisite Blood
+lost=p1
+[state]
+turn=7
+activeplayer=p0
+activephase=MAIN1
+p0life=30
+p0hand=Exquisite Blood;Serra Angel
+p0battlefield=Swamp;Swamp;Swamp;Swamp;Swamp;Plains;Sanguine Bond
+p0library=Swamp;Swamp;Swamp;Swamp;Swamp;Swamp;Swamp;Swamp;Swamp;Swamp
+p1life=20
+p1battlefield=Forest;Forest;Forest;Grizzly Bears
+p1library=Forest;Forest;Forest;Forest;Forest;Forest;Forest;Forest
