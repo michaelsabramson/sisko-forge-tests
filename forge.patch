@@ -7052,7 +7052,7 @@ index 06ff492c..47aa645a 100644
              final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
 diff --git a/forge-ai/src/main/java/forge/ai/TableThreat.java b/forge-ai/src/main/java/forge/ai/TableThreat.java
 new file mode 100644
-index 00000000..4c00c11a
+index 00000000..a0724c2b
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/TableThreat.java
 @@ -0,0 +1,135 @@
@@ -7077,7 +7077,7 @@ index 00000000..4c00c11a
 + * players who lead count for more).
 + */
 +public final class TableThreat {
-+    static final boolean ON = Boolean.getBoolean("sisko.leaderModel");
++    static final boolean ON = ModelPlanner.champ("sisko.leaderModel");   // champion default (Dec 23, user OK): shares from the seat model
 +    static final double RUNAWAY = Double.parseDouble(System.getProperty("sisko.leaderModel.runaway", "1.75"));
 +
 +    private TableThreat() { }
