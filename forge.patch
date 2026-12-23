@@ -3078,10 +3078,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..c5855649
+index 00000000..d0a88167
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,2027 @@
+@@ -0,0 +1,2029 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -3866,7 +3866,9 @@ index 00000000..c5855649
 +                    hand.add(c);
 +                }
 +            }
-+            hand.sort((a, b) -> Double.compare(boardValue(b), boardValue(a)));
++            final java.util.Map<Card, Double> bv = new java.util.HashMap<>();   // speed (Dec 23): each card's value once, same order
++            for (final Card c : hand) bv.put(c, boardValue(c));
++            hand.sort((a, b) -> Double.compare(bv.get(b), bv.get(a)));
 +            boolean cast = false;
 +            for (final Card c : hand) {
 +                SpellAbility spell = null;
@@ -7221,10 +7223,10 @@ index 00000000..953e3e00
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/V6Model.java b/forge-ai/src/main/java/forge/ai/V6Model.java
 new file mode 100644
-index 00000000..85eab2f0
+index 00000000..c6a65a13
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/V6Model.java
-@@ -0,0 +1,505 @@
+@@ -0,0 +1,507 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -7461,10 +7463,12 @@ index 00000000..85eab2f0
 +                if (!c.isToken()) mvSum += c.getCMC();
 +                if (c.isCommander()) cmdBf++;
 +                if (!c.getStaticAbilities().isEmpty()) stat++;
-+                for (final SpellAbility x : c.getSpellAbilities()) {
-+                    if (x.isActivatedAbility() && !x.isManaAbility()) {
-+                        act++;
-+                        break;
++                if (!SEAT) {   // speed (Dec 23): the seat model doesn't use it
++                    for (final SpellAbility x : c.getSpellAbilities()) {
++                        if (x.isActivatedAbility() && !x.isManaAbility()) {
++                            act++;
++                            break;
++                        }
 +                    }
 +                }
 +                if (c.isPlaneswalker()) loy += Math.max(0, c.getCurrentLoyalty());
@@ -7478,7 +7482,7 @@ index 00000000..85eab2f0
 +                continue;
 +            }
 +            if (c.getCMC() <= srcs + 1) cast++;
-+            if (!(c.isInstant() || c.hasKeyword(Keyword.FLASH))) continue;
++            if (SEAT || !(c.isInstant() || c.hasKeyword(Keyword.FLASH))) continue;   // the seat model doesn't use held answers
 +            SpellAbility sp = null;
 +            for (final SpellAbility x : c.getSpellAbilities()) {
 +                if (x.isSpell()) {
