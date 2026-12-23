@@ -1,5 +1,5 @@
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index befe46f9..305f85eb 100644
+index befe46f9..d0c5a472 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -1052,9 +1052,10 @@ public class AiController {
@@ -67,7 +67,19 @@ index befe46f9..305f85eb 100644
  
          if (waitsForMainPhase()) {
              return null; // nothing to do before the first main phase
-@@ -2287,6 +2310,51 @@ public class AiController {
+@@ -2010,6 +2033,11 @@ public class AiController {
+         if (combo != null) {
+             return singleSpellAbilityList(combo);
+         }
++        // testing (user's rule, Dec 22): the last piece of a combo that then wins this same turn goes first
++        final SpellAbility completing = ComboShortcut.complete(player);
++        if (completing != null) {
++            return singleSpellAbilityList(completing);
++        }
+ 
+         if (usesFullSimulation()) {
+             return singleSpellAbilityList(simPicker.chooseSpellAbilityToPlay(null));
+@@ -2287,6 +2315,51 @@ public class AiController {
  
          // Monte Carlo on the opponent's turn (or in response to their spell): then the heuristic counter is only one of
          // the candidates, to be compared with passing and with what else the AI could do with the mana.
@@ -119,7 +131,7 @@ index befe46f9..305f85eb 100644
          final FlatMonteCarloPicker.Mode reactiveMode = reactiveMonteCarloMode(mustRespond);
          SpellAbility heuristicCounter = null;
          if (!game.getStack().isEmpty()) {
-@@ -2438,6 +2506,26 @@ public class AiController {
+@@ -2438,6 +2511,26 @@ public class AiController {
                  FlatMonteCarloStats.noteFailure("controller: " + e);
                  chosenSa = approved.isEmpty() ? null : approved.get(0);
              }
@@ -146,7 +158,7 @@ index befe46f9..305f85eb 100644
          } else {
              chosenSa = chooseSpellAbilityToPlayFromList(saList, true);
          }
-@@ -3130,6 +3218,9 @@ public class AiController {
+@@ -3130,6 +3223,9 @@ public class AiController {
      }
  
      /** Like {@link #chooseSpellAbilityToPlayFromList} but keeps looking until {@code maxResults} plays are approved. */
@@ -156,7 +168,7 @@ index befe46f9..305f85eb 100644
      private List<SpellAbility> chooseSpellAbilitiesToPlayFromList(final List<SpellAbility> all, boolean skipCounter, final int maxResults) {
          return chooseSpellAbilitiesToPlayFromList(all, skipCounter, maxResults, null);
      }
-@@ -3251,7 +3342,11 @@ public class AiController {
+@@ -3251,7 +3347,11 @@ public class AiController {
                                  + "\toffered=" + (extrasOut != null) + "\t" + game.getPhaseHandler().getPhase());
                      }
  
