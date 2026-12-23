@@ -1,0 +1,28 @@
+{
+ "id": "2026-12-22-v67c-w8",
+ "question": "Sign-constrained value models in the planner (user): champion (v5) + combo rules vs v6c trees vs v7c trees vs v7c linear (same combo rules: completion+equip, tutors, protection). Tested seat only. Wave 8 of 8, 15 min.",
+ "baseline": {
+  "label": "champion v5 + combo rules",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.comboComplete=true -Dsisko.comboTutor=true -Dsisko.comboProtect=true"
+ },
+ "variants": [
+  {
+   "label": "v6c trees + combo rules",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.comboComplete=true -Dsisko.comboTutor=true -Dsisko.comboProtect=true -Dsisko.modelPlanner.v6=trees"
+  },
+  {
+   "label": "v7c trees + combo rules",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.comboComplete=true -Dsisko.comboTutor=true -Dsisko.comboProtect=true -Dsisko.modelPlanner.v6=v7trees"
+  },
+  {
+   "label": "v7c linear + combo rules",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.comboComplete=true -Dsisko.comboTutor=true -Dsisko.comboProtect=true -Dsisko.modelPlanner.v6=v7linear"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
