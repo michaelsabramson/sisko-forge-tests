@@ -1,0 +1,18 @@
+# Sanguine Bond in play, Demonic Tutor in hand, the missing piece (Exquisite Blood) in the library among better-valued
+# cards: tutor for the piece, cast it, win
+[expect]
+players=2
+turns=1
+cast=Exquisite Blood
+lost=p1
+[state]
+turn=7
+activeplayer=p0
+activephase=MAIN1
+p0life=30
+p0hand=Demonic Tutor
+p0battlefield=Swamp;Swamp;Swamp;Swamp;Swamp;Swamp;Swamp;Plains;Sanguine Bond
+p0library=Swamp;Grave Titan;Exquisite Blood;Sun Titan;Swamp;Massacre Wurm;Swamp;Swamp;Swamp;Swamp
+p1life=20
+p1battlefield=Forest;Forest;Forest;Grizzly Bears
+p1library=Forest;Forest;Forest;Forest;Forest;Forest;Forest;Forest
