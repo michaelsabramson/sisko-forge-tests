@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-23-seatleader2-w4",
+ "question": "Confirm run for leader on seat shares (first run +1.27, -0.47..+3.01, 3048 games). Wave 4 of 6, 15 min.",
+ "baseline": {
+  "label": "new champion",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+ },
+ "variants": [
+  {
+   "label": "+ leader on seat shares",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.newRulesTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.leaderModel=true"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
