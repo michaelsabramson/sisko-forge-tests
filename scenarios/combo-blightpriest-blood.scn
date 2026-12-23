@@ -1,0 +1,15 @@
+# Debug (ARC-Vito-15): Marauding Blight-Priest + Exquisite Blood on the battlefield: the shortcut should win
+[expect]
+players=2
+turns=1
+lost=p1
+[state]
+turn=7
+activeplayer=p0
+activephase=MAIN1
+p0life=30
+p0battlefield=Swamp;Swamp;Swamp;Swamp;Marauding Blight-Priest;Exquisite Blood
+p0library=Swamp;Swamp;Swamp;Swamp;Swamp;Swamp;Swamp;Swamp;Swamp;Swamp
+p1life=20
+p1battlefield=Forest;Forest;Forest;Grizzly Bears
+p1library=Forest;Forest;Forest;Forest;Forest;Forest;Forest;Forest
