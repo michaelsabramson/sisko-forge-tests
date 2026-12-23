@@ -2,6 +2,32 @@ import forge.*; import forge.ai.*; import forge.deck.*; import forge.deck.io.Dec
 import forge.util.*; import java.io.File; import java.util.*; import java.util.concurrent.*;
 public class Run {
   /** the tested deck's cards reached in the last full-deck game (-Dsisko.blankReached) */
+  // -Dsisko.stateLog v5 (Dec 21, holding interaction): what kind of instant-speed option a spell or ability is
+  static String holdType(forge.game.spellability.SpellAbility sa, forge.game.card.Card c){
+    if(c!=null && sa!=null && sa.isSpell() && c.isPermanent()) return c.isCreature()?"flashcreature":"flashperm";
+    for(var s=sa; s!=null; s=s.getSubAbility()){ var a=s.getApi(); if(a==null) continue;
+      switch(a){
+        case Counter: return "counter";
+        case Destroy: case DestroyAll: case DealDamage: case DamageAll: case Sacrifice: case SacrificeAll: return "removal";
+        case ChangeZone: case ChangeZoneAll: { String o=s.getParamOrDefault("Origin",""); if(o.contains("Battlefield")) return "removal"; if(o.contains("Library")) return "draw"; break; }
+        case Pump: case PumpAll: case Protection: case ProtectionAll: case Regenerate: case Phases: return "protect";
+        case Draw: case Dig: return "draw";
+        case Fog: case PreventDamage: return "fog";
+        case Token: return "token";
+        default: break; } }
+    return "other";
+  }
+  static final java.util.Map<String,Integer> GY_FOCUS=new java.util.concurrent.ConcurrentHashMap<>();
+  /** Does the card use the graveyard: moves or casts cards from a graveyard (reanimation, regrowth, flashback-style
+   *  keywords), or triggers on cards going to the graveyard? */
+  static boolean usesGraveyard(forge.game.card.Card c){
+    for(var k:new forge.game.keyword.Keyword[]{forge.game.keyword.Keyword.FLASHBACK,forge.game.keyword.Keyword.ESCAPE,forge.game.keyword.Keyword.UNEARTH,forge.game.keyword.Keyword.EMBALM,forge.game.keyword.Keyword.ETERNALIZE,forge.game.keyword.Keyword.JUMP_START,forge.game.keyword.Keyword.RETRACE,forge.game.keyword.Keyword.DELVE,forge.game.keyword.Keyword.DREDGE,forge.game.keyword.Keyword.SCAVENGE})
+      if(c.hasKeyword(k)) return true;
+    for(var sa:c.getAllSpellAbilities()) for(var x=sa; x!=null; x=x.getSubAbility()){ if(x.getParamOrDefault("Origin","").contains("Graveyard")) return true; }
+    for(var t:c.getTriggers()) if(t.getParamOrDefault("Destination","").contains("Graveyard") || t.getParamOrDefault("Origin","").contains("Graveyard")) return true;
+    for(var st:c.getStaticAbilities()) if(st.getParamOrDefault("AffectedZone","").contains("Graveyard")) return true;
+    return false;
+  }
   static final Set<String> LAST_SEEN=new HashSet<>();
   /** Take one game from this runner's pool for the arm. The pool file holds {played, granted}; it starts at -DpoolMax
    *  games. With batches on (-DbatchArm/-DbatchRunner), an empty pool claims another batch of -Dbatch games from the
@@ -142,6 +168,8 @@ public class Run {
       // reached-mode blanking: the replay copies the full-deck game's keep/mulligan choices (engine class forge.ai.MullReplay, where present)
       if(PASSES==2 && fixedN>=1) try{ Class.forName("forge.ai.MullReplay").getMethod("start",String.class,String.class).invoke(null, pass==0?"record":"replay", ds.get(0).getName()); }catch(Throwable mrx){}
       final Set<String> trackedNames=new HashSet<>(); for(Deck d:ds.subList(0,fixedN)) trackedNames.add(d.getName());
+      // -Dsisko.newRulesTracked=true: the Dec 16, 2026 rule changes (forge.ai.RuleScope) apply to the tracked deck only
+      if(Boolean.getBoolean("sisko.newRulesTracked")) System.setProperty("sisko.newRulesOnly", trackedNames.isEmpty() ? "-none-" : String.join("|", trackedNames));
       List<RegisteredPlayer> pp=new ArrayList<>(); int k=pod.size();
       for(int j=0;j<k;j++){ Deck d=pod.get((j+g)%k); RegisteredPlayer rp=RegisteredPlayer.forCommander(d); LobbyPlayerAi lp=new LobbyPlayerAi(d.getName(),null); lp.setAiProfile(trackedNames.contains(d.getName()) ? System.getProperty("sisko.profile","Default") : System.getProperty("sisko.oppProfile","Default")); /* tested deck's AI settings; opponents' AI settings */ rp.setPlayer(lp); pp.add(rp);}
       /* blanking study (EXPERIMENTS.md, design "blanking"): -Dsisko.blankFrac=F blanks a random share F of the tested
@@ -166,6 +194,11 @@ public class Run {
         for(Player pl:game.getPlayers()) if(pl.getController() instanceof PlayerControllerAi){
           String m=trackedNames.contains(pl.getName()) ? mt : mo;
           ((PlayerControllerAi)pl.getController()).getAi().setFlatMonteCarloOverride(!m.equals("off")); } }
+      // -Dsisko.fullSim=tracked|all (Dec 20, 2026): Forge's sequence planner (SpellAbilityPicker: tries real sequences of
+      // plays on copies of the game, up to 3 deep, keeps the best plan) chooses the plays instead of the rules AI
+      { String fs=System.getProperty("sisko.fullSim","off");
+        if(!fs.equals("off")) for(Player pl:game.getPlayers()) if(pl.getController() instanceof PlayerControllerAi && (fs.equals("all") || trackedNames.contains(pl.getName())))
+          ((PlayerControllerAi)pl.getController()).getAi().setUseSimulation(forge.ai.AIOption.USE_FULL_SIMULATION); }
       // testing: -Dsisko.smartCombat=tracked switches the SmartCombat attack planner on for the tracked deck only (=all: the AI turns it on for everyone)
       if("tracked".equals(System.getProperty("sisko.smartCombat"))) for(Player pl:game.getPlayers()) if(pl.getController() instanceof PlayerControllerAi && trackedNames.contains(pl.getName())){
         try{ Object ai=((PlayerControllerAi)pl.getController()).getAi(); ai.getClass().getField("smartCombat").setBoolean(ai,true); }catch(Throwable x){} }
@@ -293,6 +326,166 @@ public class Run {
       // put onto the battlefield from anywhere, or cast from anywhere (e.g. from exile). Milled or exiled-and-never-played
       // cards don't count, nor do tokens, the commander, or cards seen only in mulligan hands. "SEEN" line before the G line.
       final Map<String,Integer> seenA=new LinkedHashMap<>(); final int[] seenT={0}; final boolean[] seenGo={false}; final List<String> keptHand=new ArrayList<>();   // the kept opening hand (after mulligans): "HAND" line
+      // -Dsisko.stateLog (Dec 18, 2026): every seat's state at the end of every turn, for fitting what life, cards, lands and
+      // board are worth in win chance. STATE turn active | seat life hand lands creatures power otherNonland lost untappedManaSources castable evasivePower engines(repeating triggers only) commanderCasts maxCommanderDamageTaken
+        // triggers by kind: enters, cast, phase, leaves-battlefield, attack, other ... ;
+      // WINNER at the end of the game.
+    final java.util.Map<String,Integer> drawn=new java.util.HashMap<>(), discarded=new java.util.HashMap<>();
+    if(Boolean.getBoolean("sisko.stateLog")) game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void zc(forge.game.event.GameEventCardChangeZone e){
+      if(e.from()==null || e.to()==null || e.from().player()==null) return; String who=e.from().player().getName();
+      if(e.from().zoneType()==forge.game.zone.ZoneType.Library && e.to().zoneType()==forge.game.zone.ZoneType.Hand) drawn.merge(who,1,Integer::sum);
+      else if(e.from().zoneType()==forge.game.zone.ZoneType.Hand && e.to().zoneType()==forge.game.zone.ZoneType.Graveyard) discarded.merge(who,1,Integer::sum); } });
+    // stateLog v5 (Dec 21): HOLD = at the end of each turn, every seat's instant-speed options (instants and flash in hand,
+    // non-mana abilities that aren't sorcery-speed) as type:manaValue, with its untapped mana sources; USE = every
+    // instant-speed spell or ability used, by whom, on whose turn, its type and mana value
+    if(Boolean.getBoolean("sisko.stateLog")) game.subscribeToEvents(new Object(){
+      @com.google.common.eventbus.Subscribe public void hPhase(forge.game.event.GameEventTurnPhase e){
+        if(e.phase()!=forge.game.phase.PhaseType.END_OF_TURN) return;
+        var ph=game.getPhaseHandler(); StringBuilder b=new StringBuilder("HOLD\t"+ph.getTurn()+"\t"+ph.getPlayerTurn().getName());
+        for(Player p:game.getRegisteredPlayers()){ if(p.hasLost()) continue; int unt=0;
+          for(var c:p.getCardsIn(forge.game.zone.ZoneType.Battlefield)) if(c.isUntapped() && !c.getManaAbilities().isEmpty()) unt++;
+          b.append("\t").append(p.getName()).append(' ').append(unt);
+          for(var c:p.getCardsIn(forge.game.zone.ZoneType.Hand)){ if(c.isLand() || !(c.isInstant() || c.hasKeyword(forge.game.keyword.Keyword.FLASH))) continue;
+            forge.game.spellability.SpellAbility sp=null; for(var x:c.getSpellAbilities()) if(x.isSpell()){ sp=x; break; }
+            if(sp!=null) b.append(' ').append(holdType(sp,c)).append(':').append(c.getCMC()); }
+          for(var c:p.getCardsIn(forge.game.zone.ZoneType.Battlefield)) for(var x:c.getSpellAbilities()){
+            if(!x.isActivatedAbility() || x.isManaAbility() || x.getRestrictions()==null || x.getRestrictions().isSorcerySpeed()) continue;
+            int mv=x.getPayCosts()==null || x.getPayCosts().getTotalMana()==null ? 0 : x.getPayCosts().getTotalMana().getCMC();
+            b.append(" ability-").append(holdType(x,null)).append(':').append(mv); } }
+        System.out.println(b); }
+      // TGT (Dec 21): a removal-type spell or ability aimed at another player's permanent, with what that player could
+      // answer it with right now (affordable protection and counters in hand, protection abilities); RESP: a player
+      // casting or activating something while an opponent's spell or ability that targets their permanent is on the stack
+      @com.google.common.eventbus.Subscribe public void hTarget(forge.game.event.GameEventSpellAbilityCast e){
+        if(e.sa()==null) return; forge.game.spellability.SpellAbility sa=null;
+        for(var si:game.getStack()){ var x=si.getSpellAbility(); if(x!=null && x.getId()==e.sa().getId()){ sa=x; break; } }
+        if(sa==null || sa.getActivatingPlayer()==null || sa.getHostCard()==null) return;
+        Player caster=sa.getActivatingPlayer(); var ph=game.getPhaseHandler();
+        // RESP: is something of another player's on the stack aimed at one of the caster's permanents?
+        if(!sa.isManaAbility()) for(var si:game.getStack()){ var x=si.getSpellAbility(); if(x==null || x.getId()==sa.getId() || x.getActivatingPlayer()==null || x.getActivatingPlayer()==caster) continue;
+          String hit=null; for(var s2=x; s2!=null && hit==null; s2=s2.getSubAbility()) for(var tc:s2.getTargets().getTargetCards()) if(tc.getController()==caster){ hit=tc.getName(); break; }
+          if(hit!=null){ System.out.println("RESP\t"+ph.getTurn()+"\t"+ph.getPlayerTurn().getName()+"\t"+caster.getName()+"\t"+(sa.isSpell()?"":"ability-")+holdType(sa,sa.isSpell()?sa.getHostCard():null)+"\t"+sa.getHostCard().getName()+"\t"+(x.getHostCard()==null?"?":x.getHostCard().getName())+"\t"+hit); break; } }
+        // TGT
+        String kind=holdType(sa,null); if(!"removal".equals(kind) && !(sa.getApi()==forge.game.ability.ApiType.Pump && sa.getParamOrDefault("NumDef","").startsWith("-"))) return;
+        for(var s2=sa; s2!=null; s2=s2.getSubAbility()) for(var tc:s2.getTargets().getTargetCards()){
+          Player v=tc.getController(); if(v==null || v==caster || !tc.isInZone(forge.game.zone.ZoneType.Battlefield)) continue;
+          int unt=0; for(var c:v.getCardsIn(forge.game.zone.ZoneType.Battlefield)) if(c.isUntapped() && !c.getManaAbilities().isEmpty()) unt++;
+          int prot=0, ctr=0, aprot=0;
+          for(var c:v.getCardsIn(forge.game.zone.ZoneType.Hand)){ if(c.isLand() || !(c.isInstant() || c.hasKeyword(forge.game.keyword.Keyword.FLASH)) || c.getCMC()>unt) continue;
+            forge.game.spellability.SpellAbility sp=null; for(var x:c.getSpellAbilities()) if(x.isSpell()){ sp=x; break; }
+            String t=sp==null?"":holdType(sp,c); if("protect".equals(t)) prot++; else if("counter".equals(t)) ctr++; }
+          for(var c:v.getCardsIn(forge.game.zone.ZoneType.Battlefield)) for(var x:c.getSpellAbilities()){
+            if(!x.isActivatedAbility() || x.isManaAbility() || x.getRestrictions()==null || x.getRestrictions().isSorcerySpeed()) continue;
+            int mv=x.getPayCosts()==null || x.getPayCosts().getTotalMana()==null ? 0 : x.getPayCosts().getTotalMana().getCMC();
+            if(mv<=unt && "protect".equals(holdType(x,null))) aprot++; }
+          System.out.println("TGT\t"+ph.getTurn()+"\t"+ph.getPlayerTurn().getName()+"\t"+caster.getName()+"\t"+v.getName()+"\t"+sa.getHostCard().getName()+"\t"+tc.getName()
+            +"\t"+tc.getCMC()+"\t"+(tc.isCreature()?tc.getNetPower():-1)+"\t"+(tc.isCommander()?1:0)+"\t"+unt+"\t"+prot+"\t"+ctr+"\t"+aprot); }
+      }
+      @com.google.common.eventbus.Subscribe public void hUse(forge.game.event.GameEventSpellAbilityCast e){
+        if(e.sa()==null) return; forge.game.spellability.SpellAbility sa=null;
+        for(var si:game.getStack()){ var x=si.getSpellAbility(); if(x!=null && x.getId()==e.sa().getId()){ sa=x; break; } }
+        if(sa==null || sa.getHostCard()==null || sa.getActivatingPlayer()==null || sa.isManaAbility() || sa.isTrigger()) return;
+        var c=sa.getHostCard(); boolean spell=sa.isSpell();
+        if(spell && !(c.isInstant() || c.hasKeyword(forge.game.keyword.Keyword.FLASH))) return;
+        var ph=game.getPhaseHandler(); Player who=sa.getActivatingPlayer();
+        int mv=spell ? c.getCMC() : (sa.getPayCosts()==null || sa.getPayCosts().getTotalMana()==null ? 0 : sa.getPayCosts().getTotalMana().getCMC());
+        System.out.println("USE\t"+ph.getTurn()+"\t"+ph.getPlayerTurn().getName()+"\t"+who.getName()+"\t"+(spell?"":"ability-")+holdType(sa,spell?c:null)+"\t"+mv+"\t"+ph.getPhase()+"\t"+c.getName()); }
+    });
+    if(Boolean.getBoolean("sisko.stateLog")) game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void sPhase(forge.game.event.GameEventTurnPhase e){
+        if(e.phase()!=forge.game.phase.PhaseType.END_OF_TURN) return;
+        var ph=game.getPhaseHandler(); StringBuilder b=new StringBuilder("STATE\t"+ph.getTurn()+"\t"+ph.getPlayerTurn().getName());
+        for(Player p:game.getRegisteredPlayers()){ int pw=0, other=0;
+          int unt=0; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Battlefield)){ if(c.isUntapped() && !c.getManaAbilities().isEmpty()) unt++; if(c.isCreature()) pw+=Math.max(0,c.getNetPower()); else if(!c.isLand()) other++; }
+          b.append("\t").append(p.getName()).append(' ').append(p.getLife()).append(' ').append(p.getCardsIn(forge.game.zone.ZoneType.Hand).size())
+           .append(' ').append(p.getLandsInPlay().size()).append(' ').append(p.getCreaturesInPlay().size()).append(' ').append(pw)
+           .append(' ').append(other).append(' ').append(p.hasLost()?1:0).append(' ').append(unt);
+          // v2 fields: castable cards in hand (mana value <= mana sources + 1), evasive power (flying, trample, menace,
+          // unblockable, shadow, horsemanship), engines (permanents with a battlefield trigger), commander casts so far,
+          // the most commander damage taken from one commander
+          int srcs=0; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Battlefield)) if(!c.getManaAbilities().isEmpty()) srcs++;
+          int cast=0; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Hand)) if(!c.isLand() && c.getCMC()<=srcs+1) cast++;
+          int ev=0, eng=0; int[] ek=new int[6]; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Battlefield)){
+            if(c.isCreature() && (c.hasKeyword(forge.game.keyword.Keyword.FLYING)||c.hasKeyword(forge.game.keyword.Keyword.TRAMPLE)||c.hasKeyword(forge.game.keyword.Keyword.MENACE)||c.hasKeyword(forge.game.keyword.Keyword.SHADOW)||c.hasKeyword(forge.game.keyword.Keyword.HORSEMANSHIP)||c.hasKeyword("Unblockable"))) ev+=Math.max(0,c.getNetPower());
+            boolean rep=false; for(var t:c.getTriggers()){ if(!t.getParamOrDefault("TriggerZones","Battlefield").contains("Battlefield")) continue;
+              String vc=t.getParamOrDefault("ValidCard",""), m=t.getMode().name(), dst=t.getParamOrDefault("Destination",""), org=t.getParamOrDefault("Origin","");
+              if(vc.contains("Card.Self") && ("ChangesZone".equals(m) || "SpellCast".equals(m))) continue;   // one-time: its own enter or cast trigger
+              rep=true; int k = "ChangesZone".equals(m) && "Battlefield".equals(dst) ? 0 : "SpellCast".equals(m) ? 1 : "Phase".equals(m) ? 2
+                : "ChangesZone".equals(m) && "Battlefield".equals(org) ? 3 : m.startsWith("Attack") ? 4 : 5; ek[k]++; }
+            if(rep) eng++; }
+          int cc=0; for(var c:p.getCommanders()) cc+=p.getCommanderCast(c);
+          int cd=0; for(var en:p.getCommanderDamage()) cd=Math.max(cd,en.getValue());
+          b.append(' ').append(cast).append(' ').append(ev).append(' ').append(eng).append(' ').append(cc).append(' ').append(cd);
+          for(int k=0;k<6;k++) b.append(' ').append(ek[k]);
+          // v4 fields (Dec 20, user's simple model): toughness; untapped creatures at the end of this turn (= blockers on the
+          // opponents' turns) and their toughness; untapped flying/reach blockers and their toughness; flying power;
+          // unblockable-ish power (shadow, horsemanship, can't be blocked); creatures with each keyword (flying reach trample
+          // menace deathtouch lifelink haste vigilance hexproof-or-ward indestructible); lands in hand; cards drawn and
+          // discarded so far this game
+          int tou=0,ub=0,ubT=0,ua=0,uaT=0,flyP=0,unbP=0; int[] kw=new int[10];
+          var K=new forge.game.keyword.Keyword[]{forge.game.keyword.Keyword.FLYING,forge.game.keyword.Keyword.REACH,forge.game.keyword.Keyword.TRAMPLE,forge.game.keyword.Keyword.MENACE,forge.game.keyword.Keyword.DEATHTOUCH,forge.game.keyword.Keyword.LIFELINK,forge.game.keyword.Keyword.HASTE,forge.game.keyword.Keyword.VIGILANCE,forge.game.keyword.Keyword.HEXPROOF,forge.game.keyword.Keyword.INDESTRUCTIBLE};
+          for(var c:p.getCreaturesInPlay()){ int t=Math.max(0,c.getNetToughness()), pw0=Math.max(0,c.getNetPower()); tou+=t;
+            boolean fly=c.hasKeyword(forge.game.keyword.Keyword.FLYING), air=fly||c.hasKeyword(forge.game.keyword.Keyword.REACH);
+            if(fly) flyP+=pw0; if(c.hasKeyword(forge.game.keyword.Keyword.SHADOW)||c.hasKeyword(forge.game.keyword.Keyword.HORSEMANSHIP)||c.hasKeyword("Unblockable")) unbP+=pw0;
+            if(c.isUntapped()){ ub++; ubT+=t; if(air){ ua++; uaT+=t; } }
+            for(int k=0;k<K.length;k++) if(c.hasKeyword(K[k]) || k==8 && c.hasKeyword(forge.game.keyword.Keyword.WARD)) kw[k]++; }
+          int lih=0; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Hand)) if(c.isLand()) lih++;
+          b.append(' ').append(tou).append(' ').append(ub).append(' ').append(ubT).append(' ').append(ua).append(' ').append(uaT)
+           .append(' ').append(flyP).append(' ').append(unbP);
+          for(int k=0;k<10;k++) b.append(' ').append(kw[k]);
+          b.append(' ').append(lih).append(' ').append(drawn.getOrDefault(p.getName(),0)).append(' ').append(discarded.getOrDefault(p.getName(),0));
+          // v6 fields (Dec 22): poison counters; total mana value of nonland, nontoken permanents; commanders on the
+          // battlefield; nonland permanents with static abilities (anthems, cost reducers, doublers) and with non-mana
+          // activated abilities; planeswalker loyalty; power of creatures with each keyword (same 10 as above); power on
+          // same-creature pairs: deathtouch+trample, flying+deathtouch, lifelink with flying or trample; double strike
+          // power; infect/toxic power; castable answers held (instants/flash in hand with mana value <= untapped mana
+          // sources, or free): counter, removal, protect, fog
+          int mvSum=0, cmdBf=0, stat=0, act=0, loy=0; int[] kwP=new int[10]; int dtTr=0, flDt=0, llEv=0, dsP=0, infP=0;
+          for(var c:p.getCardsIn(forge.game.zone.ZoneType.Battlefield)){ if(c.isLand()) continue;
+            if(!c.isToken()) mvSum+=c.getCMC(); if(c.isCommander()) cmdBf++;
+            if(!c.getStaticAbilities().isEmpty()) stat++;
+            boolean a=false; for(var x:c.getSpellAbilities()) if(x.isActivatedAbility() && !x.isManaAbility()){ a=true; break; } if(a) act++;
+            if(c.isPlaneswalker()) loy+=Math.max(0,c.getCurrentLoyalty());
+            if(c.isCreature()){ int pw0=Math.max(0,c.getNetPower());
+              for(int k=0;k<K.length;k++) if(c.hasKeyword(K[k]) || k==8 && c.hasKeyword(forge.game.keyword.Keyword.WARD)) kwP[k]+=pw0;
+              boolean dt=c.hasKeyword(forge.game.keyword.Keyword.DEATHTOUCH), trm=c.hasKeyword(forge.game.keyword.Keyword.TRAMPLE), fl=c.hasKeyword(forge.game.keyword.Keyword.FLYING);
+              if(dt&&trm) dtTr+=pw0; if(fl&&dt) flDt+=pw0; if(c.hasKeyword(forge.game.keyword.Keyword.LIFELINK)&&(fl||trm)) llEv+=pw0;
+              if(c.hasKeyword(forge.game.keyword.Keyword.DOUBLE_STRIKE)) dsP+=pw0;
+              if(c.hasKeyword(forge.game.keyword.Keyword.INFECT) || c.hasKeyword(forge.game.keyword.Keyword.TOXIC)) infP+=pw0; } }
+          int hc=0,hr=0,hp=0,hf=0;
+          for(var c:p.getCardsIn(forge.game.zone.ZoneType.Hand)){ if(c.isLand() || !(c.isInstant() || c.hasKeyword(forge.game.keyword.Keyword.FLASH))) continue;
+            forge.game.spellability.SpellAbility sp=null; boolean free=false;
+            for(var x:c.getSpellAbilities()){ if(x.isSpell()){ sp=x; break; } }
+            // free: an alternative cost of 0 (e.g. "if you control a commander, cast it without paying its mana cost")
+            for(var st:c.getStaticAbilities()) if("AlternativeCost".equals(st.getParamOrDefault("Mode","")) && "0".equals(st.getParamOrDefault("Cost","").trim()) && cmdBf>0) free=true;
+            if(sp==null || !(free || c.getCMC()<=unt)) continue; String t=holdType(sp,c);
+            if("counter".equals(t)) hc++; else if("removal".equals(t)) hr++; else if("protect".equals(t)) hp++; else if("fog".equals(t)) hf++; }
+          b.append(' ').append(p.getPoisonCounters()).append(' ').append(mvSum).append(' ').append(cmdBf).append(' ').append(stat).append(' ').append(act).append(' ').append(loy);
+          for(int k=0;k<10;k++) b.append(' ').append(kwP[k]);
+          b.append(' ').append(dtTr).append(' ').append(flDt).append(' ').append(llEv).append(' ').append(dsP).append(' ').append(infP)
+           .append(' ').append(hc).append(' ').append(hr).append(' ').append(hp).append(' ').append(hf);
+          // v7 fields (Dec 22): pieces the closest known combo lacks (9 = none known); mana production (sum over mana
+          // permanents of the most one ability makes); library size; graveyard size, creatures in it and their total
+          // mana value; graveyard focus of the deck (share of the deck's cards that use the graveyard, per mille) and such
+          // cards in hand or on the battlefield now; equipment and auras attached to own creatures; +1/+1-type counters
+          // on own creatures; creature tokens and their power; monarch; initiative
+          int combo=forge.ai.ComboShortcut.closestComboMissing(p);
+          int manaProd=0; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Battlefield)){ int best=0;
+            for(var ma:c.getManaAbilities()){ int amt=1; try{ amt=Integer.parseInt(ma.getParamOrDefault("Amount","1").trim()); }catch(RuntimeException ex){ amt=1; }
+              String prod=ma.getParamOrDefault("Produced",""); int sym=prod.isEmpty()||prod.startsWith("Combo")||prod.startsWith("Any")?1:Math.max(1,prod.trim().split(" +").length);
+              best=Math.max(best,amt*sym); }
+            manaProd+=best; }
+          int gy=p.getCardsIn(forge.game.zone.ZoneType.Graveyard).size(), gyCre=0, gyCreMv=0;
+          for(var c:p.getCardsIn(forge.game.zone.ZoneType.Graveyard)) if(c.isCreature()){ gyCre++; gyCreMv+=c.getCMC(); }
+          int lib=p.getCardsIn(forge.game.zone.ZoneType.Library).size();
+          int focus=GY_FOCUS.computeIfAbsent(game.getId()+":"+p.getName(), k->{ int all=0, use=0; for(var c:game.getCardsInGame()) if(c.getOwner()==p && !c.isToken()){ all++; if(usesGraveyard(c)) use++; } return all==0?0:1000*use/all; });
+          int gyNow=0; for(var z:new forge.game.zone.ZoneType[]{forge.game.zone.ZoneType.Hand,forge.game.zone.ZoneType.Battlefield}) for(var c:p.getCardsIn(z)) if(usesGraveyard(c)) gyNow++;
+          int attached=0, ctrs=0, tok=0, tokP=0;
+          for(var c:p.getCreaturesInPlay()){ for(var a:c.getAttachedCards()) if(a.isEquipment()||a.isAura()) attached++;
+            ctrs+=c.getCounters(forge.game.card.CounterEnumType.P1P1); if(c.isToken()){ tok++; tokP+=Math.max(0,c.getNetPower()); } }
+          b.append(' ').append(combo).append(' ').append(manaProd).append(' ').append(lib).append(' ').append(gy).append(' ').append(gyCre).append(' ').append(gyCreMv)
+           .append(' ').append(focus).append(' ').append(gyNow).append(' ').append(attached).append(' ').append(ctrs).append(' ').append(tok).append(' ').append(tokP)
+           .append(' ').append(p.isMonarch()?1:0).append(' ').append(p.hasInitiative()?1:0); }
+        System.out.println(b); } });
       if(auditDeck!=null) game.subscribeToEvents(new Object(){
         boolean mine(forge.game.card.Card c){ return c!=null && !c.isToken() && !c.isCommander() && !c.isFaceDown() && c.getName()!=null && !c.getName().isEmpty() && c.getOwner()!=null && c.getOwner().getName().equals(auditDeck); }
         @com.google.common.eventbus.Subscribe public void sTurn(forge.game.event.GameEventTurnBegan e){
@@ -571,6 +764,7 @@ public class Run {
       int turn=game.getPhaseHandler().getTurn();
       if(game.getOutcome()==null || game.getOutcome().isDraw()) res2="Draw"; else res2=game.getOutcome().getWinningLobbyPlayer().getName();
       if(!game.isGameOver() || cut[0]) res2="Draw";   // cut off (round cap or time limit): nobody won; Forge would otherwise name an arbitrary winner
+      if(Boolean.getBoolean("sisko.stateLog")) System.out.println("WINNER\t"+res2);
       // a game thread that died with an exception left the game unfinished: it used to be scored as a silent "Draw"
       // (Dec 17, 2026: about one game in five in some game logs). Now it says so, with where it died.
       if(crashed[0]!=null && !game.isGameOver()){ Throwable c=crashed[0].getCause()!=null?crashed[0].getCause():crashed[0];
@@ -605,7 +799,7 @@ public class Run {
         System.out.println("DEATH\t"+auditDeck+"\tturn="+game.getPhaseHandler().getTurn()+"\treason="+why+"\tlifeAtOwnTurn="+lifeAtRound[0]+"\tround="+agg); }
       System.out.println("OFF "+offs); if(dmgHook[0]!=null) dmgHook[0].run(); if(strat!=null) System.out.println("STRAT band="+band[0]+" pos="+pos[0]); if(pe!=null) System.out.println("PACTEXIT ok="+exits[0]+" fail="+exits[1]); System.out.println("DIL "+dil+" GROSS "+gross[0]); { StringBuilder sb=new StringBuilder("SEEN "); for(var en:seen.entrySet()) sb.append(en.getKey()).append("@").append(en.getValue()).append(";"); System.out.println(sb); }
       /* lookahead health after every game (cumulative for this process): decisions, decided by rollouts, rollouts, failures */
-      try{ String st=forge.ai.simulation.FlatMonteCarloStats.summary(); int nl=st.indexOf(10); System.out.println(nl>0?st.substring(0,nl):st); }catch(Throwable x){}
+      try{ String st=forge.ai.simulation.FlatMonteCarloStats.summary(); int nl=st.indexOf(10); System.out.println(Boolean.getBoolean("sisko.mcStatsFull")||nl<=0?st:st.substring(0,nl)); }catch(Throwable x){}
       if(log){ var L=game.getGameLog().getLogEntries(null); Collections.reverse(L); for(var l:L) System.out.println("  | "+l); }
       System.out.flush();
     }

@@ -1,5 +1,5 @@
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index befe46f9..58856e58 100644
+index befe46f9..89055e85 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -1052,9 +1052,10 @@ public class AiController {
@@ -35,9 +35,19 @@ index befe46f9..58856e58 100644
              return AiPlayDecision.CantPlayAi;
          }
          if (ComputerUtil.cannotPayPact(player, sa)) {
-@@ -1206,6 +1212,9 @@ public class AiController {
+@@ -1205,7 +1211,19 @@ public class AiController {
+             Sentry.removeExtra("Card");
              Sentry.removeExtra("SA");
  
++            if (!canPlay && CastTriggerValue.castForTriggers(player, sa)) {
++                canPlay = true; // worth casting for our "whenever you cast" payoffs (Guttersnipe, Storm-Kiln Artist...)
++            } else if (canPlay && CastTriggerValue.holdForPayoff(player, sa)) {
++                return AiPlayDecision.AnotherTime; // a payoff for it can be cast by next turn: cast them in that order
++            } else if (canPlay && RemovalHold.hold(player, sa)) {
++                return AiPlayDecision.AnotherTime; // the best target is not worth the card: wait for a real threat
++            } else if (canPlay && CounterWorth.holdCounter(player, sa)) {
++                return AiPlayDecision.AnotherTime; // the spell is not worth a counter: keep it
++            }
              if (!canPlay) {
 +                if (WHY.get() == null) {
 +                    WHY.set("api:" + SpellApiToAi.Converter.get(sa).getClass().getSimpleName());
@@ -45,8 +55,147 @@ index befe46f9..58856e58 100644
                  return AiPlayDecision.CantPlayAi;
              }
              if (sa.isActivatedAbility() && !sa.isSpell() && !sa.isManaAbility() && sa.costHasManaX()) {
+@@ -1977,11 +1995,21 @@ public class AiController {
+             return singleSpellAbilityList(comboAnswer);
+         }
+ 
++        // testing (user's rule, Dec 22): a live combo is defended at almost any cost (ComboProtect)
++        final SpellAbility comboGuard = ComboProtect.choose(player);
++        if (comboGuard != null) {
++            return singleSpellAbilityList(comboGuard);
++        }
+         // local testing patch: removal on the stack about to take a creature: sacrifice it to an outlet first (SacInResponse)
+         final SpellAbility sacResponse = SacInResponse.choose(player);
+         if (sacResponse != null) {
+             return singleSpellAbilityList(sacResponse);
+         }
++        // dev-ai: removal on the stack aimed at one of our permanents, an answer in hand or on the board (RespondProtect)
++        final SpellAbility answer = RespondProtect.choose(player);
++        if (answer != null) {
++            return singleSpellAbilityList(answer);
++        }
+ 
+         if (waitsForMainPhase()) {
+             return null; // nothing to do before the first main phase
+@@ -2010,6 +2038,15 @@ public class AiController {
+         if (combo != null) {
+             return singleSpellAbilityList(combo);
+         }
++        // testing (user's rule, Dec 22): the last piece of a combo that then wins this same turn goes first
++        final SpellAbility completing = ComboShortcut.complete(player);
++        if (completing != null) {
++            return singleSpellAbilityList(completing);
++        }
++        final SpellAbility equipping = ComboShortcut.equipForCombo(player);
++        if (equipping != null) {
++            return singleSpellAbilityList(equipping);
++        }
+ 
+         if (usesFullSimulation()) {
+             return singleSpellAbilityList(simPicker.chooseSpellAbilityToPlay(null));
+@@ -2287,6 +2324,51 @@ public class AiController {
+ 
+         // Monte Carlo on the opponent's turn (or in response to their spell): then the heuristic counter is only one of
+         // the candidates, to be compared with passing and with what else the AI could do with the mana.
++        if (ModelPlanner.respondApplies(player, game, mustRespond)) {
++            // dev-ai: the planner decides responses (counter, protect, removal, pump, or pass) by playing each on a copy
++            try {
++                final List<SpellAbility> all = new ArrayList<>(ComputerUtilAbility.getSpellAbilities(cards, player));
++                all.removeIf(SpellAbility::isLandAbility);
++                final List<SpellAbility> cands = new ArrayList<>(chooseSpellAbilitiesToPlayFromList(all, false, ModelPlanner.MAX, null));
++                if (!game.getStack().isEmpty()) {
++                    final SpellAbility counter = chooseCounterSpell(getPlayableCounters(cards));
++                    if (counter != null && !cands.contains(counter)) cands.add(counter);
++                    for (final SpellAbility sa : all) {   // answers the rules AI didn't approve, target set on the threatened permanent
++                        if (cands.size() >= ModelPlanner.MAX * 2 || cands.contains(sa)) continue;
++                        if (!(sa.isSpell() ? sa.getHostCard().isInstant() || sa.getHostCard().hasKeyword(Keyword.FLASH) : sa.isActivatedAbility() && !sa.isManaAbility())) continue;
++                        sa.setActivatingPlayer(player);
++                        if (RespondProtect.decide(player, sa, false) == AiPlayDecision.WillPlay
++                                && ComputerUtilCost.canPayCost(sa, player, false)) cands.add(sa);
++                    }
++                }
++                final List<Object[]> aimed = new ArrayList<>();
++                final forge.game.combat.Combat combat = game.getPhaseHandler().getCombat();
++                if (game.getStack().isEmpty() && combat != null) {
++                    // in combat: every affordable trick on each of our creatures in it (attacking or blocking)
++                    final List<Card> ours = new ArrayList<>();
++                    for (final Card c : player.getCreaturesInPlay()) {
++                        if (combat.isAttacking(c) || combat.isBlocking(c)) ours.add(c);
++                    }
++                    for (final SpellAbility sa : all) {
++                        if (ours.isEmpty() || !sa.usesTargeting()) continue;
++                        if (!(sa.isSpell() ? sa.getHostCard().isInstant() || sa.getHostCard().hasKeyword(Keyword.FLASH) : sa.isActivatedAbility() && !sa.isManaAbility())) continue;
++                        final forge.game.ability.ApiType api = sa.getApi();
++                        if (api != forge.game.ability.ApiType.Pump && api != forge.game.ability.ApiType.Protection && api != forge.game.ability.ApiType.Regenerate
++                                && api != forge.game.ability.ApiType.PutCounter) continue;
++                        sa.setActivatingPlayer(player);
++                        if (!sa.canPlay() || !ComputerUtilCost.canPayCost(sa, player, false)) continue;
++                        for (final Card c : ours) aimed.add(new Object[] {sa, c});
++                    }
++                }
++                if (ModelPlanner.DEBUG) System.out.println("MPRESP " + player.getName() + " asked at " + game.getPhaseHandler().getPhase()
++                        + " stack=" + game.getStack().size() + " candidates=" + cands.size() + " aimed=" + aimed.size());
++                return ModelPlanner.respond(player, cands, aimed);
++            } catch (final AITimeoutTracker.Expired e) {
++                throw e;
++            } catch (final RuntimeException e) {
++                // fall through to the usual response logic
++            }
++        }
+         final FlatMonteCarloPicker.Mode reactiveMode = reactiveMonteCarloMode(mustRespond);
+         SpellAbility heuristicCounter = null;
+         if (!game.getStack().isEmpty()) {
+@@ -2438,6 +2520,26 @@ public class AiController {
+                 FlatMonteCarloStats.noteFailure("controller: " + e);
+                 chosenSa = approved.isEmpty() ? null : approved.get(0);
+             }
++        } else if (ModelPlanner.applies(player, game, mustRespond)) {
++            // dev-ai modeled planner: the rules AI approves, the learned value model (plus a frozen-board plan for the
++            // cards left in hand) picks among the approved plays
++            final long tApprove = ModelPlanner.STATS ? System.nanoTime() : 0;
++            final List<SpellAbility> shadowExtras = ModelPlanner.SHADOW ? new ArrayList<>() : null;
++            shadowReasons = ModelPlanner.SHADOW ? java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>()) : null;
++            final List<SpellAbility> approved = chooseSpellAbilitiesToPlayFromList(saList, true, ModelPlanner.MAX, shadowExtras);
++            final java.util.Map<SpellAbility, String> reasons = shadowReasons;
++            shadowReasons = null;
++            if (ModelPlanner.STATS) ModelPlanner.T_APPROVE.addAndGet(System.nanoTime() - tApprove);
++            try {
++                ModelPlanner.ALL_PLAYS.set(ModelPlanner.FOLLOW_ANY ? new ArrayList<>(saList) : null);
++                chosenSa = ModelPlanner.choose(player, approved, shadowExtras, reasons);
++            } catch (final AITimeoutTracker.Expired e) {
++                throw e;
++            } catch (final RuntimeException e) {
++                chosenSa = approved.isEmpty() ? null : approved.get(0);
++            } finally {
++                ModelPlanner.ALL_PLAYS.remove();
++            }
+         } else {
+             chosenSa = chooseSpellAbilityToPlayFromList(saList, true);
+         }
+@@ -3130,6 +3232,9 @@ public class AiController {
+     }
+ 
+     /** Like {@link #chooseSpellAbilityToPlayFromList} but keeps looking until {@code maxResults} plays are approved. */
++    /** -Dsisko.modelPlanner.shadow: why the heuristics turned each play down, for the planner's shadow check (dev-ai). */
++    private volatile java.util.Map<SpellAbility, String> shadowReasons;
++
+     private List<SpellAbility> chooseSpellAbilitiesToPlayFromList(final List<SpellAbility> all, boolean skipCounter, final int maxResults) {
+         return chooseSpellAbilitiesToPlayFromList(all, skipCounter, maxResults, null);
+     }
+@@ -3251,7 +3356,11 @@ public class AiController {
+                                 + "\toffered=" + (extrasOut != null) + "\t" + game.getPhaseHandler().getPhase());
+                     }
+ 
++                    if (shadowReasons != null && opinion != AiPlayDecision.WillPlay) {
++                        shadowReasons.put(sa, opinion.name());
++                    }
+                     if (isFlatMcOnlyPlay(sa) && !(REMDECK_HEURISTICS && opinion == AiPlayDecision.WillPlay)) {
++                        if (shadowReasons != null && opinion == AiPlayDecision.WillPlay) shadowReasons.put(sa, "FlatMcOnly");
+                         // never approved by the heuristics: only a play for the rollouts to weigh, and only with discovery
+                         // (with REMDECK_HEURISTICS a play the heuristics approve goes through like any other)
+                         if (extrasOut != null && isLegalDiscovery(sa, opinion)) {
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
-index 2a4dbdb1..2d0dd58b 100644
+index 2a4dbdb1..cb8d5b7d 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
 @@ -84,6 +84,8 @@ public class ComputerUtilAbility {
@@ -75,11 +224,155 @@ index 2a4dbdb1..2d0dd58b 100644
          }
          return spellAbilities;
      }
+@@ -163,6 +175,9 @@ public class ComputerUtilAbility {
+      * value 5 or more) goes before the first spell of the list it would pay off for: cast after it, it only misses the card (#4278).
+      */
+     public static void putCastPayoffsFirst(final List<SpellAbility> list) {
++        if (!list.isEmpty() && list.get(0).getHostCard() != null && ModelPlanner.dropsOrderRules(list.get(0).getHostCard().getController())) {
++            return; // the modeled planner judges the order itself
++        }
+         for (int i = 1; i < list.size(); i++) {
+             final SpellAbility payoff = list.get(i);
+             if (!payoff.isSpell() || payoff.getHostCard() == null || !payoff.getHostCard().isPermanent()) {
+@@ -193,6 +208,69 @@ public class ComputerUtilAbility {
+                 return true;
+             }
+         }
++        // Enters-the-battlefield payoffs too (Dec 17, 2026; deck testing, general rule): a permanent that triggers when a
++        // land or a creature enters under our control goes before the spell that puts one there. Seen: Necrobloom cast
++        // Lumra (returns every land in the graveyard) the turn before its own commander, whose landfall makes a token per
++        // land. -Dsisko.etbPayoffFirst=false: off
++        if (ETB_PAYOFF_FIRST && RuleScope.applies(host.getController())) {
++            for (final Trigger t : host.getTriggers()) {
++                if (t.getMode() != TriggerType.ChangesZone || !"Battlefield".equals(t.getParam("Destination"))
++                        || !t.getParamOrDefault("TriggerZones", "").contains("Battlefield") || !t.hasParam("ValidCard")) {
++                    continue;
++                }
++                final String valid = t.getParam("ValidCard");
++                if (!valid.contains("YouCtrl")) {
++                    continue;
++                }
++                if (valid.startsWith("Land") && putsLandsOntoBattlefield(spell)) {
++                    return true;
++                }
++                if (valid.startsWith("Creature") && (cast.isCreature() && !cast.isLand()
++                        && safeValid(cast, valid, host, t) || makesCreatureTokens(spell))) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++
++    public static final boolean ETB_PAYOFF_FIRST = !"false".equals(System.getProperty("sisko.etbPayoffFirst"));
++
++    private static boolean safeValid(final Card c, final String valid, final Card host, final Trigger t) {
++        try {
++            return c.isValid(valid.split(","), host.getController(), host, t);
++        } catch (final RuntimeException e) {
++            return false;
++        }
++    }
++
++    /** the spell itself, or its card's own enters trigger, puts land cards onto the battlefield (Rampant Growth, Lumra) */
++    static boolean putsLandsOntoBattlefield(final SpellAbility spell) {
++        final java.util.List<SpellAbility> parts = new java.util.ArrayList<>(RemovalHold.parts(spell));
++        final Card c = spell.getHostCard();
++        if (c != null && c.isPermanent()) {
++            for (final Trigger t : c.getTriggers()) {
++                if (t.getMode() == TriggerType.ChangesZone && "Battlefield".equals(t.getParam("Destination"))
++                        && "Card.Self".equals(t.getParam("ValidCard")) && t.ensureAbility() != null) {
++                    parts.addAll(RemovalHold.parts(t.ensureAbility()));
++                }
++            }
++        }
++        for (final SpellAbility s : parts) {
++            if ((s.getApi() == forge.game.ability.ApiType.ChangeZone || s.getApi() == forge.game.ability.ApiType.ChangeZoneAll)
++                    && "Battlefield".equals(s.getParam("Destination")) && s.getParamOrDefault("ChangeType", "").contains("Land")) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    static boolean makesCreatureTokens(final SpellAbility spell) {
++        for (final SpellAbility s : RemovalHold.parts(spell)) {
++            if (s.getApi() == forge.game.ability.ApiType.Token) {
++                return true;
++            }
++        }
+         return false;
+     }
+ 
+@@ -310,7 +388,7 @@ public class ComputerUtilAbility {
+             final Card host = sa.getHostCard();
+             freeSpellFirst = host != null && host.hasSVar("FreeSpellAI") ? 0 : 1;
+             // a cheap permanent that rewards casting big spells (Up the Beanstalk) goes before the big spell it pays off on (#4278)
+-            enablerFirst = sa.isSpell() && (rewardsBigSpellInHand(sa) || ManaFirst.first(sa)) ? 0 : 1;   // ManaFirst: Sol Ring before the five-drop it pays for
++            enablerFirst = sa.isSpell() && !(host != null && ModelPlanner.dropsOrderRules(host.getController())) && (rewardsBigSpellInHand(sa) || ManaFirst.first(sa)) ? 0 : 1;   // ManaFirst: Sol Ring before the five-drop it pays for
+ 
+             int s = cmc + getSpellAbilityPriority(sa);
+             // if both are creature spells sort them after
+@@ -521,7 +599,9 @@ public class ComputerUtilAbility {
+      */
+     public static boolean sortSpellAbilities(final List<SpellAbility> all) {
+         final boolean fellBack = ComparatorUtil.safeSort(all, cachedEvaluator(false));
+-        return sortCreatureSpells(all) || fellBack;
++        final boolean r = sortCreatureSpells(all) || fellBack;
++        ValuePlay.reorder(all); // dev-ai: value-ordered permanent spells (-Dsisko.valuePlay)
++        return r;
+     }
+ 
+     private static boolean sortCreatureSpells(final List<SpellAbility> all) {
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
-index de60776b..5d4a7ca4 100644
+index de60776b..07611b1b 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 +++ b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
-@@ -1663,6 +1663,13 @@ public class PlayerControllerAi extends PlayerController {
+@@ -900,9 +900,26 @@ public class PlayerControllerAi extends PlayerController {
+ 
+     @Override
+     public boolean mulliganKeepHand(Player firstPlayer, int cardsToReturn)  {
++        // always decide (the decision may draw on the game's random numbers; a replay must use them up the same way)
++        final boolean keep = mulliganKeepHandImpl(firstPlayer, cardsToReturn);
++        final Boolean replayed = MullReplay.keep(player);
++        if (replayed != null) {
++            return replayed;
++        }
++        MullReplay.recordKeep(player, keep);
++        return keep;
++    }
++
++    private boolean mulliganKeepHandImpl(Player firstPlayer, int cardsToReturn)  {
+         if (isBasicLandDeckVariant()) {
+             return true; // Momir Basic / MoJhoSto: the deck is all basic lands and the avatar does the work, there is nothing to mulligan for
+         }
++        if (MullChain.on() && RuleScope.applies(player)) {
++            final Boolean k = MullChain.keep(player, cardsToReturn, firstPlayer == player, brains.deckPlan(player));
++            if (k != null) {
++                return k;
++            }
++        }
+         if (brains.useSmartMulligan()) {
+             try {
+                 return OpeningHand.keep(player, player.getCardsIn(ZoneType.Hand), cardsToReturn,
+@@ -916,6 +933,16 @@ public class PlayerControllerAi extends PlayerController {
+ 
+     @Override
+     public CardCollectionView tuckCardsViaMulligan(CardCollectionView hand, int cardsToReturn) {
++        final CardCollectionView chosen = tuckCardsViaMulliganImpl(new CardCollection(hand), cardsToReturn);
++        final CardCollectionView replayed = MullReplay.tuck(player, hand, cardsToReturn);
++        if (replayed != null) {
++            return replayed;
++        }
++        MullReplay.recordTuck(player, hand, chosen);
++        return chosen;
++    }
++
++    private CardCollectionView tuckCardsViaMulliganImpl(CardCollectionView hand, int cardsToReturn) {
+         if (brains.useSmartMulligan()) {
+             try {
+                 return CardCollection.getView(OpeningHand.toBottom(player, hand, cardsToReturn,
+@@ -1663,6 +1690,13 @@ public class PlayerControllerAi extends PlayerController {
  
      @Override
      public TargetChoices chooseNewTargetsFor(SpellAbility ability, Predicate<GameObject> filter, boolean optional) {
@@ -121,7 +414,7 @@ index 47aa645a..72ecb355 100644
  
      /**
 diff --git a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
-index 340ff459..356857d2 100644
+index 340ff459..8fcb9b6a 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
 @@ -1125,6 +1125,24 @@ public class AttachAi extends SpellAbilityAi {
@@ -149,7 +442,17 @@ index 340ff459..356857d2 100644
          if ("SplinterTwin".equals(attachSource.getSVar("AttachAIPick"))) {
              return attachAICopyEnabler(ai, list);
          }
-@@ -1400,6 +1418,10 @@ public class AttachAi extends SpellAbilityAi {
+@@ -1387,6 +1405,9 @@ public class AttachAi extends SpellAbilityAi {
+             if (clamp != null) {
+                 return clamp;
+             }
++            if (forge.ai.Clamp.holdOtherwise(aiPlayer, attachSource)) {
++                return null; // nothing worth killing for the payoff: +1/-1 on our best creature only weakens it
++            }
+         }
+ 
+         // is no attachment so no using attach
+@@ -1400,6 +1421,10 @@ public class AttachAi extends SpellAbilityAi {
                      .or(card -> ComputerUtilCard.isUselessCreature(aiPlayer, card.getAttachedTo())));
  
              return !list.isEmpty() ? ComputerUtilCard.getBestAI(list) : null;
@@ -339,7 +642,7 @@ index b2bdc38f..f694da3d 100644
                  }
              }
 diff --git a/forge-ai/src/main/java/forge/ai/ability/CounterAi.java b/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
-index 0da82c2b..db88dae9 100644
+index 0da82c2b..19f23413 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
 @@ -86,6 +86,22 @@ public class CounterAi extends SpellAbilityAi {
@@ -365,6 +668,39 @@ index 0da82c2b..db88dae9 100644
          } else {
              // This spell doesn't target. Must be a "Counter All" or "Counter trigger" type of ability.
              return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+@@ -161,6 +177,12 @@ public class CounterAi extends SpellAbilityAi {
+             }
+         }
+ 
++        // general rule (CounterWorth): counter what is worth a card, always; let the rest resolve and keep the counter
++        final boolean worthRule = forge.ai.CounterWorth.decides(ai) && !"Pact".equals(sa.getParam("AILogic"));
++        if (worthRule && !forge.ai.CounterWorth.worth(ai, tgtSA)) {
++            return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++        }
++
+         // Specific constraints for the AI to use/not use counterspells against specific groups of spells
+         boolean ctrCmc0ManaPerms = AiProfileUtil.getBoolProperty(ai, AiProps.ALWAYS_COUNTER_CMC_0_MANA_MAKING_PERMS);
+         boolean ctrDamageSpells = AiProfileUtil.getBoolProperty(ai, AiProps.ALWAYS_COUNTER_DAMAGE_SPELLS);
+@@ -183,6 +205,9 @@ public class CounterAi extends SpellAbilityAi {
+         }
+ 
+         // TODO check against game changers
++        if (worthRule) {
++            dontCounter = false; // worth it: no coin flip
++        }
+ 
+         if (tgtSA != null && tgtCMC < AiProfileUtil.getIntProperty(ai, AiProps.MIN_SPELL_CMC_TO_COUNTER)) {
+             dontCounter = true;
+@@ -234,6 +259,9 @@ public class CounterAi extends SpellAbilityAi {
+             }
+         }
+ 
++        if (worthRule) {
++            dontCounter = false; // CounterWorth already judged it worth a card
++        }
+         if (dontCounter) {
+             return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+         }
 diff --git a/forge-ai/src/main/java/forge/ai/ability/DestroyAllAi.java b/forge-ai/src/main/java/forge/ai/ability/DestroyAllAi.java
 index 6dc9a8c7..fdcb6591 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/DestroyAllAi.java
