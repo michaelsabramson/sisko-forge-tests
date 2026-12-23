@@ -972,12 +972,153 @@ index 00000000..15bb02ab
 +        return -t;
 +    }
 +}
+diff --git a/forge-ai/src/main/java/forge/ai/ComboProtect.java b/forge-ai/src/main/java/forge/ai/ComboProtect.java
+new file mode 100644
+index 00000000..29dee071
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/ComboProtect.java
+@@ -0,0 +1,135 @@
++package forge.ai;
++
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Set;
++
++import forge.game.GameObject;
++import forge.game.ability.ApiType;
++import forge.game.card.Card;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.zone.ZoneType;
++
++/**
++ * Protect the combo (user's rule, Dec 22): -Dsisko.comboProtect=true, tested seat only. A rule, not the model: a live
++ * winning combo (assembled, or one piece short with that piece in hand; token armies included, bare infinite
++ * mana/cards/life not, see ComboShortcut.livePieces) is defended at almost any cost. When an opponent's spell or
++ * ability on top of the stack would answer it, our cheapest working answer goes first:
++ *  - it targets a piece: a counter on it, or a targeted protection effect (hexproof, shroud, protection,
++ *    indestructible against destroy/damage, regenerate, phase out, blink) on that piece;
++ *  - it is a board wipe while a piece is on the battlefield: a counter, or a mass protection effect;
++ *  - our combo is on the stack beneath it (an answer to the combo itself): a counter.
++ */
++public final class ComboProtect {
++    static final boolean ON = Boolean.getBoolean("sisko.comboProtect");
++
++    private ComboProtect() { }
++
++    public static SpellAbility choose(final Player ai) {
++        if (!ON || !RuleScope.applies(ai) || ai.getGame().getStack().isEmpty()) {
++            return null;
++        }
++        final SpellAbility top = ai.getGame().getStack().peekAbility();
++        if (top == null || top.getActivatingPlayer() == null || !top.getActivatingPlayer().isOpponentOf(ai)) {
++            return null;
++        }
++        final boolean comboAnswered = ComboShortcut.comboOnStack(ai);
++        final Set<Card> live = comboAnswered ? java.util.Collections.emptySet() : ComboShortcut.livePieces(ai);
++        if (!comboAnswered && live.isEmpty()) {
++            return null;
++        }
++        Card targeted = null;
++        boolean destroys = false, other = false, wipe = false;
++        for (SpellAbility s = top; s != null; s = s.getSubAbility()) {
++            final ApiType api = s.getApi();
++            for (final Card c : s.getTargets().getTargetCards()) {
++                if (live.contains(c)) {
++                    targeted = c;
++                    if (api == ApiType.Destroy || api == ApiType.DealDamage) destroys = true;
++                    else other = true;
++                }
++            }
++            if (api == ApiType.DestroyAll || api == ApiType.DamageAll || api == ApiType.SacrificeAll
++                    || api == ApiType.ChangeZoneAll && s.getParamOrDefault("Origin", "").contains("Battlefield")) {
++                wipe = true;
++            }
++        }
++        if (!comboAnswered && targeted == null && !(wipe && !live.isEmpty())) {
++            return null;
++        }
++        final List<SpellAbility> options = new ArrayList<>();
++        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
++            if (c.isInstant() || c.hasKeyword(forge.game.keyword.Keyword.FLASH)) {
++                for (final SpellAbility sa : c.getSpellAbilities()) {
++                    if (sa.isSpell()) options.add(sa);
++                }
++            }
++        }
++        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
++            for (final SpellAbility sa : c.getSpellAbilities()) {
++                if (sa.isActivatedAbility() && !sa.isManaAbility()) options.add(sa);
++            }
++        }
++        options.sort(java.util.Comparator.comparingInt(sa -> sa.getHostCard() == null ? 99 : sa.getHostCard().getCMC()));
++        for (final SpellAbility sa : options) {
++            try {
++                sa.setActivatingPlayer(ai);
++                if (sa instanceof forge.game.spellability.Spell sp) {
++                    final Card alt = sp.canPlayFromHost();
++                    if (alt == null) continue;
++                    if (sa.getHostCard() != alt) sa.setHostCard(alt);
++                    alt.setCastSA(sa);
++                } else if (!sa.canPlay()) {
++                    continue;
++                }
++                if (!aim(sa, top, targeted, destroys, other, wipe && !live.isEmpty())) {
++                    continue;
++                }
++                if (sa.usesTargeting() && !sa.isTargetNumberValid() || !ComputerUtilCost.canPayCost(sa, ai, false)) {
++                    sa.resetTargets();
++                    continue;
++                }
++                System.out.println("COMBOPROTECT " + ai.getName() + " answers " + top.getHostCard() + " with " + sa.getHostCard()
++                        + (comboAnswered ? " (combo on the stack)" : targeted != null ? " (protects " + targeted + ")" : " (wipe)"));
++                return sa;
++            } catch (final RuntimeException e) {
++                sa.resetTargets();
++            }
++        }
++        return null;
++    }
++
++    /** Set sa up as an answer to top (true), or say it is none. */
++    static boolean aim(final SpellAbility sa, final SpellAbility top, final Card targeted, final boolean destroys, final boolean other, final boolean wipe) {
++        if (sa.getApi() == ApiType.Counter && sa.usesTargeting()) {
++            sa.resetTargets();
++            if (sa.canTarget(top)) {
++                sa.getTargets().add(top);
++                return true;
++            }
++            sa.resetTargets();
++            return false;
++        }
++        if (targeted != null && sa.usesTargeting() && RespondProtect.saves(sa, destroys, other)) {
++            sa.resetTargets();
++            if (sa.canTarget(targeted)) {
++                sa.getTargets().add((GameObject) targeted);
++                return true;
++            }
++            sa.resetTargets();
++            return false;
++        }
++        if (wipe && !sa.usesTargeting()) {
++            for (SpellAbility s = sa; s != null; s = s.getSubAbility()) {
++                final ApiType api = s.getApi();
++                final String kw = s.getParamOrDefault("KW", "") + " " + s.getParamOrDefault("Gains", "");
++                if (api == ApiType.ProtectionAll || api == ApiType.Phases || api == ApiType.PumpAll
++                        && (kw.contains("Indestructible") || kw.contains("Hexproof") || kw.contains("Protection"))) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/ComboShortcut.java b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
 new file mode 100644
-index 00000000..9ee2a058
+index 00000000..f19ddb62
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
-@@ -0,0 +1,1180 @@
+@@ -0,0 +1,1233 @@
 +package forge.ai;
 +
 +import java.io.BufferedReader;
@@ -1776,6 +1917,59 @@ index 00000000..9ee2a058
 +            // no opinion
 +        }
 +        return null;
++    }
++
++    /**
++     * Pieces of p's live combos (user's rule, Dec 22): combos that win (win/one, engine + payoff) or make a token army
++     * (bare:tokens), but not bare infinite mana/cards/life; live = assembled, or one piece short with that piece in
++     * hand. Their pieces on the battlefield are worth defending at almost any cost.
++     */
++    public static java.util.Set<Card> livePieces(final Player p) {
++        final java.util.Set<Card> out = new java.util.HashSet<>();
++        try {
++            for (final Combo combo : combos(p)) {
++                if (combo.kind.startsWith("bare:") && !combo.kind.contains("tokens")) {
++                    continue;
++                }
++                final List<Piece> m = missing(p, combo);
++                if (m.size() > 1) {
++                    continue;
++                }
++                if (m.size() == 1) {
++                    final Piece last = m.get(0);
++                    boolean inHand = false;
++                    for (final Card c : p.getCardsIn(ZoneType.Hand)) {
++                        if (last.name.startsWith("#") ? fitsTemplate(c, last.name) : nameMatches(c, last.name)) {
++                            inHand = true;
++                            break;
++                        }
++                    }
++                    if (!inHand) {
++                        continue;
++                    }
++                }
++                for (final Piece piece : combo.pieces) {
++                    final Card c = find(p, piece);
++                    if (c != null && c.isInPlay()) {
++                        out.add(c);
++                    }
++                }
++            }
++        } catch (final RuntimeException e) {
++            // no verdict
++        }
++        return out;
++    }
++
++    /** Is p's combo ability on the stack (an opponent may be answering it)? */
++    public static boolean comboOnStack(final Player p) {
++        for (final forge.game.spellability.SpellAbilityStackInstance si : p.getGame().getStack()) {
++            final SpellAbility sa = si.getSpellAbility();
++            if (sa instanceof ComboAbility && p.equals(sa.getActivatingPlayer())) {
++                return true;
++            }
++        }
++        return false;
 +    }
 +
 +    /** The combo on the stack (opponents answer it: see respond). */
