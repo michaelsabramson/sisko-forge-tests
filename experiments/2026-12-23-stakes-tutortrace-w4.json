@@ -1,0 +1,23 @@
+{
+ "id": "2026-12-23-stakes-tutortrace-w4",
+ "question": "Posted chain values (user's design): every seat runs production; the tested deck alone casts single-target removal and counters by the owners' chain values (5-point threshold), and its tutors take answers, at the end step before its turn or on other turns when an answer is needed. Champion vs +stakes vs +stakes+tutor logic. Traced. Wave 4 of 8, 15 min.",
+ "baseline": {
+  "label": "production",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+ },
+ "variants": [
+  {
+   "label": "+ posted values (removal, counters)",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.stakes=true"
+  },
+  {
+   "label": "+ posted values + tutor logic",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.stakes=true -Dsisko.tutorPlan=true -Dsisko.tutorTiming=true"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
