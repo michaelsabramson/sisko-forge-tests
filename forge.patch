@@ -11263,7 +11263,7 @@ index 81e60125..4ff12691 100644
          if (targetPlayer != null) {
              list = CardLists.filterControlledBy(list, targetPlayer);
 diff --git a/forge-game/src/main/java/forge/game/card/Card.java b/forge-game/src/main/java/forge/game/card/Card.java
-index a3fa5d80..5a2b2a26 100644
+index a3fa5d80..578520cc 100644
 --- a/forge-game/src/main/java/forge/game/card/Card.java
 +++ b/forge-game/src/main/java/forge/game/card/Card.java
 @@ -4027,6 +4027,33 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
@@ -11300,6 +11300,17 @@ index a3fa5d80..5a2b2a26 100644
      public final CardTypeView getType() {
          return currentState.getTypeWithChanges();
      }
+@@ -5920,8 +5947,10 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+     @Override
+     public boolean hasProperty(final String property, final Player sourceController, final Card source, CardTraitBase spellAbility) {
+         if (property.startsWith("!")) {
++            if (PropertyIndex.VERIFY && PropertyIndex.ON) return !PropertyIndex.verified(this, property.substring(1), sourceController, source, spellAbility);
+             return !CardProperty.cardHasProperty(this, property.substring(1), sourceController, source, spellAbility);
+         }
++        if (PropertyIndex.VERIFY && PropertyIndex.ON) return PropertyIndex.verified(this, property, sourceController, source, spellAbility);
+         return CardProperty.cardHasProperty(this, property, sourceController, source, spellAbility);
+     }
+ 
 diff --git a/forge-game/src/main/java/forge/game/card/CardProperty.java b/forge-game/src/main/java/forge/game/card/CardProperty.java
 index 16f1eb87..af315776 100644
 --- a/forge-game/src/main/java/forge/game/card/CardProperty.java
@@ -13009,10 +13020,10 @@ index 16f1eb87..af315776 100644
              }
 diff --git a/forge-game/src/main/java/forge/game/card/PropertyIndex.java b/forge-game/src/main/java/forge/game/card/PropertyIndex.java
 new file mode 100644
-index 00000000..465ada59
+index 00000000..00135393
 --- /dev/null
 +++ b/forge-game/src/main/java/forge/game/card/PropertyIndex.java
-@@ -0,0 +1,298 @@
+@@ -0,0 +1,318 @@
 +package forge.game.card;
 +
 +import java.util.concurrent.ConcurrentHashMap;
@@ -13032,8 +13043,28 @@ index 00000000..465ada59
 +    private static final ConcurrentHashMap<String, Integer> CACHE = new ConcurrentHashMap<>();
 +    private PropertyIndex() { }
 +
++    static final boolean VERIFY = Boolean.getBoolean("sisko.fastProps.verify");
++    static final ThreadLocal<boolean[]> OFF = ThreadLocal.withInitial(() -> new boolean[1]);
++    static final java.util.concurrent.atomic.AtomicLong N_CHECK = new java.util.concurrent.atomic.AtomicLong(), N_DIFF = new java.util.concurrent.atomic.AtomicLong();
++    static {
++        if (VERIFY) Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println("FASTPROPS checked=" + N_CHECK.get() + " diffs=" + N_DIFF.get())));
++    }
++
++    /** Verify mode: the same check with and without the index; any difference is printed (the first 40). */
++    static boolean verified(final Card card, final String property, final forge.game.player.Player sc, final Card source, final CardTraitBase sa) {
++        final boolean fast = CardProperty.cardHasProperty(card, property, sc, source, sa);
++        OFF.get()[0] = true;
++        final boolean slow;
++        try { slow = CardProperty.cardHasProperty(card, property, sc, source, sa); } finally { OFF.get()[0] = false; }
++        N_CHECK.incrementAndGet();
++        if (fast != slow && N_DIFF.incrementAndGet() <= 40) {
++            System.out.println("FASTPROPS diff property=" + property + " index=" + compute(property, sa) + " fast=" + fast + " slow=" + slow + " card=" + card.getName());
++        }
++        return slow;
++    }
++
 +    static int of(final String property, final CardTraitBase spellAbility) {
-+        if (!ON) return -2;
++        if (!ON || OFF.get()[0]) return -2;
 +        final String key = (spellAbility instanceof SpellAbility ? "1" : "0") + property;
 +        Integer k = CACHE.get(key);
 +        if (k == null) {
