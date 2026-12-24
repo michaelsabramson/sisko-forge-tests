@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-24-cap5allaudit-w4",
+ "question": "How often the time limit hits and changes the play (+ 5 s cap, every seat): MPCAP counts per shard; 20% of hits finish the search anyway to see if the play changed. New production (interaction + tutor). Branch cap-2026-12-24b. Wave 4 of 4.",
+ "baseline": {
+  "label": "production",
+  "ref": "cap-2026-12-24b",
+  "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+ },
+ "variants": [
+  {
+   "label": "+ 5 s cap, every seat",
+   "ref": "cap-2026-12-24b",
+   "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.modelPlanner.capMs=5000 -Dsisko.modelPlanner.capAll=true -Dsisko.modelPlanner.capAudit=0.2"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
