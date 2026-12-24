@@ -1,0 +1,23 @@
+{
+ "id": "2026-12-24-stakesbar-w5",
+ "question": "Posted values, lower bar: the 5-point bar held 93% of removal and 89% of counter decisions (median value 2 points) and came out -0.4. Production vs +stakes at 2 points vs +stakes at 3 points. Production at every seat. Wave 5 of 8, 15 min.",
+ "baseline": {
+  "label": "production",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+ },
+ "variants": [
+  {
+   "label": "+ posted values, 2-point bar",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.stakes=true -Dsisko.stakes.remove=0.02 -Dsisko.stakes.counter=0.02"
+  },
+  {
+   "label": "+ posted values, 3-point bar",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.stakes=true -Dsisko.stakes.remove=0.03 -Dsisko.stakes.counter=0.03"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
