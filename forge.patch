@@ -9725,10 +9725,10 @@ index d587f00f..dc988ae6 100644
          return null;
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/TutorLine.java b/forge-ai/src/main/java/forge/ai/simulation/TutorLine.java
 new file mode 100644
-index 00000000..1e6ff4ea
+index 00000000..fbae04db
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/simulation/TutorLine.java
-@@ -0,0 +1,83 @@
+@@ -0,0 +1,93 @@
 +package forge.ai.simulation;
 +
 +import java.util.ArrayList;
@@ -9743,6 +9743,7 @@ index 00000000..1e6ff4ea
 +import forge.game.card.Card;
 +import forge.game.card.CardCollectionView;
 +import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
 +import forge.game.zone.PlayerZone;
 +import forge.game.zone.ZoneType;
 +
@@ -9772,6 +9773,7 @@ index 00000000..1e6ff4ea
 +            byName.putIfAbsent(c.getName(), c);
 +        }
 +        if (allLands || byName.size() < 2) {
++            System.out.println("TUTORPLAN-SKIP " + ai.getName() + " " + (allLands ? "lands" : "fewer than 2 candidates"));
 +            return null;
 +        }
 +        final Map<String, Double> v = TutorValues.values(ai);
@@ -9807,7 +9809,15 @@ index 00000000..1e6ff4ea
 +            }
 +        }
 +        if (best != null) {
-+            System.out.println("TUTORPLAN " + ai.getName() + " fetches " + best.getName() + " |" + log);
++            final Game g0 = ai.getGame();
++            final SpellAbility top0 = g0.getStack().isEmpty() ? null : g0.getStack().peekAbility();
++            Card old = null;
++            try { old = TutorValues.pick(ai, pool); } catch (final RuntimeException e) { }
++            System.out.println("TUTORPLAN " + ai.getName() + " turn=" + g0.getPhaseHandler().getTurn()
++                    + " phase=" + g0.getPhaseHandler().getPhase() + " active=" + (g0.getPhaseHandler().getPlayerTurn() == ai ? "me" : "opp")
++                    + " via=" + (top0 == null || top0.getHostCard() == null ? "?" : top0.getHostCard().getName())
++                    + " pool=" + byName.size() + " hasValues=" + (v != null)
++                    + " old=" + (old == null ? "-" : old.getName()) + " fetches " + best.getName() + " |" + log);
 +        }
 +        return best;
 +    }
