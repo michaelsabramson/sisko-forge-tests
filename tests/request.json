@@ -1,26 +1,26 @@
 {
-  "name": "ranking_of_irulan",
-  "title": "Ranking of Irulan",
+  "name": "ranking_of_kw_najeela_1123_8",
+  "title": "Ranking of KW-Najeela-1123",
   "arms": [
     {
-      "deck": "Irulan",
+      "deck": "KW-Najeela-1123",
       "card": "@audit",
-      "label": "Audit of Irulan",
+      "label": "Audit of KW-Najeela-1123",
       "mc": "on",
-      "key": "94a3f35aaece8e19a8d9",
+      "key": "f4ce5ae0d494c176fce8",
       "prior_games": 0,
       "prior_wins": 0,
-      "target_new": 11593,
+      "target_new": 27199,
       "cached": false
     }
   ],
   "compare": [],
   "band": 0,
-  "minutes": 154,
+  "minutes": 77,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261224T163810-audit-irulan.json",
-  "started": "2026-12-24T17:47:49Z",
+  "queued_from": "20261224T165020-audit-kw-najeela-1123.json",
+  "started": "2026-12-24T21:56:22Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -38,7 +38,7 @@
   "feed_db": true,
   "main_shards": 38,
   "helper": "magic-the-science/sisko-forge-helper",
-  "precision": 2.0,
+  "precision": 1.2,
   "procs": [
     0,
     0,
@@ -426,24 +426,24 @@
     0
   ],
   "gpm": [
-    0.279
+    1.341
   ],
   "quota": [
-    31
+    71
   ],
   "earlystop": true,
-  "target_ci": 2.0,
+  "target_ci": 1.2,
   "checkpoint": 10,
   "first": [
-    9
+    21
   ],
   "batch": [
-    12
+    54
   ],
   "batches": [
-    679
+    355
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 193791400
+  "seedbase": 193841200
 }
