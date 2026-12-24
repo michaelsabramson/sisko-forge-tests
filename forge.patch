@@ -7066,10 +7066,10 @@ index 06ff492c..47aa645a 100644
              final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
 diff --git a/forge-ai/src/main/java/forge/ai/Stakes.java b/forge-ai/src/main/java/forge/ai/Stakes.java
 new file mode 100644
-index 00000000..b2f4fc1a
+index 00000000..a399b38e
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/Stakes.java
-@@ -0,0 +1,351 @@
+@@ -0,0 +1,352 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -7089,6 +7089,7 @@ index 00000000..b2f4fc1a
 +import forge.game.spellability.SpellAbilityStackInstance;
 +import forge.game.zone.Zone;
 +import forge.game.zone.ZoneType;
++import forge.util.AITimeoutTracker;
 +
 +/**
 + * Posted chain values (user's design, Dec 23): -Dsisko.stakes=true. Every seat's card is worth what its owner's 3-turn
