@@ -47,9 +47,9 @@ jobs:
             sleep $(( t - ${LAST:-0} )); LAST=$t
             kill -0 $PID 2>/dev/null || break
             J=$(pgrep -f "Run forge/forge-gui/res" | head -1); [ -z "$J" ] && break
-            echo "=== thread dump at ${t}s"; jstack $J | awk '/^"main"/,/^$/' | head -60
+            echo "=== thread dump at ${t}s"; $JAVA_HOME/bin/jstack $J > dump.txt 2>&1; awk 'BEGIN{RS=""} /forge\.ai/' dump.txt | head -70
           done
           wait $PID || true
           echo "=== result"; grep -a "^G1 winner=" game.log || echo "no winner"
-          echo "=== last game lines"; grep -av "^Warning: default" game.log | tail -40 | cut -c1-200
+          echo "=== last game lines"; grep -av "^Warning: default" game.log | grep -av "^MPSTATS\|^SLOW" | tail -25 | cut -c1-200; grep -a "^SLOW" game.log | tail -3 | fold -w 250; grep -a "^MPSTATS" game.log | fold -w 250
           echo "=== warning counts"; grep -a "^Warning: default" game.err | sort | uniq -c | sort -rn | head -5 | cut -c1-200
