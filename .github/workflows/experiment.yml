@@ -114,9 +114,9 @@ jobs:
         if: always()
         run: |
           for f in out/*.err; do n=$(grep -ac Exception "$f"); [ "$n" -gt 0 ] && { echo "== $f: $n errors"; grep -a -m1 -A12 Exception "$f"; }; done || true
-          for f in out/*.log; do grep -aE '^(G[0-9]|POD |MCDEC |FLATMC-STATS |MPSTATS |MPSHADOW |MPVERIFY |MPQUIET |MPDECK |MPMULL |MPMULLBAR |COMBO|TUTORPLAN|SEEN	|BLANKED	|PASS	|CRASH	|STATE	|HOLD	|USE	|TGT	|RESP	|WINNER	)' "$f" > "$f.t" && mv "$f.t" "$f"; done; for f in out/*.err; do grep -a Exception "$f" | head -200 > "$f.t"; mv "$f.t" "$f"; done
+          for f in out/*.log; do grep -aE '^(G[0-9]|POD |MCDEC |FLATMC-STATS |MPSTATS |MPSHADOW |MPVERIFY |MPQUIET |MPDECK |MPMULL |MPMULLBAR |COMBO|TUTORPLAN|TUTORTIME|SEEN	|BLANKED	|PASS	|CRASH	|STATE	|HOLD	|USE	|TGT	|RESP	|WINNER	)' "$f" > "$f.t" && mv "$f.t" "$f"; done; for f in out/*.err; do grep -a Exception "$f" | head -200 > "$f.t"; mv "$f.t" "$f"; done
           grep -ahE '^(MPSTATS|MPSHADOW|MPVERIFY|MPQUIET|MPDECK)' out/*.log | head -300 || true
-          case "${{ needs.plan.outputs.id }}" in *tutortrace*) for f in out/*.log; do printf 'TRACEFILE %s\n' "$f"; grep -aE '^(TUTORPLAN|G[0-9]+ winner=)' "$f"; done | head -20000 || true;; esac
+          case "${{ needs.plan.outputs.id }}" in *tutortrace*) for f in out/*.log; do printf 'TRACEFILE %s\n' "$f"; grep -aE '^(TUTORPLAN|TUTORTIME|G[0-9]+ winner=)' "$f"; done | head -20000 || true;; esac
           case "${{ needs.plan.outputs.id }}" in *combotrace*) for f in out/*.log; do printf 'TRACEFILE %s\n' "$f"; grep -aE '^(COMBO|COMBONOANSWER|COMBOANSWER|COMBOCOMPLETE|COMBOTUTOR|G[0-9]+ winner=|TURN )' "$f"; done | head -20000 || true;; esac
           for f in out/*.log; do if grep -q '^MPMULL ' "$f"; then printf 'MULLFILE %s\n' "$f"; grep -aE '^(MPMULL |MPMULLBAR |G[0-9]+ winner=)' "$f"; fi; done | head -6000 || true
       - uses: actions/upload-artifact@v4
