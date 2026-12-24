@@ -46,8 +46,8 @@ jobs:
           for t in 120 240 300 360 420 480; do
             sleep $(( t - ${LAST:-0} )); LAST=$t
             kill -0 $PID 2>/dev/null || break
-            J=$(pgrep -f "Run forge/forge-gui/res" | head -1); [ -z "$J" ] && break
-            echo "=== thread dump at ${t}s"; $JAVA_HOME/bin/jstack $J > dump.txt 2>&1; awk 'BEGIN{RS=""} /forge\.ai/' dump.txt | head -70
+            J=$(pgrep -f "^java .*Run forge/forge-gui/res" | head -1); [ -z "$J" ] && break
+            echo "=== thread dump at ${t}s"; $JAVA_HOME/bin/jstack $J > dump.txt 2>&1 || true; awk 'BEGIN{RS=""} /forge\.ai/' dump.txt | head -70 || true
           done
           wait $PID || true
           echo "=== result"; grep -a "^G1 winner=" game.log || echo "no winner"
