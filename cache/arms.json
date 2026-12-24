@@ -4420,6 +4420,15 @@
   ],
   "wins": 648
  },
+ "1645665098e1bcdbddad": {
+  "card": "@usage",
+  "deck": "Irulan",
+  "games": 833,
+  "runs": [
+   "setup_of_irulan:51626515892"
+  ],
+  "wins": 81.83333333333334
+ },
  "164ba1e86ed2d6044773": {
   "card": "",
   "deck": "Kykar_B3",
