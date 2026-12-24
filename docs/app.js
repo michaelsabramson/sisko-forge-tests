@@ -58,11 +58,21 @@ async function loadTree() {
 async function raw(path, sha = S.head) {
   const key = sha + ':' + path;
   if (S.rawCache[key] != null) return S.rawCache[key];
-  const r = await fetch(`https://raw.githubusercontent.com/${REPO}/${sha}/${encPath(path)}`);
-  if (!r.ok) throw new Error(`${r.status} reading ${path}`);
-  return (S.rawCache[key] = await r.text());
+  // retried (Dec 24): on a phone a fetch can fail now and then; a silent failure showed stale rankings or every deck file
+  let err;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(`https://raw.githubusercontent.com/${REPO}/${sha}/${encPath(path)}`);
+      if (r.ok) return (S.rawCache[key] = await r.text());
+      err = new Error(`${r.status} reading ${path}`);
+      if (r.status === 404) break;
+    } catch (e) { err = e; }
+    await new Promise(res => setTimeout(res, 400 * (i + 1)));
+  }
+  throw err;
 }
 async function putFile(path, text, message) {
+  if (path === 'decks/lab.json' && S.lab?.labFailed) throw new Error("the deck list didn't load, so it can't be saved; refresh first");
   let sha;
   try { sha = (await api(`/repos/${REPO}/contents/${encPath(path)}?ref=${BR}`)).sha; } catch (e) { if (e.status !== 404) throw e; }
   const r = await api(`/repos/${REPO}/contents/${encPath(path)}`, { method: 'PUT', body: { message, content: b64(text), branch: BR, ...(sha ? { sha } : {}) } });
@@ -498,7 +508,13 @@ async function loadResults() {
 }
 /* ---------- deck manifest ---------- */
 async function loadLab() {
-  try { S.lab = JSON.parse(await raw('decks/lab.json')); } catch { S.lab = { decks: myDecks().map(name => ({ name })) }; }
+  // Dec 24: never fall back to "every deck file" (a phone that missed this file showed every old variant and other people's
+  // lists as your decks). Retry; if it still fails, show no decks and a retry note, and refuse to save the deck list.
+  S.lab = null;
+  for (let i = 0; i < 3 && !S.lab; i++) {
+    try { S.lab = JSON.parse(await raw('decks/lab.json')); } catch { await new Promise(res => setTimeout(res, 1500)); }
+  }
+  if (!S.lab) { S.lab = { decks: [], labFailed: true }; toast("Couldn't load your deck list (connection). Refresh to try again.", true); }
   S.lab.decks = S.lab.decks.filter(d => deckNames().includes(d.name));
   if (!S.test.oppsTouched) S.test.opps = [...(POOLS()[3]?.decks || OPP_DEFAULT)];
 }
@@ -549,9 +565,10 @@ function activeFor(name) {
 /* ---------- home: decks ---------- */
 async function viewHome(v) {
   const prim = primary();
-  const others = deckNames().filter(n => !prim.includes(n) && !poolDecks().includes(n)).sort();
+  const others = S.lab.labFailed ? [] : deckNames().filter(n => !prim.includes(n) && !poolDecks().includes(n)).sort();
   v.innerHTML = `<div class="pagehead"><div><h1>Decks</h1><p class="muted">Pick a deck to see every card tested in it, edit the list, or start a test.</p></div>
       <div class="row"><button class="primary" id="newDeck">+ New deck</button></div></div>
+    ${S.lab.labFailed ? `<div class="note bad" style="margin-bottom:12px">Your deck list didn't load (connection). <a href="javascript:location.reload()">Refresh</a> to try again.</div>` : ''}
     <div class="deckgrid" id="dgrid">${prim.map(n => `<a class="dcard" href="#deck/${encodeURIComponent(n)}" data-name="${esc(n)}"><div class="art"></div><div class="body"><div class="res-title">${esc(deckTitle(n))}</div>${/bracket/i.test(deckTitle(n)) ? '' : `<div class="small muted">Bracket ${deckBracket(n)}</div>`}<div class="dmeta small muted"><span class="spin"></span></div></div></a>`).join('')}</div>
     <details class="more"><summary>Test variants and older lists (${others.length})</summary><div class="row" style="margin-top:10px">${others.map(n => `<a class="pill" href="#deck/${encodeURIComponent(n)}/list">${esc(n)}</a>`).join('')}</div></details>
     <details class="more"><summary>Opponent pools</summary>${Object.entries(ACTIVE_POOLS()).map(([b, p]) => `<div style="margin-top:10px"><div class="small"><b>${esc(p.label)}</b></div><div class="row" style="margin-top:6px">${p.decks.map(n => `<a class="pill" href="#deck/${encodeURIComponent(n)}/list">${esc(n)}</a>`).join('')}</div></div>`).join('')}</details>`;
