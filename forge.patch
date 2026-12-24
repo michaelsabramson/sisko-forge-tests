@@ -7066,7 +7066,7 @@ index 06ff492c..47aa645a 100644
              final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
 diff --git a/forge-ai/src/main/java/forge/ai/Stakes.java b/forge-ai/src/main/java/forge/ai/Stakes.java
 new file mode 100644
-index 00000000..a399b38e
+index 00000000..5fc8256a
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/Stakes.java
 @@ -0,0 +1,352 @@
@@ -7097,17 +7097,17 @@ index 00000000..a399b38e
 + * stack: the line after it resolves against the line after it is countered). The values are worked out from the
 + * owner's view (its hand included) for every seat, and only the tested deck acts on them (TestScope):
 + *  - removal (single target: destroy, exile, to the library or graveyard) goes on the opponent's card whose loss raises
-+ *    our win share most, and only when that is at least -Dsisko.stakes.remove (0.02 = 2 points of win share);
++ *    our win share most, and only when that is at least -Dsisko.stakes.remove (0.05 = 5 points of win share);
 + *  - a counter goes on an opponent's spell when stopping it raises our win share by at least -Dsisko.stakes.counter
-+ *    (0.02): our own line with it resolved against countered, plus the caster's loss shared out over the table;
++ *    (0.05): our own line with it resolved against countered, plus the caster's loss shared out over the table;
 + *  - otherwise our single-target removal and counters are held.
 + * The owner's loss becomes our gain through the seat model's shares: lower the owner's log-odds by its loss, the share it
 + * gives up spreads over the other seats in proportion to their shares.
 + */
 +public final class Stakes {
 +    public static final boolean ON = Boolean.getBoolean("sisko.stakes");
-+    static final double T_REMOVE = Double.parseDouble(System.getProperty("sisko.stakes.remove", "0.02"));
-+    static final double T_COUNTER = Double.parseDouble(System.getProperty("sisko.stakes.counter", "0.02"));
++    static final double T_REMOVE = Double.parseDouble(System.getProperty("sisko.stakes.remove", "0.05"));
++    static final double T_COUNTER = Double.parseDouble(System.getProperty("sisko.stakes.counter", "0.05"));
 +    public static final double T_REMOVE_PUBLIC = T_REMOVE, T_COUNTER_PUBLIC = T_COUNTER;
 +    static final int PER_OWNER = Integer.getInteger("sisko.stakes.perOwner", 6);
 +
@@ -7291,15 +7291,15 @@ index 00000000..a399b38e
 +        if (!on(ai)) return null;
 +        final Game g = ai.getGame();
 +        final List<SpellAbility> removal = new ArrayList<>(), counters = new ArrayList<>();
-+        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
-+            for (final SpellAbility sa : c.getSpellAbilities()) {
-+                if (!sa.isSpell()) continue;
-+                if (isCounter(sa)) counters.add(sa);
-+                else if (isRemoval(sa)) removal.add(sa);
-+            }
++        // every way to cast them, alternative costs included (Fierce Guardianship free with our commander out)
++        for (final SpellAbility sa : ComputerUtilAbility.getSpellAbilities(ai.getCardsIn(ZoneType.Hand), ai)) {
++            if (!sa.isSpell()) continue;
++            if (isCounter(sa)) counters.add(sa);
++            else if (isRemoval(sa)) removal.add(sa);
 +        }
 +        if (removal.isEmpty() && counters.isEmpty()) return null;
-+        final Comparator<SpellAbility> cheap = Comparator.comparingInt(sa -> sa.getHostCard().getCMC());
++        final Comparator<SpellAbility> cheap = Comparator.comparingInt(sa -> sa.getPayCosts() == null || sa.getPayCosts().getTotalMana() == null
++                ? sa.getHostCard().getCMC() : sa.getPayCosts().getTotalMana().getCMC());
 +        // a counter for the opponent spell on the stack
 +        if (!counters.isEmpty() && !g.getStack().isEmpty()) {
 +            final SpellAbility top = g.getStack().peekAbility();
