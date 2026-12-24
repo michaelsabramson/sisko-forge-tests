@@ -7066,10 +7066,10 @@ index 06ff492c..47aa645a 100644
              final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
 diff --git a/forge-ai/src/main/java/forge/ai/Stakes.java b/forge-ai/src/main/java/forge/ai/Stakes.java
 new file mode 100644
-index 00000000..a1fb1f66
+index 00000000..a8b22fe7
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/Stakes.java
-@@ -0,0 +1,358 @@
+@@ -0,0 +1,366 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -7148,7 +7148,11 @@ index 00000000..a1fb1f66
 +    }
 +
 +    /** The owner's planner line on a copy after edit (null: as it is). NaN on failure. */
++    static final java.util.concurrent.atomic.AtomicLong N_LINE = new java.util.concurrent.atomic.AtomicLong(), T_LINE = new java.util.concurrent.atomic.AtomicLong();
++    static final java.util.concurrent.atomic.AtomicLong N_CTR = new java.util.concurrent.atomic.AtomicLong(), N_CHOOSE = new java.util.concurrent.atomic.AtomicLong();
++
 +    static double line(final Game orig, final Player owner, final boolean copyStack, final Consumer<Game> edit) {
++        final long t0 = System.nanoTime();
 +        try {
 +            DEPTH.get()[0]++;
 +            final GameSimulator sim = new GameSimulator(orig, owner, copyStack);
@@ -7163,6 +7167,8 @@ index 00000000..a1fb1f66
 +            return Double.NaN;
 +        } finally {
 +            DEPTH.get()[0]--;
++            final long n = N_LINE.incrementAndGet(), t = T_LINE.addAndGet(System.nanoTime() - t0);
++            if (n % 20 == 0) System.err.println("STAKESSTAT lines=" + n + " ms=" + t / 1000000 + " counterAsks=" + N_CTR.get() + " chooses=" + N_CHOOSE.get());
 +        }
 +    }
 +
@@ -7228,6 +7234,7 @@ index 00000000..a1fb1f66
 +
 +    /** Our gain in win share if the topmost opponent spell on the stack were countered (0 when there is none). */
 +    public static double counterGain(final Player me) {
++        N_CTR.incrementAndGet();
 +        final Game g = me.getGame();
 +        SpellAbilityStackInstance si = null;
 +        for (final SpellAbilityStackInstance s : g.getStack()) {
@@ -7300,6 +7307,7 @@ index 00000000..a1fb1f66
 +    /** The tested deck's removal or counter to cast now, aimed (null: none is worth it now). */
 +    public static SpellAbility choose(final Player ai) {
 +        if (!on(ai)) return null;
++        N_CHOOSE.incrementAndGet();
 +        final Game g = ai.getGame();
 +        final List<SpellAbility> removal = new ArrayList<>(), counters = new ArrayList<>();
 +        // every way to cast them, alternative costs included (Fierce Guardianship free with our commander out)
