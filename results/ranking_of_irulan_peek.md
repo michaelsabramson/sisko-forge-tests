@@ -4,106 +4,111 @@ Swapped card forced into opening hand (band 0). Same opponents for every list.
 
 | List | Card | Games | Wins | Win rate | Reused |
 |---|---|---|---|---|---|
-| Irulan | Audit of Irulan | 272 | 16 | 5.9% | 0 |
+| Irulan | Audit of Irulan | 555 | 51.25000000000002 | 9.2% | 0 |
 
 Gaps (95% interval):
 
 
-Deck audit: 272 games, 5.9% wins. Each card's change in win rate when it was seen at any point in the game (kept opening hand, drawn, tutored, cast or put into play), vs games where it never was, shown against the deck's average card (weakest first):
+Deck audit: 555 games, 9.2% wins. Each card's change in win rate when it was seen at any point in the game (kept opening hand, drawn, tutored, cast or put into play), vs games where it never was, shown against the deck's average card (weakest first):
 
 | Card | Games seen | Win rate seen | Change | ± |
 |---|---|---|---|---|
-| Turbulent Wetlands | 69 | 2.9% | -8.2 | 5.3 |
-| Chromatic Lantern | 61 | 3.3% | -7.5 | 5.6 |
-| Counterspell | 57 | 3.5% | -7.2 | 5.8 |
-| Dictate of Kruphix | 49 | 4.1% | -6.4 | 6.4 |
-| Hallowed Fountain | 88 | 4.5% | -6.1 | 5.6 |
-| Chasm Skulker | 43 | 4.7% | -5.6 | 7.0 |
-| Concealed Courtyard | 60 | 5.0% | -5.3 | 6.4 |
-| Tataru Taru | 59 | 5.1% | -5.2 | 6.5 |
-| Witch Enchanter | 57 | 5.3% | -4.9 | 6.6 |
-| Supreme Verdict | 55 | 5.5% | -4.7 | 6.8 |
-| Prince Imrahil the Fair | 53 | 5.7% | -4.4 | 7.0 |
-| Thought Vessel | 52 | 5.8% | -4.3 | 7.1 |
-| Talisman of Dominance | 66 | 6.1% | -3.9 | 6.6 |
-| Isolated Chapel | 66 | 6.1% | -3.9 | 6.6 |
-| Damn | 65 | 6.2% | -3.8 | 6.7 |
-| The Queen of Dale | 48 | 6.2% | -3.7 | 7.5 |
-| Cut a Deal | 61 | 6.6% | -3.3 | 7.0 |
-| Deserted Beach | 60 | 6.7% | -3.1 | 7.0 |
-| Mr. Spock, Science Officer | 44 | 6.8% | -3.0 | 8.0 |
-| King T'Challa | 59 | 6.8% | -3.0 | 7.1 |
-| Port Town | 59 | 6.8% | -3.0 | 7.1 |
-| Sunken Hollow | 73 | 6.8% | -2.8 | 6.6 |
-| Shore Up | 57 | 7.0% | -2.7 | 7.3 |
-| Meticulous Archive | 103 | 6.8% | -2.7 | 5.9 |
-| Generous Gift | 56 | 7.1% | -2.6 | 7.4 |
-| Black Market Connections | 54 | 7.4% | -2.3 | 7.6 |
-| Arcane Sanctum | 68 | 7.4% | -2.2 | 6.9 |
-| Talisman of Hierarchy | 53 | 7.5% | -2.1 | 7.7 |
-| Esper Sentinel | 53 | 7.5% | -2.1 | 7.7 |
-| Loki, God of Mischief | 52 | 7.7% | -1.9 | 7.8 |
-| Propaganda | 51 | 7.8% | -1.8 | 8.0 |
-| Polluted Delta | 64 | 7.8% | -1.6 | 7.2 |
-| Deduce | 50 | 8.0% | -1.6 | 8.1 |
-| Choked Estuary | 50 | 8.0% | -1.6 | 8.1 |
-| Mirkwood Bats | 63 | 7.9% | -1.5 | 7.3 |
-| Dazzling Theater | 36 | 8.3% | -1.3 | 9.5 |
-| Sting, the Glinting Dagger | 62 | 8.1% | -1.3 | 7.4 |
-| Aetherize | 61 | 8.2% | -1.2 | 7.5 |
-| Arcane Denial | 60 | 8.3% | -1.0 | 7.6 |
-| Caves of Koilos | 58 | 8.6% | -0.7 | 7.8 |
-| Island | 165 | 7.3% | -0.6 | 5.3 |
-| Fell the Profane | 56 | 8.9% | -0.3 | 8.0 |
-| Adarkar Wastes | 56 | 8.9% | -0.3 | 8.0 |
-| Skullclamp | 55 | 9.1% | -0.1 | 8.1 |
-| Shipwreck Marsh | 55 | 9.1% | -0.1 | 8.1 |
-| Fellwar Stone | 55 | 9.1% | -0.1 | 8.1 |
-| Kang, Temporal Tyrant | 54 | 9.3% | +0.1 | 8.3 |
-| Marsh Flats | 54 | 9.3% | +0.1 | 8.3 |
-| Shattered Sanctum | 66 | 9.1% | +0.1 | 7.5 |
-| Void Rend | 53 | 9.4% | +0.2 | 8.4 |
-| Prairie Stream | 89 | 9.0% | +0.5 | 6.6 |
-| Exotic Orchard | 63 | 9.5% | +0.6 | 7.8 |
-| Vito, Thorn of the Dusk Rose | 51 | 9.8% | +0.7 | 8.7 |
-| Path to Exile | 51 | 9.8% | +0.7 | 8.7 |
-| Reliquary Tower | 62 | 9.7% | +0.8 | 7.9 |
-| Watery Grave | 73 | 9.6% | +0.9 | 7.3 |
-| Swiftfoot Boots | 61 | 9.8% | +0.9 | 8.0 |
-| Quick Study | 61 | 9.8% | +0.9 | 8.0 |
-| Windfall | 60 | 10.0% | +1.1 | 8.1 |
-| Arcane Signet | 60 | 10.0% | +1.1 | 8.1 |
-| Frantic Search | 71 | 9.9% | +1.2 | 7.5 |
-| Y'shtola, Night's Blessed | 58 | 10.3% | +1.5 | 8.3 |
-| Glacial Fortress | 57 | 10.5% | +1.7 | 8.4 |
-| Exsanguinate | 68 | 10.3% | +1.7 | 7.8 |
-| M.O.D.O.K., Evil Intellect | 56 | 10.7% | +1.9 | 8.6 |
-| Brainstorm | 45 | 11.1% | +2.1 | 9.6 |
-| Scrawling Crawler | 45 | 11.1% | +2.1 | 9.6 |
-| Underground River | 77 | 10.4% | +2.1 | 7.4 |
-| Night's Whisper | 55 | 10.9% | +2.1 | 8.7 |
-| Flooded Strand | 65 | 10.8% | +2.3 | 8.0 |
-| Plains | 147 | 8.8% | +2.3 | 5.3 |
-| Decorum Dissertation | 54 | 11.1% | +2.4 | 8.8 |
-| Dazzling Theater // Prop Room | 63 | 11.1% | +2.6 | 8.2 |
-| Ghostly Prison | 52 | 11.5% | +2.8 | 9.1 |
-| Drowned Catacomb | 62 | 11.3% | +2.8 | 8.3 |
-| Sink into Stupor | 60 | 11.7% | +3.3 | 8.6 |
-| Dovin's Veto | 59 | 11.9% | +3.5 | 8.7 |
-| Gleaming Splendor | 58 | 12.1% | +3.7 | 8.8 |
-| Homunculus Horde | 56 | 12.5% | +4.2 | 9.1 |
-| Swamp | 162 | 9.3% | +4.2 | 4.8 |
-| Command Tower | 54 | 13.0% | +4.7 | 9.3 |
-| Spark Double | 63 | 12.7% | +4.7 | 8.6 |
-| Sol Ring | 61 | 13.1% | +5.2 | 8.8 |
-| Mischievous Mystic | 43 | 14.0% | +5.4 | 10.7 |
-| Howling Mine | 50 | 14.0% | +5.8 | 10.0 |
-| Sign in Blood | 58 | 13.8% | +5.9 | 9.2 |
-| Ms. Marvel, Kamala Khan | 49 | 14.3% | +6.1 | 10.1 |
-| Laboratory Maniac | 47 | 14.9% | +6.7 | 10.5 |
-| Emrakul's Messenger | 46 | 15.2% | +7.1 | 10.7 |
-| Talisman of Progress | 51 | 15.7% | +7.9 | 10.3 |
-| Swords to Plowshares | 48 | 16.7% | +8.9 | 10.8 |
-| Orcish Bowmasters | 60 | 16.7% | +9.7 | 9.7 |
+| Tataru Taru | 125 | 8.5% | -6.5 | 5.6 |
+| Witch-Blessed Meadow | 39 | 8.5% | -6.2 | 9.1 |
+| Aetherize | 134 | 8.8% | -6.0 | 5.5 |
+| Arcane Sanctum | 132 | 9.5% | -5.1 | 5.7 |
+| Chromatic Lantern | 118 | 9.7% | -5.0 | 6.0 |
+| Black Market Connections | 111 | 9.7% | -5.0 | 6.1 |
+| Cut a Deal | 131 | 10.1% | -4.4 | 5.8 |
+| Isolated Chapel | 146 | 10.4% | -3.9 | 5.7 |
+| Supreme Verdict | 125 | 10.5% | -3.8 | 6.0 |
+| Swiftfoot Boots | 128 | 10.7% | -3.5 | 6.0 |
+| Meticulous Archive | 216 | 10.5% | -3.4 | 5.0 |
+| Deserted Beach | 130 | 10.9% | -3.3 | 6.0 |
+| Polluted Delta | 126 | 10.9% | -3.3 | 6.1 |
+| Gleaming Splendor | 119 | 11.0% | -3.3 | 6.2 |
+| Drowned Catacomb | 115 | 11.0% | -3.3 | 6.3 |
+| Turbulent Wetlands | 150 | 10.9% | -3.2 | 5.7 |
+| Fell Mire | 35 | 11.4% | -3.2 | 10.8 |
+| Kang, Temporal Tyrant | 118 | 11.2% | -3.0 | 6.3 |
+| Hallowed Fountain | 210 | 10.9% | -2.8 | 5.1 |
+| Path to Exile | 117 | 11.5% | -2.7 | 6.3 |
+| Flooded Strand | 132 | 11.5% | -2.5 | 6.1 |
+| Talisman of Dominance | 124 | 11.6% | -2.4 | 6.2 |
+| Soporific Springs | 44 | 12.1% | -2.4 | 10.0 |
+| Thought Vessel | 121 | 11.7% | -2.4 | 6.3 |
+| Mr. Spock, Science Officer | 106 | 11.8% | -2.4 | 6.7 |
+| Windfall | 124 | 11.8% | -2.3 | 6.2 |
+| Watery Grave | 139 | 11.8% | -2.1 | 6.0 |
+| Reliquary Tower | 151 | 11.7% | -2.1 | 5.8 |
+| Fell the Profane | 121 | 12.1% | -1.9 | 6.4 |
+| Underground River | 139 | 12.0% | -1.8 | 6.0 |
+| Y'shtola, Night's Blessed | 132 | 12.3% | -1.5 | 6.2 |
+| Shattered Sanctum | 136 | 12.3% | -1.4 | 6.1 |
+| Frantic Search | 147 | 12.2% | -1.4 | 5.9 |
+| Shore Up | 124 | 12.4% | -1.4 | 6.4 |
+| Counterspell | 118 | 12.5% | -1.4 | 6.5 |
+| Generous Gift | 124 | 12.6% | -1.2 | 6.4 |
+| Fellwar Stone | 119 | 12.7% | -1.1 | 6.5 |
+| Port Town | 119 | 12.7% | -1.0 | 6.5 |
+| Island | 356 | 10.9% | -1.0 | 4.7 |
+| Mirkwood Bats | 124 | 12.8% | -1.0 | 6.4 |
+| Mischievous Mystic | 99 | 13.0% | -0.9 | 7.1 |
+| Prairie Stream | 183 | 12.4% | -0.8 | 5.5 |
+| Witch Enchanter | 117 | 13.0% | -0.8 | 6.6 |
+| Deduce | 116 | 13.0% | -0.8 | 6.6 |
+| Sting, the Glinting Dagger | 123 | 12.9% | -0.8 | 6.5 |
+| Plains | 305 | 11.5% | -0.5 | 4.7 |
+| Adarkar Wastes | 124 | 13.1% | -0.5 | 6.5 |
+| Sign in Blood | 114 | 13.2% | -0.5 | 6.7 |
+| Quick Study | 122 | 13.2% | -0.5 | 6.5 |
+| Dictate of Kruphix | 108 | 13.3% | -0.4 | 6.9 |
+| Howling Mine | 112 | 13.3% | -0.4 | 6.8 |
+| Arcane Denial | 133 | 13.2% | -0.3 | 6.3 |
+| Damn | 127 | 13.5% | -0.0 | 6.5 |
+| Decorum Dissertation | 116 | 13.6% | +0.1 | 6.8 |
+| The Queen of Dale | 112 | 13.9% | +0.3 | 6.9 |
+| Laboratory Maniac | 95 | 14.1% | +0.4 | 7.4 |
+| Concealed Courtyard | 135 | 13.7% | +0.4 | 6.3 |
+| Vito, Thorn of the Dusk Rose | 118 | 13.9% | +0.4 | 6.7 |
+| Chasm Skulker | 114 | 14.1% | +0.6 | 6.9 |
+| Exsanguinate | 125 | 14.1% | +0.7 | 6.6 |
+| Sunken Hollow | 156 | 13.9% | +1.0 | 6.0 |
+| Princess Irulan Corrino | 41 | 15.4% | +1.2 | 11.3 |
+| Loki, God of Mischief | 115 | 14.6% | +1.2 | 6.9 |
+| Talisman of Hierarchy | 114 | 14.6% | +1.3 | 7.0 |
+| M.O.D.O.K., Evil Intellect | 141 | 14.4% | +1.4 | 6.3 |
+| King T'Challa | 122 | 14.6% | +1.4 | 6.8 |
+| Void Rend | 128 | 14.6% | +1.4 | 6.6 |
+| Choked Estuary | 127 | 14.6% | +1.5 | 6.6 |
+| Glacial Fortress | 128 | 14.6% | +1.5 | 6.6 |
+| Propaganda | 125 | 14.8% | +1.7 | 6.7 |
+| Sink into Stupor | 129 | 15.1% | +2.1 | 6.7 |
+| Shipwreck Marsh | 135 | 15.0% | +2.1 | 6.5 |
+| Exotic Orchard | 134 | 15.1% | +2.2 | 6.6 |
+| Sol Ring | 124 | 15.3% | +2.3 | 6.8 |
+| Prince Imrahil the Fair | 125 | 15.3% | +2.4 | 6.8 |
+| Ms. Marvel, Kamala Khan | 120 | 15.4% | +2.4 | 6.9 |
+| Dovin's Veto | 132 | 15.5% | +2.8 | 6.7 |
+| Emrakul's Messenger | 111 | 16.1% | +3.0 | 7.3 |
+| Brainstorm | 116 | 16.2% | +3.3 | 7.1 |
+| Swords to Plowshares | 110 | 16.4% | +3.4 | 7.3 |
+| Marsh Flats | 123 | 16.2% | +3.4 | 7.0 |
+| Dazzling Theater // Prop Room | 131 | 16.1% | +3.5 | 6.8 |
+| Arcane Signet | 127 | 16.2% | +3.5 | 6.9 |
+| Dazzling Theater | 71 | 17.1% | +3.5 | 9.1 |
+| Scrawling Crawler | 109 | 16.5% | +3.5 | 7.4 |
+| Skullclamp | 125 | 16.4% | +3.7 | 6.9 |
+| Caves of Koilos | 119 | 16.5% | +3.8 | 7.1 |
+| Ghostly Prison | 115 | 16.6% | +3.8 | 7.2 |
+| Night's Whisper | 127 | 16.4% | +3.8 | 6.9 |
+| Esper Sentinel | 112 | 16.7% | +3.8 | 7.3 |
+| Talisman of Progress | 112 | 16.7% | +3.9 | 7.3 |
+| Swamp | 336 | 13.0% | +4.0 | 4.3 |
+| Command Tower | 128 | 16.9% | +4.5 | 6.9 |
+| Black Panther, Hope Enduring | 47 | 18.8% | +4.9 | 11.4 |
+| Spark Double | 117 | 17.6% | +5.1 | 7.3 |
+| Homunculus Horde | 114 | 20.8% | +9.1 | 7.8 |
+| Orcish Bowmasters | 128 | 22.7% | +11.9 | 7.5 |
 
-<!-- data {"name": "ranking_of_irulan", "title": "Ranking of Irulan", "mode": "audit", "run_id": "51639623553", "finished": "2026-12-24T18:01:37Z", "arms": [{"deck": "Irulan", "card": "@audit", "games": 272, "wins": 16, "run_games": 272, "run_stalls": 1, "run_clean_wins": 16, "reused": 0, "mc": "on", "label": "Audit of Irulan"}], "batching": null, "compare": [], "opponents": ["Edgar", "UrDragon", "Prossh", "Meren", "Talrand_B3", "Krenko_B3", "RafiqoftheMany_B3", "TuvasatheSunlit_B3", "Tatyova_B3", "Kykar_B3"], "par_tally": {"games": 283, "seats": 849, "won": [15, 45, 71, 90, 104, 114, 117, 118, 120, 120], "opponents": ["Edgar", "Krenko_B3", "Kykar_B3", "Meren", "Prossh", "RafiqoftheMany_B3", "Talrand_B3", "Tatyova_B3", "TuvasatheSunlit_B3", "UrDragon"], "round_cap": 0, "decks": ["Irulan"], "mode": "audit", "game_timeout": 900}, "speed": 0.329, "audit": {"deck": "Irulan", "cards": [{"card": "Turbulent Wetlands", "seen": 69, "wins": 2, "diff": -8.16, "ci": 5.27}, {"card": "Chromatic Lantern", "seen": 61, "wins": 2, "diff": -7.52, "ci": 5.59}, {"card": "Counterspell", "seen": 57, "wins": 2, "diff": -7.16, "ci": 5.8}, {"card": "Dictate of Kruphix", "seen": 49, "wins": 2, "diff": -6.36, "ci": 6.39}, {"card": "Hallowed Fountain", "seen": 88, "wins": 4, "diff": -6.14, "ci": 5.63}, {"card": "Chasm Skulker", "seen": 43, "wins": 2, "diff": -5.62, "ci": 7.02}, {"card": "Concealed Courtyard", "seen": 60, "wins": 3, "diff": -5.29, "ci": 6.39}, {"card": "Tataru Taru", "seen": 59, "wins": 3, "diff": -5.18, "ci": 6.46}, {"card": "Witch Enchanter", "seen": 57, "wins": 3, "diff": -4.94, "ci": 6.61}, {"card": "Supreme Verdict", "seen": 55, "wins": 3, "diff": -4.7, "ci": 6.78}, {"card": "Prince Imrahil the Fair", "seen": 53, "wins": 3, "diff": -4.44, "ci": 6.96}, {"card": "Thought Vessel", "seen": 52, "wins": 3, "diff": -4.3, "ci": 7.06}, {"card": "Talisman of Dominance", "seen": 66, "wins": 4, "diff": -3.92, "ci": 6.59}, {"card": "Isolated Chapel", "seen": 66, "wins": 4, "diff": -3.92, "ci": 6.59}, {"card": "Damn", "seen": 65, "wins": 4, "diff": -3.8, "ci": 6.65}, {"card": "The Queen of Dale", "seen": 48, "wins": 3, "diff": -3.71, "ci": 7.5}, {"card": "Cut a Deal", "seen": 61, "wins": 4, "diff": -3.29, "ci": 6.95}, {"card": "Deserted Beach", "seen": 60, "wins": 4, "diff": -3.15, "ci": 7.04}, {"card": "Mr. Spock, Science Officer", "seen": 44, "wins": 3, "diff": -3.04, "ci": 8.03}, {"card": "King T'Challa", "seen": 59, "wins": 4, "diff": -3.01, "ci": 7.12}, {"card": "Port Town", "seen": 59, "wins": 4, "diff": -3.01, "ci": 7.12}, {"card": "Sunken Hollow", "seen": 73, "wins": 5, "diff": -2.84, "ci": 6.61}, {"card": "Shore Up", "seen": 57, "wins": 4, "diff": -2.72, "ci": 7.31}, {"card": "Meticulous Archive", "seen": 103, "wins": 7, "diff": -2.69, "ci": 5.92}, {"card": "Generous Gift", "seen": 56, "wins": 4, "diff": -2.57, "ci": 7.4}, {"card": "Black Market Connections", "seen": 54, "wins": 4, "diff": -2.26, "ci": 7.61}, {"card": "Arcane Sanctum", "seen": 68, "wins": 5, "diff": -2.2, "ci": 6.93}, {"card": "Talisman of Hierarchy", "seen": 53, "wins": 4, "diff": -2.09, "ci": 7.72}, {"card": "Esper Sentinel", "seen": 53, "wins": 4, "diff": -2.09, "ci": 7.72}, {"card": "Loki, God of Mischief", "seen": 52, "wins": 4, "diff": -1.92, "ci": 7.84}, {"card": "Propaganda", "seen": 51, "wins": 4, "diff": -1.75, "ci": 7.96}, {"card": "Polluted Delta", "seen": 64, "wins": 5, "diff": -1.64, "ci": 7.24}, {"card": "Deduce", "seen": 50, "wins": 4, "diff": -1.57, "ci": 8.09}, {"card": "Choked Estuary", "seen": 50, "wins": 4, "diff": -1.57, "ci": 8.09}, {"card": "Mirkwood Bats", "seen": 63, "wins": 5, "diff": -1.49, "ci": 7.33}, {"card": "Dazzling Theater", "seen": 36, "wins": 3, "diff": -1.34, "ci": 9.49}, {"card": "Sting, the Glinting Dagger", "seen": 62, "wins": 5, "diff": -1.33, "ci": 7.42}, {"card": "Aetherize", "seen": 61, "wins": 5, "diff": -1.18, "ci": 7.51}, {"card": "Arcane Denial", "seen": 60, "wins": 5, "diff": -1.02, "ci": 7.6}, {"card": "Caves of Koilos", "seen": 58, "wins": 5, "diff": -0.68, "ci": 7.81}, {"card": "Island", "seen": 165, "wins": 12, "diff": -0.63, "ci": 5.35}, {"card": "Fell the Profane", "seen": 56, "wins": 5, "diff": -0.32, "ci": 8.02}, {"card": "Adarkar Wastes", "seen": 56, "wins": 5, "diff": -0.32, "ci": 8.02}, {"card": "Skullclamp", "seen": 55, "wins": 5, "diff": -0.14, "ci": 8.14}, {"card": "Shipwreck Marsh", "seen": 55, "wins": 5, "diff": -0.14, "ci": 8.14}, {"card": "Fellwar Stone", "seen": 55, "wins": 5, "diff": -0.14, "ci": 8.14}, {"card": "Kang, Temporal Tyrant", "seen": 54, "wins": 5, "diff": 0.05, "ci": 8.26}, {"card": "Marsh Flats", "seen": 54, "wins": 5, "diff": 0.05, "ci": 8.26}, {"card": "Shattered Sanctum", "seen": 66, "wins": 6, "diff": 0.08, "ci": 7.53}, {"card": "Void Rend", "seen": 53, "wins": 5, "diff": 0.25, "ci": 8.38}, {"card": "Prairie Stream", "seen": 89, "wins": 8, "diff": 0.46, "ci": 6.64}, {"card": "Exotic Orchard", "seen": 63, "wins": 6, "diff": 0.58, "ci": 7.8}, {"card": "Vito, Thorn of the Dusk Rose", "seen": 51, "wins": 5, "diff": 0.67, "ci": 8.65}, {"card": "Path to Exile", "seen": 51, "wins": 5, "diff": 0.67, "ci": 8.65}, {"card": "Reliquary Tower", "seen": 62, "wins": 6, "diff": 0.76, "ci": 7.9}, {"card": "Watery Grave", "seen": 73, "wins": 7, "diff": 0.91, "ci": 7.35}, {"card": "Swiftfoot Boots", "seen": 61, "wins": 6, "diff": 0.94, "ci": 8.0}, {"card": "Quick Study", "seen": 61, "wins": 6, "diff": 0.94, "ci": 8.0}, {"card": "Windfall", "seen": 60, "wins": 6, "diff": 1.12, "ci": 8.11}, {"card": "Arcane Signet", "seen": 60, "wins": 6, "diff": 1.12, "ci": 8.11}, {"card": "Frantic Search", "seen": 71, "wins": 7, "diff": 1.22, "ci": 7.5}, {"card": "Y'shtola, Night's Blessed", "seen": 58, "wins": 6, "diff": 1.51, "ci": 8.33}, {"card": "Glacial Fortress", "seen": 57, "wins": 6, "diff": 1.72, "ci": 8.45}, {"card": "Exsanguinate", "seen": 68, "wins": 7, "diff": 1.72, "ci": 7.75}, {"card": "M.O.D.O.K., Evil Intellect", "seen": 56, "wins": 6, "diff": 1.92, "ci": 8.57}, {"card": "Brainstorm", "seen": 45, "wins": 5, "diff": 2.11, "ci": 9.6}, {"card": "Scrawling Crawler", "seen": 45, "wins": 5, "diff": 2.11, "ci": 9.6}, {"card": "Underground River", "seen": 77, "wins": 8, "diff": 2.13, "ci": 7.36}, {"card": "Night's Whisper", "seen": 55, "wins": 6, "diff": 2.14, "ci": 8.7}, {"card": "Flooded Strand", "seen": 65, "wins": 7, "diff": 2.26, "ci": 8.03}, {"card": "Plains", "seen": 147, "wins": 13, "diff": 2.28, "ci": 5.32}, {"card": "Decorum Dissertation", "seen": 54, "wins": 6, "diff": 2.36, "ci": 8.83}, {"card": "Dazzling Theater // Prop Room", "seen": 63, "wins": 7, "diff": 2.64, "ci": 8.23}, {"card": "Ghostly Prison", "seen": 52, "wins": 6, "diff": 2.83, "ci": 9.11}, {"card": "Drowned Catacomb", "seen": 62, "wins": 7, "diff": 2.84, "ci": 8.34}, {"card": "Sink into Stupor", "seen": 60, "wins": 7, "diff": 3.26, "ci": 8.56}, {"card": "Dovin's Veto", "seen": 59, "wins": 7, "diff": 3.48, "ci": 8.68}, {"card": "Gleaming Splendor", "seen": 58, "wins": 7, "diff": 3.7, "ci": 8.8}, {"card": "Homunculus Horde", "seen": 56, "wins": 7, "diff": 4.17, "ci": 9.06}, {"card": "Swamp", "seen": 162, "wins": 15, "diff": 4.19, "ci": 4.8}, {"card": "Command Tower", "seen": 54, "wins": 7, "diff": 4.67, "ci": 9.34}, {"card": "Spark Double", "seen": 63, "wins": 8, "diff": 4.71, "ci": 8.62}, {"card": "Sol Ring", "seen": 61, "wins": 8, "diff": 5.16, "ci": 8.85}, {"card": "Mischievous Mystic", "seen": 43, "wins": 6, "diff": 5.43, "ci": 10.69}, {"card": "Howling Mine", "seen": 50, "wins": 7, "diff": 5.79, "ci": 9.96}, {"card": "Sign in Blood", "seen": 58, "wins": 8, "diff": 5.89, "ci": 9.23}, {"card": "Ms. Marvel, Kamala Khan", "seen": 49, "wins": 7, "diff": 6.09, "ci": 10.13}, {"card": "Laboratory Maniac", "seen": 47, "wins": 7, "diff": 6.73, "ci": 10.5}, {"card": "Emrakul's Messenger", "seen": 46, "wins": 7, "diff": 7.08, "ci": 10.69}, {"card": "Talisman of Progress", "seen": 51, "wins": 8, "diff": 7.91, "ci": 10.28}, {"card": "Swords to Plowshares", "seen": 48, "wins": 8, "diff": 8.94, "ci": 10.82}, {"card": "Orcish Bowmasters", "seen": 60, "wins": 10, "diff": 9.68, "ci": 9.69}], "chunk": null, "partial": false, "median_ci": 7.96, "scoring": "any"}} -->
+<!-- data {"name": "ranking_of_irulan", "title": "Ranking of Irulan", "mode": "audit", "run_id": "51641448461", "finished": "2026-12-24T18:13:35Z", "arms": [{"deck": "Irulan", "card": "@audit", "games": 555, "wins": 51.25000000000002, "run_games": 555, "run_stalls": 37, "run_clean_wins": 40, "reused": 0, "mc": "on", "label": "Audit of Irulan"}], "batching": {"runners": 38, "claimed": 4, "retries": 0, "unclaimed": 0}, "compare": [], "opponents": ["Edgar", "UrDragon", "Prossh", "Meren", "Talrand_B3", "Krenko_B3", "RafiqoftheMany_B3", "TuvasatheSunlit_B3", "Tatyova_B3", "Kykar_B3"], "cutoffs": {"n": 34, "alive": {"3": 15, "4": 13, "2": 6}, "me_alive": 34, "median_life": 28, "opp": {"UrDragon": [220, 12], "Edgar": [222, 10], "RafiqoftheMany_B3": [229, 7], "TuvasatheSunlit_B3": [189, 19], "Talrand_B3": [204, 11], "Kykar_B3": [190, 11], "Krenko_B3": [224, 11], "Prossh": [208, 4], "Tatyova_B3": [202, 11], "Meren": [212, 6]}, "why": {"time": 32, "other": 2}, "opp_why": {"TuvasatheSunlit_B3": {"time": 18, "other": 1}, "Talrand_B3": {"time": 11}, "Edgar": {"time": 9, "other": 1}, "Kykar_B3": {"other": 1, "time": 10}, "Krenko_B3": {"other": 1, "time": 10}, "UrDragon": {"time": 12}, "RafiqoftheMany_B3": {"time": 7}, "Tatyova_B3": {"time": 10, "other": 1}, "Meren": {"time": 5, "other": 1}, "Prossh": {"time": 4}}, "game_seconds": {"50": 127, "75": 236, "90": 482, "95": 855, "98": 900, "99": 900}}, "par_tally": {"games": 700, "seats": 2100, "won": [28, 78, 133, 169, 202, 227, 237, 239, 242, 242], "opponents": ["Edgar", "Krenko_B3", "Kykar_B3", "Meren", "Prossh", "RafiqoftheMany_B3", "Talrand_B3", "Tatyova_B3", "TuvasatheSunlit_B3", "UrDragon"], "round_cap": 0, "decks": ["Irulan"], "mode": "audit", "game_timeout": 900}, "speed": 0.304, "audit": {"deck": "Irulan", "cards": [{"card": "Tataru Taru", "seen": 125, "wins": 10.583333333333334, "diff": -6.5, "ci": 5.61}, {"card": "Witch-Blessed Meadow", "seen": 39, "wins": 3.333333333333333, "diff": -6.25, "ci": 9.13}, {"card": "Aetherize", "seen": 134, "wins": 11.833333333333334, "diff": -6.04, "ci": 5.55}, {"card": "Arcane Sanctum", "seen": 132, "wins": 12.583333333333334, "diff": -5.12, "ci": 5.71}, {"card": "Chromatic Lantern", "seen": 118, "wins": 11.416666666666668, "diff": -4.95, "ci": 5.98}, {"card": "Black Market Connections", "seen": 111, "wins": 10.75, "diff": -4.95, "ci": 6.12}, {"card": "Cut a Deal", "seen": 131, "wins": 13.25, "diff": -4.36, "ci": 5.84}, {"card": "Isolated Chapel", "seen": 146, "wins": 15.166666666666668, "diff": -3.94, "ci": 5.66}, {"card": "Supreme Verdict", "seen": 125, "wins": 13.166666666666668, "diff": -3.83, "ci": 6.01}, {"card": "Swiftfoot Boots", "seen": 128, "wins": 13.75, "diff": -3.55, "ci": 6.0}, {"card": "Meticulous Archive", "seen": 216, "wins": 22.749999999999996, "diff": -3.38, "ci": 5.05}, {"card": "Deserted Beach", "seen": 130, "wins": 14.166666666666666, "diff": -3.34, "ci": 5.99}, {"card": "Polluted Delta", "seen": 126, "wins": 13.75, "diff": -3.34, "ci": 6.06}, {"card": "Gleaming Splendor", "seen": 119, "wins": 13.083333333333334, "diff": -3.27, "ci": 6.22}, {"card": "Drowned Catacomb", "seen": 115, "wins": 12.666666666666668, "diff": -3.26, "ci": 6.3}, {"card": "Turbulent Wetlands", "seen": 150, "wins": 16.333333333333336, "diff": -3.24, "ci": 5.69}, {"card": "Fell Mire", "seen": 35, "wins": 4, "diff": -3.17, "ci": 10.83}, {"card": "Kang, Temporal Tyrant", "seen": 118, "wins": 13.25, "diff": -2.98, "ci": 6.28}, {"card": "Hallowed Fountain", "seen": 210, "wins": 22.91666666666666, "diff": -2.81, "ci": 5.12}, {"card": "Path to Exile", "seen": 117, "wins": 13.416666666666668, "diff": -2.68, "ci": 6.34}, {"card": "Flooded Strand", "seen": 132, "wins": 15.166666666666666, "diff": -2.55, "ci": 6.06}, {"card": "Talisman of Dominance", "seen": 124, "wins": 14.416666666666668, "diff": -2.43, "ci": 6.23}, {"card": "Soporific Springs", "seen": 44, "wins": 5.333333333333333, "diff": -2.37, "ci": 9.96}, {"card": "Thought Vessel", "seen": 121, "wins": 14.166666666666668, "diff": -2.35, "ci": 6.3}, {"card": "Mr. Spock, Science Officer", "seen": 106, "wins": 12.5, "diff": -2.35, "ci": 6.67}, {"card": "Windfall", "seen": 124, "wins": 14.583333333333336, "diff": -2.26, "ci": 6.25}, {"card": "Watery Grave", "seen": 139, "wins": 16.333333333333332, "diff": -2.15, "ci": 5.98}, {"card": "Reliquary Tower", "seen": 151, "wins": 17.666666666666668, "diff": -2.12, "ci": 5.79}, {"card": "Fell the Profane", "seen": 121, "wins": 14.583333333333332, "diff": -1.91, "ci": 6.36}, {"card": "Underground River", "seen": 139, "wins": 16.666666666666668, "diff": -1.83, "ci": 6.02}, {"card": "Y'shtola, Night's Blessed", "seen": 132, "wins": 16.25, "diff": -1.47, "ci": 6.19}, {"card": "Shattered Sanctum", "seen": 136, "wins": 16.75, "diff": -1.43, "ci": 6.12}, {"card": "Frantic Search", "seen": 147, "wins": 18.0, "diff": -1.41, "ci": 5.93}, {"card": "Shore Up", "seen": 124, "wins": 15.416666666666666, "diff": -1.39, "ci": 6.37}, {"card": "Counterspell", "seen": 118, "wins": 14.750000000000002, "diff": -1.36, "ci": 6.51}, {"card": "Generous Gift", "seen": 124, "wins": 15.583333333333334, "diff": -1.22, "ci": 6.39}, {"card": "Fellwar Stone", "seen": 119, "wins": 15.083333333333334, "diff": -1.13, "ci": 6.51}, {"card": "Port Town", "seen": 119, "wins": 15.166666666666668, "diff": -1.04, "ci": 6.53}, {"card": "Island", "seen": 356, "wins": 38.66666666666667, "diff": -0.97, "ci": 4.68}, {"card": "Mirkwood Bats", "seen": 124, "wins": 15.833333333333334, "diff": -0.96, "ci": 6.42}, {"card": "Mischievous Mystic", "seen": 99, "wins": 12.916666666666666, "diff": -0.87, "ci": 7.11}, {"card": "Prairie Stream", "seen": 183, "wins": 22.66666666666666, "diff": -0.81, "ci": 5.49}, {"card": "Witch Enchanter", "seen": 117, "wins": 15.166666666666666, "diff": -0.79, "ci": 6.61}, {"card": "Deduce", "seen": 116, "wins": 15.083333333333336, "diff": -0.75, "ci": 6.64}, {"card": "Sting, the Glinting Dagger", "seen": 123, "wins": 15.916666666666668, "diff": -0.75, "ci": 6.47}, {"card": "Plains", "seen": 305, "wins": 35.0, "diff": -0.53, "ci": 4.7}, {"card": "Adarkar Wastes", "seen": 124, "wins": 16.25, "diff": -0.53, "ci": 6.48}, {"card": "Sign in Blood", "seen": 114, "wins": 15.083333333333334, "diff": -0.48, "ci": 6.73}, {"card": "Quick Study", "seen": 122, "wins": 16.083333333333336, "diff": -0.45, "ci": 6.53}, {"card": "Dictate of Kruphix", "seen": 108, "wins": 14.41666666666667, "diff": -0.4, "ci": 6.9}, {"card": "Howling Mine", "seen": 112, "wins": 14.916666666666668, "diff": -0.39, "ci": 6.79}, {"card": "Arcane Denial", "seen": 133, "wins": 17.583333333333332, "diff": -0.27, "ci": 6.31}, {"card": "Damn", "seen": 127, "wins": 17.083333333333336, "diff": -0.04, "ci": 6.47}, {"card": "Decorum Dissertation", "seen": 116, "wins": 15.833333333333334, "diff": 0.07, "ci": 6.75}, {"card": "The Queen of Dale", "seen": 112, "wins": 15.583333333333334, "diff": 0.35, "ci": 6.89}, {"card": "Laboratory Maniac", "seen": 95, "wins": 13.416666666666668, "diff": 0.39, "ci": 7.44}, {"card": "Concealed Courtyard", "seen": 135, "wins": 18.5, "diff": 0.4, "ci": 6.34}, {"card": "Vito, Thorn of the Dusk Rose", "seen": 118, "wins": 16.416666666666668, "diff": 0.43, "ci": 6.74}, {"card": "Chasm Skulker", "seen": 114, "wins": 16.083333333333332, "diff": 0.62, "ci": 6.87}, {"card": "Exsanguinate", "seen": 125, "wins": 17.583333333333336, "diff": 0.73, "ci": 6.6}, {"card": "Sunken Hollow", "seen": 156, "wins": 21.749999999999996, "diff": 1.04, "ci": 6.01}, {"card": "Princess Irulan Corrino", "seen": 41, "wins": 6.333333333333333, "diff": 1.2, "ci": 11.33}, {"card": "Loki, God of Mischief", "seen": 115, "wins": 16.75, "diff": 1.21, "ci": 6.92}, {"card": "Talisman of Hierarchy", "seen": 114, "wins": 16.666666666666664, "diff": 1.27, "ci": 6.95}, {"card": "M.O.D.O.K., Evil Intellect", "seen": 141, "wins": 20.249999999999996, "diff": 1.36, "ci": 6.32}, {"card": "King T'Challa", "seen": 122, "wins": 17.833333333333336, "diff": 1.39, "ci": 6.75}, {"card": "Void Rend", "seen": 128, "wins": 18.666666666666668, "diff": 1.44, "ci": 6.61}, {"card": "Choked Estuary", "seen": 127, "wins": 18.583333333333332, "diff": 1.49, "ci": 6.64}, {"card": "Glacial Fortress", "seen": 128, "wins": 18.75, "diff": 1.53, "ci": 6.62}, {"card": "Propaganda", "seen": 125, "wins": 18.499999999999996, "diff": 1.67, "ci": 6.71}, {"card": "Sink into Stupor", "seen": 129, "wins": 19.416666666666668, "diff": 2.07, "ci": 6.66}, {"card": "Shipwreck Marsh", "seen": 135, "wins": 20.25, "diff": 2.11, "ci": 6.52}, {"card": "Exotic Orchard", "seen": 134, "wins": 20.249999999999996, "diff": 2.24, "ci": 6.56}, {"card": "Sol Ring", "seen": 124, "wins": 19.0, "diff": 2.33, "ci": 6.81}, {"card": "Prince Imrahil the Fair", "seen": 125, "wins": 19.166666666666668, "diff": 2.36, "ci": 6.79}, {"card": "Ms. Marvel, Kamala Khan", "seen": 120, "wins": 18.5, "diff": 2.38, "ci": 6.92}, {"card": "Dovin's Veto", "seen": 132, "wins": 20.5, "diff": 2.75, "ci": 6.66}, {"card": "Emrakul's Messenger", "seen": 111, "wins": 17.833333333333336, "diff": 3.03, "ci": 7.26}, {"card": "Brainstorm", "seen": 116, "wins": 18.833333333333332, "diff": 3.34, "ci": 7.14}, {"card": "Swords to Plowshares", "seen": 110, "wins": 17.999999999999996, "diff": 3.38, "ci": 7.33}, {"card": "Marsh Flats", "seen": 123, "wins": 19.916666666666664, "diff": 3.43, "ci": 6.95}, {"card": "Dazzling Theater // Prop Room", "seen": 131, "wins": 21.08333333333333, "diff": 3.47, "ci": 6.75}, {"card": "Arcane Signet", "seen": 127, "wins": 20.58333333333333, "diff": 3.53, "ci": 6.86}, {"card": "Dazzling Theater", "seen": 71, "wins": 12.166666666666666, "diff": 3.55, "ci": 9.1}, {"card": "Scrawling Crawler", "seen": 109, "wins": 18.0, "diff": 3.55, "ci": 7.38}, {"card": "Skullclamp", "seen": 125, "wins": 20.5, "diff": 3.74, "ci": 6.93}, {"card": "Caves of Koilos", "seen": 119, "wins": 19.666666666666664, "diff": 3.77, "ci": 7.1}, {"card": "Ghostly Prison", "seen": 115, "wins": 19.08333333333333, "diff": 3.77, "ci": 7.22}, {"card": "Night's Whisper", "seen": 127, "wins": 20.833333333333332, "diff": 3.79, "ci": 6.89}, {"card": "Esper Sentinel", "seen": 112, "wins": 18.666666666666664, "diff": 3.8, "ci": 7.32}, {"card": "Talisman of Progress", "seen": 112, "wins": 18.75, "diff": 3.89, "ci": 7.33}, {"card": "Swamp", "seen": 336, "wins": 43.58333333333334, "diff": 3.96, "ci": 4.34}, {"card": "Command Tower", "seen": 128, "wins": 21.666666666666664, "diff": 4.49, "ci": 6.93}, {"card": "Black Panther, Hope Enduring", "seen": 47, "wins": 8.833333333333334, "diff": 4.93, "ci": 11.43}, {"card": "Spark Double", "seen": 117, "wins": 20.58333333333333, "diff": 5.08, "ci": 7.3}, {"card": "Homunculus Horde", "seen": 114, "wins": 23.749999999999996, "diff": 9.09, "ci": 7.79}, {"card": "Orcish Bowmasters", "seen": 128, "wins": 28.999999999999993, "diff": 11.94, "ci": 7.55}], "chunk": null, "partial": false, "median_ci": 6.56, "scoring": "any"}} -->
