@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-24-stakesdiag-w2",
+ "question": "Diagnose the posted-values slowdown (smoke game over 8 minutes): timing counters.",
+ "baseline": {
+  "label": "production",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+ },
+ "variants": [
+  {
+   "label": "+ posted values, 3-point bar",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.stakes=true -Dsisko.stakes.remove=0.03 -Dsisko.stakes.counter=0.03"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
