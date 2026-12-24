@@ -7064,6 +7064,363 @@ index 06ff492c..47aa645a 100644
          if (sa.hasParam("AILogic")) {
              final String logic = sa.getParam("AILogic");
              final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
+diff --git a/forge-ai/src/main/java/forge/ai/Stakes.java b/forge-ai/src/main/java/forge/ai/Stakes.java
+new file mode 100644
+index 00000000..b2f4fc1a
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/Stakes.java
+@@ -0,0 +1,351 @@
++package forge.ai;
++
++import java.util.ArrayList;
++import java.util.Comparator;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.function.Consumer;
++
++import forge.ai.simulation.GameSimulator;
++import forge.game.Game;
++import forge.game.GameObject;
++import forge.game.ability.ApiType;
++import forge.game.card.Card;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.spellability.SpellAbilityStackInstance;
++import forge.game.zone.Zone;
++import forge.game.zone.ZoneType;
++
++/**
++ * Posted chain values (user's design, Dec 23): -Dsisko.stakes=true. Every seat's card is worth what its owner's 3-turn
++ * chain loses without it: the owner's planner line with the card against the line with the card exiled (a spell on the
++ * stack: the line after it resolves against the line after it is countered). The values are worked out from the
++ * owner's view (its hand included) for every seat, and only the tested deck acts on them (TestScope):
++ *  - removal (single target: destroy, exile, to the library or graveyard) goes on the opponent's card whose loss raises
++ *    our win share most, and only when that is at least -Dsisko.stakes.remove (0.02 = 2 points of win share);
++ *  - a counter goes on an opponent's spell when stopping it raises our win share by at least -Dsisko.stakes.counter
++ *    (0.02): our own line with it resolved against countered, plus the caster's loss shared out over the table;
++ *  - otherwise our single-target removal and counters are held.
++ * The owner's loss becomes our gain through the seat model's shares: lower the owner's log-odds by its loss, the share it
++ * gives up spreads over the other seats in proportion to their shares.
++ */
++public final class Stakes {
++    public static final boolean ON = Boolean.getBoolean("sisko.stakes");
++    static final double T_REMOVE = Double.parseDouble(System.getProperty("sisko.stakes.remove", "0.02"));
++    static final double T_COUNTER = Double.parseDouble(System.getProperty("sisko.stakes.counter", "0.02"));
++    public static final double T_REMOVE_PUBLIC = T_REMOVE, T_COUNTER_PUBLIC = T_COUNTER;
++    static final int PER_OWNER = Integer.getInteger("sisko.stakes.perOwner", 6);
++
++    private static final Map<String, Double> CACHE = new HashMap<>();
++
++    private Stakes() { }
++
++    public static boolean on(final Player ai) {
++        return ON && ModelPlanner.on() && ai != null && TestScope.applies(ai);
++    }
++
++    // ---------------------------------------------------------------- values
++
++    static double sig(final double x) {
++        return 1 / (1 + Math.exp(-x));
++    }
++
++    static double logit(final double p) {
++        final double q = Math.max(1e-6, Math.min(1 - 1e-6, p));
++        return Math.log(q / (1 - q));
++    }
++
++    /** Our win share now (seat model). */
++    static double share(final Game g, final Player p) {
++        return sig(V6Model.SEAT ? V6Model.seatEval(g, p) : ModelPlanner.eval(g, p));
++    }
++
++    /** Our gain in win share when the owner's log-odds fall by loss (the share it loses spreads in proportion). */
++    public static double gainFromLoss(final Player me, final Player owner, final double loss) {
++        if (loss <= 0 || owner == me) return 0;
++        final Game g = me.getGame();
++        final double po = share(g, owner), pm = share(g, me);
++        final double po2 = sig(logit(po) - loss);
++        return pm * (1 - po2) / Math.max(1e-6, 1 - po) - pm;
++    }
++
++    /** The owner's planner line on a copy after edit (null: as it is). NaN on failure. */
++    static double line(final Game orig, final Player owner, final boolean copyStack, final Consumer<Game> edit) {
++        try {
++            final GameSimulator sim = new GameSimulator(orig, owner, copyStack);
++            final Game g = sim.getSimulatedGameState();
++            final Player o = sim.getSimulatedAiPlayer();
++            if (edit != null) edit.accept(g);
++            if (o.hasLost()) return -100;
++            return ModelPlanner.lineScore(g, o);
++        } catch (final AITimeoutTracker.Expired e) {
++            throw e;
++        } catch (final RuntimeException e) {
++            return Double.NaN;
++        }
++    }
++
++    static String stateKey(final Game g, final Player p) {
++        return g.getId() + ":" + g.getPhaseHandler().getTurn() + ":" + p.getId() + ":" + p.getCardsIn(ZoneType.Battlefield).size()
++                + ":" + p.getCardsIn(ZoneType.Hand).size() + ":" + p.getLife();
++    }
++
++    /** What the owner's chain loses without this permanent (log-odds of its share); cached per state. */
++    public static double stake(final Card c) {
++        final Player owner = c.getController();
++        final Game g = c.getGame();
++        final String base = stateKey(g, owner);
++        final String key = base + ":" + c.getId();
++        synchronized (CACHE) {
++            final Double v = CACHE.get(key);
++            if (v != null) return v;
++        }
++        final double with;
++        synchronized (CACHE) {
++            final Double w = CACHE.get(base);
++            with = w != null ? w : Double.NaN;
++        }
++        final double w0 = Double.isNaN(with) ? line(g, owner, false, null) : with;
++        final int id = c.getId();
++        final double without = line(g, owner, false, gg -> {
++            final Card cc = gg.findById(id);
++            if (cc == null) return;
++            final Zone z = gg.getZoneOf(cc);
++            if (z == null) return;
++            z.remove(cc);
++            cc.getOwner().getZone(ZoneType.Exile).add(cc, null);
++        });
++        final double v = Double.isNaN(w0) || Double.isNaN(without) ? 0 : Math.max(0, w0 - without);
++        synchronized (CACHE) {
++            if (CACHE.size() > 20000) CACHE.clear();
++            if (!Double.isNaN(w0)) CACHE.put(base, w0);
++            CACHE.put(key, v);
++        }
++        return v;
++    }
++
++    /** The cards worth asking about: an opponent's nonland permanents, the most valuable on the board first. */
++    static List<Card> candidates(final Player owner) {
++        final List<Card> l = new ArrayList<>();
++        for (final Card c : owner.getCardsIn(ZoneType.Battlefield)) {
++            if (!c.isLand()) l.add(c);
++        }
++        l.sort(Comparator.comparingDouble((Card c) -> ModelPlanner.boardValue(c)).reversed());
++        return l.size() > PER_OWNER ? l.subList(0, PER_OWNER) : l;
++    }
++
++    /** Our gain in win share if this permanent were gone. */
++    public static double removalGain(final Player me, final Card c) {
++        if (c == null || c.getController() == null || !c.getController().isOpponentOf(me)) return 0;
++        return gainFromLoss(me, c.getController(), stake(c));
++    }
++
++    /** Our gain in win share if the topmost opponent spell on the stack were countered (0 when there is none). */
++    public static double counterGain(final Player me) {
++        final Game g = me.getGame();
++        SpellAbilityStackInstance si = null;
++        for (final SpellAbilityStackInstance s : g.getStack()) {
++            final SpellAbility sa = s.getSpellAbility();
++            if (sa != null && sa.isSpell() && sa.getActivatingPlayer() != null && sa.getActivatingPlayer().isOpponentOf(me)) {
++                si = s;
++                break;
++            }
++        }
++        if (si == null) return 0;
++        final Player caster = si.getSpellAbility().getActivatingPlayer();
++        final String key = stateKey(g, me) + ":ctr:" + si.getId() + ":" + g.getStack().size();
++        synchronized (CACHE) {
++            final Double v = CACHE.get(key);
++            if (v != null) return v;
++        }
++        final int sourceId = si.getSourceCard() == null ? -1 : si.getSourceCard().getId();
++        final Consumer<Game> resolve = gg -> {
++            for (int guard = 0; guard < 8 && !gg.getStack().isEmpty(); guard++) {
++                final Card top = gg.getStack().peekAbility() == null ? null : gg.getStack().peekAbility().getHostCard();
++                gg.getStack().resolveStack();
++                if (top != null && top.getId() == sourceId) break;
++            }
++        };
++        final Consumer<Game> counter = gg -> {
++            final List<SpellAbilityStackInstance> items = new ArrayList<>();
++            for (final SpellAbilityStackInstance s0 : gg.getStack()) items.add(s0);
++            for (final SpellAbilityStackInstance s : items) {
++                if (s.getSourceCard() != null && s.getSourceCard().getId() == sourceId) {
++                    gg.getStack().remove(s);
++                    final Card cc = gg.findById(sourceId);
++                    if (cc != null && gg.getZoneOf(cc) != null) {
++                        gg.getZoneOf(cc).remove(cc);
++                        cc.getOwner().getZone(ZoneType.Graveyard).add(cc, null);
++                    }
++                    break;
++                }
++            }
++        };
++        double gain = 0;
++        final double ca = line(g, caster, true, resolve), cb = line(g, caster, true, counter);
++        if (!Double.isNaN(ca) && !Double.isNaN(cb)) gain += gainFromLoss(me, caster, ca - cb);
++        final double ma = line(g, me, true, resolve), mb = line(g, me, true, counter);
++        if (!Double.isNaN(ma) && !Double.isNaN(mb)) gain += sig(mb) - sig(ma);
++        synchronized (CACHE) {
++            CACHE.put(key, gain);
++        }
++        return gain;
++    }
++
++    // ---------------------------------------------------------------- kinds of answer
++
++    public static boolean isRemoval(final SpellAbility sa) {
++        if (sa == null || !sa.usesTargeting() || sa.getMaxTargets() != 1) return false;
++        final ApiType api = sa.getApi();
++        if (api == ApiType.Destroy) return true;
++        if (api == ApiType.ChangeZone) {
++            final String o = sa.getParamOrDefault("Origin", ""), d = sa.getParamOrDefault("Destination", "");
++            return o.contains("Battlefield") && !d.equals("Hand") && !d.equals("Battlefield");
++        }
++        return false;
++    }
++
++    public static boolean isCounter(final SpellAbility sa) {
++        return sa != null && sa.getApi() == ApiType.Counter && sa.usesTargeting();
++    }
++
++    // ---------------------------------------------------------------- the rule
++
++    /** The tested deck's removal or counter to cast now, aimed (null: none is worth it now). */
++    public static SpellAbility choose(final Player ai) {
++        if (!on(ai)) return null;
++        final Game g = ai.getGame();
++        final List<SpellAbility> removal = new ArrayList<>(), counters = new ArrayList<>();
++        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
++            for (final SpellAbility sa : c.getSpellAbilities()) {
++                if (!sa.isSpell()) continue;
++                if (isCounter(sa)) counters.add(sa);
++                else if (isRemoval(sa)) removal.add(sa);
++            }
++        }
++        if (removal.isEmpty() && counters.isEmpty()) return null;
++        final Comparator<SpellAbility> cheap = Comparator.comparingInt(sa -> sa.getHostCard().getCMC());
++        // a counter for the opponent spell on the stack
++        if (!counters.isEmpty() && !g.getStack().isEmpty()) {
++            final SpellAbility top = g.getStack().peekAbility();
++            if (top != null && top.isSpell() && top.getActivatingPlayer() != null && top.getActivatingPlayer().isOpponentOf(ai)) {
++                counters.sort(cheap);
++                for (final SpellAbility sa : counters) {
++                    if (!ready(ai, sa)) continue;
++                    sa.resetTargets();
++                    if (!sa.canTarget(top)) continue;
++                    final double gain = counterGain(ai);
++                    System.out.println("STAKES " + ai.getName() + " counter " + top.getHostCard().getName() + String.format(" gain=%.3f", gain)
++                            + (gain >= T_COUNTER ? " -> " + sa.getHostCard().getName() : " (hold)"));
++                    if (gain < T_COUNTER) return null;
++                    sa.getTargets().add(top);
++                    if (ComputerUtilCost.canPayCost(sa, ai, false)) return sa;
++                    sa.resetTargets();
++                }
++            }
++        }
++        // removal on the opponent card whose loss helps us most (sorcery-speed removal only in our main phase)
++        if (!removal.isEmpty()) {
++            removal.sort(cheap);
++            double best = 0;
++            SpellAbility bestSa = null;
++            Card bestT = null;
++            final Map<Integer, Double> gains = new HashMap<>();
++            for (final SpellAbility sa : removal) {
++                if (!ready(ai, sa)) continue;
++                for (final Player o : g.getPlayers()) {
++                    if (o.hasLost() || !o.isOpponentOf(ai)) continue;
++                    for (final Card t : candidates(o)) {
++                        sa.resetTargets();
++                        if (!sa.canTarget(t)) continue;
++                        final double gain = gains.computeIfAbsent(t.getId(), k -> removalGain(ai, t));
++                        if (gain > best) {
++                            best = gain;
++                            bestSa = sa;
++                            bestT = t;
++                        }
++                    }
++                }
++                sa.resetTargets();
++            }
++            if (bestSa != null) {
++                System.out.println("STAKES " + ai.getName() + " removal best " + bestT.getName() + String.format(" gain=%.3f", best)
++                        + (best >= T_REMOVE ? " -> " + bestSa.getHostCard().getName() : " (hold)"));
++            }
++            if (bestSa != null && best >= T_REMOVE) {
++                bestSa.resetTargets();
++                bestSa.getTargets().add((GameObject) bestT);
++                if (ComputerUtilCost.canPayCost(bestSa, ai, false)) return bestSa;
++                bestSa.resetTargets();
++            }
++        }
++        return null;
++    }
++
++    /** Castable now (timing, alternative costs), with the activating player set. */
++    static boolean ready(final Player ai, final SpellAbility sa) {
++        try {
++            sa.setActivatingPlayer(ai);
++            if (sa instanceof forge.game.spellability.Spell sp) {
++                final Card alt = sp.canPlayFromHost();
++                if (alt == null) return false;
++                if (sa.getHostCard() != alt) sa.setHostCard(alt);
++                alt.setCastSA(sa);
++                return true;
++            }
++            return sa.canPlay();
++        } catch (final RuntimeException e) {
++            return false;
++        }
++    }
++
++    /** The stock rules' single-target removal and counters on the tested deck wait for this rule. */
++    public static boolean hold(final Player ai, final SpellAbility sa) {
++        return on(ai) && sa != null && sa.isSpell() && (isRemoval(sa) || isCounter(sa));
++    }
++
++    // ---------------------------------------------------------------- tutors
++
++    /**
++     * For a tutor: the gain in win share an answer in the library would bring now (the best removal target, or
++     * countering the opponent spell on the stack). 0 for a card that is no answer.
++     */
++    public static double answerGain(final Player ai, final Card c) {
++        if (!on(ai) || c == null) return 0;
++        double best = 0;
++        for (final SpellAbility sa : c.getSpellAbilities()) {
++            if (!sa.isSpell()) continue;
++            try {
++                sa.setActivatingPlayer(ai);
++                if (isCounter(sa)) {
++                    best = Math.max(best, counterGain(ai));
++                } else if (isRemoval(sa)) {
++                    for (final Player o : ai.getGame().getPlayers()) {
++                        if (o.hasLost() || !o.isOpponentOf(ai)) continue;
++                        for (final Card t : candidates(o)) {
++                            sa.resetTargets();
++                            if (sa.canTarget(t)) best = Math.max(best, removalGain(ai, t));
++                        }
++                    }
++                    sa.resetTargets();
++                }
++            } catch (final RuntimeException e) {
++                sa.resetTargets();
++            }
++        }
++        return best;
++    }
++
++    /** The current threat an answer could meet now (the stack's opponent spell or the best removal target). */
++    public static double threatNow(final Player ai) {
++        if (!on(ai)) return 0;
++        double best = counterGain(ai);
++        for (final Player o : ai.getGame().getPlayers()) {
++            if (o.hasLost() || !o.isOpponentOf(ai)) continue;
++            for (final Card t : candidates(o)) best = Math.max(best, removalGain(ai, t));
++        }
++        return best;
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/TableThreat.java b/forge-ai/src/main/java/forge/ai/TableThreat.java
 new file mode 100644
 index 00000000..a0724c2b
@@ -9763,10 +10120,10 @@ index d587f00f..dc988ae6 100644
          return null;
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/TutorLine.java b/forge-ai/src/main/java/forge/ai/simulation/TutorLine.java
 new file mode 100644
-index 00000000..fb2665f3
+index 00000000..6e8ad3b4
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/simulation/TutorLine.java
-@@ -0,0 +1,152 @@
+@@ -0,0 +1,170 @@
 +package forge.ai.simulation;
 +
 +import java.util.ArrayList;
@@ -9820,7 +10177,20 @@ index 00000000..fb2665f3
 +            final Double x = v == null ? null : v.get(c.getName());
 +            return x != null ? x : c.getCMC() / 10.0 - 100;
 +        }).reversed());
-+        final List<Card> top = cands.subList(0, Math.min(K, cands.size()));
++        final List<Card> top = new ArrayList<>(cands.subList(0, Math.min(K, cands.size())));
++        // posted chain values (Stakes): answers join the shortlist, scored by what they would meet now
++        final boolean staking = forge.ai.Stakes.on(ai);
++        final Map<Card, Double> answer = new java.util.HashMap<>();
++        if (staking) {
++            for (final Card c : cands) {
++                if (answer.size() >= 3) break;
++                final double a = forge.ai.Stakes.answerGain(ai, c);
++                if (a > 0) {
++                    answer.put(c, a);
++                    if (!top.contains(c)) top.add(c);
++                }
++            }
++        }
 +        Card best = null;
 +        double bestScore = Double.NEGATIVE_INFINITY;
 +        double worstScore = Double.POSITIVE_INFINITY;
@@ -9840,6 +10210,11 @@ index 00000000..fb2665f3
 +                sc = ModelPlanner.lineScore(g, p);
 +            } catch (final RuntimeException e) {
 +                continue;
++            }
++            if (answer.containsKey(c)) {
++                final double p0 = 1 / (1 + Math.exp(-sc));
++                final double p1 = Math.min(1 - 1e-6, p0 + answer.get(c));
++                sc = Math.log(p1 / (1 - p1));
 +            }
 +            log.append(' ').append(c.getName()).append('=').append(String.format("%.3f", sc));
 +            worstScore = Math.min(worstScore, sc);
@@ -9921,10 +10296,10 @@ index 00000000..fb2665f3
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/TutorTiming.java b/forge-ai/src/main/java/forge/ai/simulation/TutorTiming.java
 new file mode 100644
-index 00000000..8d24b7fd
+index 00000000..57d30906
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/simulation/TutorTiming.java
-@@ -0,0 +1,97 @@
+@@ -0,0 +1,125 @@
 +package forge.ai.simulation;
 +
 +import java.util.HashMap;
@@ -9961,15 +10336,43 @@ index 00000000..8d24b7fd
 +        return !ph.isPlayerTurn(ai) && ph.is(PhaseType.END_OF_TURN) && ph.isPlayerNextTurn(ai) && ai.getGame().getStack().isEmpty();
 +    }
 +
++    /**
++     * On another player's turn (user, Dec 23): a tutor to hand may go now when it can find an answer to a threat on the
++     * table or the stack worth acting on (Stakes), with mana left to cast that answer.
++     */
++    static boolean answerNow(final Player ai, final SpellAbility sa) {
++        if (!forge.ai.Stakes.on(ai) || !"Hand".equals(sa.getParam("Destination")) || ai.getGame().getPhaseHandler().isPlayerTurn(ai)) {
++            return false;
++        }
++        final Card host = sa.getHostCard();
++        final int left = ComputerUtilMana.getAvailableManaEstimate(ai, false) - (host == null ? 0 : host.getCMC());
++        if (left <= 0) return false;
++        final double need = Math.min(forge.ai.Stakes.T_REMOVE_PUBLIC, forge.ai.Stakes.T_COUNTER_PUBLIC);
++        for (final Card c : TutorPlan.pool(ai, sa)) {
++            if (c.getCMC() > left) continue;
++            boolean answerCard = false;
++            for (final SpellAbility a : c.getSpellAbilities()) {
++                if (a.isSpell() && (c.isInstant() || c.hasKeyword(Keyword.FLASH))
++                        && (forge.ai.Stakes.isRemoval(a) || forge.ai.Stakes.isCounter(a))) answerCard = true;
++            }
++            if (answerCard && forge.ai.Stakes.answerGain(ai, c) >= need) {
++                System.out.println("TUTORTIME " + ai.getName() + " turn=" + ai.getGame().getPhaseHandler().getTurn() + " "
++                        + (host == null ? "?" : host.getName()) + " now for an answer (" + c.getName() + ")");
++                return true;
++            }
++        }
++        return false;
++    }
++
 +    /** At the end step before our turn, with an empty stack: the held instant tutor among the approved plays, if any. */
 +    public static SpellAbility endStepTutor(final Player ai, final java.util.List<SpellAbility> cands) {
-+        if (!ON || !ModelPlanner.on() || ai == null || cands == null || !forge.ai.TestScope.applies(ai) || !window(ai)) {
++        if (!ON || !ModelPlanner.on() || ai == null || cands == null || !forge.ai.TestScope.applies(ai)) {
 +            return null;
 +        }
 +        for (final SpellAbility sa : cands) {
 +            final Card h = sa.getHostCard();
 +            if (sa.isSpell() && h != null && (h.isInstant() || h.hasKeyword(Keyword.FLASH)) && TutorPlan.isLibraryTutor(sa)
-+                    && forge.ai.ComputerUtilCost.canPayCost(sa, ai, false)) {
++                    && forge.ai.ComputerUtilCost.canPayCost(sa, ai, false) && (window(ai) || answerNow(ai, sa))) {
 +                System.out.println("TUTORTIME " + ai.getName() + " turn=" + ai.getGame().getPhaseHandler().getTurn()
 +                        + " cast " + h.getName() + " at end step before our turn");
 +                return sa;
@@ -9989,7 +10392,7 @@ index 00000000..8d24b7fd
 +        }
 +        final PhaseHandler ph = ai.getGame().getPhaseHandler();
 +        if (!ph.isPlayerTurn(ai)) {
-+            return !window(ai);
++            return !window(ai) && !answerNow(ai, sa);
 +        }
 +        if (!ph.is(PhaseType.MAIN1) && !ph.is(PhaseType.MAIN2)) {
 +            return true; // our turn after the main phases: what it finds cannot be cast at sorcery speed this turn

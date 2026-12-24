@@ -1,5 +1,5 @@
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index befe46f9..13da0a44 100644
+index befe46f9..88596a90 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -1052,9 +1052,10 @@ public class AiController {
@@ -35,7 +35,7 @@ index befe46f9..13da0a44 100644
              return AiPlayDecision.CantPlayAi;
          }
          if (ComputerUtil.cannotPayPact(player, sa)) {
-@@ -1205,7 +1211,21 @@ public class AiController {
+@@ -1205,7 +1211,23 @@ public class AiController {
              Sentry.removeExtra("Card");
              Sentry.removeExtra("SA");
  
@@ -47,6 +47,8 @@ index befe46f9..13da0a44 100644
 +                return AiPlayDecision.AnotherTime; // the best target is not worth the card: wait for a real threat
 +            } else if (canPlay && CounterWorth.holdCounter(player, sa)) {
 +                return AiPlayDecision.AnotherTime; // the spell is not worth a counter: keep it
++            } else if (canPlay && Stakes.hold(player, sa)) {
++                return AiPlayDecision.AnotherTime; // tested deck: single-target removal and counters only by Stakes
 +            } else if (canPlay && forge.ai.simulation.TutorTiming.hold(player, sa)) {
 +                return AiPlayDecision.AnotherTime; // instant tutor: wait for the end step before our turn
 +            }
@@ -57,7 +59,7 @@ index befe46f9..13da0a44 100644
                  return AiPlayDecision.CantPlayAi;
              }
              if (sa.isActivatedAbility() && !sa.isSpell() && !sa.isManaAbility() && sa.costHasManaX()) {
-@@ -1977,11 +1997,21 @@ public class AiController {
+@@ -1977,11 +1999,26 @@ public class AiController {
              return singleSpellAbilityList(comboAnswer);
          }
  
@@ -65,6 +67,11 @@ index befe46f9..13da0a44 100644
 +        final SpellAbility comboGuard = ComboProtect.choose(player);
 +        if (comboGuard != null) {
 +            return singleSpellAbilityList(comboGuard);
++        }
++        // testing (user's design, Dec 23): removal and counters by the owners' posted chain values, tested deck only (Stakes)
++        final SpellAbility staked = Stakes.choose(player);
++        if (staked != null) {
++            return singleSpellAbilityList(staked);
 +        }
          // local testing patch: removal on the stack about to take a creature: sacrifice it to an outlet first (SacInResponse)
          final SpellAbility sacResponse = SacInResponse.choose(player);
@@ -79,7 +86,7 @@ index befe46f9..13da0a44 100644
  
          if (waitsForMainPhase()) {
              return null; // nothing to do before the first main phase
-@@ -2010,6 +2040,15 @@ public class AiController {
+@@ -2010,6 +2047,15 @@ public class AiController {
          if (combo != null) {
              return singleSpellAbilityList(combo);
          }
@@ -95,7 +102,7 @@ index befe46f9..13da0a44 100644
  
          if (usesFullSimulation()) {
              return singleSpellAbilityList(simPicker.chooseSpellAbilityToPlay(null));
-@@ -2287,6 +2326,55 @@ public class AiController {
+@@ -2287,6 +2333,55 @@ public class AiController {
  
          // Monte Carlo on the opponent's turn (or in response to their spell): then the heuristic counter is only one of
          // the candidates, to be compared with passing and with what else the AI could do with the mana.
@@ -151,7 +158,7 @@ index befe46f9..13da0a44 100644
          final FlatMonteCarloPicker.Mode reactiveMode = reactiveMonteCarloMode(mustRespond);
          SpellAbility heuristicCounter = null;
          if (!game.getStack().isEmpty()) {
-@@ -2438,6 +2526,26 @@ public class AiController {
+@@ -2438,6 +2533,26 @@ public class AiController {
                  FlatMonteCarloStats.noteFailure("controller: " + e);
                  chosenSa = approved.isEmpty() ? null : approved.get(0);
              }
@@ -178,7 +185,7 @@ index befe46f9..13da0a44 100644
          } else {
              chosenSa = chooseSpellAbilityToPlayFromList(saList, true);
          }
-@@ -3130,6 +3238,9 @@ public class AiController {
+@@ -3130,6 +3245,9 @@ public class AiController {
      }
  
      /** Like {@link #chooseSpellAbilityToPlayFromList} but keeps looking until {@code maxResults} plays are approved. */
@@ -188,7 +195,7 @@ index befe46f9..13da0a44 100644
      private List<SpellAbility> chooseSpellAbilitiesToPlayFromList(final List<SpellAbility> all, boolean skipCounter, final int maxResults) {
          return chooseSpellAbilitiesToPlayFromList(all, skipCounter, maxResults, null);
      }
-@@ -3251,7 +3362,11 @@ public class AiController {
+@@ -3251,7 +3369,11 @@ public class AiController {
                                  + "\toffered=" + (extrasOut != null) + "\t" + game.getPhaseHandler().getPhase());
                      }
  
