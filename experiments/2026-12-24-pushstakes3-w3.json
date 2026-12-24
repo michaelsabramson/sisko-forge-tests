@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-24-pushstakes3-w3",
+ "question": "Overnight push check, posted values (removal and counters by the owners' chain values) at a 3-point bar vs production. Production at every seat; tested deck alone gets the change. Frozen branch stakes-2026-12-24. One arm per spec so a stuck smoke game only stops its own bar. Wave 3 of 8.",
+ "baseline": {
+  "label": "production",
+  "ref": "stakes-2026-12-24",
+  "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+ },
+ "variants": [
+  {
+   "label": "+ posted values, 3-point bar",
+   "ref": "stakes-2026-12-24",
+   "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.stakes=true -Dsisko.stakes.remove=0.03 -Dsisko.stakes.counter=0.03"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
