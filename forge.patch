@@ -3078,10 +3078,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..9d44c816
+index 00000000..77abd867
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,2038 @@
+@@ -0,0 +1,2043 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -3151,6 +3151,11 @@ index 00000000..9d44c816
 +    /** The planner's line score from this position (for code outside this package, e.g. tutor choices). */
 +    public static double lineScore(final Game g, final Player p) {
 +        return engineLine(g, p, null, TURNS);
++    }
++
++    /** This turn only: the planner's line score after playing out this turn (tutor timing). */
++    public static double lineScoreThisTurn(final Game g, final Player p) {
++        return engineLine(g, p, null, 1);
 +    }
 +
 +    public static boolean on() {
@@ -9725,10 +9730,10 @@ index d587f00f..dc988ae6 100644
          return null;
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/TutorLine.java b/forge-ai/src/main/java/forge/ai/simulation/TutorLine.java
 new file mode 100644
-index 00000000..fbae04db
+index 00000000..e34a53f4
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/simulation/TutorLine.java
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,152 @@
 +package forge.ai.simulation;
 +
 +import java.util.ArrayList;
@@ -9785,6 +9790,7 @@ index 00000000..fbae04db
 +        final List<Card> top = cands.subList(0, Math.min(K, cands.size()));
 +        Card best = null;
 +        double bestScore = Double.NEGATIVE_INFINITY;
++        double worstScore = Double.POSITIVE_INFINITY;
 +        final StringBuilder log = new StringBuilder();
 +        for (final Card c : top) {
 +            double sc;
@@ -9803,10 +9809,15 @@ index 00000000..fbae04db
 +                continue;
 +            }
 +            log.append(' ').append(c.getName()).append('=').append(String.format("%.3f", sc));
++            worstScore = Math.min(worstScore, sc);
 +            if (sc > bestScore) {
 +                bestScore = sc;
 +                best = c;
 +            }
++        }
++        if (best != null && bestScore - worstScore < 1e-6) {
++            System.out.println("TUTORPLAN-SKIP " + ai.getName() + " all candidates tie");
++            return null; // the line cannot tell them apart: keep the normal choice
 +        }
 +        if (best != null) {
 +            final Game g0 = ai.getGame();
@@ -9820,6 +9831,136 @@ index 00000000..fbae04db
 +                    + " old=" + (old == null ? "-" : old.getName()) + " fetches " + best.getName() + " |" + log);
 +        }
 +        return best;
++    }
++
++    /**
++     * Tutor timing: how much this turn's line gains from the best candidate in hand now (the tutor itself leaves the
++     * hand in both copies). Max over the top K candidates; 0 when nothing helps this turn.
++     */
++    static double gainThisTurn(final Player ai, final Card tutor, final Iterable<Card> pool, final int manaLeft) {
++        final CardCollectionView hand = ai.getCardsIn(ZoneType.Hand);
++        final CardCollectionView board = ai.getCardsIn(ZoneType.Battlefield);
++        final Map<String, Card> byName = new LinkedHashMap<>();
++        for (final Card c : pool) {
++            if (c.isLand() || c.getCMC() > manaLeft) continue; // cannot be cast this turn after paying for the tutor
++            if (TutorValues.named(hand, c.getName()) || TutorValues.named(board, c.getName())) continue;
++            byName.putIfAbsent(c.getName(), c);
++        }
++        if (byName.isEmpty()) {
++            return 0;
++        }
++        final Map<String, Double> v = TutorValues.values(ai);
++        final List<Card> cands = new ArrayList<>(byName.values());
++        cands.sort(Comparator.comparingDouble((Card c) -> {
++            final Double x = v == null ? null : v.get(c.getName());
++            return x != null ? x : c.getCMC() / 10.0 - 100;
++        }).reversed());
++        final double base = scoreWith(ai, tutor, null);
++        double best = 0;
++        for (final Card c : cands.subList(0, Math.min(K, cands.size()))) {
++            final double sc = scoreWith(ai, tutor, c);
++            if (!Double.isNaN(sc) && !Double.isNaN(base)) best = Math.max(best, sc - base);
++        }
++        return best;
++    }
++
++    private static double scoreWith(final Player ai, final Card tutor, final Card fetched) {
++        try {
++            final GameSimulator sim = new GameSimulator(ai.getGame(), ai);
++            final Game g = sim.getSimulatedGameState();
++            final Player p = sim.getSimulatedAiPlayer();
++            final Card t = g.findById(tutor.getId());
++            if (t != null && g.getZoneOf(t) != null) {
++                g.getZoneOf(t).remove(t);
++                p.getZone(ZoneType.Graveyard).add(t, null);
++            }
++            if (fetched != null) {
++                final Card cc = g.findById(fetched.getId());
++                if (cc == null || g.getZoneOf(cc) == null) return Double.NaN;
++                g.getZoneOf(cc).remove(cc);
++                p.getZone(ZoneType.Hand).add(cc, null);
++            }
++            return ModelPlanner.lineScoreThisTurn(g, p);
++        } catch (final RuntimeException e) {
++            return Double.NaN;
++        }
++    }
++}
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/TutorTiming.java b/forge-ai/src/main/java/forge/ai/simulation/TutorTiming.java
+new file mode 100644
+index 00000000..85ea8604
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/simulation/TutorTiming.java
+@@ -0,0 +1,71 @@
++package forge.ai.simulation;
++
++import java.util.HashMap;
++import java.util.Map;
++
++import forge.ai.ComputerUtilMana;
++import forge.ai.ModelPlanner;
++import forge.ai.RuleScope;
++import forge.game.card.Card;
++import forge.game.card.CardCollection;
++import forge.game.keyword.Keyword;
++import forge.game.phase.PhaseHandler;
++import forge.game.phase.PhaseType;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++
++/**
++ * When to cast an instant-speed tutor (user's rule, Dec 23): -Dsisko.tutorTiming=true. On our own turn, cast it only if
++ * the best card it can find makes this turn's planner line better (we would use it now) or it finds the last piece of a
++ * winning combo; otherwise hold it. On opponents' turns, cast it at the end step of the player right before us, so the
++ * card is chosen with the most information (removal, a counter, or the best play for our turn). Sorcery-speed tutors
++ * and activated abilities keep the normal timing.
++ */
++public final class TutorTiming {
++    static final boolean ON = Boolean.getBoolean("sisko.tutorTiming");
++    static final double EPS = Double.parseDouble(System.getProperty("sisko.tutorTiming.eps", "0.01"));
++
++    private static final Map<String, Boolean> CACHE = new HashMap<>();
++
++    private TutorTiming() { }
++
++    public static boolean hold(final Player ai, final SpellAbility sa) {
++        if (!ON || !ModelPlanner.on() || ai == null || sa == null || !sa.isSpell() || !RuleScope.applies(ai)
++                || !TutorPlan.isLibraryTutor(sa)) {
++            return false;
++        }
++        final Card host = sa.getHostCard();
++        if (host == null || !(host.isInstant() || host.hasKeyword(Keyword.FLASH))) {
++            return false;
++        }
++        final PhaseHandler ph = ai.getGame().getPhaseHandler();
++        if (!ph.isPlayerTurn(ai)) {
++            final boolean now = ph.is(PhaseType.END_OF_TURN) && ph.isPlayerNextTurn(ai);
++            if (now) System.out.println("TUTORTIME " + ai.getName() + " cast " + host.getName() + " at end step before our turn");
++            return !now;
++        }
++        final CardCollection pool = TutorPlan.pool(ai, sa);
++        if (pool.isEmpty()) {
++            return false;
++        }
++        if (forge.ai.ComboShortcut.tutorTarget(ai, pool) != null) {
++            return false; // the last piece of a winning combo: now
++        }
++        final String key = ai.getGame().getId() + ":" + ph.getTurn() + ":" + ph.getPhase() + ":" + host.getId() + ":"
++                + ai.getCardsIn(forge.game.zone.ZoneType.Hand).size() + ":" + ComputerUtilMana.getAvailableManaEstimate(ai, false);
++        synchronized (CACHE) {
++            final Boolean b = CACHE.get(key);
++            if (b != null) return b;
++        }
++        final int manaLeft = ComputerUtilMana.getAvailableManaEstimate(ai, false) - host.getCMC();
++        final double gain = manaLeft <= 0 ? 0 : TutorLine.gainThisTurn(ai, host, pool, manaLeft);
++        final boolean hold = gain <= EPS;
++        System.out.println("TUTORTIME " + ai.getName() + " turn=" + ph.getTurn() + " phase=" + ph.getPhase() + " "
++                + host.getName() + (hold ? " hold" : " cast now") + String.format(" gain=%.3f", gain));
++        synchronized (CACHE) {
++            if (CACHE.size() > 5000) CACHE.clear();
++            CACHE.put(key, hold);
++        }
++        return hold;
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/TutorValues.java b/forge-ai/src/main/java/forge/ai/simulation/TutorValues.java
