@@ -3078,10 +3078,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..77abd867
+index 00000000..c7df0a01
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,2043 @@
+@@ -0,0 +1,2065 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -3156,6 +3156,21 @@ index 00000000..77abd867
 +    /** This turn only: the planner's line score after playing out this turn (tutor timing). */
 +    public static double lineScoreThisTurn(final Game g, final Player p) {
 +        return engineLine(g, p, null, 1);
++    }
++
++    /**
++     * Per-decision time cap (Dec 24; huge late boards made one decision take minutes): -Dsisko.modelPlanner.capMs=N.
++     * Once N ms have passed in a decision and at least one play has been scored, the rest are not tried (the rules AI's
++     * order comes first, so its favourites are scored first). Applies to the tested deck only (TestScope), or to every
++     * seat with -Dsisko.modelPlanner.capAll=true. 0 (default): off.
++     */
++    static final long CAP_MS = Long.getLong("sisko.modelPlanner.capMs", 0L);
++    static final boolean CAP_ALL = Boolean.getBoolean("sisko.modelPlanner.capAll");
++    static final java.util.concurrent.atomic.AtomicLong N_CAPPED = new java.util.concurrent.atomic.AtomicLong();
++
++    static long capDeadline(final Player ai) {
++        if (CAP_MS <= 0 || ai == null || !(CAP_ALL || TestScope.applies(ai))) return Long.MAX_VALUE;
++        return System.nanoTime() + CAP_MS * 1000000L;
 +    }
 +
 +    public static boolean on() {
@@ -4313,8 +4328,10 @@ index 00000000..77abd867
 +            }
 +            outs.add(outcome(null, null, pass));
 +            int n = 0;
++            final long capAt = capDeadline(ai);
 +            for (final SpellAbility sa : candidates) {
-+                if (n++ >= MAX) {
++                if (n++ >= MAX || System.nanoTime() > capAt) {
++                    if (System.nanoTime() > capAt) N_CAPPED.incrementAndGet();
 +                    break;
 +                }
 +                LAST_OUTCOME.remove();
@@ -4324,7 +4341,7 @@ index 00000000..77abd867
 +            }
 +            int m = 0;
 +            for (final Object[] at : aimed) {
-+                if (m++ >= MAX * 2) {
++                if (m++ >= MAX * 2 || System.nanoTime() > capAt) {
 +                    break;
 +                }
 +                final SpellAbility sa = (SpellAbility) at[0];
@@ -4759,8 +4776,13 @@ index 00000000..77abd867
 +        double bestScore = Double.NEGATIVE_INFINITY;
 +        final StringBuilder dbg = DEBUG ? new StringBuilder("MPLAN ").append(ai.getName()).append(" t").append(game.getPhaseHandler().getTurn()) : null;
 +        final java.util.Set<String> twinsSeen = TWINS ? new java.util.HashSet<>() : null;
++        final long capAt = capDeadline(ai);
 +        for (int i = 0; i < Math.min(MAX, approved.size()); i++) {
 +            final SpellAbility sa = approved.get(i);
++            if (bestScore > Double.NEGATIVE_INFINITY && System.nanoTime() > capAt) {
++                N_CAPPED.incrementAndGet();
++                break;   // out of time: the best so far
++            }
 +            if (twinsSeen != null) {
 +                final String tk = twinKey(sa);
 +                if (tk != null && !twinsSeen.add(tk)) {
