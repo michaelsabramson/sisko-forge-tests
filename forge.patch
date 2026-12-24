@@ -3078,7 +3078,7 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..c7df0a01
+index 00000000..d3facc61
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 @@ -0,0 +1,2065 @@
@@ -3118,7 +3118,7 @@ index 00000000..c7df0a01
 +     * turns, abilities, follow, order rules dropped, v5 value model, turn-by-turn scoring, combat this turn (and, in
 +     * GameCopier, opponents' libraries below the top 3 as stand-ins). 12 waves: +4.0 points (22.5% -> 26.4%).
 +     */
-+    static boolean champ(final String key) {
++    public static boolean champ(final String key) {
 +        final String v = System.getProperty(key);
 +        return v == null ? ON : Boolean.parseBoolean(v);
 +    }
@@ -7088,10 +7088,10 @@ index 06ff492c..47aa645a 100644
              final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
 diff --git a/forge-ai/src/main/java/forge/ai/Stakes.java b/forge-ai/src/main/java/forge/ai/Stakes.java
 new file mode 100644
-index 00000000..2602ee41
+index 00000000..ee54c5f3
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/Stakes.java
-@@ -0,0 +1,378 @@
+@@ -0,0 +1,379 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -7117,7 +7117,7 @@ index 00000000..2602ee41
 + * Posted chain values (user's design, Dec 23): -Dsisko.stakes=true. Every seat's card is worth what its owner's 3-turn
 + * chain loses without it: the owner's planner line with the card against the line with the card exiled (a spell on the
 + * stack: the line after it resolves against the line after it is countered). The values are worked out from the
-+ * owner's view (its hand included) for every seat, and only the tested deck acts on them (TestScope):
++ * owner's view (its hand included) for every seat, and every seat acts on them (champion default since Dec 24; before, the tested deck only):
 + *  - removal (single target: destroy, exile, to the library or graveyard) goes on the opponent's card whose loss raises
 + *    our win share most, and only when that is at least -Dsisko.stakes.remove (0.05 = 5 points of win share);
 + *  - a counter goes on an opponent's spell when stopping it raises our win share by at least -Dsisko.stakes.counter
@@ -7127,7 +7127,8 @@ index 00000000..2602ee41
 + * gives up spreads over the other seats in proportion to their shares.
 + */
 +public final class Stakes {
-+    public static final boolean ON = Boolean.getBoolean("sisko.stakes");
++    public static final boolean ON = ModelPlanner.champ("sisko.stakes"); // champion default (user OK, Dec 24: +0.71 over 6,829 games)
++    static final boolean TRACE = Boolean.getBoolean("sisko.stakes.trace");
 +    static final double T_REMOVE = Double.parseDouble(System.getProperty("sisko.stakes.remove", "0.05"));
 +    static final double T_COUNTER = Double.parseDouble(System.getProperty("sisko.stakes.counter", "0.05"));
 +    public static final double T_REMOVE_PUBLIC = T_REMOVE, T_COUNTER_PUBLIC = T_COUNTER;
@@ -7143,7 +7144,7 @@ index 00000000..2602ee41
 +    private static final ThreadLocal<int[]> DEPTH = ThreadLocal.withInitial(() -> new int[1]);
 +
 +    public static boolean on(final Player ai) {
-+        return ON && ModelPlanner.on() && ai != null && DEPTH.get()[0] == 0 && !ai.getGame().isSimulationCopy() && TestScope.applies(ai);
++        return ON && ModelPlanner.on() && ai != null && DEPTH.get()[0] == 0 && !ai.getGame().isSimulationCopy() && RuleScope.applies(ai);
 +    }
 +
 +    // ---------------------------------------------------------------- values
@@ -7192,7 +7193,7 @@ index 00000000..2602ee41
 +        } finally {
 +            DEPTH.get()[0]--;
 +            final long n = N_LINE.incrementAndGet(), t = T_LINE.addAndGet(System.nanoTime() - t0);
-+            if (n % 20 == 0) System.err.println("STAKESSTAT lines=" + n + " ms=" + t / 1000000 + " counterAsks=" + N_CTR.get() + " chooses=" + N_CHOOSE.get());
++            if (TRACE && n % 20 == 0) System.err.println("STAKESSTAT lines=" + n + " ms=" + t / 1000000 + " counterAsks=" + N_CTR.get() + " chooses=" + N_CHOOSE.get());
 +        }
 +    }
 +
@@ -7374,7 +7375,7 @@ index 00000000..2602ee41
 +                sa.resetTargets();
 +            }
 +            if (bestSa != null) {
-+                System.out.println("STAKES " + ai.getName() + " removal best " + bestT.getName() + String.format(" gain=%.3f", best)
++                if (TRACE) System.out.println("STAKES " + ai.getName() + " removal best " + bestT.getName() + String.format(" gain=%.3f", best)
 +                        + (best >= T_REMOVE ? " -> " + bestSa.getHostCard().getName() : " (hold)"));
 +            }
 +            if (bestSa != null && best >= T_REMOVE) {
@@ -7385,7 +7386,7 @@ index 00000000..2602ee41
 +                    final String k = g.getId() + ":" + ph.getTurn() + ":" + ph.getPhase() + ":" + bestSa.getHostCard().getId() + ":" + bestT.getId()
 +                            + ":" + ai.getCardsIn(ZoneType.Hand).size();
 +                    synchronized (TRIED) {
-+                        if (!TRIED.add(k)) { System.err.println("STAKESLOOP " + ai.getName() + " " + bestSa.getHostCard().getName() + " -> " + bestT.getName()); return null; }
++                        if (!TRIED.add(k)) { if (TRACE) System.err.println("STAKESLOOP " + ai.getName() + " " + bestSa.getHostCard().getName() + " -> " + bestT.getName()); return null; }
 +                        if (TRIED.size() > 5000) TRIED.clear();
 +                    }
 +                    CHOSEN.set(bestSa);
@@ -7422,7 +7423,7 @@ index 00000000..2602ee41
 +    /** For the counter AI: is countering the opponent spell on the stack worth it to the tested deck? */
 +    public static boolean worthCounter(final Player ai, final SpellAbility top) {
 +        final double gain = counterGain(ai);
-+        System.out.println("STAKES " + ai.getName() + " counter " + (top == null || top.getHostCard() == null ? "?" : top.getHostCard().getName())
++        if (TRACE) System.out.println("STAKES " + ai.getName() + " counter " + (top == null || top.getHostCard() == null ? "?" : top.getHostCard().getName())
 +                + String.format(" gain=%.3f", gain) + (gain >= T_COUNTER ? " -> counter" : " (hold)"));
 +        return gain >= T_COUNTER;
 +    }
@@ -10169,10 +10170,10 @@ index d587f00f..dc988ae6 100644
          return null;
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/TutorLine.java b/forge-ai/src/main/java/forge/ai/simulation/TutorLine.java
 new file mode 100644
-index 00000000..bf5c928f
+index 00000000..fddc99d3
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/simulation/TutorLine.java
-@@ -0,0 +1,170 @@
+@@ -0,0 +1,171 @@
 +package forge.ai.simulation;
 +
 +import java.util.ArrayList;
@@ -10198,13 +10199,14 @@ index 00000000..bf5c928f
 + * planner's model (the seat model's share by default); fetch the best. Land searches keep the normal choice.
 + */
 +public final class TutorLine {
-+    static final boolean ON = Boolean.getBoolean("sisko.tutorPlan");
++    static final boolean ON = ModelPlanner.champ("sisko.tutorPlan"); // champion default (user OK, Dec 24)
++    static final boolean TRACE = Boolean.getBoolean("sisko.tutorPlan.trace");
 +    static final int K = Integer.getInteger("sisko.tutorPlan.k", 6);
 +
 +    private TutorLine() { }
 +
 +    public static Card pick(final Player ai, final Iterable<Card> pool) {
-+        if (!ON || !ModelPlanner.on() || !forge.ai.TestScope.applies(ai) || ai.getGame().isSimulationCopy() || pool == null) {
++        if (!ON || !ModelPlanner.on() || !forge.ai.RuleScope.applies(ai) || ai.getGame().isSimulationCopy() || pool == null) {
 +            return null;
 +        }
 +        final CardCollectionView hand = ai.getCardsIn(ZoneType.Hand);
@@ -10217,7 +10219,7 @@ index 00000000..bf5c928f
 +            byName.putIfAbsent(c.getName(), c);
 +        }
 +        if (allLands || byName.size() < 2) {
-+            System.out.println("TUTORPLAN-SKIP " + ai.getName() + " " + (allLands ? "lands" : "fewer than 2 candidates"));
++            if (TRACE) System.out.println("TUTORPLAN-SKIP " + ai.getName() + " " + (allLands ? "lands" : "fewer than 2 candidates"));
 +            return null;
 +        }
 +        final Map<String, Double> v = TutorValues.values(ai);
@@ -10273,7 +10275,7 @@ index 00000000..bf5c928f
 +            }
 +        }
 +        if (best != null && bestScore - worstScore < 1e-6) {
-+            System.out.println("TUTORPLAN-SKIP " + ai.getName() + " all candidates tie");
++            if (TRACE) System.out.println("TUTORPLAN-SKIP " + ai.getName() + " all candidates tie");
 +            return null; // the line cannot tell them apart: keep the normal choice
 +        }
 +        if (best != null) {
@@ -10281,7 +10283,7 @@ index 00000000..bf5c928f
 +            final SpellAbility top0 = g0.getStack().isEmpty() ? null : g0.getStack().peekAbility();
 +            Card old = null;
 +            try { old = TutorValues.pick(ai, pool); } catch (final RuntimeException e) { }
-+            System.out.println("TUTORPLAN " + ai.getName() + " turn=" + g0.getPhaseHandler().getTurn()
++            if (TRACE) System.out.println("TUTORPLAN " + ai.getName() + " turn=" + g0.getPhaseHandler().getTurn()
 +                    + " phase=" + g0.getPhaseHandler().getPhase() + " active=" + (g0.getPhaseHandler().getPlayerTurn() == ai ? "me" : "opp")
 +                    + " via=" + (top0 == null || top0.getHostCard() == null ? "?" : top0.getHostCard().getName())
 +                    + " pool=" + byName.size() + " hasValues=" + (v != null)
@@ -10345,10 +10347,10 @@ index 00000000..bf5c928f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/TutorTiming.java b/forge-ai/src/main/java/forge/ai/simulation/TutorTiming.java
 new file mode 100644
-index 00000000..a39e96f4
+index 00000000..8860d035
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/simulation/TutorTiming.java
-@@ -0,0 +1,125 @@
+@@ -0,0 +1,126 @@
 +package forge.ai.simulation;
 +
 +import java.util.HashMap;
@@ -10373,7 +10375,8 @@ index 00000000..a39e96f4
 + * and activated abilities keep the normal timing.
 + */
 +public final class TutorTiming {
-+    static final boolean ON = Boolean.getBoolean("sisko.tutorTiming");
++    static final boolean ON = ModelPlanner.champ("sisko.tutorTiming"); // champion default (user OK, Dec 24)
++    static final boolean TRACE = Boolean.getBoolean("sisko.tutorPlan.trace");
 +    static final double EPS = Double.parseDouble(System.getProperty("sisko.tutorTiming.eps", "0.01"));
 +
 +    private static final Map<String, Boolean> CACHE = new HashMap<>();
@@ -10405,7 +10408,7 @@ index 00000000..a39e96f4
 +                        && (forge.ai.Stakes.isRemoval(a) || forge.ai.Stakes.isCounter(a))) answerCard = true;
 +            }
 +            if (answerCard && forge.ai.Stakes.answerGain(ai, c) >= need) {
-+                System.out.println("TUTORTIME " + ai.getName() + " turn=" + ai.getGame().getPhaseHandler().getTurn() + " "
++                if (TRACE) System.out.println("TUTORTIME " + ai.getName() + " turn=" + ai.getGame().getPhaseHandler().getTurn() + " "
 +                        + (host == null ? "?" : host.getName()) + " now for an answer (" + c.getName() + ")");
 +                return true;
 +            }
@@ -10415,14 +10418,14 @@ index 00000000..a39e96f4
 +
 +    /** At the end step before our turn, with an empty stack: the held instant tutor among the approved plays, if any. */
 +    public static SpellAbility endStepTutor(final Player ai, final java.util.List<SpellAbility> cands) {
-+        if (!ON || !ModelPlanner.on() || ai == null || cands == null || !forge.ai.TestScope.applies(ai) || ai.getGame().isSimulationCopy()) {
++        if (!ON || !ModelPlanner.on() || ai == null || cands == null || !forge.ai.RuleScope.applies(ai) || ai.getGame().isSimulationCopy()) {
 +            return null;
 +        }
 +        for (final SpellAbility sa : cands) {
 +            final Card h = sa.getHostCard();
 +            if (sa.isSpell() && h != null && (h.isInstant() || h.hasKeyword(Keyword.FLASH)) && TutorPlan.isLibraryTutor(sa)
 +                    && forge.ai.ComputerUtilCost.canPayCost(sa, ai, false) && (window(ai) || answerNow(ai, sa))) {
-+                System.out.println("TUTORTIME " + ai.getName() + " turn=" + ai.getGame().getPhaseHandler().getTurn()
++                if (TRACE) System.out.println("TUTORTIME " + ai.getName() + " turn=" + ai.getGame().getPhaseHandler().getTurn()
 +                        + " cast " + h.getName() + " at end step before our turn");
 +                return sa;
 +            }
@@ -10431,7 +10434,7 @@ index 00000000..a39e96f4
 +    }
 +
 +    public static boolean hold(final Player ai, final SpellAbility sa) {
-+        if (!ON || !ModelPlanner.on() || ai == null || sa == null || !sa.isSpell() || !forge.ai.TestScope.applies(ai) || ai.getGame().isSimulationCopy()
++        if (!ON || !ModelPlanner.on() || ai == null || sa == null || !sa.isSpell() || !forge.ai.RuleScope.applies(ai) || ai.getGame().isSimulationCopy()
 +                || !TutorPlan.isLibraryTutor(sa)) {
 +            return false;
 +        }
@@ -10465,7 +10468,7 @@ index 00000000..a39e96f4
 +        final int manaLeft = ComputerUtilMana.getAvailableManaEstimate(ai, false) - host.getCMC();
 +        final double gain = manaLeft <= 0 ? 0 : TutorLine.gainThisTurn(ai, host, pool, manaLeft);
 +        final boolean hold = gain <= EPS;
-+        System.out.println("TUTORTIME " + ai.getName() + " turn=" + ph.getTurn() + " phase=" + ph.getPhase() + " "
++        if (TRACE) System.out.println("TUTORTIME " + ai.getName() + " turn=" + ph.getTurn() + " phase=" + ph.getPhase() + " "
 +                + host.getName() + (hold ? " hold" : " cast now") + String.format(" gain=%.3f", gain));
 +        synchronized (CACHE) {
 +            if (CACHE.size() > 5000) CACHE.clear();
