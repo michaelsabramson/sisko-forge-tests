@@ -9888,10 +9888,10 @@ index 00000000..e34a53f4
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/TutorTiming.java b/forge-ai/src/main/java/forge/ai/simulation/TutorTiming.java
 new file mode 100644
-index 00000000..85ea8604
+index 00000000..13a2ac3a
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/simulation/TutorTiming.java
-@@ -0,0 +1,71 @@
+@@ -0,0 +1,97 @@
 +package forge.ai.simulation;
 +
 +import java.util.HashMap;
@@ -9923,6 +9923,28 @@ index 00000000..85ea8604
 +
 +    private TutorTiming() { }
 +
++    static boolean window(final Player ai) {
++        final PhaseHandler ph = ai.getGame().getPhaseHandler();
++        return !ph.isPlayerTurn(ai) && ph.is(PhaseType.END_OF_TURN) && ph.isPlayerNextTurn(ai) && ai.getGame().getStack().isEmpty();
++    }
++
++    /** At the end step before our turn, with an empty stack: the held instant tutor among the approved plays, if any. */
++    public static SpellAbility endStepTutor(final Player ai, final java.util.List<SpellAbility> cands) {
++        if (!ON || !ModelPlanner.on() || ai == null || cands == null || !RuleScope.applies(ai) || !window(ai)) {
++            return null;
++        }
++        for (final SpellAbility sa : cands) {
++            final Card h = sa.getHostCard();
++            if (sa.isSpell() && h != null && (h.isInstant() || h.hasKeyword(Keyword.FLASH)) && TutorPlan.isLibraryTutor(sa)
++                    && forge.ai.ComputerUtilCost.canPayCost(sa, ai, false)) {
++                System.out.println("TUTORTIME " + ai.getName() + " turn=" + ai.getGame().getPhaseHandler().getTurn()
++                        + " cast " + h.getName() + " at end step before our turn");
++                return sa;
++            }
++        }
++        return null;
++    }
++
 +    public static boolean hold(final Player ai, final SpellAbility sa) {
 +        if (!ON || !ModelPlanner.on() || ai == null || sa == null || !sa.isSpell() || !RuleScope.applies(ai)
 +                || !TutorPlan.isLibraryTutor(sa)) {
@@ -9934,9 +9956,13 @@ index 00000000..85ea8604
 +        }
 +        final PhaseHandler ph = ai.getGame().getPhaseHandler();
 +        if (!ph.isPlayerTurn(ai)) {
-+            final boolean now = ph.is(PhaseType.END_OF_TURN) && ph.isPlayerNextTurn(ai);
-+            if (now) System.out.println("TUTORTIME " + ai.getName() + " cast " + host.getName() + " at end step before our turn");
-+            return !now;
++            return !window(ai);
++        }
++        if (!ph.is(PhaseType.MAIN1) && !ph.is(PhaseType.MAIN2)) {
++            return true; // our turn after the main phases: what it finds cannot be cast at sorcery speed this turn
++        }
++        if (!"Hand".equals(sa.getParam("Destination"))) {
++            return true; // to the top of the library: drawn next turn anyway, so wait for the end step before our turn
 +        }
 +        final CardCollection pool = TutorPlan.pool(ai, sa);
 +        if (pool.isEmpty()) {
