@@ -7066,10 +7066,10 @@ index 06ff492c..47aa645a 100644
              final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
 diff --git a/forge-ai/src/main/java/forge/ai/Stakes.java b/forge-ai/src/main/java/forge/ai/Stakes.java
 new file mode 100644
-index 00000000..3db2d204
+index 00000000..a1fb1f66
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/Stakes.java
-@@ -0,0 +1,347 @@
+@@ -0,0 +1,358 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -7115,8 +7115,11 @@ index 00000000..3db2d204
 +
 +    private Stakes() { }
 +
++    /** Set while we play a line on a copy: no rule of ours runs inside our own simulations (they would nest). */
++    private static final ThreadLocal<int[]> DEPTH = ThreadLocal.withInitial(() -> new int[1]);
++
 +    public static boolean on(final Player ai) {
-+        return ON && ModelPlanner.on() && ai != null && TestScope.applies(ai);
++        return ON && ModelPlanner.on() && ai != null && DEPTH.get()[0] == 0 && !ai.getGame().isSimulationCopy() && TestScope.applies(ai);
 +    }
 +
 +    // ---------------------------------------------------------------- values
@@ -7147,6 +7150,7 @@ index 00000000..3db2d204
 +    /** The owner's planner line on a copy after edit (null: as it is). NaN on failure. */
 +    static double line(final Game orig, final Player owner, final boolean copyStack, final Consumer<Game> edit) {
 +        try {
++            DEPTH.get()[0]++;
 +            final GameSimulator sim = new GameSimulator(orig, owner, copyStack);
 +            final Game g = sim.getSimulatedGameState();
 +            final Player o = sim.getSimulatedAiPlayer();
@@ -7157,7 +7161,14 @@ index 00000000..3db2d204
 +            throw e;
 +        } catch (final RuntimeException e) {
 +            return Double.NaN;
++        } finally {
++            DEPTH.get()[0]--;
 +        }
++    }
++
++    /** True while a line of ours is being played on a copy (for the tutor rules). */
++    public static boolean simulating() {
++        return DEPTH.get()[0] > 0;
 +    }
 +
 +    static String stateKey(final Game g, final Player p) {
@@ -10116,7 +10127,7 @@ index d587f00f..dc988ae6 100644
          return null;
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/TutorLine.java b/forge-ai/src/main/java/forge/ai/simulation/TutorLine.java
 new file mode 100644
-index 00000000..6e8ad3b4
+index 00000000..bf5c928f
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/simulation/TutorLine.java
 @@ -0,0 +1,170 @@
@@ -10151,7 +10162,7 @@ index 00000000..6e8ad3b4
 +    private TutorLine() { }
 +
 +    public static Card pick(final Player ai, final Iterable<Card> pool) {
-+        if (!ON || !ModelPlanner.on() || !forge.ai.TestScope.applies(ai) || pool == null) {
++        if (!ON || !ModelPlanner.on() || !forge.ai.TestScope.applies(ai) || ai.getGame().isSimulationCopy() || pool == null) {
 +            return null;
 +        }
 +        final CardCollectionView hand = ai.getCardsIn(ZoneType.Hand);
@@ -10292,7 +10303,7 @@ index 00000000..6e8ad3b4
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/TutorTiming.java b/forge-ai/src/main/java/forge/ai/simulation/TutorTiming.java
 new file mode 100644
-index 00000000..57d30906
+index 00000000..a39e96f4
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/simulation/TutorTiming.java
 @@ -0,0 +1,125 @@
@@ -10362,7 +10373,7 @@ index 00000000..57d30906
 +
 +    /** At the end step before our turn, with an empty stack: the held instant tutor among the approved plays, if any. */
 +    public static SpellAbility endStepTutor(final Player ai, final java.util.List<SpellAbility> cands) {
-+        if (!ON || !ModelPlanner.on() || ai == null || cands == null || !forge.ai.TestScope.applies(ai)) {
++        if (!ON || !ModelPlanner.on() || ai == null || cands == null || !forge.ai.TestScope.applies(ai) || ai.getGame().isSimulationCopy()) {
 +            return null;
 +        }
 +        for (final SpellAbility sa : cands) {
@@ -10378,7 +10389,7 @@ index 00000000..57d30906
 +    }
 +
 +    public static boolean hold(final Player ai, final SpellAbility sa) {
-+        if (!ON || !ModelPlanner.on() || ai == null || sa == null || !sa.isSpell() || !forge.ai.TestScope.applies(ai)
++        if (!ON || !ModelPlanner.on() || ai == null || sa == null || !sa.isSpell() || !forge.ai.TestScope.applies(ai) || ai.getGame().isSimulationCopy()
 +                || !TutorPlan.isLibraryTutor(sa)) {
 +            return false;
 +        }
