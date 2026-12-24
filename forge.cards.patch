@@ -1,5 +1,5 @@
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index befe46f9..89055e85 100644
+index befe46f9..88596a90 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -1052,9 +1052,10 @@ public class AiController {
@@ -35,7 +35,7 @@ index befe46f9..89055e85 100644
              return AiPlayDecision.CantPlayAi;
          }
          if (ComputerUtil.cannotPayPact(player, sa)) {
-@@ -1205,7 +1211,19 @@ public class AiController {
+@@ -1205,7 +1211,23 @@ public class AiController {
              Sentry.removeExtra("Card");
              Sentry.removeExtra("SA");
  
@@ -47,6 +47,10 @@ index befe46f9..89055e85 100644
 +                return AiPlayDecision.AnotherTime; // the best target is not worth the card: wait for a real threat
 +            } else if (canPlay && CounterWorth.holdCounter(player, sa)) {
 +                return AiPlayDecision.AnotherTime; // the spell is not worth a counter: keep it
++            } else if (canPlay && Stakes.hold(player, sa)) {
++                return AiPlayDecision.AnotherTime; // tested deck: single-target removal and counters only by Stakes
++            } else if (canPlay && forge.ai.simulation.TutorTiming.hold(player, sa)) {
++                return AiPlayDecision.AnotherTime; // instant tutor: wait for the end step before our turn
 +            }
              if (!canPlay) {
 +                if (WHY.get() == null) {
@@ -55,7 +59,7 @@ index befe46f9..89055e85 100644
                  return AiPlayDecision.CantPlayAi;
              }
              if (sa.isActivatedAbility() && !sa.isSpell() && !sa.isManaAbility() && sa.costHasManaX()) {
-@@ -1977,11 +1995,21 @@ public class AiController {
+@@ -1977,11 +1999,26 @@ public class AiController {
              return singleSpellAbilityList(comboAnswer);
          }
  
@@ -63,6 +67,11 @@ index befe46f9..89055e85 100644
 +        final SpellAbility comboGuard = ComboProtect.choose(player);
 +        if (comboGuard != null) {
 +            return singleSpellAbilityList(comboGuard);
++        }
++        // testing (user's design, Dec 23): removal and counters by the owners' posted chain values, tested deck only (Stakes)
++        final SpellAbility staked = Stakes.choose(player);
++        if (staked != null) {
++            return singleSpellAbilityList(staked);
 +        }
          // local testing patch: removal on the stack about to take a creature: sacrifice it to an outlet first (SacInResponse)
          final SpellAbility sacResponse = SacInResponse.choose(player);
@@ -77,7 +86,7 @@ index befe46f9..89055e85 100644
  
          if (waitsForMainPhase()) {
              return null; // nothing to do before the first main phase
-@@ -2010,6 +2038,15 @@ public class AiController {
+@@ -2010,6 +2047,15 @@ public class AiController {
          if (combo != null) {
              return singleSpellAbilityList(combo);
          }
@@ -93,7 +102,7 @@ index befe46f9..89055e85 100644
  
          if (usesFullSimulation()) {
              return singleSpellAbilityList(simPicker.chooseSpellAbilityToPlay(null));
-@@ -2287,6 +2324,51 @@ public class AiController {
+@@ -2287,6 +2333,55 @@ public class AiController {
  
          // Monte Carlo on the opponent's turn (or in response to their spell): then the heuristic counter is only one of
          // the candidates, to be compared with passing and with what else the AI could do with the mana.
@@ -103,6 +112,10 @@ index befe46f9..89055e85 100644
 +                final List<SpellAbility> all = new ArrayList<>(ComputerUtilAbility.getSpellAbilities(cards, player));
 +                all.removeIf(SpellAbility::isLandAbility);
 +                final List<SpellAbility> cands = new ArrayList<>(chooseSpellAbilitiesToPlayFromList(all, false, ModelPlanner.MAX, null));
++                final SpellAbility endStepTutor = forge.ai.simulation.TutorTiming.endStepTutor(player, cands);
++                if (endStepTutor != null) {
++                    return endStepTutor; // rule: a held instant tutor goes at the end step before our turn
++                }
 +                if (!game.getStack().isEmpty()) {
 +                    final SpellAbility counter = chooseCounterSpell(getPlayableCounters(cards));
 +                    if (counter != null && !cands.contains(counter)) cands.add(counter);
@@ -145,7 +158,7 @@ index befe46f9..89055e85 100644
          final FlatMonteCarloPicker.Mode reactiveMode = reactiveMonteCarloMode(mustRespond);
          SpellAbility heuristicCounter = null;
          if (!game.getStack().isEmpty()) {
-@@ -2438,6 +2520,26 @@ public class AiController {
+@@ -2438,6 +2533,26 @@ public class AiController {
                  FlatMonteCarloStats.noteFailure("controller: " + e);
                  chosenSa = approved.isEmpty() ? null : approved.get(0);
              }
@@ -172,7 +185,7 @@ index befe46f9..89055e85 100644
          } else {
              chosenSa = chooseSpellAbilityToPlayFromList(saList, true);
          }
-@@ -3130,6 +3232,9 @@ public class AiController {
+@@ -3130,6 +3245,9 @@ public class AiController {
      }
  
      /** Like {@link #chooseSpellAbilityToPlayFromList} but keeps looking until {@code maxResults} plays are approved. */
@@ -182,7 +195,7 @@ index befe46f9..89055e85 100644
      private List<SpellAbility> chooseSpellAbilitiesToPlayFromList(final List<SpellAbility> all, boolean skipCounter, final int maxResults) {
          return chooseSpellAbilitiesToPlayFromList(all, skipCounter, maxResults, null);
      }
-@@ -3251,7 +3356,11 @@ public class AiController {
+@@ -3251,7 +3369,11 @@ public class AiController {
                                  + "\toffered=" + (extrasOut != null) + "\t" + game.getPhaseHandler().getPhase());
                      }
  
@@ -325,7 +338,7 @@ index 2a4dbdb1..cb8d5b7d 100644
  
      private static boolean sortCreatureSpells(final List<SpellAbility> all) {
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
-index de60776b..07611b1b 100644
+index de60776b..d7c7eba4 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 +++ b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 @@ -900,9 +900,26 @@ public class PlayerControllerAi extends PlayerController {
@@ -346,7 +359,7 @@ index de60776b..07611b1b 100644
          if (isBasicLandDeckVariant()) {
              return true; // Momir Basic / MoJhoSto: the deck is all basic lands and the avatar does the work, there is nothing to mulligan for
          }
-+        if (MullChain.on() && RuleScope.applies(player)) {
++        if (MullChain.on() && TestScope.applies(player)) {
 +            final Boolean k = MullChain.keep(player, cardsToReturn, firstPlayer == player, brains.deckPlan(player));
 +            if (k != null) {
 +                return k;
@@ -642,7 +655,7 @@ index b2bdc38f..f694da3d 100644
                  }
              }
 diff --git a/forge-ai/src/main/java/forge/ai/ability/CounterAi.java b/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
-index 0da82c2b..19f23413 100644
+index 0da82c2b..e674b328 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
 @@ -86,6 +86,22 @@ public class CounterAi extends SpellAbilityAi {
@@ -668,10 +681,16 @@ index 0da82c2b..19f23413 100644
          } else {
              // This spell doesn't target. Must be a "Counter All" or "Counter trigger" type of ability.
              return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
-@@ -161,6 +177,12 @@ public class CounterAi extends SpellAbilityAi {
+@@ -161,6 +177,18 @@ public class CounterAi extends SpellAbilityAi {
              }
          }
  
++        // testing (user's design, Dec 23): the tested deck counters by the posted chain values (Stakes), nothing else
++        if (forge.ai.Stakes.on(ai) && !"Pact".equals(sa.getParam("AILogic")) && tgtSA != null && tgtSA.isSpell()
++                && tgtSA.getActivatingPlayer() != null && tgtSA.getActivatingPlayer().isOpponentOf(ai)) {
++            return forge.ai.Stakes.worthCounter(ai, tgtSA) ? new AiAbilityDecision(100, AiPlayDecision.WillPlay)
++                    : new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
++        }
 +        // general rule (CounterWorth): counter what is worth a card, always; let the rest resolve and keep the counter
 +        final boolean worthRule = forge.ai.CounterWorth.decides(ai) && !"Pact".equals(sa.getParam("AILogic"));
 +        if (worthRule && !forge.ai.CounterWorth.worth(ai, tgtSA)) {
@@ -681,7 +700,7 @@ index 0da82c2b..19f23413 100644
          // Specific constraints for the AI to use/not use counterspells against specific groups of spells
          boolean ctrCmc0ManaPerms = AiProfileUtil.getBoolProperty(ai, AiProps.ALWAYS_COUNTER_CMC_0_MANA_MAKING_PERMS);
          boolean ctrDamageSpells = AiProfileUtil.getBoolProperty(ai, AiProps.ALWAYS_COUNTER_DAMAGE_SPELLS);
-@@ -183,6 +205,9 @@ public class CounterAi extends SpellAbilityAi {
+@@ -183,6 +211,9 @@ public class CounterAi extends SpellAbilityAi {
          }
  
          // TODO check against game changers
@@ -691,7 +710,7 @@ index 0da82c2b..19f23413 100644
  
          if (tgtSA != null && tgtCMC < AiProfileUtil.getIntProperty(ai, AiProps.MIN_SPELL_CMC_TO_COUNTER)) {
              dontCounter = true;
-@@ -234,6 +259,9 @@ public class CounterAi extends SpellAbilityAi {
+@@ -234,6 +265,9 @@ public class CounterAi extends SpellAbilityAi {
              }
          }
  
