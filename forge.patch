@@ -3078,10 +3078,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..d3facc61
+index 00000000..ce7a2a48
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,2065 @@
+@@ -0,0 +1,2084 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -3167,9 +3167,20 @@ index 00000000..d3facc61
 +    static final long CAP_MS = Long.getLong("sisko.modelPlanner.capMs", 0L);
 +    static final boolean CAP_ALL = Boolean.getBoolean("sisko.modelPlanner.capAll");
 +    static final java.util.concurrent.atomic.AtomicLong N_CAPPED = new java.util.concurrent.atomic.AtomicLong();
++    static final java.util.concurrent.atomic.AtomicLong N_CAP_AUDIT = new java.util.concurrent.atomic.AtomicLong(), N_CAP_CHANGED = new java.util.concurrent.atomic.AtomicLong(),
++            N_CAP_DECISIONS = new java.util.concurrent.atomic.AtomicLong(), N_CAP_RESP = new java.util.concurrent.atomic.AtomicLong();
++    static final double CAP_AUDIT = Double.parseDouble(System.getProperty("sisko.modelPlanner.capAudit", "0"));
++    static {
++        if (CAP_MS > 0) {
++            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println("MPCAP capMs=" + CAP_MS + " all=" + CAP_ALL
++                    + " decisions=" + N_CAP_DECISIONS.get() + " hit=" + N_CAPPED.get() + " respHit=" + N_CAP_RESP.get()
++                    + " audited=" + N_CAP_AUDIT.get() + " changed=" + N_CAP_CHANGED.get())));
++        }
++    }
 +
 +    static long capDeadline(final Player ai) {
 +        if (CAP_MS <= 0 || ai == null || !(CAP_ALL || TestScope.applies(ai))) return Long.MAX_VALUE;
++        N_CAP_DECISIONS.incrementAndGet();
 +        return System.nanoTime() + CAP_MS * 1000000L;
 +    }
 +
@@ -4331,7 +4342,7 @@ index 00000000..d3facc61
 +            final long capAt = capDeadline(ai);
 +            for (final SpellAbility sa : candidates) {
 +                if (n++ >= MAX || System.nanoTime() > capAt) {
-+                    if (System.nanoTime() > capAt) N_CAPPED.incrementAndGet();
++                    if (System.nanoTime() > capAt) { N_CAPPED.incrementAndGet(); N_CAP_RESP.incrementAndGet(); }
 +                    break;
 +                }
 +                LAST_OUTCOME.remove();
@@ -4777,11 +4788,18 @@ index 00000000..d3facc61
 +        final StringBuilder dbg = DEBUG ? new StringBuilder("MPLAN ").append(ai.getName()).append(" t").append(game.getPhaseHandler().getTurn()) : null;
 +        final java.util.Set<String> twinsSeen = TWINS ? new java.util.HashSet<>() : null;
 +        final long capAt = capDeadline(ai);
++        SpellAbility capHit = null;
 +        for (int i = 0; i < Math.min(MAX, approved.size()); i++) {
 +            final SpellAbility sa = approved.get(i);
-+            if (bestScore > Double.NEGATIVE_INFINITY && System.nanoTime() > capAt) {
++            if (capHit == null && bestScore > Double.NEGATIVE_INFINITY && System.nanoTime() > capAt) {
 +                N_CAPPED.incrementAndGet();
-+                break;   // out of time: the best so far
++                // audit (-Dsisko.modelPlanner.capAudit=rate): sometimes finish the search anyway, to count how often the
++                // time limit changed the play
++                if (CAP_AUDIT <= 0 || java.util.concurrent.ThreadLocalRandom.current().nextDouble() >= CAP_AUDIT) {
++                    break;   // out of time: the best so far
++                }
++                capHit = best;
++                N_CAP_AUDIT.incrementAndGet();
 +            }
 +            if (twinsSeen != null) {
 +                final String tk = twinKey(sa);
@@ -4822,6 +4840,7 @@ index 00000000..d3facc61
 +                bestRec = rec;
 +            }
 +        }
++        if (capHit != null && capHit != best) N_CAP_CHANGED.incrementAndGet();
 +        if (STATS) T_PLAN.addAndGet(System.nanoTime() - tPlan);
 +        if (SAME_POSITION && best != null) {
 +            LAST.put(ai, new Last(game, fpNow, best));
