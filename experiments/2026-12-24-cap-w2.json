@@ -1,0 +1,23 @@
+{
+ "id": "2026-12-24-cap-w2",
+ "question": "Planner time cap (2 s per decision, then best so far). Strength: cap on the tested deck only vs uncapped production field. Speed: cap at every seat (games per wave vs production). Frozen branch cap-2026-12-24. Wave 2 of 8, 15 min.",
+ "baseline": {
+  "label": "production",
+  "ref": "cap-2026-12-24",
+  "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+ },
+ "variants": [
+  {
+   "label": "+ 2 s cap, tested deck",
+   "ref": "cap-2026-12-24",
+   "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.modelPlanner.capMs=2000"
+  },
+  {
+   "label": "+ 2 s cap, every seat",
+   "ref": "cap-2026-12-24",
+   "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.modelPlanner.capMs=2000 -Dsisko.modelPlanner.capAll=true"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
