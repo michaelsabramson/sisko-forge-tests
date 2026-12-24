@@ -4,111 +4,111 @@ Swapped card forced into opening hand (band 0). Same opponents for every list.
 
 | List | Card | Games | Wins | Win rate | Reused |
 |---|---|---|---|---|---|
-| KW-Najeela-1123 | Audit of KW-Najeela-1123 | 2370 | 458.49999999999966 | 19.3% | 0 |
+| KW-Najeela-1123 | Audit of KW-Najeela-1123 | 3520 | 671.0833333333334 | 19.1% | 0 |
 
 Gaps (95% interval):
 
 
-Deck audit: 2,370 games, 19.3% wins. Each card's change in win rate when it was seen at any point in the game (kept opening hand, drawn, tutored, cast or put into play), vs games where it never was, shown against the deck's average card (weakest first):
+Deck audit: 3,520 games, 19.1% wins. Each card's change in win rate when it was seen at any point in the game (kept opening hand, drawn, tutored, cast or put into play), vs games where it never was, shown against the deck's average card (weakest first):
 
 | Card | Games seen | Win rate seen | Change | ± |
 |---|---|---|---|---|
-| Azorius Signet | 361 | 13.6% | -7.5 | 4.0 |
-| Aven Interrupter | 375 | 15.2% | -5.6 | 4.0 |
-| Farseek | 379 | 15.4% | -5.4 | 4.0 |
-| Swiftfoot Boots | 364 | 15.5% | -5.4 | 4.1 |
-| Canopy Vista | 910 | 16.5% | -5.3 | 3.2 |
-| Banner of Kinship | 391 | 16.5% | -4.2 | 4.1 |
-| Sylvan Library | 370 | 16.6% | -4.0 | 4.2 |
-| Force of Vigor | 339 | 16.8% | -3.8 | 4.3 |
-| Steam Vents | 752 | 17.4% | -3.6 | 3.3 |
-| White Orchid Phantom | 342 | 17.1% | -3.4 | 4.3 |
-| Veil of Summer | 343 | 17.2% | -3.3 | 4.3 |
-| Ash Barrens | 429 | 17.3% | -3.2 | 4.0 |
-| Stroke of Midnight | 380 | 17.4% | -3.1 | 4.2 |
-| Polluted Delta | 397 | 17.4% | -3.0 | 4.1 |
-| Heroic Intervention | 354 | 17.4% | -3.0 | 4.3 |
-| Godless Shrine | 969 | 18.2% | -2.6 | 3.2 |
-| Skullclamp | 380 | 17.8% | -2.6 | 4.2 |
-| Sylvan Safekeeper | 389 | 17.8% | -2.6 | 4.2 |
-| Prairie Stream | 992 | 18.3% | -2.5 | 3.2 |
-| Third Path Iconoclast | 314 | 17.8% | -2.5 | 4.6 |
-| Orim's Chant | 351 | 17.9% | -2.5 | 4.4 |
-| Imperial Recruiter | 366 | 18.0% | -2.4 | 4.3 |
-| Great Train Heist | 352 | 18.0% | -2.3 | 4.4 |
-| High Market | 419 | 18.1% | -2.2 | 4.1 |
-| Boros Signet | 397 | 18.1% | -2.2 | 4.2 |
-| Land Tax | 389 | 18.2% | -2.1 | 4.2 |
-| Voice of Victory | 376 | 18.2% | -2.1 | 4.3 |
-| Counterspell | 360 | 18.6% | -1.6 | 4.4 |
-| Windswept Heath | 423 | 18.7% | -1.6 | 4.1 |
-| Plains | 924 | 18.8% | -1.6 | 3.2 |
-| Swords to Plowshares | 342 | 18.7% | -1.6 | 4.5 |
-| Tymna the Weaver | 352 | 18.8% | -1.4 | 4.4 |
-| Mirari's Wake | 350 | 18.8% | -1.4 | 4.4 |
-| Zurgo's Vanguard | 395 | 18.9% | -1.3 | 4.2 |
-| All-Out Assault | 380 | 18.9% | -1.2 | 4.3 |
-| Selesnya Signet | 379 | 19.0% | -1.2 | 4.3 |
-| Winternight Stories | 358 | 19.1% | -1.1 | 4.4 |
-| Chronicle of Victory | 378 | 19.1% | -1.0 | 4.3 |
-| Flare of Fortitude | 337 | 19.1% | -1.0 | 4.5 |
-| Anguished Unmaking | 337 | 19.2% | -1.0 | 4.5 |
-| Shalai, Voice of Plenty | 357 | 19.3% | -0.8 | 4.4 |
-| Misty Rainforest | 399 | 19.3% | -0.8 | 4.2 |
-| Boros Charm | 312 | 19.3% | -0.8 | 4.7 |
-| Nightblade Brigade | 347 | 19.3% | -0.8 | 4.5 |
-| Breeding Pool | 574 | 19.4% | -0.8 | 3.7 |
-| Shock Brigade | 360 | 19.4% | -0.7 | 4.4 |
-| An Offer You Can't Refuse | 378 | 19.4% | -0.7 | 4.3 |
-| Laelia, the Blade Reforged | 331 | 19.4% | -0.7 | 4.6 |
-| Monastery Mentor | 349 | 19.4% | -0.7 | 4.5 |
-| Orzhov Signet | 369 | 19.5% | -0.6 | 4.4 |
-| Yavimaya, Cradle of Growth | 379 | 19.5% | -0.6 | 4.3 |
-| Talisman of Creativity | 398 | 19.6% | -0.5 | 4.3 |
-| Mountain | 627 | 19.5% | -0.5 | 3.6 |
-| Giver of Runes | 341 | 19.8% | -0.2 | 4.6 |
-| Mardu Siegebreaker | 358 | 19.8% | -0.2 | 4.5 |
-| Dragonlord Dromoka | 363 | 19.9% | -0.2 | 4.5 |
-| Scalding Tarn | 411 | 19.9% | -0.1 | 4.2 |
-| Curse of Opulence | 354 | 19.9% | -0.1 | 4.5 |
-| Path of Ancestry | 411 | 20.0% | -0.0 | 4.2 |
-| Opulent Palace | 442 | 19.9% | -0.0 | 4.1 |
-| Nature's Claim | 347 | 20.0% | +0.0 | 4.5 |
-| Blooming Marsh | 421 | 20.1% | +0.1 | 4.2 |
-| Wooded Foothills | 405 | 20.1% | +0.1 | 4.3 |
-| Swamp | 658 | 20.1% | +0.2 | 3.6 |
-| Exotic Orchard | 429 | 20.2% | +0.3 | 4.2 |
-| Forest | 912 | 20.1% | +0.4 | 3.3 |
-| Talisman of Progress | 381 | 20.5% | +0.6 | 4.4 |
-| Reprieve | 333 | 20.5% | +0.6 | 4.7 |
-| Deathcap Glade | 411 | 20.7% | +0.8 | 4.3 |
-| Pongify | 368 | 20.7% | +0.8 | 4.5 |
-| City of Brass | 393 | 20.7% | +0.9 | 4.4 |
-| Sidar Kondo of Jamuraa | 366 | 20.8% | +0.9 | 4.5 |
-| Sandsteppe Citadel | 419 | 20.7% | +0.9 | 4.3 |
-| Mystic Monastery | 369 | 20.8% | +1.0 | 4.5 |
-| Zack Fair | 345 | 20.9% | +1.1 | 4.6 |
-| Mana Confluence | 389 | 21.0% | +1.2 | 4.4 |
-| Fellwar Stone | 348 | 21.0% | +1.2 | 4.6 |
-| Island | 580 | 20.9% | +1.2 | 3.8 |
-| Talisman of Curiosity | 410 | 21.1% | +1.3 | 4.3 |
-| Dreamroot Cascade | 418 | 21.1% | +1.3 | 4.3 |
-| Aurelia, the Warleader | 362 | 21.2% | +1.5 | 4.5 |
-| Grove of the Burnwillows | 407 | 21.4% | +1.8 | 4.3 |
-| Despark | 344 | 21.5% | +1.8 | 4.7 |
-| Professional Face-Breaker | 364 | 21.6% | +1.9 | 4.6 |
-| Bloodstained Mire | 404 | 21.6% | +1.9 | 4.4 |
-| Noble Hierarch | 351 | 22.1% | +2.5 | 4.7 |
-| Concealed Courtyard | 406 | 22.1% | +2.6 | 4.4 |
-| Esper Sentinel | 352 | 23.1% | +3.6 | 4.7 |
-| Arcane Signet | 358 | 23.3% | +3.8 | 4.7 |
-| Faeburrow Elder | 753 | 23.1% | +4.7 | 3.5 |
-| Command Tower | 399 | 24.1% | +5.0 | 4.5 |
-| Sundown Pass | 422 | 24.4% | +5.3 | 4.4 |
-| Sol Ring | 388 | 26.5% | +7.8 | 4.7 |
-| Defense of the Heart | 352 | 28.0% | +9.4 | 5.0 |
-| Recruiter of the Guard | 387 | 28.0% | +9.6 | 4.8 |
-| Nature's Will | 381 | 33.5% | +16.1 | 5.0 |
-| Grim Hireling | 685 | 37.5% | +24.8 | 3.9 |
+| Azorius Signet | 533 | 14.7% | -6.0 | 3.3 |
+| Banner of Kinship | 550 | 14.9% | -5.7 | 3.3 |
+| Swiftfoot Boots | 533 | 15.5% | -5.0 | 3.4 |
+| Steam Vents | 1133 | 16.6% | -4.4 | 2.7 |
+| Farseek | 553 | 16.1% | -4.3 | 3.4 |
+| Force of Vigor | 494 | 16.2% | -4.2 | 3.5 |
+| Skullclamp | 550 | 16.3% | -4.1 | 3.4 |
+| Sylvan Library | 527 | 16.3% | -4.0 | 3.5 |
+| Aven Interrupter | 564 | 16.6% | -3.8 | 3.4 |
+| Canopy Vista | 1347 | 17.3% | -3.7 | 2.6 |
+| White Orchid Phantom | 506 | 16.7% | -3.5 | 3.5 |
+| Stroke of Midnight | 567 | 16.8% | -3.5 | 3.4 |
+| High Market | 613 | 17.2% | -3.1 | 3.3 |
+| Heroic Intervention | 511 | 17.2% | -3.0 | 3.6 |
+| Boros Signet | 579 | 17.3% | -3.0 | 3.4 |
+| Orim's Chant | 501 | 17.3% | -2.9 | 3.6 |
+| Voice of Victory | 561 | 17.3% | -2.9 | 3.4 |
+| Windswept Heath | 619 | 17.6% | -2.6 | 3.3 |
+| Prairie Stream | 1506 | 18.1% | -2.6 | 2.6 |
+| Polluted Delta | 615 | 17.8% | -2.4 | 3.3 |
+| Ash Barrens | 609 | 17.8% | -2.4 | 3.4 |
+| Shock Brigade | 545 | 17.8% | -2.3 | 3.5 |
+| Anguished Unmaking | 496 | 18.0% | -2.1 | 3.7 |
+| Flare of Fortitude | 499 | 18.0% | -2.1 | 3.6 |
+| Pongify | 568 | 18.0% | -2.0 | 3.5 |
+| Great Train Heist | 536 | 18.1% | -2.0 | 3.5 |
+| Veil of Summer | 520 | 18.1% | -2.0 | 3.6 |
+| Third Path Iconoclast | 492 | 18.2% | -1.9 | 3.7 |
+| Shalai, Voice of Plenty | 510 | 18.4% | -1.6 | 3.6 |
+| Godless Shrine | 1469 | 18.7% | -1.5 | 2.6 |
+| Yavimaya, Cradle of Growth | 537 | 18.5% | -1.5 | 3.6 |
+| Talisman of Creativity | 591 | 18.5% | -1.4 | 3.4 |
+| Laelia, the Blade Reforged | 483 | 18.6% | -1.4 | 3.7 |
+| Winternight Stories | 553 | 18.6% | -1.3 | 3.5 |
+| Boros Charm | 472 | 18.8% | -1.2 | 3.8 |
+| Mirari's Wake | 520 | 18.8% | -1.1 | 3.6 |
+| Swords to Plowshares | 535 | 18.8% | -1.1 | 3.6 |
+| Selesnya Signet | 553 | 18.9% | -1.1 | 3.5 |
+| Nightblade Brigade | 507 | 18.9% | -1.0 | 3.7 |
+| Scalding Tarn | 613 | 18.9% | -1.0 | 3.4 |
+| Misty Rainforest | 617 | 19.0% | -0.8 | 3.4 |
+| Plains | 1373 | 19.1% | -0.8 | 2.7 |
+| Forest | 1365 | 19.1% | -0.8 | 2.7 |
+| Imperial Recruiter | 543 | 19.1% | -0.8 | 3.6 |
+| Land Tax | 596 | 19.1% | -0.8 | 3.5 |
+| Chronicle of Victory | 564 | 19.1% | -0.8 | 3.5 |
+| Curse of Opulence | 545 | 19.2% | -0.7 | 3.6 |
+| Mountain | 955 | 19.2% | -0.6 | 2.9 |
+| All-Out Assault | 557 | 19.3% | -0.6 | 3.6 |
+| Monastery Mentor | 522 | 19.3% | -0.6 | 3.7 |
+| Reprieve | 509 | 19.3% | -0.5 | 3.7 |
+| Breeding Pool | 867 | 19.3% | -0.5 | 3.0 |
+| Tymna the Weaver | 518 | 19.4% | -0.4 | 3.7 |
+| Orzhov Signet | 537 | 19.4% | -0.4 | 3.6 |
+| Counterspell | 532 | 19.4% | -0.4 | 3.6 |
+| City of Brass | 577 | 19.5% | -0.3 | 3.5 |
+| Mardu Siegebreaker | 519 | 19.6% | -0.2 | 3.7 |
+| Zurgo's Vanguard | 567 | 19.6% | -0.2 | 3.6 |
+| Giver of Runes | 507 | 19.7% | -0.1 | 3.7 |
+| An Offer You Can't Refuse | 545 | 19.7% | -0.1 | 3.6 |
+| Opulent Palace | 644 | 19.8% | +0.1 | 3.4 |
+| Mana Confluence | 602 | 19.8% | +0.1 | 3.5 |
+| Wooded Foothills | 600 | 19.9% | +0.2 | 3.5 |
+| Sandsteppe Citadel | 616 | 19.9% | +0.2 | 3.5 |
+| Path of Ancestry | 609 | 20.0% | +0.3 | 3.5 |
+| Deathcap Glade | 612 | 20.0% | +0.3 | 3.5 |
+| Dragonlord Dromoka | 545 | 20.1% | +0.4 | 3.6 |
+| Concealed Courtyard | 606 | 20.1% | +0.5 | 3.5 |
+| Exotic Orchard | 621 | 20.1% | +0.5 | 3.5 |
+| Sylvan Safekeeper | 564 | 20.3% | +0.6 | 3.6 |
+| Blooming Marsh | 624 | 20.3% | +0.7 | 3.5 |
+| Nature's Claim | 528 | 20.4% | +0.8 | 3.7 |
+| Zack Fair | 510 | 20.5% | +0.9 | 3.8 |
+| Mystic Monastery | 558 | 20.6% | +1.1 | 3.6 |
+| Sidar Kondo of Jamuraa | 548 | 20.7% | +1.1 | 3.7 |
+| Dreamroot Cascade | 619 | 20.7% | +1.1 | 3.5 |
+| Swamp | 966 | 20.5% | +1.2 | 3.0 |
+| Talisman of Progress | 558 | 20.8% | +1.2 | 3.6 |
+| Aurelia, the Warleader | 546 | 21.0% | +1.5 | 3.7 |
+| Talisman of Curiosity | 589 | 21.0% | +1.5 | 3.6 |
+| Despark | 510 | 21.3% | +1.8 | 3.8 |
+| Arcane Signet | 523 | 21.4% | +2.0 | 3.8 |
+| Command Tower | 587 | 21.7% | +2.3 | 3.6 |
+| Professional Face-Breaker | 548 | 21.8% | +2.4 | 3.7 |
+| Noble Hierarch | 533 | 21.9% | +2.5 | 3.8 |
+| Bloodstained Mire | 617 | 21.8% | +2.5 | 3.5 |
+| Grove of the Burnwillows | 614 | 22.1% | +2.9 | 3.6 |
+| Island | 882 | 21.9% | +2.9 | 3.1 |
+| Fellwar Stone | 518 | 22.3% | +3.0 | 3.9 |
+| Esper Sentinel | 504 | 23.8% | +4.7 | 4.0 |
+| Sundown Pass | 643 | 23.7% | +4.9 | 3.6 |
+| Faeburrow Elder | 1127 | 23.0% | +5.0 | 2.9 |
+| Defense of the Heart | 511 | 26.3% | +7.7 | 4.1 |
+| Sol Ring | 557 | 26.6% | +8.1 | 3.9 |
+| Recruiter of the Guard | 580 | 27.6% | +9.4 | 3.9 |
+| Nature's Will | 544 | 32.9% | +15.6 | 4.2 |
+| Grim Hireling | 1006 | 37.3% | +24.8 | 3.2 |
 
-<!-- data {"name": "ranking_of_kw_najeela_1123_8", "title": "Ranking of KW-Najeela-1123", "mode": "audit", "run_id": "51680512103", "finished": "2026-12-24T22:49:11Z", "arms": [{"deck": "KW-Najeela-1123", "card": "@audit", "games": 2370, "wins": 458.49999999999966, "run_games": 2370, "run_stalls": 132, "run_clean_wins": 420, "reused": 0, "mc": "on", "label": "Audit of KW-Najeela-1123"}], "batching": {"runners": 38, "claimed": 0, "retries": 18, "unclaimed": 4}, "compare": [], "opponents": ["Edgar", "UrDragon", "Prossh", "Meren", "Talrand_B3", "Krenko_B3", "RafiqoftheMany_B3", "TuvasatheSunlit_B3", "Tatyova_B3", "Kykar_B3"], "cutoffs": {"n": 131, "alive": {"2": 16, "4": 68, "3": 47}, "me_alive": 126, "median_life": 32, "opp": {"Kykar_B3": [748, 33], "TuvasatheSunlit_B3": [710, 74], "Krenko_B3": [773, 37], "Tatyova_B3": [735, 75], "Meren": [739, 27], "Talrand_B3": [730, 39], "RafiqoftheMany_B3": [759, 29], "Prossh": [713, 24], "UrDragon": [708, 30], "Edgar": [702, 25]}, "why": {"time": 130, "other": 1}, "opp_why": {"RafiqoftheMany_B3": {"time": 29}, "Meren": {"time": 26, "other": 1}, "Prossh": {"time": 24}, "Krenko_B3": {"time": 36, "other": 1}, "Tatyova_B3": {"time": 75}, "TuvasatheSunlit_B3": {"time": 73, "other": 1}, "Kykar_B3": {"time": 33}, "Talrand_B3": {"time": 39}, "UrDragon": {"time": 30}, "Edgar": {"time": 25}}, "game_seconds": {"50": 98, "75": 172, "90": 372, "95": 900, "98": 900, "99": 900}}, "par_tally": {"games": 2439, "seats": 7317, "won": [117, 254, 371, 438, 481, 498, 509, 512, 512, 513], "opponents": ["Edgar", "Krenko_B3", "Kykar_B3", "Meren", "Prossh", "RafiqoftheMany_B3", "Talrand_B3", "Tatyova_B3", "TuvasatheSunlit_B3", "UrDragon"], "round_cap": 0, "decks": ["KW-Najeela-1123"], "mode": "audit", "game_timeout": 900}, "speed": 0.35, "audit": {"deck": "KW-Najeela-1123", "cards": [{"card": "Azorius Signet", "seen": 361, "wins": 49.08333333333334, "diff": -7.54, "ci": 3.95}, {"card": "Aven Interrupter", "seen": 375, "wins": 57.16666666666667, "diff": -5.63, "ci": 4.04}, {"card": "Farseek", "seen": 379, "wins": 58.41666666666667, "diff": -5.44, "ci": 4.04}, {"card": "Swiftfoot Boots", "seen": 364, "wins": 56.25000000000001, "diff": -5.36, "ci": 4.11}, {"card": "Canopy Vista", "seen": 910, "wins": 150.58333333333334, "diff": -5.3, "ci": 3.2}, {"card": "Banner of Kinship", "seen": 391, "wins": 64.5, "diff": -4.17, "ci": 4.08}, {"card": "Sylvan Library", "seen": 370, "wins": 61.41666666666668, "diff": -4.02, "ci": 4.17}, {"card": "Force of Vigor", "seen": 339, "wins": 56.83333333333334, "diff": -3.77, "ci": 4.34}, {"card": "Steam Vents", "seen": 752, "wins": 131.0, "diff": -3.58, "ci": 3.34}, {"card": "White Orchid Phantom", "seen": 342, "wins": 58.58333333333334, "diff": -3.35, "ci": 4.35}, {"card": "Veil of Summer", "seen": 343, "wins": 58.91666666666667, "diff": -3.3, "ci": 4.35}, {"card": "Ash Barrens", "seen": 429, "wins": 74.33333333333334, "diff": -3.23, "ci": 4.0}, {"card": "Stroke of Midnight", "seen": 380, "wins": 66.08333333333334, "diff": -3.09, "ci": 4.19}, {"card": "Polluted Delta", "seen": 397, "wins": 69.25, "diff": -3.05, "ci": 4.13}, {"card": "Heroic Intervention", "seen": 354, "wins": 61.66666666666668, "diff": -3.02, "ci": 4.32}, {"card": "Godless Shrine", "seen": 969, "wins": 176.83333333333334, "diff": -2.62, "ci": 3.21}, {"card": "Skullclamp", "seen": 380, "wins": 67.75, "diff": -2.57, "ci": 4.23}, {"card": "Sylvan Safekeeper", "seen": 389, "wins": 69.41666666666667, "diff": -2.56, "ci": 4.19}, {"card": "Prairie Stream", "seen": 992, "wins": 181.6666666666667, "diff": -2.54, "ci": 3.2}, {"card": "Third Path Iconoclast", "seen": 314, "wins": 55.916666666666664, "diff": -2.53, "ci": 4.57}, {"card": "Orim's Chant", "seen": 351, "wins": 62.750000000000014, "diff": -2.48, "ci": 4.37}, {"card": "Imperial Recruiter", "seen": 366, "wins": 65.75, "diff": -2.39, "ci": 4.3}, {"card": "Great Train Heist", "seen": 352, "wins": 63.500000000000014, "diff": -2.29, "ci": 4.37}, {"card": "High Market", "seen": 419, "wins": 75.91666666666666, "diff": -2.25, "ci": 4.09}, {"card": "Boros Signet", "seen": 397, "wins": 71.91666666666666, "diff": -2.24, "ci": 4.17}, {"card": "Land Tax", "seen": 389, "wins": 70.91666666666667, "diff": -2.09, "ci": 4.22}, {"card": "Voice of Victory", "seen": 376, "wins": 68.58333333333334, "diff": -2.07, "ci": 4.27}, {"card": "Counterspell", "seen": 360, "wins": 67.08333333333334, "diff": -1.6, "ci": 4.38}, {"card": "Windswept Heath", "seen": 423, "wins": 78.99999999999999, "diff": -1.58, "ci": 4.11}, {"card": "Plains", "seen": 924, "wins": 174.16666666666669, "diff": -1.57, "ci": 3.25}, {"card": "Swords to Plowshares", "seen": 342, "wins": 63.833333333333336, "diff": -1.56, "ci": 4.47}, {"card": "Tymna the Weaver", "seen": 352, "wins": 66.16666666666669, "diff": -1.4, "ci": 4.43}, {"card": "Mirari's Wake", "seen": 350, "wins": 65.83333333333334, "diff": -1.39, "ci": 4.44}, {"card": "Zurgo's Vanguard", "seen": 395, "wins": 74.66666666666666, "diff": -1.29, "ci": 4.24}, {"card": "All-Out Assault", "seen": 380, "wins": 72.0, "diff": -1.23, "ci": 4.31}, {"card": "Selesnya Signet", "seen": 379, "wins": 72.0, "diff": -1.17, "ci": 4.31}, {"card": "Winternight Stories", "seen": 358, "wins": 68.25000000000001, "diff": -1.09, "ci": 4.42}, {"card": "Chronicle of Victory", "seen": 378, "wins": 72.33333333333334, "diff": -1.01, "ci": 4.33}, {"card": "Flare of Fortitude", "seen": 337, "wins": 64.50000000000001, "diff": -1.0, "ci": 4.54}, {"card": "Anguished Unmaking", "seen": 337, "wins": 64.58333333333333, "diff": -0.97, "ci": 4.54}, {"card": "Shalai, Voice of Plenty", "seen": 357, "wins": 68.83333333333334, "diff": -0.84, "ci": 4.44}, {"card": "Misty Rainforest", "seen": 399, "wins": 76.99999999999999, "diff": -0.82, "ci": 4.25}, {"card": "Boros Charm", "seen": 312, "wins": 60.25000000000001, "diff": -0.8, "ci": 4.7}, {"card": "Nightblade Brigade", "seen": 347, "wins": 67.08333333333334, "diff": -0.78, "ci": 4.5}, {"card": "Breeding Pool", "seen": 574, "wins": 111.08333333333333, "diff": -0.75, "ci": 3.71}, {"card": "Shock Brigade", "seen": 360, "wins": 69.83333333333334, "diff": -0.7, "ci": 4.43}, {"card": "An Offer You Can't Refuse", "seen": 378, "wins": 73.33333333333333, "diff": -0.7, "ci": 4.35}, {"card": "Laelia, the Blade Reforged", "seen": 331, "wins": 64.25, "diff": -0.68, "ci": 4.59}, {"card": "Monastery Mentor", "seen": 349, "wins": 67.75, "diff": -0.68, "ci": 4.49}, {"card": "Orzhov Signet", "seen": 369, "wins": 71.83333333333333, "diff": -0.62, "ci": 4.39}, {"card": "Yavimaya, Cradle of Growth", "seen": 379, "wins": 73.91666666666667, "diff": -0.57, "ci": 4.35}, {"card": "Talisman of Creativity", "seen": 398, "wins": 77.83333333333333, "diff": -0.51, "ci": 4.27}, {"card": "Mountain", "seen": 627, "wins": 122.49999999999996, "diff": -0.5, "ci": 3.61}, {"card": "Giver of Runes", "seen": 341, "wins": 67.58333333333334, "diff": -0.21, "ci": 4.57}, {"card": "Mardu Siegebreaker", "seen": 358, "wins": 71.00000000000001, "diff": -0.19, "ci": 4.48}, {"card": "Dragonlord Dromoka", "seen": 363, "wins": 72.08333333333334, "diff": -0.16, "ci": 4.45}, {"card": "Scalding Tarn", "seen": 411, "wins": 81.83333333333331, "diff": -0.08, "ci": 4.24}, {"card": "Curse of Opulence", "seen": 354, "wins": 70.58333333333334, "diff": -0.06, "ci": 4.5}, {"card": "Path of Ancestry", "seen": 411, "wins": 82.0, "diff": -0.03, "ci": 4.24}, {"card": "Opulent Palace", "seen": 442, "wins": 88.16666666666666, "diff": -0.02, "ci": 4.12}, {"card": "Nature's Claim", "seen": 347, "wins": 69.41666666666667, "diff": 0.01, "ci": 4.55}, {"card": "Blooming Marsh", "seen": 421, "wins": 84.41666666666666, "diff": 0.1, "ci": 4.21}, {"card": "Wooded Foothills", "seen": 405, "wins": 81.41666666666667, "diff": 0.15, "ci": 4.27}, {"card": "Swamp", "seen": 658, "wins": 132.0833333333333, "diff": 0.25, "ci": 3.58}, {"card": "Exotic Orchard", "seen": 429, "wins": 86.66666666666666, "diff": 0.29, "ci": 4.18}, {"card": "Forest", "seen": 912, "wins": 183.08333333333337, "diff": 0.42, "ci": 3.29}, {"card": "Talisman of Progress", "seen": 381, "wins": 77.91666666666667, "diff": 0.56, "ci": 4.4}, {"card": "Reprieve", "seen": 333, "wins": 68.33333333333334, "diff": 0.61, "ci": 4.66}, {"card": "Deathcap Glade", "seen": 411, "wins": 84.91666666666667, "diff": 0.83, "ci": 4.28}, {"card": "Pongify", "seen": 368, "wins": 76.16666666666666, "diff": 0.84, "ci": 4.48}, {"card": "City of Brass", "seen": 393, "wins": 81.5, "diff": 0.91, "ci": 4.37}, {"card": "Sidar Kondo of Jamuraa", "seen": 366, "wins": 76.0, "diff": 0.92, "ci": 4.5}, {"card": "Sandsteppe Citadel", "seen": 419, "wins": 86.91666666666667, "diff": 0.94, "ci": 4.26}, {"card": "Mystic Monastery", "seen": 369, "wins": 76.91666666666666, "diff": 1.01, "ci": 4.49}, {"card": "Zack Fair", "seen": 345, "wins": 72.24999999999999, "diff": 1.11, "ci": 4.62}, {"card": "Mana Confluence", "seen": 389, "wins": 81.66666666666667, "diff": 1.21, "ci": 4.4}, {"card": "Fellwar Stone", "seen": 348, "wins": 73.25, "diff": 1.24, "ci": 4.61}, {"card": "Island", "seen": 580, "wins": 120.99999999999996, "diff": 1.25, "ci": 3.77}, {"card": "Talisman of Curiosity", "seen": 410, "wins": 86.33333333333333, "diff": 1.31, "ci": 4.31}, {"card": "Dreamroot Cascade", "seen": 418, "wins": 88.08333333333334, "diff": 1.34, "ci": 4.28}, {"card": "Aurelia, the Warleader", "seen": 362, "wins": 76.91666666666666, "diff": 1.48, "ci": 4.55}, {"card": "Grove of the Burnwillows", "seen": 407, "wins": 87.25, "diff": 1.76, "ci": 4.35}, {"card": "Despark", "seen": 344, "wins": 74.0, "diff": 1.77, "ci": 4.67}, {"card": "Professional Face-Breaker", "seen": 364, "wins": 78.5, "diff": 1.86, "ci": 4.56}, {"card": "Bloodstained Mire", "seen": 404, "wins": 87.08333333333334, "diff": 1.9, "ci": 4.37}, {"card": "Noble Hierarch", "seen": 351, "wins": 77.58333333333334, "diff": 2.48, "ci": 4.66}, {"card": "Concealed Courtyard", "seen": 406, "wins": 89.75, "diff": 2.57, "ci": 4.39}, {"card": "Esper Sentinel", "seen": 352, "wins": 81.24999999999999, "diff": 3.63, "ci": 4.72}, {"card": "Arcane Signet", "seen": 358, "wins": 83.25, "diff": 3.84, "ci": 4.7}, {"card": "Faeburrow Elder", "seen": 753, "wins": 173.91666666666669, "diff": 4.74, "ci": 3.54}, {"card": "Command Tower", "seen": 399, "wins": 96.33333333333333, "diff": 5.01, "ci": 4.53}, {"card": "Sundown Pass", "seen": 422, "wins": 102.83333333333333, "diff": 5.35, "ci": 4.44}, {"card": "Sol Ring", "seen": 388, "wins": 102.75, "diff": 7.77, "ci": 4.7}, {"card": "Defense of the Heart", "seen": 352, "wins": 98.5, "diff": 9.38, "ci": 4.98}, {"card": "Recruiter of the Guard", "seen": 387, "wins": 108.24999999999999, "diff": 9.55, "ci": 4.78}, {"card": "Nature's Will", "seen": 381, "wins": 127.5, "diff": 16.06, "ci": 5.01}, {"card": "Grim Hireling", "seen": 685, "wins": 256.75000000000006, "diff": 24.75, "ci": 3.94}], "chunk": null, "partial": false, "lands": {"curve": [["1-3", 855, 152.8333333333333], [4, 792, 165.66666666666669], ["5-9", 723, 140.0]], "value": 0.58, "ci": 1.34, "mean": 3.98, "games": 2370}, "pace": {"rounds": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "won": [9.7, 13.76, 15.44, 16.71, 17.22, 17.55, 17.64, 17.68, 17.68, 17.68], "games": 2370, "stalls": 5.6}, "median_ci": 4.35, "scoring": "any"}} -->
+<!-- data {"name": "ranking_of_kw_najeela_1123_8", "title": "Ranking of KW-Najeela-1123", "mode": "audit", "run_id": "51682042233", "finished": "2026-12-24T23:15:51Z", "arms": [{"deck": "KW-Najeela-1123", "card": "@audit", "games": 3520, "wins": 671.0833333333334, "run_games": 3520, "run_stalls": 223, "run_clean_wins": 606, "reused": 0, "mc": "on", "label": "Audit of KW-Najeela-1123"}], "batching": {"runners": 38, "claimed": 0, "retries": 103, "unclaimed": 29}, "compare": [], "opponents": ["Edgar", "UrDragon", "Prossh", "Meren", "Talrand_B3", "Krenko_B3", "RafiqoftheMany_B3", "TuvasatheSunlit_B3", "Tatyova_B3", "Kykar_B3"], "cutoffs": {"n": 221, "alive": {"4": 113, "2": 27, "3": 81}, "me_alive": 213, "median_life": 32, "opp": {"Kykar_B3": [1099, 50], "TuvasatheSunlit_B3": [1074, 119], "Krenko_B3": [1161, 62], "Tatyova_B3": [1134, 122], "Meren": [1104, 44], "Talrand_B3": [1093, 67], "RafiqoftheMany_B3": [1152, 52], "Prossh": [1093, 45], "UrDragon": [1126, 57], "Edgar": [1064, 45]}, "why": {"time": 220, "other": 1}, "opp_why": {"Edgar": {"time": 45}, "Krenko_B3": {"time": 61, "other": 1}, "Talrand_B3": {"time": 67}, "RafiqoftheMany_B3": {"time": 52}, "Meren": {"time": 43, "other": 1}, "Prossh": {"time": 45}, "Tatyova_B3": {"time": 122}, "TuvasatheSunlit_B3": {"time": 118, "other": 1}, "UrDragon": {"time": 57}, "Kykar_B3": {"time": 50}}, "game_seconds": {"50": 94, "75": 172, "90": 448, "95": 900, "98": 900, "99": 900}}, "par_tally": {"games": 3700, "seats": 11100, "won": [179, 390, 555, 667, 727, 753, 767, 772, 775, 776], "opponents": ["Edgar", "Krenko_B3", "Kykar_B3", "Meren", "Prossh", "RafiqoftheMany_B3", "Talrand_B3", "Tatyova_B3", "TuvasatheSunlit_B3", "UrDragon"], "round_cap": 0, "decks": ["KW-Najeela-1123"], "mode": "audit", "game_timeout": 900}, "speed": 0.342, "audit": {"deck": "KW-Najeela-1123", "cards": [{"card": "Azorius Signet", "seen": 533, "wins": 78.25, "diff": -5.98, "ci": 3.33}, {"card": "Banner of Kinship", "seen": 550, "wins": 82.0, "diff": -5.74, "ci": 3.3}, {"card": "Swiftfoot Boots", "seen": 533, "wins": 82.5, "diff": -5.04, "ci": 3.39}, {"card": "Steam Vents", "seen": 1133, "wins": 188.08333333333331, "diff": -4.44, "ci": 2.7}, {"card": "Farseek", "seen": 553, "wins": 88.91666666666667, "diff": -4.35, "ci": 3.38}, {"card": "Force of Vigor", "seen": 494, "wins": 79.99999999999997, "diff": -4.15, "ci": 3.54}, {"card": "Skullclamp", "seen": 550, "wins": 89.66666666666667, "diff": -4.08, "ci": 3.4}, {"card": "Sylvan Library", "seen": 527, "wins": 86.08333333333331, "diff": -4.02, "ci": 3.46}, {"card": "Aven Interrupter", "seen": 564, "wins": 93.5, "diff": -3.77, "ci": 3.39}, {"card": "Canopy Vista", "seen": 1347, "wins": 233.0000000000001, "diff": -3.67, "ci": 2.63}, {"card": "White Orchid Phantom", "seen": 506, "wins": 84.75000000000001, "diff": -3.51, "ci": 3.55}, {"card": "Stroke of Midnight", "seen": 567, "wins": 95.33333333333333, "diff": -3.49, "ci": 3.39}, {"card": "High Market", "seen": 613, "wins": 105.33333333333331, "diff": -3.09, "ci": 3.32}, {"card": "Heroic Intervention", "seen": 511, "wins": 87.99999999999999, "diff": -2.97, "ci": 3.57}, {"card": "Boros Signet", "seen": 579, "wins": 100.0, "diff": -2.96, "ci": 3.39}, {"card": "Orim's Chant", "seen": 501, "wins": 86.58333333333333, "diff": -2.89, "ci": 3.6}, {"card": "Voice of Victory", "seen": 561, "wins": 97.16666666666664, "diff": -2.89, "ci": 3.44}, {"card": "Windswept Heath", "seen": 619, "wins": 108.91666666666664, "diff": -2.59, "ci": 3.33}, {"card": "Prairie Stream", "seen": 1506, "wins": 271.8333333333335, "diff": -2.58, "ci": 2.61}, {"card": "Polluted Delta", "seen": 615, "wins": 109.16666666666667, "diff": -2.4, "ci": 3.34}, {"card": "Ash Barrens", "seen": 609, "wins": 108.25, "diff": -2.37, "ci": 3.36}, {"card": "Shock Brigade", "seen": 545, "wins": 97.0, "diff": -2.31, "ci": 3.51}, {"card": "Anguished Unmaking", "seen": 496, "wins": 89.08333333333331, "diff": -2.1, "ci": 3.66}, {"card": "Flare of Fortitude", "seen": 499, "wins": 89.66666666666666, "diff": -2.09, "ci": 3.65}, {"card": "Pongify", "seen": 568, "wins": 102.49999999999999, "diff": -2.03, "ci": 3.47}, {"card": "Great Train Heist", "seen": 536, "wins": 96.83333333333333, "diff": -1.99, "ci": 3.55}, {"card": "Veil of Summer", "seen": 520, "wins": 94.0, "diff": -1.97, "ci": 3.6}, {"card": "Third Path Iconoclast", "seen": 492, "wins": 89.41666666666669, "diff": -1.85, "ci": 3.69}, {"card": "Shalai, Voice of Plenty", "seen": 510, "wins": 93.74999999999997, "diff": -1.61, "ci": 3.64}, {"card": "Godless Shrine", "seen": 1469, "wins": 274.4166666666667, "diff": -1.47, "ci": 2.63}, {"card": "Yavimaya, Cradle of Growth", "seen": 537, "wins": 99.41666666666666, "diff": -1.46, "ci": 3.58}, {"card": "Talisman of Creativity", "seen": 591, "wins": 109.5833333333333, "diff": -1.44, "ci": 3.44}, {"card": "Laelia, the Blade Reforged", "seen": 483, "wins": 89.83333333333333, "diff": -1.35, "ci": 3.74}, {"card": "Winternight Stories", "seen": 553, "wins": 103.0, "diff": -1.33, "ci": 3.54}, {"card": "Boros Charm", "seen": 472, "wins": 88.5, "diff": -1.17, "ci": 3.79}, {"card": "Mirari's Wake", "seen": 520, "wins": 97.66666666666666, "diff": -1.14, "ci": 3.64}, {"card": "Swords to Plowshares", "seen": 535, "wins": 100.75, "diff": -1.08, "ci": 3.6}, {"card": "Selesnya Signet", "seen": 553, "wins": 104.25, "diff": -1.06, "ci": 3.55}, {"card": "Nightblade Brigade", "seen": 507, "wins": 95.83333333333334, "diff": -1.0, "ci": 3.69}, {"card": "Scalding Tarn", "seen": 613, "wins": 115.91666666666663, "diff": -1.0, "ci": 3.41}, {"card": "Misty Rainforest", "seen": 617, "wins": 117.41666666666666, "diff": -0.85, "ci": 3.41}, {"card": "Plains", "seen": 1373, "wins": 261.66666666666686, "diff": -0.82, "ci": 2.66}, {"card": "Forest", "seen": 1365, "wins": 260.1666666666668, "diff": -0.82, "ci": 2.66}, {"card": "Imperial Recruiter", "seen": 543, "wins": 103.58333333333331, "diff": -0.8, "ci": 3.59}, {"card": "Land Tax", "seen": 596, "wins": 113.83333333333331, "diff": -0.77, "ci": 3.46}, {"card": "Chronicle of Victory", "seen": 564, "wins": 107.83333333333331, "diff": -0.75, "ci": 3.54}, {"card": "Curse of Opulence", "seen": 545, "wins": 104.41666666666663, "diff": -0.7, "ci": 3.59}, {"card": "Mountain", "seen": 955, "wins": 183.50000000000003, "diff": -0.6, "ci": 2.92}, {"card": "All-Out Assault", "seen": 557, "wins": 107.24999999999999, "diff": -0.58, "ci": 3.57}, {"card": "Monastery Mentor", "seen": 522, "wins": 100.58333333333331, "diff": -0.57, "ci": 3.66}, {"card": "Reprieve", "seen": 509, "wins": 98.41666666666667, "diff": -0.49, "ci": 3.71}, {"card": "Breeding Pool", "seen": 867, "wins": 167.58333333333334, "diff": -0.46, "ci": 3.02}, {"card": "Tymna the Weaver", "seen": 518, "wins": 100.49999999999999, "diff": -0.42, "ci": 3.68}, {"card": "Orzhov Signet", "seen": 537, "wins": 104.24999999999999, "diff": -0.4, "ci": 3.63}, {"card": "Counterspell", "seen": 532, "wins": 103.33333333333334, "diff": -0.39, "ci": 3.64}, {"card": "City of Brass", "seen": 577, "wins": 112.24999999999997, "diff": -0.34, "ci": 3.53}, {"card": "Mardu Siegebreaker", "seen": 519, "wins": 101.83333333333334, "diff": -0.16, "ci": 3.69}, {"card": "Zurgo's Vanguard", "seen": 567, "wins": 111.16666666666666, "diff": -0.16, "ci": 3.56}, {"card": "Giver of Runes", "seen": 507, "wins": 99.66666666666667, "diff": -0.12, "ci": 3.73}, {"card": "An Offer You Can't Refuse", "seen": 545, "wins": 107.41666666666666, "diff": -0.05, "ci": 3.62}, {"card": "Opulent Palace", "seen": 644, "wins": 127.49999999999997, "diff": 0.09, "ci": 3.39}, {"card": "Mana Confluence", "seen": 602, "wins": 119.33333333333331, "diff": 0.1, "ci": 3.49}, {"card": "Wooded Foothills", "seen": 600, "wins": 119.41666666666664, "diff": 0.2, "ci": 3.5}, {"card": "Sandsteppe Citadel", "seen": 616, "wins": 122.83333333333331, "diff": 0.25, "ci": 3.46}, {"card": "Path of Ancestry", "seen": 609, "wins": 121.58333333333331, "diff": 0.28, "ci": 3.48}, {"card": "Deathcap Glade", "seen": 612, "wins": 122.33333333333333, "diff": 0.31, "ci": 3.47}, {"card": "Dragonlord Dromoka", "seen": 545, "wins": 109.58333333333333, "diff": 0.42, "ci": 3.65}, {"card": "Concealed Courtyard", "seen": 606, "wins": 121.99999999999996, "diff": 0.48, "ci": 3.49}, {"card": "Exotic Orchard", "seen": 621, "wins": 124.99999999999997, "diff": 0.48, "ci": 3.46}, {"card": "Sylvan Safekeeper", "seen": 564, "wins": 114.41666666666663, "diff": 0.64, "ci": 3.61}, {"card": "Blooming Marsh", "seen": 624, "wins": 126.58333333333331, "diff": 0.67, "ci": 3.46}, {"card": "Nature's Claim", "seen": 528, "wins": 107.83333333333333, "diff": 0.79, "ci": 3.71}, {"card": "Zack Fair", "seen": 510, "wins": 104.66666666666664, "diff": 0.9, "ci": 3.77}, {"card": "Mystic Monastery", "seen": 558, "wins": 115.16666666666664, "diff": 1.06, "ci": 3.64}, {"card": "Sidar Kondo of Jamuraa", "seen": 548, "wins": 113.24999999999997, "diff": 1.09, "ci": 3.67}, {"card": "Dreamroot Cascade", "seen": 619, "wins": 127.8333333333333, "diff": 1.12, "ci": 3.49}, {"card": "Swamp", "seen": 966, "wins": 198.25000000000006, "diff": 1.2, "ci": 2.96}, {"card": "Talisman of Progress", "seen": 558, "wins": 115.91666666666667, "diff": 1.22, "ci": 3.65}, {"card": "Aurelia, the Warleader", "seen": 546, "wins": 114.58333333333334, "diff": 1.46, "ci": 3.69}, {"card": "Talisman of Curiosity", "seen": 589, "wins": 123.5833333333333, "diff": 1.49, "ci": 3.58}, {"card": "Despark", "seen": 510, "wins": 108.58333333333331, "diff": 1.79, "ci": 3.82}, {"card": "Arcane Signet", "seen": 523, "wins": 112.16666666666664, "diff": 1.99, "ci": 3.78}, {"card": "Command Tower", "seen": 587, "wins": 127.3333333333333, "diff": 2.34, "ci": 3.62}, {"card": "Professional Face-Breaker", "seen": 548, "wins": 119.49999999999999, "diff": 2.44, "ci": 3.73}, {"card": "Noble Hierarch", "seen": 533, "wins": 116.5833333333333, "diff": 2.5, "ci": 3.78}, {"card": "Bloodstained Mire", "seen": 617, "wins": 134.49999999999994, "diff": 2.51, "ci": 3.55}, {"card": "Grove of the Burnwillows", "seen": 614, "wins": 135.91666666666666, "diff": 2.91, "ci": 3.57}, {"card": "Island", "seen": 882, "wins": 192.91666666666666, "diff": 2.94, "ci": 3.1}, {"card": "Fellwar Stone", "seen": 518, "wins": 115.74999999999999, "diff": 3.04, "ci": 3.85}, {"card": "Esper Sentinel", "seen": 504, "wins": 119.83333333333331, "diff": 4.69, "ci": 3.96}, {"card": "Sundown Pass", "seen": 643, "wins": 152.41666666666663, "diff": 4.87, "ci": 3.57}, {"card": "Faeburrow Elder", "seen": 1127, "wins": 259.16666666666674, "diff": 4.97, "ci": 2.89}, {"card": "Defense of the Heart", "seen": 511, "wins": 134.58333333333331, "diff": 7.7, "ci": 4.06}, {"card": "Sol Ring", "seen": 557, "wins": 148.08333333333331, "diff": 8.12, "ci": 3.92}, {"card": "Recruiter of the Guard", "seen": 580, "wins": 159.91666666666669, "diff": 9.38, "ci": 3.89}, {"card": "Nature's Will", "seen": 544, "wins": 179.16666666666666, "diff": 15.6, "ci": 4.17}, {"card": "Grim Hireling", "seen": 1006, "wins": 375.49999999999994, "diff": 24.76, "ci": 3.24}], "chunk": null, "partial": false, "lands": {"curve": [["1-2", 326, 48.416666666666664], [3, 923, 173.66666666666666], [4, 1150, 237.83333333333343], [5, 723, 148.83333333333331], ["6-9", 398, 62.333333333333336]], "value": -0.19, "ci": 1.0, "mean": 4.01, "games": 3520}, "pace": {"rounds": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "won": [9.2, 13.15, 14.91, 16.08, 16.68, 17.02, 17.13, 17.19, 17.19, 17.19], "games": 3520, "stalls": 6.3}, "median_ci": 3.55, "scoring": "any"}} -->
