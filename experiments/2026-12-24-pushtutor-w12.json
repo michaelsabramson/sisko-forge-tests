@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-24-pushtutor-w12",
+ "question": "Overnight push check, tutor logic (best line + instant timing, end-step and tie fixes). Production at every seat; tested deck alone gets the change. Frozen engine branch tutor-2026-12-24. Wave 12 of 16, 15 min.",
+ "baseline": {
+  "label": "production",
+  "ref": "tutor-2026-12-24",
+  "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+ },
+ "variants": [
+  {
+   "label": "+ tutor logic",
+   "ref": "tutor-2026-12-24",
+   "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.tutorPlan=true -Dsisko.tutorTiming=true"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
