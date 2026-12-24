@@ -1,0 +1,28 @@
+{
+ "id": "2026-12-24-pushcheck-w4",
+ "question": "Overnight push check (user: should tutor and interaction logic go to production tonight?). Production at every seat; the tested deck alone gets the change. Production vs +tutor logic (best line, instant timing) vs +posted values at 3 points vs +posted values at 10 points. Wave 4 of 24, 15 min.",
+ "baseline": {
+  "label": "production",
+  "ref": "dev-ai",
+  "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+ },
+ "variants": [
+  {
+   "label": "+ tutor logic",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.tutorPlan=true -Dsisko.tutorTiming=true"
+  },
+  {
+   "label": "+ posted values, 3-point bar",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.stakes=true -Dsisko.stakes.remove=0.03 -Dsisko.stakes.counter=0.03"
+  },
+  {
+   "label": "+ posted values, 10-point bar",
+   "ref": "dev-ai",
+   "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.stakes=true -Dsisko.stakes.remove=0.10 -Dsisko.stakes.counter=0.10"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
