@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-24-cap5test-w4",
+ "question": "Planner time cap on the new production (interaction + tutor logic live at every seat): + 5 s cap, tested deck. One arm per spec. Wave 4 of 8.",
+ "baseline": {
+  "label": "production",
+  "ref": "champ-2026-12-24b",
+  "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+ },
+ "variants": [
+  {
+   "label": "+ 5 s cap, tested deck",
+   "ref": "champ-2026-12-24b",
+   "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.modelPlanner.capMs=5000"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}

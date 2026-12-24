@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-24-mullchamp-w3",
+ "question": "Chain mulligan on the new production (interaction + tutor logic live at every seat). Tested deck alone mulligans by chain score. Wave 3 of 16.",
+ "baseline": {
+  "label": "production",
+  "ref": "champ-2026-12-24b",
+  "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+ },
+ "variants": [
+  {
+   "label": "+ chain mulligan",
+   "ref": "champ-2026-12-24b",
+   "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.mull.chain=mean -Dsisko.mull.handSamples=16 -Dsisko.mull.samples=64"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}

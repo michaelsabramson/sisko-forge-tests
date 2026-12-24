@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-24-cap2all-w2",
+ "question": "Planner time cap on the new production (interaction + tutor logic live at every seat): + 2 s cap, every seat. One arm per spec. Wave 2 of 8.",
+ "baseline": {
+  "label": "production",
+  "ref": "champ-2026-12-24b",
+  "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+ },
+ "variants": [
+  {
+   "label": "+ 2 s cap, every seat",
+   "ref": "champ-2026-12-24b",
+   "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.modelPlanner.capMs=2000 -Dsisko.modelPlanner.capAll=true"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
