@@ -2722,7 +2722,7 @@ index 59ff5f67..7b0e30c6 100644
  
 diff --git a/forge-ai/src/main/java/forge/ai/CounterWorth.java b/forge-ai/src/main/java/forge/ai/CounterWorth.java
 new file mode 100644
-index 00000000..906cb9b4
+index 00000000..9954f777
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/CounterWorth.java
 @@ -0,0 +1,77 @@
@@ -2753,7 +2753,7 @@ index 00000000..906cb9b4
 +
 +    /** a counterspell whose target (the top of the stack, an opponent's spell) is not worth it: hold it */
 +    public static boolean holdCounter(final Player ai, final SpellAbility sa) {
-+        if (!decides(ai) || sa == null || sa.getApi() != ApiType.Counter || "Pact".equals(sa.getParam("AILogic"))) {
++        if (!decides(ai) || Stakes.on(ai) || sa == null || sa.getApi() != ApiType.Counter || "Pact".equals(sa.getParam("AILogic"))) {
 +            return false;
 +        }
 +        final forge.game.zone.MagicStack stack = ai.getGame().getStack();
@@ -7066,10 +7066,10 @@ index 06ff492c..47aa645a 100644
              final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
 diff --git a/forge-ai/src/main/java/forge/ai/Stakes.java b/forge-ai/src/main/java/forge/ai/Stakes.java
 new file mode 100644
-index 00000000..5fc8256a
+index 00000000..e24adb4e
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/Stakes.java
-@@ -0,0 +1,352 @@
+@@ -0,0 +1,342 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -7297,28 +7297,10 @@ index 00000000..5fc8256a
 +            if (isCounter(sa)) counters.add(sa);
 +            else if (isRemoval(sa)) removal.add(sa);
 +        }
-+        if (removal.isEmpty() && counters.isEmpty()) return null;
++        if (removal.isEmpty()) return null;
 +        final Comparator<SpellAbility> cheap = Comparator.comparingInt(sa -> sa.getPayCosts() == null || sa.getPayCosts().getTotalMana() == null
 +                ? sa.getHostCard().getCMC() : sa.getPayCosts().getTotalMana().getCMC());
-+        // a counter for the opponent spell on the stack
-+        if (!counters.isEmpty() && !g.getStack().isEmpty()) {
-+            final SpellAbility top = g.getStack().peekAbility();
-+            if (top != null && top.isSpell() && top.getActivatingPlayer() != null && top.getActivatingPlayer().isOpponentOf(ai)) {
-+                counters.sort(cheap);
-+                for (final SpellAbility sa : counters) {
-+                    if (!ready(ai, sa)) continue;
-+                    sa.resetTargets();
-+                    if (!sa.canTarget(top)) continue;
-+                    final double gain = counterGain(ai);
-+                    System.out.println("STAKES " + ai.getName() + " counter " + top.getHostCard().getName() + String.format(" gain=%.3f", gain)
-+                            + (gain >= T_COUNTER ? " -> " + sa.getHostCard().getName() : " (hold)"));
-+                    if (gain < T_COUNTER) return null;
-+                    sa.getTargets().add(top);
-+                    if (ComputerUtilCost.canPayCost(sa, ai, false)) return sa;
-+                    sa.resetTargets();
-+                }
-+            }
-+        }
++        // counters: the stock counter AI casts them (it knows every way to pay), when worthCounter says so
 +        // removal on the opponent card whose loss helps us most (sorcery-speed removal only in our main phase)
 +        if (!removal.isEmpty()) {
 +            removal.sort(cheap);
@@ -7376,7 +7358,15 @@ index 00000000..5fc8256a
 +
 +    /** The stock rules' single-target removal and counters on the tested deck wait for this rule. */
 +    public static boolean hold(final Player ai, final SpellAbility sa) {
-+        return on(ai) && sa != null && sa.isSpell() && (isRemoval(sa) || isCounter(sa));
++        return on(ai) && sa != null && sa.isSpell() && isRemoval(sa);
++    }
++
++    /** For the counter AI: is countering the opponent spell on the stack worth it to the tested deck? */
++    public static boolean worthCounter(final Player ai, final SpellAbility top) {
++        final double gain = counterGain(ai);
++        System.out.println("STAKES " + ai.getName() + " counter " + (top == null || top.getHostCard() == null ? "?" : top.getHostCard().getName())
++                + String.format(" gain=%.3f", gain) + (gain >= T_COUNTER ? " -> counter" : " (hold)"));
++        return gain >= T_COUNTER;
 +    }
 +
 +    // ---------------------------------------------------------------- tutors
