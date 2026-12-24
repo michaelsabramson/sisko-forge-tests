@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-24-mullprod-w5",
+ "question": "User's chain mulligan (mean mode: mulligan if the hand's 3-turn chain score is below the average 7, then 6, ... hand; low noise) on the seat model champion. Production at every seat; tested deck alone mulligans by chain score. Frozen branch mull-2026-12-24. Wave 5 of 16, 15 min.",
+ "baseline": {
+  "label": "production",
+  "ref": "mull-2026-12-24",
+  "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+ },
+ "variants": [
+  {
+   "label": "+ chain mulligan",
+   "ref": "mull-2026-12-24",
+   "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.mull.chain=mean -Dsisko.mull.handSamples=16 -Dsisko.mull.samples=64"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
