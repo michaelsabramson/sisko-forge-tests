@@ -338,7 +338,7 @@ index 2a4dbdb1..cb8d5b7d 100644
  
      private static boolean sortCreatureSpells(final List<SpellAbility> all) {
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
-index de60776b..07611b1b 100644
+index de60776b..d7c7eba4 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 +++ b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 @@ -900,9 +900,26 @@ public class PlayerControllerAi extends PlayerController {
@@ -359,7 +359,7 @@ index de60776b..07611b1b 100644
          if (isBasicLandDeckVariant()) {
              return true; // Momir Basic / MoJhoSto: the deck is all basic lands and the avatar does the work, there is nothing to mulligan for
          }
-+        if (MullChain.on() && RuleScope.applies(player)) {
++        if (MullChain.on() && TestScope.applies(player)) {
 +            final Boolean k = MullChain.keep(player, cardsToReturn, firstPlayer == player, brains.deckPlan(player));
 +            if (k != null) {
 +                return k;
