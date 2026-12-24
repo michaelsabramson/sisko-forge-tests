@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-24-captest-w2",
+ "question": "Planner time cap (2 s per decision), + 2 s cap, tested deck, one arm per spec (a stuck smoke game only stops its own arm). Frozen branch cap-2026-12-24. Wave 2 of 8.",
+ "baseline": {
+  "label": "production",
+  "ref": "cap-2026-12-24",
+  "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+ },
+ "variants": [
+  {
+   "label": "+ 2 s cap, tested deck",
+   "ref": "cap-2026-12-24",
+   "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.modelPlanner.capMs=2000"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
