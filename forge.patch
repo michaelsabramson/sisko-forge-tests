@@ -7205,6 +7205,39 @@ index 00000000..a0724c2b
 +        return (int) Math.round(1000 * share(opp)) + (aboutToWin(opp) ? 1000 : 0);
 +    }
 +}
+diff --git a/forge-ai/src/main/java/forge/ai/TestScope.java b/forge-ai/src/main/java/forge/ai/TestScope.java
+new file mode 100644
+index 00000000..6cd523ef
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/TestScope.java
+@@ -0,0 +1,27 @@
++package forge.ai;
++
++import forge.game.player.Player;
++
++/**
++ * Which players an experimental change under test applies to (Dec 23, 2026; user: "tests should use production rather
++ * than dumbing down to rules AI"). Unlike {@link RuleScope}, which takes the whole new-rules package away from the
++ * opponents, this scopes only the change being tested: every seat runs the production pilot (the champion defaults)
++ * and the tested deck alone gets the experiment. -Dsisko.testOnly=NameA|NameB (set by the runner with
++ * -Dsisko.testTracked=true); empty: everyone.
++ */
++public final class TestScope {
++    private TestScope() { }
++
++    public static boolean applies(final Player p) {
++        final String only = System.getProperty("sisko.testOnly", "");
++        if (only.isEmpty() || p == null) {
++            return RuleScope.applies(p);
++        }
++        for (final String n : only.split("\\|")) {
++            if (n.equals(p.getName())) {
++                return RuleScope.applies(p);
++            }
++        }
++        return false;
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/V5pModelData.java b/forge-ai/src/main/java/forge/ai/V5pModelData.java
 new file mode 100644
 index 00000000..e35122b0
@@ -9730,7 +9763,7 @@ index d587f00f..dc988ae6 100644
          return null;
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/TutorLine.java b/forge-ai/src/main/java/forge/ai/simulation/TutorLine.java
 new file mode 100644
-index 00000000..e34a53f4
+index 00000000..fb2665f3
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/simulation/TutorLine.java
 @@ -0,0 +1,152 @@
@@ -9765,7 +9798,7 @@ index 00000000..e34a53f4
 +    private TutorLine() { }
 +
 +    public static Card pick(final Player ai, final Iterable<Card> pool) {
-+        if (!ON || !ModelPlanner.on() || !RuleScope.applies(ai) || pool == null) {
++        if (!ON || !ModelPlanner.on() || !forge.ai.TestScope.applies(ai) || pool == null) {
 +            return null;
 +        }
 +        final CardCollectionView hand = ai.getCardsIn(ZoneType.Hand);
@@ -9888,7 +9921,7 @@ index 00000000..e34a53f4
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/TutorTiming.java b/forge-ai/src/main/java/forge/ai/simulation/TutorTiming.java
 new file mode 100644
-index 00000000..13a2ac3a
+index 00000000..8d24b7fd
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/simulation/TutorTiming.java
 @@ -0,0 +1,97 @@
@@ -9930,7 +9963,7 @@ index 00000000..13a2ac3a
 +
 +    /** At the end step before our turn, with an empty stack: the held instant tutor among the approved plays, if any. */
 +    public static SpellAbility endStepTutor(final Player ai, final java.util.List<SpellAbility> cands) {
-+        if (!ON || !ModelPlanner.on() || ai == null || cands == null || !RuleScope.applies(ai) || !window(ai)) {
++        if (!ON || !ModelPlanner.on() || ai == null || cands == null || !forge.ai.TestScope.applies(ai) || !window(ai)) {
 +            return null;
 +        }
 +        for (final SpellAbility sa : cands) {
@@ -9946,7 +9979,7 @@ index 00000000..13a2ac3a
 +    }
 +
 +    public static boolean hold(final Player ai, final SpellAbility sa) {
-+        if (!ON || !ModelPlanner.on() || ai == null || sa == null || !sa.isSpell() || !RuleScope.applies(ai)
++        if (!ON || !ModelPlanner.on() || ai == null || sa == null || !sa.isSpell() || !forge.ai.TestScope.applies(ai)
 +                || !TutorPlan.isLibraryTutor(sa)) {
 +            return false;
 +        }

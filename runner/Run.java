@@ -170,6 +170,8 @@ public class Run {
       final Set<String> trackedNames=new HashSet<>(); for(Deck d:ds.subList(0,fixedN)) trackedNames.add(d.getName());
       // -Dsisko.newRulesTracked=true: the Dec 16, 2026 rule changes (forge.ai.RuleScope) apply to the tracked deck only
       if(Boolean.getBoolean("sisko.newRulesTracked")) System.setProperty("sisko.newRulesOnly", trackedNames.isEmpty() ? "-none-" : String.join("|", trackedNames));
+      // -Dsisko.testTracked=true (Dec 23): every seat runs the production pilot; only the change under test (forge.ai.TestScope) is the tracked deck's
+      if(Boolean.getBoolean("sisko.testTracked")) System.setProperty("sisko.testOnly", trackedNames.isEmpty() ? "-none-" : String.join("|", trackedNames));
       List<RegisteredPlayer> pp=new ArrayList<>(); int k=pod.size();
       for(int j=0;j<k;j++){ Deck d=pod.get((j+g)%k); RegisteredPlayer rp=RegisteredPlayer.forCommander(d); LobbyPlayerAi lp=new LobbyPlayerAi(d.getName(),null); lp.setAiProfile(trackedNames.contains(d.getName()) ? System.getProperty("sisko.profile","Default") : System.getProperty("sisko.oppProfile","Default")); /* tested deck's AI settings; opponents' AI settings */ rp.setPlayer(lp); pp.add(rp);}
       /* blanking study (EXPERIMENTS.md, design "blanking"): -Dsisko.blankFrac=F blanks a random share F of the tested
