@@ -1,0 +1,55 @@
+name: replay
+# Debug a stuck game (Dec 24): build one engine, play the smoke game with given flags, and take thread dumps while it
+# runs, so a loop shows where it is. Lab infrastructure only; writes nothing anywhere.
+on:
+  workflow_dispatch:
+    inputs:
+      ref: { description: 'engine branch', required: true, default: 'dev-ai' }
+      flags: { description: 'JVM flags', required: true }
+      seed: { description: 'seed', required: false, default: '7' }
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: michaelsabramson/sisko-forge-tests, fetch-depth: 0 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ hashFiles('FORGE_COMMIT') }}
+          restore-keys: maven-
+      - name: "Build the engine of ${{ inputs.ref }} (its patches and runner)"
+        run: |
+          R=$(echo "${{ inputs.ref }}" | tr '/' '_'); E=$GITHUB_WORKSPACE/eng-$R; mkdir -p $E/lib $E/runner
+          git show origin/${{ inputs.ref }}:forge.patch > /tmp/f.patch; git show origin/${{ inputs.ref }}:forge.cards.patch > /tmp/c.patch
+          git show origin/${{ inputs.ref }}:runner/Run.java > /tmp/Run.java
+          git init -q forge && cd forge && git remote add origin https://github.com/Card-Forge/forge
+          GIT_LFS_SKIP_SMUDGE=1 git fetch -q --depth 1 origin $(cat ../FORGE_COMMIT)
+          git -c advice.detachedHead=false checkout -q FETCH_HEAD
+          git apply /tmp/f.patch; [ -s /tmp/c.patch ] && git apply /tmp/c.patch
+          mvn -B -q -Dmaven.wagon.http.retryHandler.count=3 -pl forge-ai -am package dependency:copy-dependencies -DoutputDirectory=$E/lib -DincludeScope=runtime -DskipTests -Dcheckstyle.skip=true -Dmaven.javadoc.skip=true
+          rm -f $E/lib/forge-core-*.jar $E/lib/forge-game-*.jar $E/lib/forge-ai-*.jar
+          cp forge-core/target/forge-core-*.jar forge-game/target/forge-game-*.jar forge-ai/target/forge-ai-*.jar $E/lib/
+          cd .. && javac -nowarn -cp "$E/lib/*" -d $E/runner /tmp/Run.java
+          echo "R=$R" >> $GITHUB_ENV
+      - name: "Play the smoke game with thread dumps"
+        run: |
+          P=($(jq -r '.pools["3"].decks[]' decks/lab.json | head -4))
+          DK=""; for n in "${P[@]}"; do [ -f decks/$n.dck ] && DK="$DK decks/$n.dck" || DK="$DK decks/ref/$n.dck"; done
+          echo "decks: $DK"
+          timeout 9m java -Xmx3g -Dsisko.mc=on -Dsisko.oppMc=off ${{ inputs.flags }} -cp "eng-$R/runner:eng-$R/lib/*" Run forge/forge-gui/res 1 ${{ inputs.seed }} 900 nolog $DK > game.log 2> game.err &
+          PID=$!
+          for t in 120 240 300 360 420 480; do
+            sleep $(( t - ${LAST:-0} )); LAST=$t
+            kill -0 $PID 2>/dev/null || break
+            J=$(pgrep -f "Run forge/forge-gui/res" | head -1); [ -z "$J" ] && break
+            echo "=== thread dump at ${t}s"; jstack $J | awk '/^"main"/,/^$/' | head -60
+          done
+          wait $PID || true
+          echo "=== result"; grep -a "^G1 winner=" game.log || echo "no winner"
+          echo "=== last game lines"; grep -av "^Warning: default" game.log | tail -40 | cut -c1-200
+          echo "=== warning counts"; grep -a "^Warning: default" game.err | sort | uniq -c | sort -rn | head -5 | cut -c1-200
