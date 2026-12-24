@@ -73,7 +73,7 @@ jobs:
             P=($(jq -r '.pools["3"].decks[]' decks/lab.json | head -4))
             DK=""; for n in "${P[@]}"; do [ -f decks/$n.dck ] && DK="$DK decks/$n.dck" || DK="$DK decks/ref/$n.dck"; done
             timeout 8m java -Xmx3g -Dsisko.mc=on -Dsisko.oppMc=off $FL -cp "eng-$R/runner:eng-$R/lib/*" Run forge/forge-gui/res 1 7 900 nolog $DK > smoke.log 2> smoke.err || true
-            grep -q "^G1 winner=" smoke.log || { echo "::error::smoke game failed for arm '$L' ($FL)"; tail -20 smoke.err; exit 1; }
+            grep -q "^G1 winner=" smoke.log || { echo "::error::smoke game failed for arm '$L' ($FL)"; grep -av "^Warning: default" smoke.err | tail -12; echo "STAKES lines: $(grep -ac "^STAKES" smoke.log)"; grep -a "^STAKES" smoke.log | sort | uniq -c | sort -rn | head -8; grep -aE "STAKESSTAT|STAKESLOOP" smoke.err | tail -4; exit 1; }
             echo "smoke ok: $L"
           done
       - uses: actions/upload-artifact@v4
