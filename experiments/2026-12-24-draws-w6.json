@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-24-draws-w6",
+ "question": "Simulated turns get draw steps for every player (opponents also get upkeep + draw before their attack); shuffled libraries, one seed per decision. Tested deck's planner only. Production at every seat. Branch draws-2026-12-24. Wave 6 of 16.",
+ "baseline": {
+  "label": "production",
+  "ref": "draws-2026-12-24",
+  "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+ },
+ "variants": [
+  {
+   "label": "+ draw steps in simulated turns",
+   "ref": "draws-2026-12-24",
+   "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.modelPlanner.draws=true"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
