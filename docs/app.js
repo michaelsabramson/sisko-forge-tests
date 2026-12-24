@@ -497,11 +497,11 @@ async function loadResults() {
     for (const c of cs) { const m = c.commit.message.match(/^(?:Results|Early read): (\S+)/); const k = m ? m[1] + (c.commit.message.startsWith('Early') ? '_peek' : '') : null; if (k && !dates[k]) dates[k] = c.commit.author.date; }
     for (const c of cs) for (const f of files) { const n = f.slice(8, -3); if (!dates[n] && c.commit.message.toLowerCase().includes(n.replace(/_/g, ' ').slice(0, 12))) dates[n] = c.commit.author.date; }
   } catch {}
-  // Fetch at most 8 files at a time and retry a failed one up to 3 times (Dec 24: on a phone, firing all ~400 at once
+  // Fetch at most 32 files at a time and retry a failed one up to 3 times (Dec 24: on a phone, firing all ~400 at once
   // let some large files fail, and a deck then silently showed an older ranking). Anything still missing is reported.
   const getOne = async f => { for (let i = 0; i < 4; i++) { try { return await raw(f); } catch (e) { if (i === 3) throw e; await new Promise(r => setTimeout(r, 400 * (i + 1))); } } };
   const texts = new Array(files.length); let next = 0, failed = 0;
-  await Promise.all(Array.from({ length: 8 }, async () => { while (next < files.length) { const i = next++; try { texts[i] = await getOne(files[i]); } catch { texts[i] = null; failed++; } } }));
+  await Promise.all(Array.from({ length: 32 }, async () => { while (next < files.length) { const i = next++; try { texts[i] = await getOne(files[i]); } catch { texts[i] = null; failed++; } } }));
   const out = files.map((f, i) => { if (texts[i] == null) return null; try { const r = parseResult(f, texts[i]); if (!r) return null; r.date = dates[r.name] || r.finished; return r; } catch { return null; } });   // results older than the last 100 commits: the finish time stored in the file
   if (failed) toast(`${failed} result file${failed > 1 ? 's' : ''} didn't load (connection). Some decks may show an older ranking: refresh to try again.`, true);
   S.results = out.filter(r => r && (r.arms.length || r.audit || r.usage)).sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.name.localeCompare(b.name));
