@@ -3078,10 +3078,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..ce7a2a48
+index 00000000..761417bf
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,2084 @@
+@@ -0,0 +1,2173 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -3217,10 +3217,11 @@ index 00000000..ce7a2a48
 +        final long[] keys = new long[turns];
 +        double[] hit = null;
 +        int lastT = 0;
++        if (draws(p)) shuffleLibraries(g);   // future draws are fair random cards, not the real order
 +        for (int t = 1; t < turns && !g.isGameOver(); t++) {
 +            AITimeoutTracker.check();
 +            if (fast) {
-+                keys[t] = fingerprint(g, p) * 1000003L + (turns - t);
++                keys[t] = (EXACT_KEY ? fingerprint(g, p) * 31L + g.getAction().staticsFingerprint() + libraryOrder(g) * 7L : fingerprint(g, p)) * 1000003L + (turns - t);
 +                hit = lineCache().get(keys[t]);
 +                if (hit != null) {
 +                    if (STATS) N_HIT.incrementAndGet();
@@ -3299,9 +3300,51 @@ index 00000000..ce7a2a48
 +    }
 +
 +    /** The rest of a simulated turn after the untap: upkeep, land drop, casts and abilities, (combat), end step. */
++    /**
++     * -Dsisko.modelPlanner.draws=true (Dec 24, user): the simulated turns have draw steps. Every player draws a card at
++     * the start of each of their turns (after the upkeep), so draw triggers fire (Orcish Bowmasters, Tataru Taru's
++     * Treasure, Smothering Tithe's tax) and symmetric draw (Howling Mine, Dictate of Kruphix) shows its value; and each
++     * opponent's simulated turn runs its upkeep and draw step before its attack. Libraries are shuffled on the copy first,
++     * so a draw is a fair random card, never a peek at the real order. The deciding player's planner only (TestScope).
++     */
++    static final boolean DRAWS = Boolean.getBoolean("sisko.modelPlanner.draws");
++    static boolean draws(final Player p) {
++        return DRAWS && p != null && p.getGame().isSimulationCopy() && TestScope.applies(p);
++    }
++
++    static void shuffleLibraries(final Game g) {
++        if (!g.isSimulationCopy()) return;   // never the real game
++        for (final Player pl : g.getPlayers()) {
++            // the same seed for every candidate of one decision (common random draws: candidates are compared on the same future)
++            final long seed = g.getPhaseHandler().getTurn() * 1000003L + pl.getId() * 7919L + pl.getCardsIn(ZoneType.Library).size();
++            try { pl.getZone(ZoneType.Library).shuffle(seed); } catch (final RuntimeException e) { }
++        }
++    }
++
++    static void drawStep(final Game g, final Player who, final Player resolver) {
++        if (g.isGameOver() || who.hasLost()) return;
++        try {
++            final forge.game.phase.PhaseHandler ph = g.getPhaseHandler();
++            ph.devModeSet(PhaseType.DRAW, who, false, ph.getTurn());
++            g.getTriggerHandler().resetActiveTriggers();
++            g.getTriggerHandler().runTrigger(forge.game.trigger.TriggerType.Phase, forge.game.ability.AbilityKey.mapFromPlayer(who), false);
++            who.drawCards(1);
++            resolve(g, resolver);
++        } catch (final AITimeoutTracker.Expired e) {
++            throw e;
++        } catch (final RuntimeException e) {
++            // a draw step that fails on the copy: the line goes on without it
++        }
++    }
++
 +    static Object[] restOfTurn(Game g, Player p) {
 +        if (PHASES) {
 +            firePhase(g, p, PhaseType.UPKEEP);
++        }
++        if (draws(p)) {
++            drawStep(g, p, p.getWeakestOpponent());
++            g.getPhaseHandler().devModeSet(PhaseType.MAIN1, p, false, g.getPhaseHandler().getTurn());
++            g.getTriggerHandler().resetActiveTriggers();
 +        }
 +        for (final Card c : p.getCardsIn(ZoneType.Hand)) {
 +            if (c.isLand()) {
@@ -3422,6 +3465,22 @@ index 00000000..ce7a2a48
 +     * plays each decision both ways and counts any difference (MPVERIFY).
 +     */
 +    static final boolean FAST = Boolean.getBoolean("sisko.modelPlanner.fast");
++    /**
++     * Dec 24 (exact line reuse): -Dsisko.modelPlanner.fastExactKey=true adds to the line-cache key everything a card's
++     * current characteristics, the turn's history and the library order can carry (the earlier key left some out, and
++     * fast mode then changed games); -Dsisko.modelPlanner.fastNoSkip=true keeps the combat/step skipping off, so only the
++     * reuse is tested. Check with verifyFast against verifySame (the run-to-run noise of the AI itself).
++     */
++    static final boolean EXACT_KEY = Boolean.getBoolean("sisko.modelPlanner.fastExactKey");
++    static final boolean NO_SKIP = Boolean.getBoolean("sisko.modelPlanner.fastNoSkip");
++
++    static long libraryOrder(final Game g) {
++        long h = 7;
++        for (final Player pl : g.getPlayers()) {
++            for (final Card c : pl.getCardsIn(ZoneType.Library)) h = h * 31 + c.getId();
++        }
++        return h;
++    }
 +    static final boolean VERIFY_FAST = Boolean.getBoolean("sisko.modelPlanner.verifyFast") || Boolean.getBoolean("sisko.modelPlanner.verifySame");
 +    /** -Dsisko.modelPlanner.verifySame: the control for verifyFast, both runs the full way (how often a decision repeats). */
 +    static final boolean VERIFY_SAME = Boolean.getBoolean("sisko.modelPlanner.verifySame");
@@ -3556,7 +3615,7 @@ index 00000000..ce7a2a48
 +        if (g.isGameOver() || !g.getPhaseHandler().is(PhaseType.MAIN1) || !g.getPhaseHandler().isPlayerTurn(p)) {
 +            return false;
 +        }
-+        if (fast() && nothingInCombat(g, p)) {
++        if (fast() && !NO_SKIP && nothingInCombat(g, p)) {
 +            if (STATS) N_SKIP_COMBAT.incrementAndGet();
 +            return false;
 +        }
@@ -3607,6 +3666,14 @@ index 00000000..ce7a2a48
 +                        c.setSickness(false);
 +                    }
 +                    final int lifeBefore = p.getLife();
++                    if (draws(p)) {
++                        // their upkeep and draw step first (Dec 24)
++                        ph.devModeSet(PhaseType.UPKEEP, o, false, turn);
++                        g.getTriggerHandler().resetActiveTriggers();
++                        g.getTriggerHandler().runTrigger(forge.game.trigger.TriggerType.Phase, forge.game.ability.AbilityKey.mapFromPlayer(o), false);
++                        resolve(g, p);
++                        drawStep(g, o, p);
++                    }
 +                    ph.devModeSet(PhaseType.MAIN1, o, false, turn);
 +                    g.getTriggerHandler().resetActiveTriggers();
 +                    final boolean ok = ph.devAdvanceToPhase(PhaseType.MAIN2, () -> resolve(g, p));
@@ -3655,7 +3722,7 @@ index 00000000..ce7a2a48
 +        if (g.isGameOver()) {
 +            return;
 +        }
-+        if (fast() && nothingInPhase(g, phase)) {
++        if (fast() && !NO_SKIP && nothingInPhase(g, phase)) {
 +            if (STATS) N_SKIP_PHASE.incrementAndGet();
 +            return;
 +        }
@@ -4104,8 +4171,30 @@ index 00000000..ce7a2a48
 +     */
 +    static final boolean TWINS = !"false".equals(System.getProperty("sisko.modelPlanner.twins"));
 +
++    /**
++     * -Dsisko.modelPlanner.twinsBoard=true (Dec 24, speed): the same ability on identical permanents (identical tokens,
++     * say) is one candidate, as identical cards in hand already are; and in combat responses, a trick aimed at one of
++     * several identical creatures is tried once. Identical: same name, state, power/toughness, damage, counters,
++     * attachments, tapped and sickness.
++     */
++    static final boolean TWINS_BOARD = Boolean.getBoolean("sisko.modelPlanner.twinsBoard");
++    static final java.util.concurrent.atomic.AtomicLong N_TWIN_BOARD = new java.util.concurrent.atomic.AtomicLong();
++
++    public static String boardTwin(final Card c) {
++        if (c == null || c.getZone() == null || !c.getZone().is(ZoneType.Battlefield)) return null;
++        final forge.game.combat.Combat cb = c.getGame().getPhaseHandler().getCombat();
++        return c.getName() + "|" + c.getController().getId() + "|" + c.getCurrentStateName() + "|" + c.isToken() + "|" + c.getNetPower() + "/" + c.getNetToughness()
++                + "|" + c.getDamage() + "|" + c.getCounters() + "|" + c.isTapped() + c.hasSickness() + c.isFaceDown() + "|" + (c.getAttachedTo() == null ? -1 : c.getAttachedTo().getId())
++                + "|" + c.getAttachedCards().size() + "|" + c.getKeywords().size() + "|" + c.getType()
++                + "|" + (cb == null ? "" : (cb.isAttacking(c) ? "A" + cb.getDefenderByAttacker(c) + cb.getBlockers(c).size() : "") + (cb.isBlocking(c) ? "B" + cb.getAttackersBlockedBy(c) : ""));
++    }
++
 +    static String twinKey(final SpellAbility sa) {
 +        final Card c = sa.getHostCard();
++        if (TWINS_BOARD && c != null && c.getZone() != null && c.getZone().is(ZoneType.Battlefield) && !sa.isSpell() && !sa.usesTargeting()) {
++            final String b = boardTwin(c);
++            return b == null ? null : "bf|" + b + "|" + sa.getApi() + "|" + sa.getDescription() + "|" + (sa.getPayCosts() == null ? "" : sa.getPayCosts().toSimpleString());
++        }
 +        if (c == null || c.getZone() == null || !c.getZone().is(ZoneType.Hand)) {
 +            return null;
 +        }
@@ -10959,6 +11048,111 @@ index 90e80e71..87e32aa7 100644
  
          final PlayerCollection players = getPlayers();
          final int playerCount = players.size();
+diff --git a/forge-game/src/main/java/forge/game/GameAction.java b/forge-game/src/main/java/forge/game/GameAction.java
+index 2fa9f2f3..269bd5e9 100644
+--- a/forge-game/src/main/java/forge/game/GameAction.java
++++ b/forge-game/src/main/java/forge/game/GameAction.java
+@@ -1104,6 +1104,100 @@ public class GameAction {
+         if (game.isGameOver()) {
+             return;
+         }
++        // sisko (Dec 24, speed): in the planner's simulated copies, a pass on a big board is skipped when nothing has
++        // changed since the last pass finished (the pass is a function of the state, and running it twice gives the same
++        // state). -Dsisko.fastStatics=true; .verify=true runs the pass anyway and counts any difference (FASTSTATICS).
++        final boolean fsTry = FAST_STATICS && game.isSimulationCopy() && preList.isEmpty() && enteringWith == null
++                && game.getCardsIn(ZoneType.Battlefield).size() >= FAST_STATICS_MIN;
++        if (fsTry) {
++            FS_CALLS.incrementAndGet();
++            final long now = staticsFingerprint();
++            if (now == fsLastPost) {
++                if (!FAST_STATICS_VERIFY) {
++                    FS_SKIPS.incrementAndGet();
++                    return;
++                }
++                FS_VERIFY.incrementAndGet();
++                checkStaticAbilities0(runEvents, affectedCards, preList, enteringWith);
++                final long after = staticsFingerprint();
++                if (after != now && FS_DIFF.incrementAndGet() <= 30) {
++                    System.out.println("FASTSTATICS diff turn=" + game.getPhaseHandler().getTurn() + " " + game.getPhaseHandler().getPhase());
++                }
++                fsLastPost = after;
++                return;
++            }
++            checkStaticAbilities0(runEvents, affectedCards, preList, enteringWith);
++            fsLastPost = staticsFingerprint();
++            return;
++        }
++        checkStaticAbilities0(runEvents, affectedCards, preList, enteringWith);
++    }
++
++    static final boolean FAST_STATICS = Boolean.getBoolean("sisko.fastStatics");
++    static final boolean FAST_STATICS_VERIFY = Boolean.getBoolean("sisko.fastStatics.verify");
++    static final int FAST_STATICS_MIN = Integer.getInteger("sisko.fastStatics.min", 25);
++    public static final java.util.concurrent.atomic.AtomicLong FS_CALLS = new java.util.concurrent.atomic.AtomicLong(), FS_SKIPS = new java.util.concurrent.atomic.AtomicLong(),
++            FS_VERIFY = new java.util.concurrent.atomic.AtomicLong(), FS_DIFF = new java.util.concurrent.atomic.AtomicLong();
++    static {
++        if (FAST_STATICS) {
++            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println("FASTSTATICS calls=" + FS_CALLS.get() + " skips=" + FS_SKIPS.get()
++                    + " verified=" + FS_VERIFY.get() + " diffs=" + FS_DIFF.get())));
++        }
++    }
++    private long fsLastPost = 0;
++
++    private static long fsMix(long h, final long v) {
++        h ^= v + 0x9E3779B97F4A7C15L + (h << 6) + (h >>> 2);
++        return h;
++    }
++
++    /** Everything a static ability's result can depend on (cards in every public zone with their current characteristics, players, turn). */
++    public long staticsFingerprint() {
++        long h = fsMix(31, game.getPhaseHandler().getTurn());
++        h = fsMix(h, game.getPhaseHandler().getPhase() == null ? -1 : game.getPhaseHandler().getPhase().ordinal());
++        h = fsMix(h, game.getPhaseHandler().getPlayerTurn() == null ? -1 : game.getPhaseHandler().getPlayerTurn().getId());
++        h = fsMix(h, game.getMonarch() == null ? -1 : game.getMonarch().getId());
++        h = fsMix(h, game.getHasInitiative() == null ? -1 : game.getHasInitiative().getId());
++        h = fsMix(h, game.getStack().size());
++        for (final forge.game.spellability.SpellAbilityStackInstance si : game.getStack()) {
++            h = fsMix(h, si.getSourceCard() == null ? -1 : si.getSourceCard().getId());
++        }
++        for (final Player p : game.getPlayers()) {
++            h = fsMix(h, p.getId());
++            h = fsMix(h, p.getLife());
++            h = fsMix(h, p.getPoisonCounters());
++            h = fsMix(h, p.hasLost() ? 1 : 0);
++            h = fsMix(h, p.getCounters().hashCode());
++            h = fsMix(h, p.getSpellsCastThisTurn());
++            h = fsMix(h, p.getLifeGainedThisTurn());
++            h = fsMix(h, p.getLifeLostThisTurn());
++            h = fsMix(h, p.getNumDrawnThisTurn());
++            h = fsMix(h, p.getLandsPlayedThisTurn());
++            h = fsMix(h, p.getCardsIn(ZoneType.Library).size());
++            for (final ZoneType z : new ZoneType[] {ZoneType.Battlefield, ZoneType.Hand, ZoneType.Graveyard, ZoneType.Exile, ZoneType.Command}) {
++                h = fsMix(h, 1000 + z.ordinal());
++                for (final Card c : p.getCardsIn(z)) {
++                    h = fsMix(h, c.getId());
++                    h = fsMix(h, c.getController() == null ? -1 : c.getController().getId());
++                    h = fsMix(h, (c.isTapped() ? 1 : 0) | (c.hasSickness() ? 2 : 0) | (c.isFaceDown() ? 4 : 0) | (c.isPhasedOut() ? 8 : 0) | (c.isToken() ? 16 : 0));
++                    h = fsMix(h, c.getCurrentStateName().ordinal());
++                    h = fsMix(h, c.getNetPower());
++                    h = fsMix(h, c.getNetToughness());
++                    h = fsMix(h, c.getDamage());
++                    h = fsMix(h, c.getCounters().hashCode());
++                    h = fsMix(h, c.getAttachedTo() == null ? -1 : c.getAttachedTo().getId());
++                    h = fsMix(h, c.getType().toString().hashCode());
++                    h = fsMix(h, c.getKeywords().size());
++                    h = fsMix(h, c.getCMC());
++                }
++            }
++            final Card top = p.getCardsIn(ZoneType.Library).isEmpty() ? null : p.getCardsIn(ZoneType.Library).get(0);
++            h = fsMix(h, top == null ? -1 : top.getId());
++        }
++        return h == 0 ? 1 : h;
++    }
++
++    private void checkStaticAbilities0(final boolean runEvents, final Set<Card> affectedCards, final CardCollectionView preList, final Set<Card> enteringWith) {
+         game.getTracker().freeze(); //prevent views flickering during while updating for state-based effects
+ 
+         final Map<StaticAbilityLayer, Set<Card>> affectedPerLayer = Maps.newHashMap();
 diff --git a/forge-game/src/main/java/forge/game/Match.java b/forge-game/src/main/java/forge/game/Match.java
 index d60456f4..984e58d1 100644
 --- a/forge-game/src/main/java/forge/game/Match.java
@@ -11358,6 +11552,27 @@ index 6b20029a..01de8248 100644
              for (Player p : game.getPlayers()) {
                  p.intentionalDraw();
              }
+diff --git a/forge-game/src/main/java/forge/game/zone/Zone.java b/forge-game/src/main/java/forge/game/zone/Zone.java
+index 574dac41..247703ea 100644
+--- a/forge-game/src/main/java/forge/game/zone/Zone.java
++++ b/forge-game/src/main/java/forge/game/zone/Zone.java
+@@ -263,6 +263,16 @@ public class Zone implements java.io.Serializable, Iterable<Card> {
+         onChanged();
+     }
+ 
++    /** sisko (Dec 24): a reproducible shuffle (the planner gives every candidate line the same random future draws). */
++    public void shuffle(final long seed) {
++        final java.util.List<Card> l = new java.util.ArrayList<>(cardList);
++        l.sort(java.util.Comparator.comparingInt(Card::getId));   // the same start order on every copy
++        Collections.shuffle(l, new java.util.Random(seed));
++        cardList.clear();
++        cardList.addAll(l);
++        onChanged();
++    }
++
+     @Override
+     public String toString() {
+         return zoneType.toString();
 diff --git a/forge-gui/res/ai/Sisko.ai b/forge-gui/res/ai/Sisko.ai
 new file mode 100644
 index 00000000..1fb6f773

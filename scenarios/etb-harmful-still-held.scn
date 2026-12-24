@@ -1,0 +1,17 @@
+# Control for -Dsisko.etbToPlanner: a creature whose mandatory enter trigger really hurts us (Phyrexian Dreadnought:
+# sacrifice it unless we sacrifice creatures with total power 12) is still not cast when that would just lose it
+[expect]
+players=2
+turns=1
+notcast=Phyrexian Dreadnought
+[state]
+turn=5
+activeplayer=p0
+activephase=MAIN1
+p0life=30
+p0hand=Phyrexian Dreadnought
+p0battlefield=Plains;Plains;Island;Island
+p0library=Plains;Plains;Plains;Plains;Plains;Plains;Plains;Plains;Plains;Plains
+p1life=30
+p1battlefield=Forest;Forest;Forest;Grizzly Bears
+p1library=Forest;Forest;Forest;Forest;Forest;Forest;Forest;Forest

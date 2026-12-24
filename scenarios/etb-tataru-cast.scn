@@ -1,0 +1,18 @@
+# Tataru Taru (2-mana 0/3: enters, you draw and target opponent may draw; Treasure when an opponent draws off-turn), with
+# Howling Mine already out and nothing else to do: cast her. Stock Forge vetoed the cast because it would never choose to
+# make an opponent draw (-Dsisko.etbToPlanner lets the planner weigh it; -Dsisko.modelPlanner.draws lets it see the Treasure)
+[expect]
+players=2
+turns=1
+cast=Tataru Taru
+[state]
+turn=5
+activeplayer=p0
+activephase=MAIN1
+p0life=30
+p0hand=Tataru Taru
+p0battlefield=Plains;Plains;Island;Island;Howling Mine
+p0library=Plains;Plains;Plains;Plains;Plains;Plains;Plains;Plains;Plains;Plains
+p1life=30
+p1battlefield=Forest;Forest;Forest;Grizzly Bears
+p1library=Forest;Forest;Forest;Forest;Forest;Forest;Forest;Forest
