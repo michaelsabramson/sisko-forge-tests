@@ -7066,10 +7066,10 @@ index 06ff492c..47aa645a 100644
              final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
 diff --git a/forge-ai/src/main/java/forge/ai/Stakes.java b/forge-ai/src/main/java/forge/ai/Stakes.java
 new file mode 100644
-index 00000000..a8b22fe7
+index 00000000..2602ee41
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/Stakes.java
-@@ -0,0 +1,366 @@
+@@ -0,0 +1,378 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -7112,6 +7112,8 @@ index 00000000..a8b22fe7
 +    static final int PER_OWNER = Integer.getInteger("sisko.stakes.perOwner", 4);
 +
 +    private static final Map<String, Double> CACHE = new HashMap<>();
++    private static final java.util.Set<String> TRIED = new java.util.HashSet<>();
++    private static final ThreadLocal<SpellAbility> CHOSEN = new ThreadLocal<>();
 +
 +    private Stakes() { }
 +
@@ -7356,7 +7358,17 @@ index 00000000..a8b22fe7
 +            if (bestSa != null && best >= T_REMOVE) {
 +                bestSa.resetTargets();
 +                bestSa.getTargets().add((GameObject) bestT);
-+                if (ComputerUtilCost.canPayCost(bestSa, ai, false)) return bestSa;
++                if (ComputerUtilCost.canPayCost(bestSa, ai, false)) {
++                    // never the same cast twice at one moment: if it did not happen, leave it to the stock rules
++                    final String k = g.getId() + ":" + ph.getTurn() + ":" + ph.getPhase() + ":" + bestSa.getHostCard().getId() + ":" + bestT.getId()
++                            + ":" + ai.getCardsIn(ZoneType.Hand).size();
++                    synchronized (TRIED) {
++                        if (!TRIED.add(k)) { System.err.println("STAKESLOOP " + ai.getName() + " " + bestSa.getHostCard().getName() + " -> " + bestT.getName()); return null; }
++                        if (TRIED.size() > 5000) TRIED.clear();
++                    }
++                    CHOSEN.set(bestSa);
++                    return bestSa;
++                }
 +                bestSa.resetTargets();
 +            }
 +        }
@@ -7382,7 +7394,7 @@ index 00000000..a8b22fe7
 +
 +    /** The stock rules' single-target removal and counters on the tested deck wait for this rule. */
 +    public static boolean hold(final Player ai, final SpellAbility sa) {
-+        return on(ai) && sa != null && sa.isSpell() && isRemoval(sa);
++        return on(ai) && sa != null && sa != CHOSEN.get() && sa.isSpell() && isRemoval(sa);
 +    }
 +
 +    /** For the counter AI: is countering the opponent spell on the stack worth it to the tested deck? */
