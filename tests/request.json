@@ -6,8 +6,7 @@
       "deck": "Irulan",
       "card": "@audit",
       "label": "Audit of Irulan",
-      "mc": "on",
-      "key": "e7c2cc6b20b4e52e618b",
+      "key": "d80b865555c194579dd4",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 22950,
@@ -16,11 +15,11 @@
   ],
   "compare": [],
   "band": 0,
-  "minutes": 170,
+  "minutes": 58,
   "shards": 96,
   "mode": "audit",
   "queued_from": "20261225T194000-audit-irulan.json",
-  "started": "2026-12-25T19:43:47Z",
+  "started": "2026-12-25T21:47:37Z",
   "opponents": [
     "ARC-Aang-2",
     "ARC-Aang-7",
@@ -3416,24 +3415,24 @@
     0
   ],
   "gpm": [
-    0.328
+    1.513
   ],
   "quota": [
     60
   ],
   "earlystop": true,
   "target_ci": 1.2,
-  "checkpoint": 10,
+  "checkpoint": 8,
   "first": [
     17
   ],
   "batch": [
-    14
+    58
   ],
   "batches": [
-    1173
+    284
   ],
-  "capped": true,
+  "capped": false,
   "allcached": false,
-  "seedbase": 194102600
+  "seedbase": 194127400
 }
