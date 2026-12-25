@@ -1,26 +1,26 @@
 {
-  "name": "ranking_of_ironman_10",
-  "title": "Ranking of Ironman",
+  "name": "ranking_of_irulan_2",
+  "title": "Ranking of Irulan",
   "arms": [
     {
-      "deck": "Ironman",
+      "deck": "Irulan",
       "card": "@audit",
-      "label": "Audit of Ironman",
+      "label": "Audit of Irulan",
       "mc": "on",
-      "key": "bad8fdd15f904d57e68a",
+      "key": "a3441518a8b4bb383517",
       "prior_games": 0,
       "prior_wins": 0,
-      "target_new": 23634,
+      "target_new": 8298,
       "cached": false
     }
   ],
   "compare": [],
   "band": 0,
-  "minutes": 62,
+  "minutes": 89,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261224T165122-audit-ironman.json",
-  "started": "2026-12-25T01:38:30Z",
+  "queued_from": "20261225T025903-audit-irulan.json",
+  "started": "2026-12-25T04:39:54Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -38,7 +38,7 @@
   "feed_db": true,
   "main_shards": 38,
   "helper": "magic-the-science/sisko-forge-helper",
-  "precision": 1.2,
+  "precision": 2.0,
   "procs": [
     0,
     0,
@@ -426,24 +426,24 @@
     0
   ],
   "gpm": [
-    1.441
+    0.35
   ],
   "quota": [
-    62
+    22
   ],
   "earlystop": true,
-  "target_ci": 1.2,
-  "checkpoint": 9,
+  "target_ci": 2.0,
+  "checkpoint": 10,
   "first": [
-    18
+    6
   ],
   "batch": [
-    58
+    15
   ],
   "batches": [
-    289
+    400
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 193885600
+  "seedbase": 193921800
 }
