@@ -1133,10 +1133,10 @@ index 00000000..6e5cd5b4
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComboShortcut.java b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
 new file mode 100644
-index 00000000..231fa241
+index 00000000..05b0c08f
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
-@@ -0,0 +1,1286 @@
+@@ -0,0 +1,1331 @@
 +package forge.ai;
 +
 +import java.io.BufferedReader;
@@ -1308,6 +1308,52 @@ index 00000000..231fa241
 +        if (cached != null) {
 +            return cached;
 +        }
++        // Speed (exact): a planner copy of the game uses the list the real game already built for this player, instead
++        // of rescanning the whole combo database for every copy (13% of game time on big boards). -Dsisko.fastCombos
++        if (FAST_COMBOS && p.getGame().isSimulationCopy()) {
++            Game root = p.getGame();
++            while (root.getCopySource() != null) {
++                root = root.getCopySource();
++            }
++            final List<Combo> rootList = root == p.getGame() ? null : byPlayer.get(root.getId() + ":" + p.getId());
++            if (rootList != null) {
++                if (FAST_COMBOS_VERIFY) {
++                    final List<Combo> fresh = build(p);
++                    final boolean same = ids(fresh).equals(ids(rootList));
++                    FC_CHECKS.incrementAndGet();
++                    if (!same && FC_DIFFS.incrementAndGet() <= 5) {
++                        System.out.println("FASTCOMBOS diff " + p.getName() + " fresh=" + fresh.size() + " root=" + rootList.size());
++                    }
++                    return fresh;
++                }
++                return rootList;
++            }
++        }
++        final List<Combo> mine = build(p);
++        byPlayer.put(key, mine);
++        return mine;
++    }
++
++    static final boolean FAST_COMBOS = Boolean.parseBoolean(System.getProperty("sisko.fastCombos", "true"));
++    static final boolean FAST_COMBOS_VERIFY = Boolean.getBoolean("sisko.fastCombos.verify");
++    private static final java.util.concurrent.atomic.AtomicLong FC_CHECKS = new java.util.concurrent.atomic.AtomicLong();
++    private static final java.util.concurrent.atomic.AtomicLong FC_DIFFS = new java.util.concurrent.atomic.AtomicLong();
++    static {
++        if (FAST_COMBOS_VERIFY) {
++            Runtime.getRuntime().addShutdownHook(new Thread(() ->
++                    System.out.println("FASTCOMBOS checks=" + FC_CHECKS.get() + " diffs=" + FC_DIFFS.get())));
++        }
++    }
++
++    private static List<String> ids(final List<Combo> list) {
++        final List<String> out = new ArrayList<>();
++        for (Combo c : list) {
++            out.add(c.id + "|" + c.kind);
++        }
++        return out;
++    }
++
++    private static List<Combo> build(final Player p) {
 +        final Set<String> owned = new HashSet<>();
 +        final List<Card> ownedCards = new ArrayList<>();
 +        for (Card c : p.getGame().getCardsInGame()) {
@@ -1406,7 +1452,6 @@ index 00000000..231fa241
 +                }
 +            }
 +        }
-+        byPlayer.put(key, mine);
 +        System.out.println("COMBOLIST " + p.getName() + " | " + (mine.size() - composed) + " combos, " + composed + " engine + payoff");
 +        return mine;
 +    }
@@ -10036,10 +10081,18 @@ index 7a0105d7..486e5acf 100644
              sb.append('\n').append("FLATMC-REASONS ").append(render(BY_REASON, Integer.MAX_VALUE));
              if (!UNSIMULATABLE.isEmpty()) {
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
-index bd4f2b2a..f15dc655 100644
+index bd4f2b2a..a34eec6e 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
 +++ b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
-@@ -160,8 +160,18 @@ public class GameCopier {
+@@ -111,6 +111,7 @@ public class GameCopier {
+         Match newMatch = new Match(currentRules, newPlayers, origGame.getView().getTitle());
+         Game newGame = new Game(newPlayers, currentRules, newMatch);
+         newGame.markAsSimulationCopy();
++        newGame.setCopySource(origGame);
+         newGame.setNoGUIUser();
+         newGame.dangerouslySetTimestamp(origGame.getTimestamp());
+ 
+@@ -160,8 +161,18 @@ public class GameCopier {
  
          for (Player origPlayer : playerMap.keySet()) {
              Player newPlayer = playerMap.get(origPlayer);
@@ -10060,7 +10113,7 @@ index bd4f2b2a..f15dc655 100644
              ((PlayerZoneBattlefield) newPlayer.getZone(ZoneType.Battlefield)).setTriggers(true);
          }
          newGame.getTriggerHandler().clearSuppression(TriggerType.ChangesZone);
-@@ -403,6 +413,29 @@ public class GameCopier {
+@@ -403,6 +414,29 @@ public class GameCopier {
      private static PaperCard hidden_info_card = new PaperCard(CardRules.fromScript(Lists.newArrayList("Name:hidden", "Types:Artifact", "Oracle:")), "", CardRarity.Common);
      private static final boolean PRUNE_HIDDEN_INFO = false;
      private static final boolean USE_FROM_PAPER_CARD = true;
@@ -10090,7 +10143,7 @@ index bd4f2b2a..f15dc655 100644
      private Card createCardCopy(Game newGame, Player newOwner, Card c, Player aiPlayer) {
          if (c.isToken() && !c.isImmutable()) {
              Card result = new TokenInfo(c).makeOneToken(newOwner, c.getId());
-@@ -420,7 +453,8 @@ public class GameCopier {
+@@ -420,7 +454,8 @@ public class GameCopier {
          }
          if (USE_FROM_PAPER_CARD && !c.isImmutable() && c.getPaperCard() != null) {
              Card newCard;
@@ -11073,10 +11126,25 @@ index 00000000..df5086c7
 +    }
 +}
 diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
-index 90e80e71..87e32aa7 100644
+index 90e80e71..daeff3e2 100644
 --- a/forge-game/src/main/java/forge/game/Game.java
 +++ b/forge-game/src/main/java/forge/game/Game.java
-@@ -408,7 +408,11 @@ public class Game {
+@@ -122,6 +122,14 @@ public class Game {
+     public void markAsSimulationCopy() {
+         simulationCopy = true;
+     }
++    // The game this one was copied from (null for a real game): lets per-game caches built for the real game be reused.
++    private Game copySource = null;
++    public void setCopySource(final Game g) {
++        copySource = g;
++    }
++    public Game getCopySource() {
++        return copySource;
++    }
+     // While this is false here, its really set by the Match/Preferences
+ 
+     // If this merges with LKI In the future, it will need to change forms
+@@ -408,7 +416,11 @@ public class Game {
  
          view.updatePlayers(this);
  
@@ -11089,7 +11157,7 @@ index 90e80e71..87e32aa7 100644
      }
  
      public GameView getView() {
-@@ -679,6 +683,10 @@ public class Game {
+@@ -679,6 +691,10 @@ public class Game {
          if (zones == null) {
              return CardCollection.EMPTY;
          }
