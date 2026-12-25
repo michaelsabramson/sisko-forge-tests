@@ -1,0 +1,23 @@
+{
+  "mode": "audit",
+  "base": "Kess",
+  "name": "Ranking of Kess",
+  "precision": 1.2,
+  "shards": 38,
+  "opponents": {
+    "label": "Bracket 3 \u00b7 10 decks: Edgar, Ur-Dragon, Prossh, Meren + EDHREC bracket 3 averages (from Nov 25, 2026)",
+    "decks": [
+      "Edgar",
+      "UrDragon",
+      "Prossh",
+      "Meren",
+      "Talrand_B3",
+      "Krenko_B3",
+      "RafiqoftheMany_B3",
+      "TuvasatheSunlit_B3",
+      "Tatyova_B3",
+      "Kykar_B3"
+    ]
+  },
+  "submitted": "2026-12-25T15:47:41.000Z"
+}
