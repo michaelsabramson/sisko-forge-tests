@@ -13072,10 +13072,10 @@ index 16f1eb87..af315776 100644
              }
 diff --git a/forge-game/src/main/java/forge/game/card/PropertyIndex.java b/forge-game/src/main/java/forge/game/card/PropertyIndex.java
 new file mode 100644
-index 00000000..19f017ea
+index 00000000..48caab41
 --- /dev/null
 +++ b/forge-game/src/main/java/forge/game/card/PropertyIndex.java
-@@ -0,0 +1,318 @@
+@@ -0,0 +1,319 @@
 +package forge.game.card;
 +
 +import java.util.concurrent.ConcurrentHashMap;
@@ -13092,7 +13092,7 @@ index 00000000..19f017ea
 + */
 +final class PropertyIndex {
 +    static final boolean ON = !"false".equals(System.getProperty("sisko.fastProps"));   // on by default (exact; user OK, Dec 24)
-+    private static final ConcurrentHashMap<String, Integer> CACHE = new ConcurrentHashMap<>();
++    private static final ConcurrentHashMap<String, Integer> CACHE = new ConcurrentHashMap<>(), CACHE_SA = new ConcurrentHashMap<>();
 +    private PropertyIndex() { }
 +
 +    static final boolean VERIFY = Boolean.getBoolean("sisko.fastProps.verify");
@@ -13116,12 +13116,13 @@ index 00000000..19f017ea
 +    }
 +
 +    static int of(final String property, final CardTraitBase spellAbility) {
-+        if (!ON || OFF.get()[0]) return -2;
-+        final String key = (spellAbility instanceof SpellAbility ? "1" : "0") + property;
-+        Integer k = CACHE.get(key);
++        if (!ON || (VERIFY && OFF.get()[0])) return -2;
++        // Dec 25 (speed): no key string built per call: one map per ability kind, keyed by the property text itself
++        final ConcurrentHashMap<String, Integer> m = spellAbility instanceof SpellAbility ? CACHE_SA : CACHE;
++        Integer k = m.get(property);
 +        if (k == null) {
 +            k = compute(property, spellAbility);
-+            if (CACHE.size() < 200000) CACHE.put(key, k);
++            if (m.size() < 200000) m.put(property, k);
 +        }
 +        return k;
 +    }
