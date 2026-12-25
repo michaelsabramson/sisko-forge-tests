@@ -58,7 +58,7 @@ jobs:
           for t in 120 240 300 360 420 480; do
             sleep $(( t - ${LAST:-0} )); LAST=$t
             kill -0 $PID 2>/dev/null || break
-            J=$(pgrep -f "java .*Run forge/forge-gui/res" | head -1); [ -z "$J" ] && break
+            J=$(for q in $(pgrep -f "Run forge/forge-gui/res"); do [ "$(ps -o comm= -p $q)" = "java" ] && echo $q; done | head -1); [ -z "$J" ] && break
             echo "=== thread dump at ${t}s"; "$JAVA_HOME_25_X64/bin/jstack" $J > dump.txt 2>&1 || true; awk 'BEGIN{RS=""} /forge\.(ai|game)/' dump.txt | head -120 || true
           done
           wait $PID || true
