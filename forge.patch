@@ -1133,10 +1133,10 @@ index 00000000..6e5cd5b4
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComboShortcut.java b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
 new file mode 100644
-index 00000000..05b0c08f
+index 00000000..977654e9
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ComboShortcut.java
-@@ -0,0 +1,1331 @@
+@@ -0,0 +1,1386 @@
 +package forge.ai;
 +
 +import java.io.BufferedReader;
@@ -1295,7 +1295,7 @@ index 00000000..05b0c08f
 +    }
 +
 +    /** game id + player id -> the combos that player's cards can make (filtered once per game) */
-+    private static final Map<String, List<Combo>> byPlayer = Collections.synchronizedMap(new HashMap<>());
++    private static final Map<Game, Map<Integer, List<Combo>>> byPlayer = Collections.synchronizedMap(new java.util.WeakHashMap<>());
 +
 +    /**
 +     * The combos one player's cards can make: database combos whose named pieces are all among the cards the player
@@ -1303,37 +1303,23 @@ index 00000000..05b0c08f
 +     * the player owns that fits what the engine makes (infinite death triggers + Blood Artist, infinite mana + Banefire).
 +     */
 +    private static List<Combo> combos(final Player p) {
-+        final String key = p.getGame().getId() + ":" + p.getId();
-+        final List<Combo> cached = byPlayer.get(key);
++        // per game object, held weakly: the planner's thousands of game copies no longer pile up for the whole run
++        final Map<Integer, List<Combo>> forGame;
++        synchronized (byPlayer) {
++            forGame = byPlayer.computeIfAbsent(p.getGame(), g -> new java.util.concurrent.ConcurrentHashMap<>());
++        }
++        final List<Combo> cached = forGame.get(p.getId());
 +        if (cached != null) {
 +            return cached;
 +        }
-+        // Speed (exact): a planner copy of the game uses the list the real game already built for this player, instead
-+        // of rescanning the whole combo database for every copy (13% of game time on big boards). -Dsisko.fastCombos
-+        if (FAST_COMBOS && p.getGame().isSimulationCopy()) {
-+            Game root = p.getGame();
-+            while (root.getCopySource() != null) {
-+                root = root.getCopySource();
-+            }
-+            final List<Combo> rootList = root == p.getGame() ? null : byPlayer.get(root.getId() + ":" + p.getId());
-+            if (rootList != null) {
-+                if (FAST_COMBOS_VERIFY) {
-+                    final List<Combo> fresh = build(p);
-+                    final boolean same = ids(fresh).equals(ids(rootList));
-+                    FC_CHECKS.incrementAndGet();
-+                    if (!same && FC_DIFFS.incrementAndGet() <= 5) {
-+                        System.out.println("FASTCOMBOS diff " + p.getName() + " fresh=" + fresh.size() + " root=" + rootList.size());
-+                    }
-+                    return fresh;
-+                }
-+                return rootList;
-+            }
-+        }
 +        final List<Combo> mine = build(p);
-+        byPlayer.put(key, mine);
++        forGame.put(p.getId(), mine);
 +        return mine;
 +    }
 +
++    // Speed (exact): the database scan below only visits combos whose first named piece the player owns (plus the
++    // combos with no named piece), in database order, through an index built once. -Dsisko.fastCombos (default on);
++    // -Dsisko.fastCombos.verify runs the full scan as well and counts lists that differ.
 +    static final boolean FAST_COMBOS = Boolean.parseBoolean(System.getProperty("sisko.fastCombos", "true"));
 +    static final boolean FAST_COMBOS_VERIFY = Boolean.getBoolean("sisko.fastCombos.verify");
 +    private static final java.util.concurrent.atomic.AtomicLong FC_CHECKS = new java.util.concurrent.atomic.AtomicLong();
@@ -1344,11 +1330,90 @@ index 00000000..05b0c08f
 +                    System.out.println("FASTCOMBOS checks=" + FC_CHECKS.get() + " diffs=" + FC_DIFFS.get())));
 +        }
 +    }
++    private static volatile Map<String, int[]> keyIndex;
++    private static volatile int[] noKey;
 +
-+    private static List<String> ids(final List<Combo> list) {
-+        final List<String> out = new ArrayList<>();
-+        for (Combo c : list) {
-+            out.add(c.id + "|" + c.kind);
++    private static void buildIndex() {
++        if (keyIndex != null) {
++            return;
++        }
++        synchronized (ComboShortcut.class) {
++            if (keyIndex != null) {
++                return;
++            }
++            final List<Combo> all = combos();
++            final Map<String, List<Integer>> m = new HashMap<>();
++            final List<Integer> none = new ArrayList<>();
++            for (int i = 0; i < all.size(); i++) {
++                String k = null;
++                for (Piece piece : all.get(i).pieces) {
++                    if (!piece.name.startsWith("#")) {
++                        k = piece.name;
++                        break;
++                    }
++                }
++                if (k == null) {
++                    none.add(i);
++                } else {
++                    m.computeIfAbsent(k, x -> new ArrayList<>()).add(i);
++                }
++            }
++            final Map<String, int[]> out = new HashMap<>();
++            for (Map.Entry<String, List<Integer>> e : m.entrySet()) {
++                out.put(e.getKey(), e.getValue().stream().mapToInt(Integer::intValue).toArray());
++            }
++            noKey = none.stream().mapToInt(Integer::intValue).toArray();
++            keyIndex = out;
++        }
++    }
++
++    /** The database combos worth checking for a player owning these names, in database order. */
++    private static List<Combo> candidates(final Set<String> owned) {
++        final List<Combo> all = combos();
++        if (!FAST_COMBOS) {
++            return all;
++        }
++        buildIndex();
++        final java.util.BitSet bits = new java.util.BitSet(all.size());
++        for (int i : noKey) {
++            bits.set(i);
++        }
++        for (String n : owned) {
++            final int[] ix = keyIndex.get(n);
++            if (ix != null) {
++                for (int i : ix) {
++                    bits.set(i);
++                }
++            }
++        }
++        final List<Combo> out = new ArrayList<>(bits.cardinality());
++        for (int i = bits.nextSetBit(0); i >= 0; i = bits.nextSetBit(i + 1)) {
++            out.add(all.get(i));
++        }
++        return out;
++    }
++
++    private static List<Combo> filter(final Iterable<Combo> from, final Set<String> owned, final List<Card> ownedCards) {
++        final List<Combo> out = new ArrayList<>();
++        outer:
++        for (Combo combo : from) {
++            for (Piece piece : combo.pieces) {
++                if (piece.name.startsWith("#")) {
++                    boolean fits = false;
++                    for (Card c : ownedCards) {
++                        if (fitsTemplate(c, piece.name)) {
++                            fits = true;
++                            break;
++                        }
++                    }
++                    if (!fits) {
++                        continue outer;
++                    }
++                } else if (!owned.contains(piece.name)) {
++                    continue outer;
++                }
++            }
++            out.add(combo);
 +        }
 +        return out;
 +    }
@@ -1374,24 +1439,14 @@ index 00000000..05b0c08f
 +        }
 +        final List<Combo> mine = new ArrayList<>();
 +        final List<Combo> engines = new ArrayList<>();
-+        outer:
-+        for (Combo combo : combos()) {
-+            for (Piece piece : combo.pieces) {
-+                if (piece.name.startsWith("#")) {
-+                    boolean fits = false;
-+                    for (Card c : ownedCards) {
-+                        if (fitsTemplate(c, piece.name)) {
-+                            fits = true;
-+                            break;
-+                        }
-+                    }
-+                    if (!fits) {
-+                        continue outer;
-+                    }
-+                } else if (!owned.contains(piece.name)) {
-+                    continue outer;
-+                }
++        final List<Combo> matched0 = filter(candidates(owned), owned, ownedCards);
++        if (FAST_COMBOS_VERIFY && FAST_COMBOS) {
++            FC_CHECKS.incrementAndGet();
++            if (!filter(combos(), owned, ownedCards).equals(matched0) && FC_DIFFS.incrementAndGet() <= 5) {
++                System.out.println("FASTCOMBOS diff " + p.getName());
 +            }
++        }
++        for (Combo combo : matched0) {
 +            if (combo.kind.startsWith("engine:")) {
 +                engines.add(combo);
 +            } else {
@@ -10081,18 +10136,10 @@ index 7a0105d7..486e5acf 100644
              sb.append('\n').append("FLATMC-REASONS ").append(render(BY_REASON, Integer.MAX_VALUE));
              if (!UNSIMULATABLE.isEmpty()) {
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
-index bd4f2b2a..a34eec6e 100644
+index bd4f2b2a..f15dc655 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
 +++ b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
-@@ -111,6 +111,7 @@ public class GameCopier {
-         Match newMatch = new Match(currentRules, newPlayers, origGame.getView().getTitle());
-         Game newGame = new Game(newPlayers, currentRules, newMatch);
-         newGame.markAsSimulationCopy();
-+        newGame.setCopySource(origGame);
-         newGame.setNoGUIUser();
-         newGame.dangerouslySetTimestamp(origGame.getTimestamp());
- 
-@@ -160,8 +161,18 @@ public class GameCopier {
+@@ -160,8 +160,18 @@ public class GameCopier {
  
          for (Player origPlayer : playerMap.keySet()) {
              Player newPlayer = playerMap.get(origPlayer);
@@ -10113,7 +10160,7 @@ index bd4f2b2a..a34eec6e 100644
              ((PlayerZoneBattlefield) newPlayer.getZone(ZoneType.Battlefield)).setTriggers(true);
          }
          newGame.getTriggerHandler().clearSuppression(TriggerType.ChangesZone);
-@@ -403,6 +414,29 @@ public class GameCopier {
+@@ -403,6 +413,29 @@ public class GameCopier {
      private static PaperCard hidden_info_card = new PaperCard(CardRules.fromScript(Lists.newArrayList("Name:hidden", "Types:Artifact", "Oracle:")), "", CardRarity.Common);
      private static final boolean PRUNE_HIDDEN_INFO = false;
      private static final boolean USE_FROM_PAPER_CARD = true;
@@ -10143,7 +10190,7 @@ index bd4f2b2a..a34eec6e 100644
      private Card createCardCopy(Game newGame, Player newOwner, Card c, Player aiPlayer) {
          if (c.isToken() && !c.isImmutable()) {
              Card result = new TokenInfo(c).makeOneToken(newOwner, c.getId());
-@@ -420,7 +454,8 @@ public class GameCopier {
+@@ -420,7 +453,8 @@ public class GameCopier {
          }
          if (USE_FROM_PAPER_CARD && !c.isImmutable() && c.getPaperCard() != null) {
              Card newCard;
@@ -11126,25 +11173,10 @@ index 00000000..df5086c7
 +    }
 +}
 diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
-index 90e80e71..daeff3e2 100644
+index 90e80e71..87e32aa7 100644
 --- a/forge-game/src/main/java/forge/game/Game.java
 +++ b/forge-game/src/main/java/forge/game/Game.java
-@@ -122,6 +122,14 @@ public class Game {
-     public void markAsSimulationCopy() {
-         simulationCopy = true;
-     }
-+    // The game this one was copied from (null for a real game): lets per-game caches built for the real game be reused.
-+    private Game copySource = null;
-+    public void setCopySource(final Game g) {
-+        copySource = g;
-+    }
-+    public Game getCopySource() {
-+        return copySource;
-+    }
-     // While this is false here, its really set by the Match/Preferences
- 
-     // If this merges with LKI In the future, it will need to change forms
-@@ -408,7 +416,11 @@ public class Game {
+@@ -408,7 +408,11 @@ public class Game {
  
          view.updatePlayers(this);
  
@@ -11157,7 +11189,7 @@ index 90e80e71..daeff3e2 100644
      }
  
      public GameView getView() {
-@@ -679,6 +691,10 @@ public class Game {
+@@ -679,6 +683,10 @@ public class Game {
          if (zones == null) {
              return CardCollection.EMPTY;
          }
