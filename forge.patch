@@ -11011,6 +11011,38 @@ index 00000000..7c0a923a
 +        return false;
 +    }
 +}
+diff --git a/forge-core/src/main/java/forge/card/CardType.java b/forge-core/src/main/java/forge/card/CardType.java
+index 139e066c..9d9090fb 100644
+--- a/forge-core/src/main/java/forge/card/CardType.java
++++ b/forge-core/src/main/java/forge/card/CardType.java
+@@ -582,7 +582,26 @@ public final class CardType implements Comparable<CardType>, CardTypeView {
+ 
+     @Override
+     public boolean isSaga() {
+-        return hasSubtype("Saga");
++        return hasNonCreatureSubtype("Saga");
++    }
++
++    // Speed (exact, 2026-12-25): a name that isn't a creature type can only match the plain subtype list, so skip the
++    // creature-type path (case conversion and two more lookups). Card replacement caches ask "is this a Saga /
++    // Adventure / Omen?" for every card on every replacement check. -Dsisko.fastFlags=false restores the old path.
++    private static final boolean FAST_FLAGS = Boolean.parseBoolean(System.getProperty("sisko.fastFlags", "true"));
++    private static final java.util.concurrent.ConcurrentHashMap<String, Boolean> NOT_CREATURE_TYPE = new java.util.concurrent.ConcurrentHashMap<>();
++    public boolean hasNonCreatureSubtype(final String subtype) {
++        if (FAST_FLAGS && !Constant.CREATURE_TYPES.isEmpty()) {
++            Boolean not = NOT_CREATURE_TYPE.get(subtype);
++            if (not == null) {
++                not = !isACreatureType(toMixedCase(subtype));
++                NOT_CREATURE_TYPE.put(subtype, not);
++            }
++            if (not) {
++                return subtypes.contains(subtype);
++            }
++        }
++        return hasSubtype(subtype);
+     }
+ 
+     @Override
 diff --git a/forge-core/src/main/java/forge/util/AITimeoutTracker.java b/forge-core/src/main/java/forge/util/AITimeoutTracker.java
 index 91db58b1..7b36b927 100644
 --- a/forge-core/src/main/java/forge/util/AITimeoutTracker.java
@@ -11415,10 +11447,42 @@ index 81e60125..4ff12691 100644
          if (targetPlayer != null) {
              list = CardLists.filterControlledBy(list, targetPlayer);
 diff --git a/forge-game/src/main/java/forge/game/card/Card.java b/forge-game/src/main/java/forge/game/card/Card.java
-index a3fa5d80..578520cc 100644
+index a3fa5d80..48cb1792 100644
 --- a/forge-game/src/main/java/forge/game/card/Card.java
 +++ b/forge-game/src/main/java/forge/game/card/Card.java
-@@ -4027,6 +4027,33 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -3422,14 +3422,29 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+         if (changedCardTypes.isEmpty()) {
+             return false;
+         }
++        // Speed (exact, 2026-12-25): the answer only changes when the table does; remember it per table version
++        // (big boards with type-changing statics scanned every entry on every replacement check). -Dsisko.fastFlags=false
++        final Object v = FAST_REMOVE_INTRINSIC ? forge.util.collect.FSnapshotTable.versionOf(changedCardTypes) : null;
++        if (v != null && v == removeIntrinsicVersion) {
++            return removeIntrinsicMemo;
++        }
++        boolean out = false;
+         // CR 305.7 only Layer 4 are affected, and it's never intrinsic
+         for (ICardChangedType t : changedCardTypes.values()) {
+             if (t.isRemoveLandTypes()) {
+-                return true;
++                out = true;
++                break;
+             }
+         }
+-        return false;
++        if (v != null) {
++            removeIntrinsicMemo = out;
++            removeIntrinsicVersion = v;
++        }
++        return out;
+     }
++    private static final boolean FAST_REMOVE_INTRINSIC = Boolean.parseBoolean(System.getProperty("sisko.fastFlags", "true"));
++    private Object removeIntrinsicVersion;
++    private boolean removeIntrinsicMemo;
+ 
+     public boolean hasNoAbilities() {
+         if (!getUnhiddenKeywords().isEmpty()) {
+@@ -4027,6 +4042,33 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
          currentState.setCreatureTypes(ctypes);
      }
  
@@ -11452,7 +11516,7 @@ index a3fa5d80..578520cc 100644
      public final CardTypeView getType() {
          return currentState.getTypeWithChanges();
      }
-@@ -5920,8 +5947,10 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -5920,8 +5962,10 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
      @Override
      public boolean hasProperty(final String property, final Player sourceController, final Card source, CardTraitBase spellAbility) {
          if (property.startsWith("!")) {
@@ -13170,6 +13234,31 @@ index 16f1eb87..af315776 100644
              if (!(spellAbility instanceof SpellAbility)) {
                  return false;
              }
+diff --git a/forge-game/src/main/java/forge/game/card/CardState.java b/forge-game/src/main/java/forge/game/card/CardState.java
+index 535f2332..a7bf50f9 100644
+--- a/forge-game/src/main/java/forge/game/card/CardState.java
++++ b/forge-game/src/main/java/forge/game/card/CardState.java
+@@ -881,12 +881,14 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+         if (typeWithChanges.isBattle()) flags |= 4;
+         if (typeWithChanges.isSaga()) flags |= 8;
+         if (rulesHost) {
+-            if (type.hasSubtype("Adventure")) flags |= 16;
+-            if (type.hasSubtype("Omen")) flags |= 32;
+-            // Card.updateReplacementEffects
+-            if (card.getCounters(CounterEnumType.SHIELD) > 0) flags |= 64;
+-            if (card.getCounters(CounterEnumType.STUN) > 0) flags |= 128;
+-            if (card.getCounters(CounterEnumType.FINALITY) > 0) flags |= 256;
++            if (type.hasNonCreatureSubtype("Adventure")) flags |= 16;
++            if (type.hasNonCreatureSubtype("Omen")) flags |= 32;
++            // Card.updateReplacementEffects (no counters at all: none of these)
++            if (card.hasCounters()) {
++                if (card.getCounters(CounterEnumType.SHIELD) > 0) flags |= 64;
++                if (card.getCounters(CounterEnumType.STUN) > 0) flags |= 128;
++                if (card.getCounters(CounterEnumType.FINALITY) > 0) flags |= 256;
++            }
+         }
+         return flags;
+     }
 diff --git a/forge-game/src/main/java/forge/game/card/PropertyIndex.java b/forge-game/src/main/java/forge/game/card/PropertyIndex.java
 new file mode 100644
 index 00000000..48caab41
