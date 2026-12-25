@@ -5,6 +5,7 @@
 git config user.name "swaptest-bot"; git config user.email "actions@users.noreply.github.com"
 BR=${1:-main}; cp tests/request.json /tmp/request.json
 for try in 1 2 3 4; do
+  python3 scripts/bundle_results.py > /dev/null 2>&1 && git add docs/data/results.json   # one-file bundle the app loads
   git add results/ cache/ queue/ 2>/dev/null || git add results/
   git commit -qm "Results: $(jq -r .name tests/request.json)" || true
   git checkout -q -- . 2>/dev/null   # leftovers outside results/cache (e.g. a recovered run's request) would block the pull

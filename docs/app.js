@@ -46,6 +46,7 @@ async function loadTree() {
   S.head = b.commit.sha;
   const t = await api(`/repos/${REPO}/git/trees/${b.commit.commit.tree.sha}?recursive=1`);
   S.tree = t.tree.filter(e => e.type === 'blob').map(e => e.path);
+  S.blobSha = Object.fromEntries(t.tree.filter(e => e.type === 'blob' && e.path.startsWith('results/')).map(e => [e.path, e.sha]));
   // notice when a newer version of the app itself has been published (an open tab keeps running the old code)
   const appSig = t.tree.filter(e => /^docs\/(app\.js|app\.css|index\.html)$/.test(e.path)).map(e => e.sha).join('');
   if (!S.appSig) S.appSig = appSig;
@@ -505,7 +506,15 @@ async function loadResults() {
   // All at once, as before (Dec 24: an 8- then 32-at-a-time limit made loading slow); raw() itself now retries a failed
   // file, and anything still missing is reported instead of silently showing an older ranking.
   let failed = 0;
-  const texts = await Promise.all(files.map(f => raw(f, rsha).catch(() => { failed++; return null; })));
+  // Dec 24: one bundle file (docs/data/results.json, written whenever results are saved) instead of ~400 requests; a file
+  // whose git hash differs from the bundle's (saved after it) is fetched on its own
+  let bundle = {};
+  try { if (S.tree.includes('docs/data/results.json')) bundle = JSON.parse(await raw('docs/data/results.json')).files || {}; } catch { bundle = {}; }
+  const texts = await Promise.all(files.map(f => {
+    const b = bundle[f];
+    if (b && S.blobSha && b.sha === S.blobSha[f]) return b.text;
+    return raw(f, rsha).catch(() => { failed++; return null; });
+  }));
   const out = files.map((f, i) => { if (texts[i] == null) return null; try { const r = parseResult(f, texts[i]); if (!r) return null; r.date = dates[r.name] || r.finished; return r; } catch { return null; } });   // results older than the last 100 commits: the finish time stored in the file
   if (failed) toast(`${failed} result file${failed > 1 ? 's' : ''} didn't load (connection). Some decks may show an older ranking: refresh to try again.`, true);
   S.results = out.filter(r => r && (r.arms.length || r.audit || r.usage)).sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.name.localeCompare(b.name));
