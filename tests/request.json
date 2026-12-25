@@ -1,26 +1,26 @@
 {
-  "name": "ranking_of_kw_najeela_1123_9",
-  "title": "Ranking of KW-Najeela-1123",
+  "name": "ranking_of_ironman_11",
+  "title": "Ranking of Ironman",
   "arms": [
     {
-      "deck": "KW-Najeela-1123",
+      "deck": "Ironman",
       "card": "@audit",
-      "label": "Audit of KW-Najeela-1123",
+      "label": "Audit of Ironman",
       "mc": "on",
-      "key": "aa78d8552ec036b8e807",
+      "key": "9cfc8c86492422c4f3d3",
       "prior_games": 0,
       "prior_wins": 0,
-      "target_new": 30806,
+      "target_new": 26634,
       "cached": false
     }
   ],
   "compare": [],
   "band": 0,
-  "minutes": 91,
+  "minutes": 83,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261225T151430-audit-kw-najeela-1123.json",
-  "started": "2026-12-25T15:15:20Z",
+  "queued_from": "20261225T151431-audit-ironman.json",
+  "started": "2026-12-25T17:36:37Z",
   "opponents": [
     "Edgar",
     "UrDragon",
@@ -426,24 +426,24 @@
     0
   ],
   "gpm": [
-    1.27
+    1.21
   ],
   "quota": [
-    81
+    70
   ],
   "earlystop": true,
   "target_ci": 1.2,
   "checkpoint": 10,
   "first": [
-    24
+    20
   ],
   "batch": [
-    51
+    49
   ],
   "batches": [
-    424
+    387
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 194049000
+  "seedbase": 194077200
 }
