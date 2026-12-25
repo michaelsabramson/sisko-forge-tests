@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-25-lookahead-w5",
+ "question": "Forge lookahead for the tested deck: production (planner at every seat, lookahead off everywhere) vs the same with Forge lookahead on for the tested deck only (what Rankings, swap tests and head-to-heads have run since Nov 24). Win rate and games per wave. Production main (fastCombos). Wave 5 of 8.",
+ "baseline": {
+  "label": "production, lookahead off",
+  "ref": "main",
+  "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+ },
+ "variants": [
+  {
+   "label": "+ Forge lookahead for the tested deck",
+   "ref": "main",
+   "flags": "-Dsisko.mc=on -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.mcStats=true"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
