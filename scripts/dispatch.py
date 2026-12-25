@@ -60,18 +60,39 @@ STARTUP_MIN = 1.5   # loading Forge's card database before the first game
 DEFAULT_PROFILE = "Default"   # Hard without the lookahead is Default plus defending at 5 life; with it, no gain was measured
 DEFAULT_MC = "off"            # lookahead off (user, Dec 25): every seat plays the same planner AI; lookahead for the tested deck was +1.8 (-0.7..+4.3, no clear difference) at 1.13x the time (experiment 2026-12-25-lookahead). Was "on" since 2026-11-26
 DEFAULT_TIMEOUT = 900         # seconds before a game is cut off (a shared draw): a safety net for hung games
+PROCS_PER_RUNNER = 2          # game processes per runner (user, Dec 25): 4 at once gave only ~1.34x the games of 1 (runner
+                              # contention, replay copies test) and made each game ~3x slower in wall time, so more games hit the
+                              # time limit; 2 at once: ~1.32x, each game only ~1.5x slower. Requests carry it as "ppr" (absent = 4)
+PPR_GPM_SCALE = 2.0           # games per process-minute with 2 per runner vs 4 (measured 1.5x vs ~3x slower than alone)
 BATCH_MIN = 10                # minutes of one runner's games per claimed batch (see the batch sizing below)
 DEFAULT_ROUND_CAP = 0          # no round cap (2026-11-26, user's call): games play to a finish; the time limit is only a safety net
 
 
 def speed_profile(a, req):
-    """the cache/speed.json profile label of an arm: its AI profile, plus "+mc" with the lookahead (as aggregate.py writes it)"""
+    """the cache/speed.json profile label of an arm: its AI profile, plus "+mc" with the lookahead, plus "+p<N>" when a runner
+    plays other than 4 games at once (as aggregate.py writes it)"""
     p = a.get("profile") or req.get("profile")
     if a.get("mc") or req.get("opp_mc"): p = (p or "Default") + "+mc"
+    if int(req.get("ppr", 4)) != 4: p = (p or "Default") + "+p" + str(int(req["ppr"]))
     return p
 
 
 def measured_gpm(deck, opps, profile=None):
+    """measured_gpm0, with "+p<N>" labels: their own measurements once there are some, else the 4-per-runner figure scaled"""
+    if profile and "+p" in profile:
+        try:
+            sp = json.load(open("cache/speed.json"))
+            rows = sp.get(deck + "|" + ",".join(opps) + "|" + profile, []) or sp.get("*|" + profile, [])
+            g = sum(r[0] for r in rows); ms = sum(r[1] for r in rows)
+            if g >= 50 and ms > 0: return g / (ms / 60000)
+        except Exception:
+            pass
+        base = profile.split("+p")[0]
+        return measured_gpm0(deck, opps, None if base in ("", "Default") else base) * PPR_GPM_SCALE
+    return measured_gpm0(deck, opps, profile)
+
+
+def measured_gpm0(deck, opps, profile=None):
     """Games per process-minute from recent runs (cache/speed.json, written by aggregate.py):
     this deck against these opponents if measured, else the average of all recent runs, else the fallback."""
     try:
@@ -378,7 +399,11 @@ def main():
             a["key"] = cache._h((a["key"] + "|fresh=" + str(int(time.time()))).encode())[:20]
         e = c.get(a["key"], {})
         a["prior_games"], a["prior_wins"] = e.get("games", 0), e.get("wins", 0)
-    procs_total = req["shards"] * 4
+    req["ppr"] = int(r.get("ppr", PROCS_PER_RUNNER))
+    ppr = req["ppr"]
+    procs_total = req["shards"] * ppr   # game processes in the run; slot k = runner*4 + p (p < ppr), the rest stay empty
+    def slots(lst):   # a list per active process -> one entry per runner slot (4 per runner), -1 = slot left empty
+        return [lst[(k // 4) * ppr + k % 4] if k % 4 < ppr else -1 for k in range(req["shards"] * 4)]
     if r.get("precision"):
         req["precision"] = float(r["precision"])
         need = audit_games(arms[0], req["precision"]) if req["mode"] == "audit" else plan_games(arms, compare, req["precision"])
@@ -387,9 +412,9 @@ def main():
             a["cached"] = n_new == 0
         todo = [i for i, n_new in enumerate(need) if n_new > 0]
         if todo:
-            req["procs"] = allocate(need, todo, procs_total)
+            req["procs"] = slots(allocate(need, todo, procs_total))
             if r.get("whole_runners"):   # speed experiments: each runner plays one arm only, so arms don't share a machine
-                req["procs"] = [todo[(k // 4) % len(todo)] for k in range(procs_total)]
+                req["procs"] = slots([todo[(k // ppr) % len(todo)] for k in range(procs_total)])
                 req["refill"] = False   # and a runner that finishes its arm doesn't take on another arm's games
             per = [req["procs"].count(i) for i in range(len(arms))]
             gpm = [measured_gpm(a["deck"], opps, speed_profile(a, req)) for a in arms]
@@ -422,7 +447,7 @@ def main():
                 req["checkpoint"] = 4
                 # first block of ~TAIL_N0 normal games spread over every process (4 per runner); then each process waits
                 # for the targeting plan (Run.waitForPlan), so the rest of the budget really goes to targeted games
-                req["tail_n0"] = max(2, math.ceil(int(r.get("tail_n0_total", 1200)) / (4 * req["shards"])))
+                req["tail_n0"] = max(2, math.ceil(int(r.get("tail_n0_total", 1200)) / (ppr * req["shards"])))
             # 30% up front for every run (2026-11-26: with 60%, a process that drew a few long games was still playing its
             # up-front share an hour after most runners finished; Kess 6 ended shards between 74 and 136 minutes)
             frac = 0.3
@@ -431,7 +456,7 @@ def main():
             # batch size: at most ~BATCH_MIN minutes of one runner's games (4 processes), so the last batch a runner takes
             # doesn't leave it playing long after the others are done (2026-11-26: 7-30% of runner time sat idle at the end
             # of runs with ~20-minute batches). A few hundred claims per run stays well inside GitHub's write limits.
-            size = [max(6, min(math.ceil(rest[i] / ((3 if req["earlystop"] else 2) * sh)), math.ceil(BATCH_MIN * 4 * gpm[i])))
+            size = [max(6, min(math.ceil(rest[i] / ((3 if req["earlystop"] else 2) * sh)), math.ceil(BATCH_MIN * ppr * gpm[i])))
                     if rest[i] else 0 for i in range(len(arms))]
             req["first"] = first
             req["batch"] = size

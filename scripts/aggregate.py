@@ -616,6 +616,8 @@ if not PEEK:
         prof = None if prof == "Default" else prof
         if a.get('mc') or req.get('opp_mc'):   # lookahead games run at their own speed: keep them out of the plain-AI figures
             prof = (prof or "Default") + "+mc"
+        if int(req.get('ppr', 4)) != 4:   # games per process-minute depend on how many games a runner plays at once
+            prof = (prof or "Default") + "+p" + str(int(req['ppr']))
         for k in ((a['deck'] + "|" + opps + "|" + prof, "*|" + prof) if prof else (a['deck'] + "|" + opps, "*")):
             sp[k] = (sp.get(k, []) + [speed[i]])[-6:]   # recent measurements only: the engine and decks change
     json.dump(sp, open('cache/speed.json', 'w'), indent=1)

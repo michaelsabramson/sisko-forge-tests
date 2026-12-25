@@ -1,5 +1,6 @@
 #!/bin/bash
-# 4 game processes per runner (4 cores). Arms are spread round-robin across all processes in the run,
+# game processes per runner: the request's "ppr" (2 since Dec 25, 2026; 4 before: the 4 cores gave only ~1.3x the games of
+# one process and made every game ~3x slower). Arms are spread round-robin across all processes in the run,
 # so each arm gets an equal share. Each process has its own game range and seed.
 set -u
 S=$1; MIN=$2
@@ -166,9 +167,12 @@ start_proc() {   # slot, arm, generation (0 = the run's first assignment; 1+ = a
   PID[$p]=$!
 }
 declare -a PID; END=$(( $(date +%s) + MIN*60 ))
+PPR=$(jq -r '.ppr // 4' $REQ)   # game processes on this runner (dispatch.py PROCS_PER_RUNNER; requests without it: 4)
 for p in 0 1 2 3; do
+  [ $p -ge $PPR ] && continue
   k=$((S*4+p))
   if [ "$(jq '.procs|length' $REQ)" -gt "$k" ] 2>/dev/null; then i=$(jq -r ".procs[$k]" $REQ); else i=${RUN[$((k % N))]}; fi
+  [ "$i" = "-1" ] && continue
   start_proc $p $i 0
 done
 touch out/started

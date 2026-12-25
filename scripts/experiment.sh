@@ -38,7 +38,7 @@ for l in open(src, errors="replace"):
 open(dst, "w").write("\n".join(out) + "\n"); print(f"swapped {n} cards for {rep} in {src}")
 PY
 fi
-N=$(echo "$ARMS" | jq length); P=$((4 / N)); [ $P -lt 1 ] && P=1
+N=$(echo "$ARMS" | jq length); P=$((2 / N)); [ $P -lt 1 ] && P=1   # 2 game processes per runner (Dec 25, 2026; was 4): same games per hour, each game ~2x faster in wall time
 for i in $(seq 0 $((N-1))); do
   NAME=$(echo "$ARMS" | jq -r ".[$i].name"); REF=$(echo "$ARMS" | jq -r ".[$i].ref" | tr '/' '_'); FL=$(echo "$ARMS" | jq -r ".[$i].flags")
   DECK=$TD; [ "$(echo "$ARMS" | jq -r ".[$i].swap")" = true ] && DECK=$TDS
