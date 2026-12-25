@@ -68,6 +68,14 @@ async function raw(path, sha = S.head) {
       err = new Error(`${r.status} reading ${path}`);
       if (r.status === 404) break;
     } catch (e) { err = e; }
+    // the file server can throttle a phone that loaded a lot (Dec 24); the API with your key is a separate allowance
+    try {
+      const h = { Accept: 'application/vnd.github.raw' };
+      if (S.token) h.Authorization = 'Bearer ' + S.token;
+      const r2 = await fetch(`https://api.github.com/repos/${REPO}/contents/${encPath(path)}?ref=${sha}`, { headers: h });
+      if (r2.ok) return (S.rawCache[key] = await r2.text());
+      if (r2.status === 404) break;
+    } catch (e) { err = e; }
     await new Promise(res => setTimeout(res, 400 * (i + 1)));
   }
   throw err;
