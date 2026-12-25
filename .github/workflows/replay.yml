@@ -59,4 +59,4 @@ jobs:
           echo "=== warning counts"; grep -a "^Warning: default" game.err | sort | uniq -c | sort -rn | head -5 | cut -c1-200
           echo "=== games"; grep -a "^G[0-9]* winner=" game.log | cut -c1-120
           echo "=== game fingerprint (same seed + same decisions = same text)"; grep -a "^G[0-9]* winner=" game.log | md5sum
-          if [ -f rec.jfr ]; then echo "=== CPU profile"; $JAVA_HOME/bin/jfr print --events jdk.ExecutionSample rec.jfr | python3 scripts/jfrsummary.py || true; fi
+          if [ -f rec.jfr ]; then echo "=== CPU profile"; $JAVA_HOME/bin/jfr print --events jdk.ExecutionSample rec.jfr | python3 scripts/jfrsummary.py || true; echo "=== hot call chains"; $JAVA_HOME/bin/jfr print --events jdk.ExecutionSample rec.jfr | python3 scripts/jfrchains.py || true; fi
