@@ -63,7 +63,7 @@ jobs:
           echo "=== last game lines"; grep -av "^Warning: default" game.log | grep -av "^MPSTATS\|^SLOW" | tail -25 | cut -c1-200; grep -a "^SLOW" game.log | tail -3 | fold -w 250; grep -a "^MPSTATS" game.log | fold -w 250; grep -a "^FASTPROPS\|^FASTSTATICS" game.log | head -45
           echo "=== warning counts"; grep -a "^Warning: default" game.err | sort | uniq -c | sort -rn | head -5 | cut -c1-200
           echo "=== games"; grep -a "^G[0-9]* winner=" game.log | cut -c1-120
-          fp() { grep -a "^G[0-9]* winner=" "$1" | sed -E 's/ [0-9]+ms / /' ; grep -a "^MPDECK" "$1" | sed -E 's#/[0-9]+/#/#g'; grep -a "^MPSTATS" "$1" | grep -oE "(calls|single|follow|plan|cand|copies|pays)=[0-9]+" | tr '\n' ' '; }
+          fp() { grep -a "^G[0-9]* winner=" "$1" | sed -E 's/ [0-9]+ms / /' ; grep -a "^MPDECK" "$1" | sed -E 's#=([0-9]+)/[0-9]+/[0-9]+/[0-9]+#=\1#g'; grep -a "^MPSTATS" "$1" | grep -oE "(calls|single|follow|plan|cand|copies|pays)=[0-9]+" | tr '\n' ' '; }
           echo "=== game fingerprint (times removed; same seed + same decisions = same text)"; fp game.log | md5sum
           if [ -n "${{ inputs.variant }}" ]; then
             echo "=== variant: same game again with ${{ inputs.variant }}"
