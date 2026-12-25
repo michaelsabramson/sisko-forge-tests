@@ -1,12 +1,12 @@
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index befe46f9..9fc41679 100644
+index befe46f9..c8251313 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -302,6 +302,8 @@ public class AiController {
  
      public static final boolean COMMANDER_ETB = !"false".equals(System.getProperty("sisko.commanderEtb"));
  
-+    static final boolean ETB_TO_PLANNER = Boolean.getBoolean("sisko.etbToPlanner");
++    static final boolean ETB_TO_PLANNER = ModelPlanner.champ("sisko.etbToPlanner");   // champion default (user OK, Dec 24)
 +
      public boolean checkETBEffects(final Card card, final SpellAbility sa, final ApiType api) {
          boolean reset = false;
@@ -19,7 +19,7 @@ index befe46f9..9fc41679 100644
 +                // would decline when optional ("target opponent may draw a card") is not a veto: the cast goes to the
 +                // planner, whose simulated turns weigh the downside against the rest. -Dsisko.etbToPlanner=true, tested
 +                // deck only (TestScope).
-+                if (api == null && ETB_TO_PLANNER && ModelPlanner.on() && TestScope.applies(player) && !game.isSimulationCopy()) {
++                if (api == null && ETB_TO_PLANNER && ModelPlanner.on() && RuleScope.applies(player) && !game.isSimulationCopy()) {
 +                    continue;
 +                }
                  // AI would not run this trigger if given the chance

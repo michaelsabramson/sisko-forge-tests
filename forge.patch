@@ -3078,7 +3078,7 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..761417bf
+index 00000000..bdd4ecf7
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 @@ -0,0 +1,2173 @@
@@ -3307,9 +3307,9 @@ index 00000000..761417bf
 +     * opponent's simulated turn runs its upkeep and draw step before its attack. Libraries are shuffled on the copy first,
 +     * so a draw is a fair random card, never a peek at the real order. The deciding player's planner only (TestScope).
 +     */
-+    static final boolean DRAWS = Boolean.getBoolean("sisko.modelPlanner.draws");
++    static final boolean DRAWS = champ("sisko.modelPlanner.draws");   // champion default (user OK, Dec 24)
 +    static boolean draws(final Player p) {
-+        return DRAWS && p != null && p.getGame().isSimulationCopy() && TestScope.applies(p);
++        return DRAWS && p != null && p.getGame().isSimulationCopy() && RuleScope.applies(p);
 +    }
 +
 +    static void shuffleLibraries(final Game g) {
@@ -11049,7 +11049,7 @@ index 90e80e71..87e32aa7 100644
          final PlayerCollection players = getPlayers();
          final int playerCount = players.size();
 diff --git a/forge-game/src/main/java/forge/game/GameAction.java b/forge-game/src/main/java/forge/game/GameAction.java
-index 2fa9f2f3..230a9fdf 100644
+index 2fa9f2f3..97d5599c 100644
 --- a/forge-game/src/main/java/forge/game/GameAction.java
 +++ b/forge-game/src/main/java/forge/game/GameAction.java
 @@ -1104,6 +1104,116 @@ public class GameAction {
@@ -11087,7 +11087,7 @@ index 2fa9f2f3..230a9fdf 100644
 +        checkStaticAbilities0(runEvents, affectedCards, preList, enteringWith);
 +    }
 +
-+    static final boolean FAST_STATICS = Boolean.getBoolean("sisko.fastStatics");
++    static final boolean FAST_STATICS = !"false".equals(System.getProperty("sisko.fastStatics"));   // on by default (exact; user OK, Dec 24)
 +    static final boolean FAST_STATICS_VERIFY = Boolean.getBoolean("sisko.fastStatics.verify");
 +    static final int FAST_STATICS_MIN = Integer.getInteger("sisko.fastStatics.min", 25);
 +    /** -Dsisko.fastStatics.lite=true: the fingerprint reads each card's change stamp instead of rebuilding its type line and keywords; in verify mode the full fingerprint is still the judge. */
@@ -13020,7 +13020,7 @@ index 16f1eb87..af315776 100644
              }
 diff --git a/forge-game/src/main/java/forge/game/card/PropertyIndex.java b/forge-game/src/main/java/forge/game/card/PropertyIndex.java
 new file mode 100644
-index 00000000..00135393
+index 00000000..19f017ea
 --- /dev/null
 +++ b/forge-game/src/main/java/forge/game/card/PropertyIndex.java
 @@ -0,0 +1,318 @@
@@ -13039,7 +13039,7 @@ index 00000000..00135393
 + * -Dsisko.fastProps=true; off, the chain tests its conditions as before.
 + */
 +final class PropertyIndex {
-+    static final boolean ON = Boolean.getBoolean("sisko.fastProps");
++    static final boolean ON = !"false".equals(System.getProperty("sisko.fastProps"));   // on by default (exact; user OK, Dec 24)
 +    private static final ConcurrentHashMap<String, Integer> CACHE = new ConcurrentHashMap<>();
 +    private PropertyIndex() { }
 +
