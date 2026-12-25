@@ -46,7 +46,7 @@ jobs:
           echo "R=$R" >> $GITHUB_ENV
       - name: "Play the smoke game with thread dumps"
         run: |
-          if [ -n "${{ inputs.decks }}" ]; then P=(${{ inputs.decks }}); else P=($(jq -r '.pools["3"].decks[]' decks/lab.json | head -4)); fi
+          if [ -n "${{ inputs.decks }}" ]; then P=(${{ inputs.decks }}); else P=($(jq -r '.pools["3b"].decks[]' decks/lab.json | head -4)); fi
           JF=""; [ "${{ inputs.profile }}" = "true" ] && JF="-XX:StartFlightRecording=delay=30s,duration=8m,filename=rec.jfr,settings=profile"
           DK=""; for n in "${P[@]}"; do [ -f decks/$n.dck ] && DK="$DK decks/$n.dck" || DK="$DK decks/ref/$n.dck"; done
           echo "decks: $DK"
