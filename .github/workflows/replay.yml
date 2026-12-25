@@ -20,7 +20,11 @@ jobs:
       - uses: actions/checkout@v4
         with: { repository: michaelsabramson/sisko-forge-tests, fetch-depth: 0 }
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '21' }
+        with:
+          distribution: temurin
+          java-version: |   # 25 plays the games, as in production (scripts/shard.sh); 21 (the default) builds
+            25
+            21
       - uses: actions/cache@v4
         with:
           path: ~/.m2/repository
@@ -46,13 +50,13 @@ jobs:
           JF=""; [ "${{ inputs.profile }}" = "true" ] && JF="-XX:StartFlightRecording=delay=30s,duration=8m,filename=rec.jfr,settings=profile"
           DK=""; for n in "${P[@]}"; do [ -f decks/$n.dck ] && DK="$DK decks/$n.dck" || DK="$DK decks/ref/$n.dck"; done
           echo "decks: $DK"
-          timeout 9m java -Xmx3g $JF -Dsisko.mc=on -Dsisko.oppMc=off ${{ inputs.flags }} -cp "eng-$R/runner:eng-$R/lib/*" Run forge/forge-gui/res ${{ inputs.games }} ${{ inputs.seed }} 900 nolog $DK > game.log 2> game.err &
+          timeout 9m "$JAVA_HOME_25_X64/bin/java" -Xmx3g $JF -Xms3g -XX:+UseParallelGC -XX:-DontCompileHugeMethods -XX:+UseCompactObjectHeaders -Dsisko.breakLoops=true -Dsisko.loopLimit=200 -Dsisko.comboShortcut=true -Dsisko.combos=decks/combos.txt.gz -Dsisko.payoffs=decks/payoffs.txt -Dsisko.runawayWipe=true -Dsisko.valueSac=true -Dsisko.bareEngines=true -Dsisko.tutorValues=decks/values -Dsisko.adNauseam=true -Dsisko.adNauseamAnyTime=true -Dsisko.protectAll=true -Dsisko.channel=true -Dsisko.concedePower=2 -Dsisko.concedeRatio=3 -Dsisko.smartCombat=all -Dsisko.attackMode=hybPR -Dsisko.lifeAware=true -Dsisko.doomed=false -Dsisko.alone=voltron -Dsisko.voltron=true -Dsisko.modelPlanner=true -Dsisko.profile=Default -Dsisko.oppProfile=Default -Dsisko.mc=off -Dsisko.oppMc=off ${{ inputs.flags }} -cp "eng-$R/runner:eng-$R/lib/*" Run forge/forge-gui/res ${{ inputs.games }} ${{ inputs.seed }} 900 nolog $DK > game.log 2> game.err &
           PID=$!
           for t in 120 240 300 360 420 480; do
             sleep $(( t - ${LAST:-0} )); LAST=$t
             kill -0 $PID 2>/dev/null || break
             J=$(pgrep -f "^java .*Run forge/forge-gui/res" | head -1); [ -z "$J" ] && break
-            echo "=== thread dump at ${t}s"; $JAVA_HOME/bin/jstack $J > dump.txt 2>&1 || true; awk 'BEGIN{RS=""} /forge\.ai/' dump.txt | head -70 || true
+            echo "=== thread dump at ${t}s"; "$JAVA_HOME_25_X64/bin/jstack" $J > dump.txt 2>&1 || true; awk 'BEGIN{RS=""} /forge\.ai/' dump.txt | head -70 || true
           done
           wait $PID || true
           echo "=== result"; grep -a "^G1 winner=" game.log || echo "no winner"
@@ -63,10 +67,10 @@ jobs:
           echo "=== game fingerprint (times removed; same seed + same decisions = same text)"; fp game.log | md5sum
           if [ -n "${{ inputs.variant }}" ]; then
             echo "=== variant: same game again with ${{ inputs.variant }}"
-            T0=$(date +%s); timeout 9m java -Xmx3g -Dsisko.mc=on -Dsisko.oppMc=off ${{ inputs.flags }} ${{ inputs.variant }} -cp "eng-$R/runner:eng-$R/lib/*" Run forge/forge-gui/res ${{ inputs.games }} ${{ inputs.seed }} 900 nolog $DK > game2.log 2> game2.err || true
+            T0=$(date +%s); timeout 9m "$JAVA_HOME_25_X64/bin/java" -Xmx3g -Xms3g -XX:+UseParallelGC -XX:-DontCompileHugeMethods -XX:+UseCompactObjectHeaders -Dsisko.breakLoops=true -Dsisko.loopLimit=200 -Dsisko.comboShortcut=true -Dsisko.combos=decks/combos.txt.gz -Dsisko.payoffs=decks/payoffs.txt -Dsisko.runawayWipe=true -Dsisko.valueSac=true -Dsisko.bareEngines=true -Dsisko.tutorValues=decks/values -Dsisko.adNauseam=true -Dsisko.adNauseamAnyTime=true -Dsisko.protectAll=true -Dsisko.channel=true -Dsisko.concedePower=2 -Dsisko.concedeRatio=3 -Dsisko.smartCombat=all -Dsisko.attackMode=hybPR -Dsisko.lifeAware=true -Dsisko.doomed=false -Dsisko.alone=voltron -Dsisko.voltron=true -Dsisko.modelPlanner=true -Dsisko.profile=Default -Dsisko.oppProfile=Default -Dsisko.mc=off -Dsisko.oppMc=off ${{ inputs.flags }} ${{ inputs.variant }} -cp "eng-$R/runner:eng-$R/lib/*" Run forge/forge-gui/res ${{ inputs.games }} ${{ inputs.seed }} 900 nolog $DK > game2.log 2> game2.err || true
             grep -a "^G[0-9]* winner=\|^MPDECK\|^FAST" game2.log | cut -c1-200
             echo "variant fingerprint: $(fp game2.log | md5sum)"; echo "baseline fingerprint: $(fp game.log | md5sum)"
             [ "$(fp game.log | md5sum)" = "$(fp game2.log | md5sum)" ] && echo "SAME GAME" || echo "DIFFERENT GAME"
             b=$(grep -a "^G1 winner=" game.log | grep -oE "[0-9]+ms" | head -1); v=$(grep -a "^G1 winner=" game2.log | grep -oE "[0-9]+ms" | head -1); echo "game time: baseline $b, variant $v (same runner)"
           fi
-          if [ -f rec.jfr ]; then echo "=== CPU profile"; $JAVA_HOME/bin/jfr print --events jdk.ExecutionSample rec.jfr | python3 scripts/jfrsummary.py || true; echo "=== hot call chains"; $JAVA_HOME/bin/jfr print --events jdk.ExecutionSample rec.jfr | python3 scripts/jfrchains.py || true; fi
+          if [ -f rec.jfr ]; then echo "=== CPU profile"; "$JAVA_HOME_25_X64/bin/jfr" print --events jdk.ExecutionSample rec.jfr | python3 scripts/jfrsummary.py || true; echo "=== hot call chains"; "$JAVA_HOME_25_X64/bin/jfr" print --events jdk.ExecutionSample rec.jfr | python3 scripts/jfrchains.py || true; fi
