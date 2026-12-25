@@ -128,7 +128,7 @@ public class Run {
     int best=0; for(var m:c.getManaAbilities()){ if(m.getPayCosts()!=null && m.getPayCosts().getTotalMana()!=null && m.getPayCosts().getTotalMana().getCMC()>0) continue; best=Math.max(best,produced(m)); }
     return best-cost; }
   public static void main(String[] a) throws Exception {
-    String res=a[0]; int n=Integer.parseInt(a[1]); long seed=Long.parseLong(a[2]); int timeout=Integer.parseInt(a[3]); boolean log=a[4].equals("log");
+    String res=a[0]; int n=Integer.parseInt(a[1]); long seed=Long.parseLong(a[2]); int timeout=Integer.getInteger("sisko.gameTimeout", Integer.parseInt(a[3]));   /* -Dsisko.gameTimeout: override (tests) */ boolean log=a[4].equals("log");
     List<String> decks=Arrays.asList(a).subList(5,a.length);
     Lang.createInstance("en-US");
     try { Localizer.getInstance().initialize("en-US", res+"/languages"); } catch(Throwable t){ System.err.println("loc "+t); }
@@ -757,9 +757,27 @@ public class Run {
       ExecutorService ex=Executors.newSingleThreadExecutor(); Future<?> f=ex.submit(()->mc.startGame(game));
       // slow games: a board summary at 3 and 7.5 minutes and at the cut ("SLOW" lines, diagnostics only)
       final long w0=System.currentTimeMillis();
+      /* -Dsisko.cpuLimit=true (Dec 25, 2026): the time limit counts this process's CPU time since the game began (game
+         thread, the AI's helper threads, GC), not wall time, so a game is cut at the same point however busy the runner is.
+         A wall-clock safety cap of 3x the limit still catches a game that hangs without using CPU. CPU\t<ms> per game. */
+      final java.lang.management.OperatingSystemMXBean osb=java.lang.management.ManagementFactory.getOperatingSystemMXBean();
+      final com.sun.management.OperatingSystemMXBean cpuB=osb instanceof com.sun.management.OperatingSystemMXBean ? (com.sun.management.OperatingSystemMXBean)osb : null;
+      final long cpu0=cpuB!=null ? cpuB.getProcessCpuTime() : -1;
+      if(Boolean.getBoolean("sisko.cpuLimit") && cpuB!=null && cpu0>=0){
+        boolean said180=false, said450=false;
+        while(!f.isDone()){
+          try{ f.get(1000,TimeUnit.MILLISECONDS); }catch(TimeoutException te0){ }catch(Exception e0){ crashed[0]=e0; break; }
+          long wall=System.currentTimeMillis()-w0, cpuMs=(cpuB.getProcessCpuTime()-cpu0)/1000000L;
+          if(!said180 && wall>=180000 && 180<timeout){ said180=true; System.out.println(slowLine(game,180)); }
+          if(!said450 && wall>=450000 && 450<timeout){ said450=true; System.out.println(slowLine(game,450)); }
+          if(!f.isDone() && (cpuMs>=timeout*1000L || wall>=3L*timeout*1000L)){ System.out.println(slowLine(game,timeout)); cut[0]=true; try{ game.setGameOver(forge.game.GameEndReason.Draw);}catch(Throwable x){} f.cancel(true); try{ f.get(20,TimeUnit.SECONDS);}catch(Throwable x){} break; }
+        }
+      } else {
       for(long chk: new long[]{180,450}){ if(chk>=timeout) break; long left=chk*1000-(System.currentTimeMillis()-w0); if(left<=0) continue;
         try{ f.get(left,TimeUnit.MILLISECONDS); break; }catch(TimeoutException te0){ System.out.println(slowLine(game,chk)); }catch(Exception e0){ crashed[0]=e0; break; } }
       try { if(!f.isDone()) f.get(Math.max(1,timeout*1000-(System.currentTimeMillis()-w0)),TimeUnit.MILLISECONDS); } catch(TimeoutException te){ System.out.println(slowLine(game,timeout)); cut[0]=true; try{ game.setGameOver(forge.game.GameEndReason.Draw);}catch(Throwable x){} f.cancel(true); try{ f.get(20,TimeUnit.SECONDS);}catch(Throwable x){} } catch(Exception e){ e.printStackTrace(); }
+      }
+      if(cpuB!=null && cpu0>=0) System.out.println("CPU\t"+(cpuB.getProcessCpuTime()-cpu0)/1000000L+"\t"+(System.currentTimeMillis()-w0));
       ex.shutdownNow();
       int turn=game.getPhaseHandler().getTurn();
       if(game.getOutcome()==null || game.getOutcome().isDraw()) res2="Draw"; else res2=game.getOutcome().getWinningLobbyPlayer().getName();
