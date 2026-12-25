@@ -58,7 +58,7 @@ STARTUP_MIN = 1.5   # loading Forge's card database before the first game
 
 
 DEFAULT_PROFILE = "Default"   # Hard without the lookahead is Default plus defending at 5 life; with it, no gain was measured
-DEFAULT_MC = "on"             # lookahead on for the tested lists, normal budget (2026-11-26): same strength as desktop max (-0.1 ± 2.2), a third of the thinking budget
+DEFAULT_MC = "off"            # lookahead off (user, Dec 25): every seat plays the same planner AI; lookahead for the tested deck was +1.8 (-0.7..+4.3, no clear difference) at 1.13x the time (experiment 2026-12-25-lookahead). Was "on" since 2026-11-26
 DEFAULT_TIMEOUT = 900         # seconds before a game is cut off (a shared draw): a safety net for hung games
 BATCH_MIN = 10                # minutes of one runner's games per claimed batch (see the batch sizing below)
 DEFAULT_ROUND_CAP = 0          # no round cap (2026-11-26, user's call): games play to a finish; the time limit is only a safety net
