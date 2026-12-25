@@ -1,5 +1,5 @@
 diff --git a/forge-ai/src/main/java/forge/ai/AiAttackController.java b/forge-ai/src/main/java/forge/ai/AiAttackController.java
-index 7183cd2e..f6ba0057 100644
+index 7183cd2e..c6d1edbd 100644
 --- a/forge-ai/src/main/java/forge/ai/AiAttackController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiAttackController.java
 @@ -234,7 +234,7 @@ public class AiAttackController {
@@ -11,6 +11,24 @@ index 7183cd2e..f6ba0057 100644
              int lowLifeThreshold = Math.min(20, opp.getStartingLife());
              if (life > 0 && life < lowLifeThreshold) {
                  // TODO commander damage
+@@ -865,6 +865,17 @@ public class AiAttackController {
+      * @return a {@link forge.game.combat.Combat} object.
+      */
+     public final int declareAttackers(final Combat combat) {
++        // sisko (Dec 25, speed): within one attack decision the board does not change, so "would this player's combat
++        // be skipped" is asked once per player instead of once per creature (each asking scans every card in the game)
++        ComputerUtilCombat.phaseSkipEnter();
++        try {
++            return declareAttackers0(combat);
++        } finally {
++            ComputerUtilCombat.phaseSkipExit();
++        }
++    }
++
++    private int declareAttackers0(final Combat combat) {
+         // TODO plan the attack with teammates, so lethal that needs both players' creatures is found (CR 805.10b)
+         final long id = AITimeoutTracker.key(ai.getGame().getId(), ai.getId());
+         final long timeoutNanos = TimeUnit.SECONDS.toNanos(ai.getGame().getAITimeout());
 diff --git a/forge-ai/src/main/java/forge/ai/AiBlockController.java b/forge-ai/src/main/java/forge/ai/AiBlockController.java
 index 4dfcdd59..638a9f3d 100644
 --- a/forge-ai/src/main/java/forge/ai/AiBlockController.java
@@ -2675,6 +2693,40 @@ index 2c1a1b0d..327e9ab5 100644
 +        }
          return Aggregates.itemWithMax(list, c -> evaluateRemovalTargetPriority(ai, c));
      }
+ 
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java
+index 475bee87..ad0373a0 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtilCombat.java
+@@ -89,6 +89,20 @@ public class ComputerUtilCombat {
+      *            the defending {@link GameEntity}.
+      * @return a boolean.
+      */
++    /** -Dsisko.fastPhaseSkip=true: answers shared within one attack decision (see AiAttackController.declareAttackers). */
++    static final boolean FAST_PHASE_SKIP = Boolean.getBoolean("sisko.fastPhaseSkip");
++    private static final ThreadLocal<int[]> PS_DEPTH = ThreadLocal.withInitial(() -> new int[1]);
++    private static final ThreadLocal<java.util.HashMap<Long, Boolean>> PS_MEMO = ThreadLocal.withInitial(java.util.HashMap::new);
++    static void phaseSkipEnter() { PS_DEPTH.get()[0]++; }
++    static void phaseSkipExit() { if (--PS_DEPTH.get()[0] <= 0) { PS_DEPTH.get()[0] = 0; PS_MEMO.get().clear(); } }
++    static boolean combatWouldBeSkipped(final Player p) {
++        if (!FAST_PHASE_SKIP || PS_DEPTH.get()[0] == 0) {
++            return p.getGame().getReplacementHandler().wouldPhaseBeSkipped(p, PhaseType.COMBAT_BEGIN);
++        }
++        final long key = ((long) p.getGame().getId() << 20) ^ p.getId();
++        return PS_MEMO.get().computeIfAbsent(key, k -> p.getGame().getReplacementHandler().wouldPhaseBeSkipped(p, PhaseType.COMBAT_BEGIN));
++    }
++
+     public static boolean canAttackNextTurn(final Card attacker, final GameEntity defender) {
+         if (!attacker.isCreature()) {
+             return false;
+@@ -97,7 +111,7 @@ public class ComputerUtilCombat {
+             return false;
+         }
+ 
+-        if (attacker.getGame().getReplacementHandler().wouldPhaseBeSkipped(attacker.getController(), PhaseType.COMBAT_BEGIN)) {
++        if (combatWouldBeSkipped(attacker.getController())) {
+             return false;
+         }
  
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCost.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCost.java
 index 288f00aa..2d2629ee 100644
