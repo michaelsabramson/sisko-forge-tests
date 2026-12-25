@@ -7,6 +7,7 @@ req = json.load(open('tests/request.json')); arms = req['arms']
 # private runs (the priors database): full results only in the private backend repo; the public repo gets a stub
 PRIV = bool(req.get('private') or req.get('record_all') or any(str(a.get('deck', '')).startswith(('DB-', 'EDH-', 'TD-', 'SYN-', 'ARC-')) for a in arms))
 new = [[0, 0] for _ in arms]   # wins, games played in this run
+adjwin = [0.0 for _ in arms]   # seat/opponents adjustment to each arm's wins (Rank card comparisons only)
 armpace = [[] for _ in arms]   # natural lists (nothing dealt early): (won, round, stall) per game, for each list's win curve
 stl = [[0, 0] for _ in arms]   # this run: games cut off at the time limit (stalls), clean wins (won with nobody else alive)
 speed = [[0, 0] for _ in arms]   # games, total game milliseconds (per process, so games per process-minute)
@@ -23,6 +24,8 @@ allrecs = []                   # record_all: every game with every seat (pod, wi
 usep = {}                      # record_all: this game's USEP lines (cards cast/played, ability activations)
 handp, seenp = {}, {}          # record_all: this game's HANDP / SEENP lines, by player
 gamerecs = []                  # audit: [seed, game number, won, cards seen] per game (cache/games/, for slot-test replays)
+adjrec = []                    # audit: (seat, opponents, result, arm, cards tallied) per game, for the seat/opponents adjustment
+import adjust
 paced = []                     # audit: (won, round, stall) per game, for the speed curve (scripts/pace.py)
 import pace
 for f in glob.glob('out/**/arm*_*.log', recursive=True):
@@ -60,6 +63,7 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
             continue
         m = re.match(r'G\d+ winner=(\S+)', l)
         if m:
+            so_ = adjust.seat_and_opps(l, me) if arms[i]['card'] == '@audit' else None
             t = re.search(r' (\d+)ms', l)
             if t: speed[i][0] += 1; speed[i][1] += int(t.group(1)); cutoffs["ms"].append(int(t.group(1)))
             won = m.group(1) == me
@@ -106,6 +110,7 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
                 e = forced_g.setdefault(fc, [0, 0]); e[0] += 1; e[1] += won
                 new[i][1] += 1; new[i][0] += won
                 for c in (anyset if anyset is not None else top) - {fc}: e = seen.setdefault(c, [0, 0]); e[0] += 1; e[1] += won
+                if so_: adjrec.append((so_[0], so_[1], won, i, tuple((anyset if anyset is not None else top) - {fc})))
                 top = None; fc = None; anyset = None; continue
             if (req.get('record_all') or req.get('feed_db')) and pod:   # feed_db: Rankings add their games to the database
                 # every seat's share of the win: 1 for the winner; a game cut off unfinished is split by the players still in it
@@ -137,7 +142,20 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
             if top is not None:
                 for c in (anyset if anyset is not None and arms[i]['card'] == '@audit' else top): e = seen.setdefault(c, [0, 0]); e[0] += 1; e[1] += won
                 if arms[i]['card'] == '@audit': tops.append((topl, won))
+                if so_: adjrec.append((so_[0], so_[1], won, i, tuple(anyset if anyset is not None else top)))
             top = None; fc = None; ec = None; anyset = None
+# Seat-and-opponents adjustment (2026-12-25, user OK; scripts/adjust.py): each Rank game's result is corrected for its
+# seat and opponents before the card comparisons, so card values carry less luck and reach the target range with ~8-9%
+# fewer games. The headline win rate stays the raw one. Off with "adjust": false in the request.
+adj_info = None
+if adjrec and req.get('mode') == 'audit' and req.get('adjust', True):
+    dl_, ratio_ = adjust.deltas([(a_, b_, y_) for a_, b_, y_, _, _ in adjrec])
+    if ratio_ < 1.0:
+        for (a_, b_, y_, i_, cs_), d_ in zip(adjrec, dl_):
+            adjwin[i_] += d_
+            for c in cs_: seen[c][1] += d_
+        adj_info = {"games": len(adjrec), "ratio": round(ratio_, 4)}
+        print(f"seat/opponents adjustment: {len(adjrec)} games, variance x{ratio_:.3f}")
 # totals include games reused from the cache (recorded in the request when the run was dispatched)
 res = [[new[i][0] + a.get('prior_wins', 0), new[i][1] + a.get('prior_games', 0)] for i, a in enumerate(arms)]
 if PEEK and sum(g for _, g in new) == 0:
@@ -196,21 +214,25 @@ if req.get('mode') == 'audit':
     a0 = arms[0]; prior = cache.load().get(a0.get('key'), {}).get('cards', {})
     cards = {k: [v[0], v[1]] for k, v in prior.items() if k}   # '' was a face-down card in early any-time Ranks
     for k, v in seen.items(): e = cards.setdefault(k, [0, 0]); e[0] += v[0]; e[1] += v[1]
-    W, N = res[0]; rows = []; excl = {k: list(v) for k, v in cache.load().get(a0.get('key'), {}).get('excl', {}).items()}
+    W, N = res[0]; WA = W + adjwin[0]; rows = []; excl = {k: list(v) for k, v in cache.load().get(a0.get('key'), {}).get('excl', {}).items()}
     for k, (g_, w_) in forced_g.items(): e = excl.setdefault(k, [0, 0]); e[0] += g_; e[1] += w_
+    # the adjustment's variance ratio covers this run's games; games reused from the cache count at full variance
+    VR = 1.0 if not adj_info else (adj_info["games"] * adj_info["ratio"] + max(0, N - adj_info["games"])) / max(1, N)
     for k, (n1, w1) in cards.items():
         xn, xw = excl.get(k, [0, 0])   # slot-test games where this card was forced into the hand
-        n0, w0 = N - xn - n1, W - xw - w1
+        n0, w0 = N - xn - n1, WA - xw - w1
         if n1 < 30 or n0 < 30: continue
         p1, p0 = w1 / n1, w0 / n0
-        se = math.sqrt(p1 * (1 - p1) / n1 + p0 * (1 - p0) / n0)
+        q1, q0 = min(1.0, max(0.0, p1)), min(1.0, max(0.0, p0))
+        se = math.sqrt((q1 * (1 - q1) / n1 + q0 * (1 - q0) / n0) * VR)
         rows.append({"card": k, "seen": n1, "wins": w1, "diff": round(100 * (p1 - p0), 2), "ci": round(196 * se, 2)})
     # against the deck's average card: seeing a card at any point goes with longer games, an offset every card shares
     if rows:
         mean = sum(r["diff"] for r in rows) / len(rows)
         for r in rows: r["diff"] = round(r["diff"] - mean, 2)
     rows.sort(key=lambda r: r["diff"])
-    audit = {"cards": rows, "tallies": cards, "excl": excl}
+    for r in rows: r["wins"] = round(r["wins"], 3)
+    audit = {"cards": rows, "tallies": cards, "excl": excl, **({"adjusted": adj_info} if adj_info else {})}
     # mid-run tutor calibration: an early read of a Rank hands the running games its card values so far
     # (calib/<deck>.json -> peek.yml -> refs/calib/<run>/<n> -> shard.sh -> -Dsisko.tutorValuesLive); a new deck's tutors
     # then pick by this deck's own values instead of the default choice. Cards need 30+ games seen either way (above).
@@ -254,6 +276,7 @@ if req.get('mode') == 'audit':
     pt = pace.tally(paced, {"games": prior_p["games"], "stalls": prior_p["stalls"], "won": list(prior_p["won"])} if prior_p else None)
     audit["pace_tallies"] = pt; audit["pace"] = pace.summarize(pt)
     t.append(f"\nDeck audit: {N:,} games, {100*W/max(1,N):.1f}% wins. Each card's change in win rate when it was seen at any point in the game (kept opening hand, drawn, tutored, cast or put into play), vs games where it never was, shown against the deck's average card (weakest first):\n")
+    if adj_info: t.append(f"Card values are corrected for each game's seat and opponents ({adj_info['games']:,} games; ranges {100 * (1 - VR ** 0.5):.0f}% narrower).\n")
     t.append("| Card | Games seen | Win rate seen | Change | ± |"); t.append("|---|---|---|---|---|")
     for r in rows: t.append(f"| {r['card']} | {r['seen']} | {100*r['wins']/r['seen']:.1f}% | {r['diff']:+.1f} | {r['ci']:.1f} |")
 if usage:
@@ -471,7 +494,8 @@ data = {"name": req['name'], "title": req.get('title'), "mode": req.get('mode', 
                       **({"lands": audit["lands"]} if audit.get("lands") else {}),
                       **({"pace": audit["pace"]} if audit.get("pace") else {}),
                       **({"median_ci": audit["median_ci"]} if audit.get("median_ci") is not None else {}), "scoring": "any",
-                      **({"targeted": audit["targeted"]} if audit.get("targeted") else {})}} if audit else {})}
+                      **({"targeted": audit["targeted"]} if audit.get("targeted") else {}),
+                      **({"adjusted": audit["adjusted"]} if audit.get("adjusted") else {})}} if audit else {})}
 t.append("\n<!-- data " + json.dumps(data) + " -->")
 txt = "\n".join(t) + "\n"
 if all(res[i][1] for pr in pairs for i in pr) and PRIV:
