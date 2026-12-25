@@ -492,15 +492,20 @@ function forestSVG(gaps, link) {
 async function loadResults() {
   const files = S.tree.filter(p => /^results\/[^/]+\.md$/.test(p));
   const dates = {};
+  // Dec 24: read the result files at the last commit that changed results/, not at the newest commit. The files are the
+  // same, but the newest commit changes with every unrelated push (lab tests pushed dozens today), and each new one
+  // made the CDN fetch all ~400 files fresh: that is what slowed loading down.
+  let rsha = S.head;
   try {
     const cs = await api(`/repos/${REPO}/commits?path=results&per_page=100`);
+    if (cs[0]?.sha) rsha = cs[0].sha;
     for (const c of cs) { const m = c.commit.message.match(/^(?:Results|Early read): (\S+)/); const k = m ? m[1] + (c.commit.message.startsWith('Early') ? '_peek' : '') : null; if (k && !dates[k]) dates[k] = c.commit.author.date; }
     for (const c of cs) for (const f of files) { const n = f.slice(8, -3); if (!dates[n] && c.commit.message.toLowerCase().includes(n.replace(/_/g, ' ').slice(0, 12))) dates[n] = c.commit.author.date; }
   } catch {}
   // All at once, as before (Dec 24: an 8- then 32-at-a-time limit made loading slow); raw() itself now retries a failed
   // file, and anything still missing is reported instead of silently showing an older ranking.
   let failed = 0;
-  const texts = await Promise.all(files.map(f => raw(f).catch(() => { failed++; return null; })));
+  const texts = await Promise.all(files.map(f => raw(f, rsha).catch(() => { failed++; return null; })));
   const out = files.map((f, i) => { if (texts[i] == null) return null; try { const r = parseResult(f, texts[i]); if (!r) return null; r.date = dates[r.name] || r.finished; return r; } catch { return null; } });   // results older than the last 100 commits: the finish time stored in the file
   if (failed) toast(`${failed} result file${failed > 1 ? 's' : ''} didn't load (connection). Some decks may show an older ranking: refresh to try again.`, true);
   S.results = out.filter(r => r && (r.arms.length || r.audit || r.usage)).sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.name.localeCompare(b.name));
