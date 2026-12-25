@@ -1,8 +1,31 @@
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index befe46f9..88596a90 100644
+index befe46f9..c8251313 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
-@@ -1052,9 +1052,10 @@ public class AiController {
+@@ -302,6 +302,8 @@ public class AiController {
+ 
+     public static final boolean COMMANDER_ETB = !"false".equals(System.getProperty("sisko.commanderEtb"));
+ 
++    static final boolean ETB_TO_PLANNER = ModelPlanner.champ("sisko.etbToPlanner");   // champion default (user OK, Dec 24)
++
+     public boolean checkETBEffects(final Card card, final SpellAbility sa, final ApiType api) {
+         boolean reset = false;
+         if (card.getCastSA() == null) {
+@@ -497,6 +499,13 @@ public class AiController {
+             // Run non-mandatory trigger.
+             // These checks only work if the Executing SpellAbility is an Ability_Sub.
+             if (exSA instanceof AbilitySub && !doTrigger(exSA, false) && !benignEtb(exSA)) {
++                // Dec 24 (user, Tataru Taru never cast): with the planner on, a mandatory "enters" trigger the rules AI
++                // would decline when optional ("target opponent may draw a card") is not a veto: the cast goes to the
++                // planner, whose simulated turns weigh the downside against the rest. -Dsisko.etbToPlanner=true, tested
++                // deck only (TestScope).
++                if (api == null && ETB_TO_PLANNER && ModelPlanner.on() && RuleScope.applies(player) && !game.isSimulationCopy()) {
++                    continue;
++                }
+                 // AI would not run this trigger if given the chance
+                 if (api == null && card.isCreature() && !ComputerUtilAbility.isFullyTargetable(exSA) &&
+                         (ComputerUtil.aiLifeInDanger(activator, true, 0) || "BadETB".equals(tr.getParam("AILogic")))) {
+@@ -1052,9 +1061,10 @@ public class AiController {
          }
  
          try {
@@ -14,7 +37,7 @@ index befe46f9..88596a90 100644
              return dd;
          } finally {
              // in addition to engine some AI api can also switch host
-@@ -1148,8 +1149,12 @@ public class AiController {
+@@ -1148,8 +1158,12 @@ public class AiController {
          return false;
      }
  
@@ -27,7 +50,7 @@ index befe46f9..88596a90 100644
              return AiPlayDecision.CantPlayAi; // it could not be put on the stack earlier this turn
          }
          if (deckPlan(player).combos.outletMustWait(player, sa)) {
-@@ -1162,6 +1167,7 @@ public class AiController {
+@@ -1162,6 +1176,7 @@ public class AiController {
              return AiPlayDecision.AnotherTime; // Breakthrough without the Diamond and a dredger only empties the hand
          }
          if (!checkAiSpecificRestrictions(sa)) {
@@ -35,7 +58,7 @@ index befe46f9..88596a90 100644
              return AiPlayDecision.CantPlayAi;
          }
          if (ComputerUtil.cannotPayPact(player, sa)) {
-@@ -1205,7 +1211,23 @@ public class AiController {
+@@ -1205,7 +1220,23 @@ public class AiController {
              Sentry.removeExtra("Card");
              Sentry.removeExtra("SA");
  
@@ -59,7 +82,7 @@ index befe46f9..88596a90 100644
                  return AiPlayDecision.CantPlayAi;
              }
              if (sa.isActivatedAbility() && !sa.isSpell() && !sa.isManaAbility() && sa.costHasManaX()) {
-@@ -1977,11 +1999,26 @@ public class AiController {
+@@ -1977,11 +2008,26 @@ public class AiController {
              return singleSpellAbilityList(comboAnswer);
          }
  
@@ -86,7 +109,7 @@ index befe46f9..88596a90 100644
  
          if (waitsForMainPhase()) {
              return null; // nothing to do before the first main phase
-@@ -2010,6 +2047,15 @@ public class AiController {
+@@ -2010,6 +2056,15 @@ public class AiController {
          if (combo != null) {
              return singleSpellAbilityList(combo);
          }
@@ -102,7 +125,7 @@ index befe46f9..88596a90 100644
  
          if (usesFullSimulation()) {
              return singleSpellAbilityList(simPicker.chooseSpellAbilityToPlay(null));
-@@ -2287,6 +2333,55 @@ public class AiController {
+@@ -2287,6 +2342,60 @@ public class AiController {
  
          // Monte Carlo on the opponent's turn (or in response to their spell): then the heuristic counter is only one of
          // the candidates, to be compared with passing and with what else the AI could do with the mana.
@@ -143,7 +166,12 @@ index befe46f9..88596a90 100644
 +                                && api != forge.game.ability.ApiType.PutCounter) continue;
 +                        sa.setActivatingPlayer(player);
 +                        if (!sa.canPlay() || !ComputerUtilCost.canPayCost(sa, player, false)) continue;
-+                        for (final Card c : ours) aimed.add(new Object[] {sa, c});
++                        final java.util.Set<String> seenTwin = new java.util.HashSet<>();
++                        for (final Card c : ours) {
++                            final String tw = ModelPlanner.TWINS_BOARD ? ModelPlanner.boardTwin(c) : null;
++                            if (tw != null && !seenTwin.add(tw)) { ModelPlanner.N_TWIN_BOARD.incrementAndGet(); continue; }   // identical creature: tried once
++                            aimed.add(new Object[] {sa, c});
++                        }
 +                    }
 +                }
 +                if (ModelPlanner.DEBUG) System.out.println("MPRESP " + player.getName() + " asked at " + game.getPhaseHandler().getPhase()
@@ -158,7 +186,7 @@ index befe46f9..88596a90 100644
          final FlatMonteCarloPicker.Mode reactiveMode = reactiveMonteCarloMode(mustRespond);
          SpellAbility heuristicCounter = null;
          if (!game.getStack().isEmpty()) {
-@@ -2438,6 +2533,26 @@ public class AiController {
+@@ -2438,6 +2547,26 @@ public class AiController {
                  FlatMonteCarloStats.noteFailure("controller: " + e);
                  chosenSa = approved.isEmpty() ? null : approved.get(0);
              }
@@ -185,7 +213,7 @@ index befe46f9..88596a90 100644
          } else {
              chosenSa = chooseSpellAbilityToPlayFromList(saList, true);
          }
-@@ -3130,6 +3245,9 @@ public class AiController {
+@@ -3130,6 +3259,9 @@ public class AiController {
      }
  
      /** Like {@link #chooseSpellAbilityToPlayFromList} but keeps looking until {@code maxResults} plays are approved. */
@@ -195,7 +223,7 @@ index befe46f9..88596a90 100644
      private List<SpellAbility> chooseSpellAbilitiesToPlayFromList(final List<SpellAbility> all, boolean skipCounter, final int maxResults) {
          return chooseSpellAbilitiesToPlayFromList(all, skipCounter, maxResults, null);
      }
-@@ -3251,7 +3369,11 @@ public class AiController {
+@@ -3251,7 +3383,11 @@ public class AiController {
                                  + "\toffered=" + (extrasOut != null) + "\t" + game.getPhaseHandler().getPhase());
                      }
  
