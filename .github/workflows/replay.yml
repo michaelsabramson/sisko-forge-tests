@@ -11,6 +11,7 @@ on:
       games: { description: 'games to play', required: false, default: '1' }
       profile: { description: 'record a CPU profile (JFR) and print where time goes', required: false, default: 'false' }
       variant: { description: 'extra flags: after the game, play it again with these added, in the same job, and compare', required: false, default: '' }
+      copies: { description: 'contention check: after the game, play N copies of it at once (as a runner plays 4 games at once) and print each time', required: false, default: '1' }
 permissions:
   contents: read
 jobs:
@@ -72,5 +73,11 @@ jobs:
             echo "variant fingerprint: $(fp game2.log | md5sum)"; echo "baseline fingerprint: $(fp game.log | md5sum)"
             [ "$(fp game.log | md5sum)" = "$(fp game2.log | md5sum)" ] && echo "SAME GAME" || echo "DIFFERENT GAME"
             b=$(grep -a "^G1 winner=" game.log | grep -oE "[0-9]+ms" | head -1); v=$(grep -a "^G1 winner=" game2.log | grep -oE "[0-9]+ms" | head -1); echo "game time: baseline $b, variant $v (same runner)"
+          fi
+          if [ "${{ inputs.copies }}" -gt 1 ] 2>/dev/null; then
+            echo "=== contention: ${{ inputs.copies }} copies of the same game at once ($(nproc) CPUs)"
+            for c in $(seq 1 ${{ inputs.copies }}); do timeout 9m "$JAVA_HOME_25_X64/bin/java" -Xmx3g -Xms3g -XX:+UseParallelGC -XX:-DontCompileHugeMethods -XX:+UseCompactObjectHeaders -Dsisko.breakLoops=true -Dsisko.loopLimit=200 -Dsisko.comboShortcut=true -Dsisko.combos=decks/combos.txt.gz -Dsisko.payoffs=decks/payoffs.txt -Dsisko.runawayWipe=true -Dsisko.valueSac=true -Dsisko.bareEngines=true -Dsisko.tutorValues=decks/values -Dsisko.adNauseam=true -Dsisko.adNauseamAnyTime=true -Dsisko.protectAll=true -Dsisko.channel=true -Dsisko.concedePower=2 -Dsisko.concedeRatio=3 -Dsisko.smartCombat=all -Dsisko.attackMode=hybPR -Dsisko.lifeAware=true -Dsisko.doomed=false -Dsisko.alone=voltron -Dsisko.voltron=true -Dsisko.modelPlanner=true -Dsisko.profile=Default -Dsisko.oppProfile=Default -Dsisko.mc=off -Dsisko.oppMc=off ${{ inputs.flags }} -cp "eng-$R/runner:eng-$R/lib/*" Run forge/forge-gui/res ${{ inputs.games }} ${{ inputs.seed }} 900 nolog $DK > gameC$c.log 2>/dev/null & done; wait
+            for c in $(seq 1 ${{ inputs.copies }}); do echo "copy $c: $(grep -a '^G[0-9]* winner=' gameC$c.log | grep -oE '[0-9]+ms' | tr '\n' ' ')"; done
+            echo "alone: $(grep -a '^G[0-9]* winner=' game.log | grep -oE '[0-9]+ms' | tr '\n' ' ')"
           fi
           if [ -f rec.jfr ]; then echo "=== CPU profile"; "$JAVA_HOME_25_X64/bin/jfr" print --events jdk.ExecutionSample rec.jfr | python3 scripts/jfrsummary.py || true; echo "=== hot call chains"; "$JAVA_HOME_25_X64/bin/jfr" print --events jdk.ExecutionSample rec.jfr | python3 scripts/jfrchains.py || true; fi
