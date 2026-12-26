@@ -1,15 +1,15 @@
 {
-  "name": "ranking_of_norinb3_13",
+  "name": "ranking_of_norinb3_14",
   "title": "Ranking of NorinB3",
   "arms": [
     {
       "deck": "NorinB3",
       "card": "@audit",
       "label": "Audit of NorinB3",
-      "key": "f6763cecf389b97ebe3f",
-      "prior_games": 9651,
-      "prior_wins": 3254.250000000001,
-      "target_new": 32527,
+      "key": "3ecf38da385f933eea34",
+      "prior_games": 0,
+      "prior_wins": 0,
+      "target_new": 10456,
       "cached": false
     }
   ],
@@ -19,7 +19,7 @@
   "shards": 96,
   "mode": "audit",
   "queued_from": "20261225T194004-audit-norinb3.json",
-  "started": "2026-12-26T16:34:14Z",
+  "started": "2026-12-26T22:47:16Z",
   "opponents": [
     "ARC-Aang-2",
     "ARC-Aang-7",
@@ -3028,7 +3028,7 @@
   "main_shards": 38,
   "helper": "magic-the-science/sisko-forge-helper",
   "ppr": 2,
-  "precision": 1.2,
+  "precision": 2.0,
   "procs": [
     0,
     0,
@@ -3419,21 +3419,21 @@
     0.976
   ],
   "quota": [
-    170
+    55
   ],
   "earlystop": true,
-  "target_ci": 1.2,
+  "target_ci": 2.0,
   "checkpoint": 10,
   "first": [
-    50
+    16
   ],
   "batch": [
     20
   ],
   "batches": [
-    1147
+    370
   ],
-  "capped": true,
+  "capped": false,
   "allcached": false,
-  "seedbase": 194352800
+  "seedbase": 194427400
 }
