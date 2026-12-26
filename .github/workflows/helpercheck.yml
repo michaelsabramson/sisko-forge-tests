@@ -1,0 +1,16 @@
+name: helper-check
+# Checks that the HELPER_TOKEN secret can still reach the helper organization's repo (read-only; starts nothing).
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.HELPER_TOKEN }}
+        run: |
+          export GH_TOKEN=$(printf '%s' "$GH_TOKEN" | tr -d '[:space:]')
+          H=magic-the-science/sisko-forge-helper
+          gh api "repos/$H" -q '"repo reachable: \(.full_name)"' || { echo "::error::HELPER_TOKEN cannot read $H"; exit 1; }
+          gh api "repos/$H/actions/workflows" -q '"workflows visible: \([.workflows[].path]|join(", "))"' || { echo "::error::HELPER_TOKEN cannot see the helper's workflows (needs Actions permission)"; exit 1; }
+          gh api "repos/$H/actions/runs?per_page=1" -q '"runs visible: \(.total_count)"' || exit 1
