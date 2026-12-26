@@ -11415,7 +11415,7 @@ index 81e60125..4ff12691 100644
          if (targetPlayer != null) {
              list = CardLists.filterControlledBy(list, targetPlayer);
 diff --git a/forge-game/src/main/java/forge/game/card/Card.java b/forge-game/src/main/java/forge/game/card/Card.java
-index a3fa5d80..660bad9e 100644
+index a3fa5d80..c249bf0a 100644
 --- a/forge-game/src/main/java/forge/game/card/Card.java
 +++ b/forge-game/src/main/java/forge/game/card/Card.java
 @@ -1805,11 +1805,20 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
@@ -11535,14 +11535,20 @@ index a3fa5d80..660bad9e 100644
          return currentState.getTriggers();
      }
      public final Trigger addTrigger(final Trigger t) {
-@@ -7145,6 +7213,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -7145,8 +7213,13 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
      }
  
      public FCollectionView<ReplacementEffect> getReplacementEffects() {
 +        if (MEASURE_RE) { currentState.getReplacementEffects(); } // measurement only: read it twice
          return currentState.getReplacementEffects();
      }
++    /** True when getReplacementEffects() would be empty (same cache, no copy made). */
++    public boolean hasNoReplacementEffects() {
++        return currentState.hasNoReplacementEffects(true);
++    }
  
+     public ReplacementEffect addReplacementEffect(final ReplacementEffect replacementEffect) {
+         currentState.addReplacementEffect(replacementEffect);
 diff --git a/forge-game/src/main/java/forge/game/card/CardProperty.java b/forge-game/src/main/java/forge/game/card/CardProperty.java
 index 16f1eb87..af315776 100644
 --- a/forge-game/src/main/java/forge/game/card/CardProperty.java
@@ -13250,6 +13256,54 @@ index 16f1eb87..af315776 100644
              if (!(spellAbility instanceof SpellAbility)) {
                  return false;
              }
+diff --git a/forge-game/src/main/java/forge/game/card/CardState.java b/forge-game/src/main/java/forge/game/card/CardState.java
+index 535f2332..22468698 100644
+--- a/forge-game/src/main/java/forge/game/card/CardState.java
++++ b/forge-game/src/main/java/forge/game/card/CardState.java
+@@ -828,10 +828,15 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+      * hidden inputs (type flags, counters, ...) are evaluated on every read as a small bitmask and compared.
+      */
+     public FCollectionView<ReplacementEffect> getReplacementEffects(boolean rulesHost) {
++        return cachedReplacementEffects(rulesHost).shareCopy();
++    }
++
++    /** The cached list itself (validated or rebuilt exactly as before); callers must not modify it. */
++    private FCollection<ReplacementEffect> cachedReplacementEffects(final boolean rulesHost) {
+         final Object traits = FSnapshotTable.versionOf(card.getChangedCardTraits());
+         final Object traitsByText = FSnapshotTable.versionOf(card.getChangedCardTraitsByText());
+         if (traits == null || traitsByText == null) {
+-            return buildReplacementEffects(rulesHost); // unknown table implementation: never cache
++            return buildReplacementEffects(rulesHost); // unknown table implementation: never cache (a fresh list)
+         }
+ 
+         CardState left = null;
+@@ -853,7 +858,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+                 && cache.keywords == keywords && cache.flags == flags
+                 && cache.ownVersion == ownVersion
+                 && cache.leftVersion == leftVersion && cache.rightVersion == rightVersion) {
+-            return cache.value.shareCopy();
++            return cache.value;
+         }
+ 
+         // the stamps above were taken before building, so a change during the build is caught on the next read
+@@ -865,7 +870,16 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+         } else {
+             replacementCacheNoRules = fresh;
+         }
+-        return result.shareCopy();
++        return result;
++    }
++
++    /**
++     * Speed (exact, Dec 26, 2026): whether getReplacementEffects(rulesHost) would be empty, from the same cache and
++     * the same validity check, without handing out a copy of the list (the replacement scan asks this of every card
++     * in the game on every event; most have none). -Dsisko.fastReScan=false: the scan uses getReplacementEffects.
++     */
++    public boolean hasNoReplacementEffects(final boolean rulesHost) {
++        return cachedReplacementEffects(rulesHost).isEmpty();
+     }
+ 
+     /** Same as staticAbilitiesStamp(), for the replacement effect list. */
 diff --git a/forge-game/src/main/java/forge/game/card/PropertyIndex.java b/forge-game/src/main/java/forge/game/card/PropertyIndex.java
 new file mode 100644
 index 00000000..48caab41
@@ -13754,10 +13808,19 @@ index bc17c7f4..4729654d 100644
  
          if (isCombat) {
 diff --git a/forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java b/forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java
-index 6a4a4ef3..290d5048 100644
+index 6a4a4ef3..14ec972e 100644
 --- a/forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java
 +++ b/forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java
-@@ -110,6 +110,10 @@ public class ReplacementHandler {
+@@ -68,6 +68,8 @@ public class ReplacementHandler {
+         game = gameState;
+     }
+ 
++    static final boolean FAST_RE_SCAN = Boolean.parseBoolean(System.getProperty("sisko.fastReScan", "true"));
++
+     public List<ReplacementEffect> getReplacementList(final ReplacementType event, final Map<AbilityKey, Object> runParams, final ReplacementLayer layer) {
+         // only the ETB (Moved to battlefield) path needs a prelist; avoid allocating one for every check
+         final boolean etbCheck = ReplacementType.Moved.equals(event) && ZoneType.Battlefield.equals(runParams.get(AbilityKey.Destination));
+@@ -110,6 +112,10 @@ public class ReplacementHandler {
  
          final List<ReplacementEffect> possibleReplacers = Lists.newArrayList();
  
@@ -13768,6 +13831,16 @@ index 6a4a4ef3..290d5048 100644
          // Round up Static replacement effects
          game.forEachCardInGame(crd -> {
              Card c = preList == null ? crd : preList.get(crd);
+@@ -120,6 +126,9 @@ public class ReplacementHandler {
+             // most cards have no replacement effects: skip them before the zone lookup and iterator creation.
+             // The collection is fetched once and reused below (it can be rebuilt on every call).
+             final Card firstCard = c;
++            if (noLKIstate && FAST_RE_SCAN && c.hasNoReplacementEffects()) {
++                return true;
++            }
+             final FCollectionView<ReplacementEffect> firstEffects = c.getReplacementEffects();
+             if (noLKIstate && firstEffects.isEmpty()) {
+                 return true;
 diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantAttackBlock.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantAttackBlock.java
 index f0554b1e..eb03e2a3 100644
 --- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantAttackBlock.java
