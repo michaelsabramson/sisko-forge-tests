@@ -11363,10 +11363,59 @@ index 81e60125..4ff12691 100644
          if (targetPlayer != null) {
              list = CardLists.filterControlledBy(list, targetPlayer);
 diff --git a/forge-game/src/main/java/forge/game/card/Card.java b/forge-game/src/main/java/forge/game/card/Card.java
-index a3fa5d80..578520cc 100644
+index a3fa5d80..175fc6da 100644
 --- a/forge-game/src/main/java/forge/game/card/Card.java
 +++ b/forge-game/src/main/java/forge/game/card/Card.java
-@@ -4027,6 +4027,33 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -1805,11 +1805,20 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+             if (params != null) {
+                 runParams.putAll(params);
+             }
++            // Speed (exact, Dec 25, 2026): one "counter added" event per counter is a full trigger scan per counter; with
++            // nothing listening for that event it does nothing, so skip the loop (Mossborn Hydra doubling a huge count
++            // ran millions of scans and stalled games). -Dsisko.fastCounterTriggers=false restores the loop.
++            // While a spell or ability resolves the stack is frozen and each event is queued instead (matched against the
++            // triggers active when the queue runs): skipped only for big amounts when no card in the game can ever listen
++            // (no CounterAdded trigger or granted-trigger text on any card in any zone).
++            if (!(FAST_COUNTER_TRIGGERS && addAmount > 1 && (getGame().getTriggerHandler().nothingListens(TriggerType.CounterAdded)
++                    || addAmount >= 64 && noCounterAddedSource(getGame())))) {
+             for (int i = 0; i < addAmount; i++) {
+                 runParams.put(AbilityKey.CounterAmount, oldValue + i + 1);
+                 getGame().getTriggerHandler().runTrigger(
+                         TriggerType.CounterAdded, AbilityKey.newMap(runParams), false);
+             }
++            }
+             if (addAmount > 0) {
+                 runParams.put(AbilityKey.CounterAmount, addAmount);
+                 runParams.put(AbilityKey.FirstTime, addedThisTurn == 0);
+@@ -3418,6 +3427,27 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+         return currentState.hasSpellAbility(id);
+     }
+ 
++    static final boolean FAST_COUNTER_TRIGGERS = Boolean.parseBoolean(System.getProperty("sisko.fastCounterTriggers", "true"));
++
++    /** No card in the game (any zone, any state) has a "counter added" trigger or a script line that could grant one. */
++    static boolean noCounterAddedSource(final Game game) {
++        for (final Card c : game.getCardsInGame()) {
++            for (final CardStateName st : c.getStates()) {
++                for (final forge.game.trigger.Trigger t : c.getState(st).getTriggers()) {
++                    if (t.getMode() == TriggerType.CounterAdded) {
++                        return false;
++                    }
++                }
++            }
++            for (final String v : c.getSVars().values()) {
++                if (v != null && (v.contains("CounterAdded ") || v.contains("CounterAdded|"))) {
++                    return false;
++                }
++            }
++        }
++        return true;
++    }
++
+     public boolean hasRemoveIntrinsic() {
+         if (changedCardTypes.isEmpty()) {
+             return false;
+@@ -4027,6 +4057,33 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
          currentState.setCreatureTypes(ctypes);
      }
  
@@ -11400,7 +11449,7 @@ index a3fa5d80..578520cc 100644
      public final CardTypeView getType() {
          return currentState.getTypeWithChanges();
      }
-@@ -5920,8 +5947,10 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -5920,8 +5977,10 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
      @Override
      public boolean hasProperty(final String property, final Player sourceController, final Card source, CardTraitBase spellAbility) {
          if (property.startsWith("!")) {
@@ -13706,7 +13755,7 @@ index 7f5a1939..eb5893da 100644
                  return false;
          }
 diff --git a/forge-game/src/main/java/forge/game/trigger/TriggerHandler.java b/forge-game/src/main/java/forge/game/trigger/TriggerHandler.java
-index 24a1c2da..7e348d04 100644
+index 24a1c2da..862a1116 100644
 --- a/forge-game/src/main/java/forge/game/trigger/TriggerHandler.java
 +++ b/forge-game/src/main/java/forge/game/trigger/TriggerHandler.java
 @@ -55,6 +55,11 @@ public class TriggerHandler {
@@ -13721,6 +13770,37 @@ index 24a1c2da..7e348d04 100644
      public final void registerDelayedTrigger(final Trigger trig) {
          delayedTriggers.add(trig);
      }
+@@ -257,6 +262,30 @@ public class TriggerHandler {
+         return false;
+     }
+ 
++    /**
++     * True when running an event of this mode right now (not held) would do nothing: the stack isn't frozen (so it would
++     * run at once instead of waiting), and no active or delayed trigger has this mode (or the mode is suppressed).
++     */
++    public final boolean nothingListens(final TriggerType mode) {
++        if (mode == TriggerType.Always || game.getStack().isFrozen()) {
++            return false;
++        }
++        if (isTriggerSuppressed(mode)) {
++            return true;
++        }
++        for (final Trigger t : activeTriggers) {
++            if (t.getMode() == mode) {
++                return false;
++            }
++        }
++        for (final Trigger t : delayedTriggers) {
++            if (t.getMode() == mode) {
++                return false;
++            }
++        }
++        return true;
++    }
++
+     public final void runTrigger(final TriggerType mode, final Map<AbilityKey, Object> runParams, boolean holdTrigger) {
+         if (isTriggerSuppressed(mode)) {
+             return;
 diff --git a/forge-game/src/main/java/forge/game/zone/MagicStack.java b/forge-game/src/main/java/forge/game/zone/MagicStack.java
 index 6b20029a..01de8248 100644
 --- a/forge-game/src/main/java/forge/game/zone/MagicStack.java
