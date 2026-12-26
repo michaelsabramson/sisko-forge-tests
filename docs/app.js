@@ -1057,7 +1057,12 @@ async function drawAudit(body, name) {
   // can this list's earlier games be reused? same cards, same opponent pool, no AI change since
   const listNow = new Set((S.deck?.name === name ? S.deck.d : await loadDeck(name)).main.map(r => r.name));
   const listThen = new Set((a?.audit?.cards || []).map(c => c.card));
-  const engineDate = Object.values(S.hints || {}).map(x => x.since).sort().pop() || '';
+  // the engine's last change (forge.patch / forge.cards.patch on main): games from before it can't be reused, as dispatch.py's
+  // cache key includes the engine (Dec 26, 2026: the panel offered to add to a ranking whose games the runners would replay)
+  if (S.engineAt === undefined) { S.engineAt = '';
+    try { for (const f of ['forge.patch', 'forge.cards.patch']) { const c = await api(`/repos/${REPO}/commits?path=${f}&sha=${BR}&per_page=1`);
+      const d = c?.[0]?.commit?.committer?.date || ''; if (d > S.engineAt) S.engineAt = d; } } catch {} }
+  const engineDate = [S.engineAt, ...Object.values(S.hints || {}).map(x => x.since)].filter(Boolean).sort().pop() || '';
   const stacks = a && !a.peek && listThen.size && [...listNow].every(c => listThen.has(c)) && [...listThen].every(c => listNow.has(c))
     && String(a.auditPool) === String(deckBracket(name)) && !(engineDate && (a.date || '') < engineDate);
   const ciNow = (() => { const c = (a?.audit?.cards || []).map(x => x.ci).filter(x => x != null).sort((x, y) => x - y); return c.length ? c[c.length >> 1] : null; })();
