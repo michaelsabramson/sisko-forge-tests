@@ -469,10 +469,10 @@ index de60776b..d7c7eba4 100644
      }
 diff --git a/forge-ai/src/main/java/forge/ai/SmartBlock2.java b/forge-ai/src/main/java/forge/ai/SmartBlock2.java
 new file mode 100644
-index 00000000..0c15febb
+index 00000000..3cde1c4b
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/SmartBlock2.java
-@@ -0,0 +1,213 @@
+@@ -0,0 +1,216 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -671,6 +671,9 @@ index 00000000..0c15febb
 +                }
 +            }
 +            final Player att = cc.getAttackingPlayer();
++            // the copy was taken mid-declaration: lock the blocks in as Forge does at the end of the step (else every attacker counts as unblocked)
++            cg.getPhaseHandler().finishDeclareBlockers(cc);
++            ModelPlanner.resolve(cg, att);
 +            cg.getPhaseHandler().devAdvanceToPhase(PhaseType.MAIN2, () -> ModelPlanner.resolve(cg, att));
 +            ModelPlanner.resolve(cg, att);
 +            if (TRACE) System.out.println("SB2plan " + p + " life " + me.getLife() + "->" + cme.getLife() + " ours " + me.getCreaturesInPlay().size() + "->" + cme.getCreaturesInPlay().size()
@@ -1023,6 +1026,23 @@ index 6dc9a8c7..fdcb6591 100644
          return doMassRemovalLogic(aiPlayer, sa);
      }
  
+diff --git a/forge-game/src/main/java/forge/game/phase/PhaseHandler.java b/forge-game/src/main/java/forge/game/phase/PhaseHandler.java
+index 19206268..9375e77c 100644
+--- a/forge-game/src/main/java/forge/game/phase/PhaseHandler.java
++++ b/forge-game/src/main/java/forge/game/phase/PhaseHandler.java
+@@ -857,6 +857,12 @@ public class PhaseHandler implements IHasForgeLog {
+             }
+         } while (p != playerTurn);
+ 
++        finishDeclareBlockers(combat);
++    }
++
++    /** The end of the declare-blockers turn-based action (CR 509.2-509.4: damage order, unblocked/blocked status, block
++     *  triggers). Public so a simulation copy taken while blocks are being declared can finish the step the same way. */
++    public void finishDeclareBlockers(final Combat combat) {
+         // CR 509.2
+         combat.orderBlockersForDamageAssignment();
+         // CR 509.3
 diff --git a/forge-gui/res/cardsfolder/a/abundant_harvest.txt b/forge-gui/res/cardsfolder/a/abundant_harvest.txt
 index 7b248856..3109b991 100644
 --- a/forge-gui/res/cardsfolder/a/abundant_harvest.txt
