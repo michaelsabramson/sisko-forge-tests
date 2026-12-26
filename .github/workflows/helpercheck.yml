@@ -14,3 +14,6 @@ jobs:
           gh api "repos/$H" -q '"repo reachable: \(.full_name)"' || { echo "::error::HELPER_TOKEN cannot read $H"; exit 1; }
           gh api "repos/$H/actions/workflows" -q '"workflows visible: \([.workflows[].path]|join(", "))"' || { echo "::error::HELPER_TOKEN cannot see the helper's workflows (needs Actions permission)"; exit 1; }
           gh api "repos/$H/actions/runs?per_page=1" -q '"runs visible: \(.total_count)"' || exit 1
+          echo "--- the query the main run uses to find its helper run:"
+          gh api "repos/$H/actions/runs?event=workflow_dispatch&per_page=30" -q '.workflow_runs[0] | "\(.id) \(.status) \(.display_title)"' || echo "::error::that query failed"
+          gh api "repos/$H/actions/runs?event=workflow_dispatch&per_page=3" 2>&1 | head -c 400; echo
