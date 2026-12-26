@@ -3009,5 +3009,5 @@
   "submitted": "2026-12-25T19:40:04Z",
   "note": "Dec 25, 2026: rerun on the new production AI against random tables from the database pool (3,000 lists sampled from every EDH-/TD-/ARC- list, held-out and rejected ones excluded; same sample for every deck), par = database par",
   "result_name": "ranking_of_norinb3_13",
-  "chunk": 2
+  "chunk": 3
 }

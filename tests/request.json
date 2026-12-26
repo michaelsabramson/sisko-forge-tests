@@ -7,9 +7,9 @@
       "card": "@audit",
       "label": "Audit of NorinB3",
       "key": "f6763cecf389b97ebe3f",
-      "prior_games": 0,
-      "prior_wins": 0,
-      "target_new": 27928,
+      "prior_games": 9651,
+      "prior_wins": 3254.250000000001,
+      "target_new": 32527,
       "cached": false
     }
   ],
@@ -19,7 +19,7 @@
   "shards": 96,
   "mode": "audit",
   "queued_from": "20261225T194004-audit-norinb3.json",
-  "started": "2026-12-26T09:49:17Z",
+  "started": "2026-12-26T13:36:01Z",
   "opponents": [
     "ARC-Aang-2",
     "ARC-Aang-7",
@@ -3416,24 +3416,24 @@
     -1
   ],
   "gpm": [
-    0.781
+    0.976
   ],
   "quota": [
-    146
+    170
   ],
   "earlystop": true,
   "target_ci": 1.2,
   "checkpoint": 10,
   "first": [
-    43
+    50
   ],
   "batch": [
-    16
+    20
   ],
   "batches": [
-    1230
+    1147
   ],
   "capped": true,
   "allcached": false,
-  "seedbase": 194271800
+  "seedbase": 194317200
 }
