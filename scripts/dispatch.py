@@ -463,6 +463,10 @@ def main():
             req["batches"] = [math.ceil(rest[i] / size[i]) if size[i] else 0 for i in range(len(arms))]
             mins = max(need[i] / (per[i] * gpm[i]) for i in todo) + STARTUP_MIN
             req["minutes"] = max(8, min(MAX_MIN, math.ceil(mins * 1.4)))
+            if req["mode"] == "audit" and req.get("earlystop"):
+                # Rankings get the whole window (user, Dec 25, 2026): they stop by themselves once the typical card reaches
+                # the target range, and the planned time came from old speed figures (Irulan 3 ended at ±4.4 of ±1.2)
+                req["minutes"] = MAX_MIN
             req["capped"] = mins * 1.12 > MAX_MIN
         else:
             req["minutes"] = 0
