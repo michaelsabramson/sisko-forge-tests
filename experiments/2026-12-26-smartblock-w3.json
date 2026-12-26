@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-26-smartblock-w3",
+ "question": "Our block rules (SmartBlock: take fair trades unless the blocker is needed against the next swing or is precious; chump only when this combat would leave us dead to that swing) for the tested deck only, against production at every seat (Forge's block logic). Win rate and time per game. Production main. Wave 3 of 8.",
+ "baseline": {
+  "label": "production (Forge's block logic)",
+  "ref": "main",
+  "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+ },
+ "variants": [
+  {
+   "label": "+ our block rules for the tested deck",
+   "ref": "main",
+   "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.smartBlock=tracked"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
