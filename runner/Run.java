@@ -757,6 +757,13 @@ public class Run {
       ExecutorService ex=Executors.newSingleThreadExecutor(); Future<?> f=ex.submit(()->mc.startGame(game));
       // slow games: a board summary at 3 and 7.5 minutes and at the cut ("SLOW" lines, diagnostics only)
       final long w0=System.currentTimeMillis();
+      /* GSTAT (Dec 26, 2026): per game, the largest board seen at any turn start (all permanents / creatures across every
+         seat) and the most items on the stack, so the lab can see how much runner time goes to huge boards. */
+      final int[] gmax={0,0,0};
+      game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void gstat(forge.game.event.GameEventTurnBegan e){
+        int perm=0, crt=0; for(Player p:game.getPlayers()){ perm+=p.getCardsIn(forge.game.zone.ZoneType.Battlefield).size(); crt+=p.getCreaturesInPlay().size(); }
+        gmax[0]=Math.max(gmax[0],perm); gmax[1]=Math.max(gmax[1],crt); }
+        @com.google.common.eventbus.Subscribe public void gstack(forge.game.event.GameEventSpellAbilityCast e){ gmax[2]=Math.max(gmax[2],game.getStack().size()); } });
       for(long chk: new long[]{180,450}){ if(chk>=timeout) break; long left=chk*1000-(System.currentTimeMillis()-w0); if(left<=0) continue;
         try{ f.get(left,TimeUnit.MILLISECONDS); break; }catch(TimeoutException te0){ System.out.println(slowLine(game,chk)); }catch(Exception e0){ crashed[0]=e0; break; } }
       try { if(!f.isDone()) f.get(Math.max(1,timeout*1000-(System.currentTimeMillis()-w0)),TimeUnit.MILLISECONDS); } catch(TimeoutException te){ System.out.println(slowLine(game,timeout)); cut[0]=true; try{ game.setGameOver(forge.game.GameEndReason.Draw);}catch(Throwable x){} f.cancel(true); try{ f.get(20,TimeUnit.SECONDS);}catch(Throwable x){} } catch(Exception e){ e.printStackTrace(); }
@@ -790,7 +797,7 @@ public class Run {
         StringBuilder sb=new StringBuilder("USEP\t").append(pl);
         for(String ck:ks) sb.append("\t").append(ck).append("~").append(um.containsKey(ck)?String.valueOf(um.get(ck)):"-").append("~").append(am.getOrDefault(ck,0));
         System.out.println(sb); }
-      System.out.println("POD "+pod.stream().map(Deck::getName).toList()); System.out.printf("G%d winner=%s turn=%d (round %.1f) %dms  %s%n", g+1, res2, turn, turn/(double)k, System.currentTimeMillis()-s, life);
+      System.out.println("POD "+pod.stream().map(Deck::getName).toList()); System.out.printf("G%d winner=%s turn=%d (round %.1f) %dms  %s%n", g+1, res2, turn, turn/(double)k, System.currentTimeMillis()-s, life); System.out.println("GSTAT\t"+(g+1)+"\t"+(System.currentTimeMillis()-s)+"\t"+gmax[0]+"\t"+gmax[1]+"\t"+gmax[2]);
       { int T=tick[0]+1; for(Player p:game.getRegisteredPlayers()) if(p.hasLost()) outAt.putIfAbsent(p.getName(),T);
         StringBuilder sb=new StringBuilder("PLACE "); for(Player p:game.getRegisteredPlayers()){ Integer o=outAt.get(p.getName()); sb.append(p.getName()).append(":").append(o==null?"alive":o).append(":").append(p.getLife()).append(" "); } System.out.println(sb); }
       if(auditDeck!=null && Boolean.getBoolean("sisko.deathLog")) for(Player p:game.getRegisteredPlayers()) if(p.getName().equals(auditDeck) && p.hasLost()){

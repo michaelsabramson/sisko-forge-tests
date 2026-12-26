@@ -24,6 +24,7 @@ allrecs = []                   # record_all: every game with every seat (pod, wi
 usep = {}                      # record_all: this game's USEP lines (cards cast/played, ability activations)
 handp, seenp = {}, {}          # record_all: this game's HANDP / SEENP lines, by player
 gamerecs = []                  # audit: [seed, game number, won, cards seen] per game (cache/games/, for slot-test replays)
+boards = {}                    # largest-board bucket -> [games, wall ms] (GSTAT lines)
 adjrec = []                    # audit: (seat, opponents, result, arm, cards tallied) per game, for the seat/opponents adjustment
 import adjust
 paced = []                     # audit: (won, round, stall) per game, for the speed curve (scripts/pace.py)
@@ -60,6 +61,16 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
                 u["games"] += 1; u["cast"] += int(cast); u["inhand"] += int(inhand)
                 if int(cast): u["held"].append(int(held))
                 elif int(held) >= 3: u["stuck"] += 1
+            continue
+        if l.startswith('GSTAT\t'):   # per game: wall ms, largest board (permanents, creatures), most stack items (runner/Run.java)
+            try:
+                _, _, ms_, pm_, cr_, st_ = l.rstrip('\n').split('\t')[:6]
+                b_ = '0-40' if int(pm_) <= 40 else '41-80' if int(pm_) <= 80 else '81-120' if int(pm_) <= 120 else '121+'
+                e_ = boards.setdefault(b_, [0, 0]); e_[0] += 1; e_[1] += int(ms_)
+                if allrecs and allrecs[-1].get('_f') == f and 'ms' not in allrecs[-1]:
+                    allrecs[-1].update({'ms': int(ms_), 'perm': int(pm_), 'crt': int(cr_), 'stack': int(st_)})
+            except Exception:
+                pass
             continue
         m = re.match(r'G\d+ winner=(\S+)', l)
         if m:
@@ -487,6 +498,7 @@ data = {"name": req['name'], "title": req.get('title'), "mode": req.get('mode', 
                           "decks": sorted({a.get('deck') for a in req.get('arms', [])}), "mode": req.get('mode'),
                           "game_timeout": req.get('game_timeout')}} if partally["games"] else {}),
         "speed": round(sum(x[0] for x in speed) / max(1e-9, sum(x[1] for x in speed) / 60000), 3) if sum(x[0] for x in speed) else None,
+        **({"boards": {k: {"games": v[0], "minutes": round(v[1] / 60000, 1)} for k, v in sorted(boards.items())}} if boards else {}),
         **({"tail": {"deck": arms[0]['deck'], "ref": arms[0]['card'], "rows": tail_rows, **req.get('tail', {})}} if tail_rows is not None else {}),
         **({"usage": {"deck": arms[0]['deck'], "cards": usage_rows, "forced": [x['card'] for x in arms if x.get('usage')]}} if usage_rows else {}),
         **({"db_ranks": dbr} if dbr else {}),
