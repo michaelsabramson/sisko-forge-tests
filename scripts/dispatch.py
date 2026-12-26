@@ -54,6 +54,7 @@ def swap_deck(base, out_card, in_card):
 GPM = 1.1        # fallback games per process-minute, used until runs have measured the real speed
 MAX_MIN = 170    # keep inside the 200-minute job limit
 P_DEFAULT = 0.19
+RANK_GAMES = 10000   # games per Rank (user, Dec 26, 2026: the same sample for every deck, not a +/- target)
 STARTUP_MIN = 1.5   # loading Forge's card database before the first game
 
 
@@ -426,9 +427,17 @@ def main():
     procs_total = req["shards"] * ppr   # game processes in the run; slot k = runner*4 + p (p < ppr), the rest stay empty
     def slots(lst):   # a list per active process -> one entry per runner slot (4 per runner), -1 = slot left empty
         return [lst[(k // 4) * ppr + k % 4] if k % 4 < ppr else -1 for k in range(req["shards"] * 4)]
-    if r.get("precision"):
-        req["precision"] = float(r["precision"])
-        need = audit_games(arms[0], req["precision"]) if req["mode"] == "audit" else plan_games(arms, compare, req["precision"])
+    if req["mode"] == "audit" and not r.get("precision") and not r.get("minutes"):
+        r["rank_games"] = r.get("rank_games") or RANK_GAMES   # a Rank with no size given: the standard fixed size
+    if r.get("precision") or (req["mode"] == "audit" and r.get("rank_games")):
+        if req["mode"] == "audit" and r.get("rank_games"):
+            # Rankings play a fixed number of games (user, Dec 26, 2026): every deck gets the same sample, so a Rank
+            # takes about the same time; low win-rate decks (tighter card values) come out with finer +/- points
+            req["rank_games"] = int(r["rank_games"])
+            need = [max(0, req["rank_games"] - arms[0]["prior_games"])]
+        else:
+            req["precision"] = float(r["precision"])
+            need = audit_games(arms[0], req["precision"]) if req["mode"] == "audit" else plan_games(arms, compare, req["precision"])
         for a, n_new in zip(arms, need):
             a["target_new"] = n_new
             a["cached"] = n_new == 0
@@ -452,7 +461,7 @@ def main():
             # slot tests can stop early once settled (scripts/aggregate.py): a smaller first round leaves more of the run
             # in batches, which runners stop claiming, and early reads come every 10 minutes instead of 20
             req["earlystop"] = req["mode"] in ("swap", "package", "pilot", "tail") and not r.get("full") and not r.get("no_earlystop")
-            if req["mode"] == "audit" and not r.get("full"):
+            if req["mode"] == "audit" and not r.get("full") and req.get("precision"):
                 # Rank: stop once the typical card's 95% range reaches the precision asked for (aggregate.py); the planned
                 # games (audit_games) are sized for a deck that sees only 10% of its cards, the worst case
                 req["earlystop"] = True; req["target_ci"] = req["precision"]
@@ -485,9 +494,10 @@ def main():
             req["batches"] = [math.ceil(rest[i] / size[i]) if size[i] else 0 for i in range(len(arms))]
             mins = max(need[i] / (per[i] * gpm[i]) for i in todo) + STARTUP_MIN
             req["minutes"] = max(8, min(MAX_MIN, math.ceil(mins * 1.4)))
-            if req["mode"] == "audit" and req.get("earlystop"):
-                # Rankings get the whole window (user, Dec 25, 2026): they stop by themselves once the typical card reaches
-                # the target range, and the planned time came from old speed figures (Irulan 3 ended at ±4.4 of ±1.2)
+            if req["mode"] == "audit":
+                # Rankings get the whole window (user, Dec 25, 2026) as a safety cap: each process stops once it has played
+                # its share of the games (or, with a +/- target, once the typical card reaches it). The planned time can
+                # come from old speed figures (Irulan 3 ended at ±4.4 of ±1.2), which must not cut a Rank short.
                 req["minutes"] = MAX_MIN
             req["capped"] = mins * 1.12 > MAX_MIN
         else:

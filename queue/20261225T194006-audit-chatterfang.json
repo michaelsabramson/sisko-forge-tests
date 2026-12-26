@@ -2,7 +2,6 @@
 "mode": "audit",
 "base": "Chatterfang",
 "name": "Ranking of Chatterfang",
-"precision": 2.0,
 "shards": 38,
 "opponents": [
 "ARC-Aang-2",
@@ -3007,5 +3006,6 @@
 "TD-owyn"
 ],
 "submitted": "2026-12-25T19:40:06Z",
-"note": "Dec 25, 2026: rerun on the new production AI against random tables from the database pool (3,000 lists sampled from every EDH-/TD-/ARC- list, held-out and rejected ones excluded; same sample for every deck), par = database par"
+"note": "Dec 25, 2026: rerun on the new production AI against random tables from the database pool (3,000 lists sampled from every EDH-/TD-/ARC- list, held-out and rejected ones excluded; same sample for every deck), par = database par",
+"rank_games": 10000
 }
