@@ -467,6 +467,223 @@ index de60776b..d7c7eba4 100644
          // AI currently can't do this. But when it can it will need to be based on Ability API
          return null;
      }
+diff --git a/forge-ai/src/main/java/forge/ai/SmartBlock2.java b/forge-ai/src/main/java/forge/ai/SmartBlock2.java
+new file mode 100644
+index 00000000..37459f4f
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/SmartBlock2.java
+@@ -0,0 +1,211 @@
++package forge.ai;
++
++import java.util.ArrayList;
++import java.util.Comparator;
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Map;
++
++import forge.ai.simulation.GameSimulator;
++import forge.game.Game;
++import forge.game.card.Card;
++import forge.game.combat.Combat;
++import forge.game.combat.CombatUtil;
++import forge.game.keyword.Keyword;
++import forge.game.phase.PhaseType;
++import forge.game.player.Player;
++import forge.util.AITimeoutTracker;
++
++/**
++ * Block rules 2.0 (test, Dec 26, 2026): -Dsisko.smartBlock2=true, the tested deck only (TestScope), real game only.
++ * Forge's block logic (and SmartBlock when on) decides first; then a handful of other blocking plans are scored the way
++ * the planner scores plays: each plan is played through this combat on a copy of the game (damage, deaths, their
++ * triggers) and judged by the seat model's win share for us, minus a penalty when it leaves us dead to the strongest
++ * next swing. The best plan is declared. Plans: Forge's; no blocks; and for each of the biggest attackers at us, Forge's
++ * plan with that attacker unblocked, traded with (a blocker that kills it), or chumped (our least valuable blocker).
++ * Any failure keeps Forge's plan.
++ * -Dsisko.smartBlock2.attackers (4): how many of the biggest attackers get their own plans.
++ * -Dsisko.smartBlock2.trace: one SB2 line per decision (plans, scores, choice).
++ */
++public final class SmartBlock2 {
++    private SmartBlock2() { }
++
++    public static final boolean ON = Boolean.getBoolean("sisko.smartBlock2");
++    static final int K = Integer.getInteger("sisko.smartBlock2.attackers", 4);
++    static final boolean TRACE = Boolean.getBoolean("sisko.smartBlock2.trace");
++    static final double DEAD_NEXT = 0.25;   // win-share penalty for a plan that leaves us dead to the next swing
++    static final java.util.concurrent.atomic.AtomicLong N = new java.util.concurrent.atomic.AtomicLong(),
++            CHANGED = new java.util.concurrent.atomic.AtomicLong(), MS = new java.util.concurrent.atomic.AtomicLong();
++    static {
++        if (ON) {
++            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println("SB2 decisions=" + N.get()
++                    + " changed=" + CHANGED.get() + " ms=" + MS.get() / 1000000)));
++        }
++    }
++
++    public static boolean applies(final Player me) {
++        return ON && me != null && !me.getGame().isSimulationCopy() && TestScope.applies(me) && !Stakes.simulating();
++    }
++
++    /** attacker id -> our blocker ids */
++    private static Map<Integer, List<Integer>> current(final Player me, final Combat combat, final List<Card> atk) {
++        final Map<Integer, List<Integer>> plan = new LinkedHashMap<>();
++        for (final Card a : atk) {
++            final List<Integer> bs = new ArrayList<>();
++            for (final Card b : combat.getBlockers(a)) {
++                if (b.getController() == me) bs.add(b.getId());
++            }
++            plan.put(a.getId(), bs);
++        }
++        return plan;
++    }
++
++    private static Map<Integer, List<Integer>> copyOf(final Map<Integer, List<Integer>> p) {
++        final Map<Integer, List<Integer>> c = new LinkedHashMap<>();
++        for (final Map.Entry<Integer, List<Integer>> e : p.entrySet()) c.put(e.getKey(), new ArrayList<>(e.getValue()));
++        return c;
++    }
++
++    private static boolean used(final Map<Integer, List<Integer>> p, final int id) {
++        for (final List<Integer> l : p.values()) if (l.contains(id)) return true;
++        return false;
++    }
++
++    public static void improve(final Player me, final Combat combat) {
++        final long t0 = System.nanoTime();
++        try {
++            improve0(me, combat);
++        } catch (final AITimeoutTracker.Expired e) {
++            throw e;
++        } catch (final RuntimeException e) {
++            // keep the blocks as they are
++        } finally {
++            MS.addAndGet(System.nanoTime() - t0);
++        }
++    }
++
++    private static void improve0(final Player me, final Combat combat) {
++        final Game g = me.getGame();
++        final List<Card> atk = new ArrayList<>();
++        for (final Card a : combat.getAttackers()) {
++            if (combat.getDefenderPlayerByAttacker(a) == me) atk.add(a);
++        }
++        if (atk.isEmpty()) return;
++        final List<Card> mine = new ArrayList<>();
++        for (final Card b : me.getCreaturesInPlay()) {
++            if (CombatUtil.canBlock(b, combat) || combat.getAllBlockers().contains(b)) mine.add(b);
++        }
++        if (mine.isEmpty()) return;
++        N.incrementAndGet();
++        final Map<Integer, List<Integer>> plan0 = current(me, combat, atk);
++        final List<Map<Integer, List<Integer>>> plans = new ArrayList<>();
++        plans.add(plan0);
++        final Map<Integer, List<Integer>> none = new LinkedHashMap<>();
++        for (final Card a : atk) none.put(a.getId(), new ArrayList<>());
++        plans.add(none);
++        final List<Card> big = new ArrayList<>(atk);
++        big.sort(Comparator.comparingInt((Card a) -> a.getNetCombatDamage()).reversed());
++        final List<Card> cheap = new ArrayList<>(mine);
++        cheap.sort(Comparator.comparingInt(ComputerUtilCard::evaluateCreature));
++        for (final Card a : big.subList(0, Math.min(K, big.size()))) {
++            if (!plan0.get(a.getId()).isEmpty()) {
++                final Map<Integer, List<Integer>> p = copyOf(plan0);
++                p.get(a.getId()).clear();
++                plans.add(p);
++            }
++            // trade: our cheapest unused blocker that kills it
++            for (final Card b : cheap) {
++                if (used(plan0, b.getId()) || !CombatUtil.canBlock(a, b, combat)) continue;
++                if (b.getNetCombatDamage() >= a.getNetToughness() - a.getDamage() || b.hasKeyword(Keyword.DEATHTOUCH)) {
++                    final Map<Integer, List<Integer>> p = copyOf(plan0);
++                    p.get(a.getId()).add(b.getId());
++                    plans.add(p);
++                    break;
++                }
++            }
++            // chump: our least valuable unused blocker
++            for (final Card b : cheap) {
++                if (used(plan0, b.getId()) || !CombatUtil.canBlock(a, b, combat)) continue;
++                final Map<Integer, List<Integer>> p = copyOf(plan0);
++                p.get(a.getId()).add(b.getId());
++                plans.add(p);
++                break;
++            }
++        }
++        double best = Double.NEGATIVE_INFINITY;
++        Map<Integer, List<Integer>> pick = null;
++        final StringBuilder tr = TRACE ? new StringBuilder("SB2 " + me.getName()) : null;
++        for (final Map<Integer, List<Integer>> p : plans) {
++            final double s = score(g, me, combat, p);
++            if (tr != null) tr.append(String.format(" %s=%.3f", p, s));
++            if (!Double.isNaN(s) && s > best + 1e-9) {
++                best = s;
++                pick = p;
++            }
++        }
++        if (pick == null || pick.equals(plan0)) {
++            if (tr != null) System.out.println(tr.append(" -> forge"));
++            return;
++        }
++        // declare the chosen plan for our blockers
++        for (final Card b : new ArrayList<>(combat.getAllBlockers())) {
++            if (b.getController() == me) combat.undoBlockingAssignment(b);
++        }
++        for (final Map.Entry<Integer, List<Integer>> e : pick.entrySet()) {
++            final Card a = g.findById(e.getKey());
++            for (final int bid : e.getValue()) {
++                final Card b = g.findById(bid);
++                if (a != null && b != null && CombatUtil.canBlock(a, b, combat)) combat.addBlocker(a, b);
++            }
++        }
++        if (CombatUtil.validateBlocks(combat, me) != null) {   // illegal together (menace, must-block ...): back to Forge's
++            for (final Card b : new ArrayList<>(combat.getAllBlockers())) {
++                if (b.getController() == me) combat.undoBlockingAssignment(b);
++            }
++            for (final Map.Entry<Integer, List<Integer>> e : plan0.entrySet()) {
++                final Card a = g.findById(e.getKey());
++                for (final int bid : e.getValue()) {
++                    final Card b = g.findById(bid);
++                    if (a != null && b != null) combat.addBlocker(a, b);
++                }
++            }
++            if (tr != null) System.out.println(tr.append(" -> illegal, plan0"));
++            return;
++        }
++        CHANGED.incrementAndGet();
++        if (tr != null) System.out.println(tr.append(" -> ").append(pick));
++    }
++
++    /** our win share after this combat with plan p, on a copy (NaN on failure) */
++    private static double score(final Game g, final Player me, final Combat combat, final Map<Integer, List<Integer>> p) {
++        try {
++            final GameSimulator sim = new GameSimulator(g, me, true);
++            final Game cg = sim.getSimulatedGameState();
++            final Player cme = sim.getSimulatedAiPlayer();
++            final Combat cc = cg.getPhaseHandler().getCombat();
++            if (cc == null) return Double.NaN;
++            for (final Card b : new ArrayList<>(cc.getAllBlockers())) {
++                if (b.getController() == cme) cc.undoBlockingAssignment(b);
++            }
++            for (final Map.Entry<Integer, List<Integer>> e : p.entrySet()) {
++                final Card a = cg.findById(e.getKey());
++                for (final int bid : e.getValue()) {
++                    final Card b = cg.findById(bid);
++                    if (a == null || b == null) return Double.NaN;
++                    cc.addBlocker(a, b);
++                }
++            }
++            final Player att = cc.getAttackingPlayer();
++            cg.getPhaseHandler().devAdvanceToPhase(PhaseType.MAIN2, () -> ModelPlanner.resolve(cg, att));
++            ModelPlanner.resolve(cg, att);
++            if (cme.hasLost()) return -1;
++            double s = Stakes.share(cg, cme);
++            if (cme.canLoseLife() && SmartCombat.nextSwing(cme, att, cme.getCreaturesInPlay()) >= cme.getLife()) s -= DEAD_NEXT;
++            return s;
++        } catch (final AITimeoutTracker.Expired e) {
++            throw e;
++        } catch (final RuntimeException e) {
++            return Double.NaN;
++        }
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java b/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
 index 47aa645a..72ecb355 100644
 --- a/forge-ai/src/main/java/forge/ai/SpellAbilityAi.java
