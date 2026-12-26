@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-26-predict-w1",
+ "question": "The tested deck's prediction of its own attack this turn (asked by pump, trigger and other card logic) from our attack planner (SmartCombat) instead of Forge's full attack search, against production at every seat. Win rate and time per game. Branch predict-2026-12-26 = production + this switch (off unless -Dsisko.predictSmart=true). Wave 1 of 8.",
+ "baseline": {
+  "label": "production (Forge's attack search for predictions)",
+  "ref": "predict-2026-12-26",
+  "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+ },
+ "variants": [
+  {
+   "label": "+ predictions from our attack planner (tested deck)",
+   "ref": "predict-2026-12-26",
+   "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.predictSmart=true"
+  }
+ ],
+ "decks": "archetypes",
+ "minutes": 15
+}
