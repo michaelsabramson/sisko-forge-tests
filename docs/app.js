@@ -5,7 +5,9 @@
 const REPO = (() => { const o = location.hostname.match(/^([\w-]+)\.github\.io$/), r = location.pathname.split('/')[1];
   return o && r ? `${o[1]}/${r}` : 'michaelsabramson/sisko-forge-tests'; })(), BR = 'main';
 const OPP_DEFAULT = ['Edgar',  'UrDragon',  'Prossh',  'Meren',  'Talrand_B3',  'Krenko_B3',  'RafiqoftheMany_B3',  'TuvasatheSunlit_B3',  'Tatyova_B3',  'Kykar_B3'];   // bracket 3 pool since 2026-11-25 (decks/lab.json)
-const SHARDS = 38, GPM_FALLBACK = 1.1;  // runners per test (38 on Pro's 40-job limit; 58 on Team's 60); games per process-minute until runs have measured it
+const SHARDS = 38, HELPER_SHARDS = 58, PPR = 2, GPM_FALLBACK = 0.85;  // runners per test (38 on Pro's 40-job limit) plus the helper account's 58 (helper.json); 2 games at once per runner (dispatch.py PROCS_PER_RUNNER); games per process-minute at 2 per runner until runs have measured it (Dec 26, 2026: 0.6-1.0)
+const RUNNERS = SHARDS + HELPER_SHARDS, RANK_GAMES = 10000;   // every run uses both accounts; a Ranking plays a fixed 10,000 games (user, Dec 26, 2026)
+const runMin = n => n / (RUNNERS * PPR * GPM);   // minutes of play for n games across every runner
 let GPM = GPM_FALLBACK;                 // replaced by the measured speed (cache/speed.json) once loaded
 const BASE_P = 0.19;                    // typical win rate for precision estimates
 
@@ -884,7 +886,7 @@ async function loadCardMeta() {
     S.speedLoaded = true;
     if (S.tree.includes('cache/par.json')) { try { S.par = JSON.parse(await raw('cache/par.json')); } catch {} }
     if (S.tree.includes('cache/speed.json')) {
-      try { const rows = JSON.parse(await raw('cache/speed.json'))['*'] || [];
+      try { const rows = JSON.parse(await raw('cache/speed.json'))['*|Default+p2'] || [];   // 2 per runner (Dec 25, 2026); the old '*' rows were 4 per runner
         const g = rows.reduce((t, r) => t + r[0], 0), ms = rows.reduce((t, r) => t + r[1], 0);
         if (g >= 50 && ms > 0) GPM = g / (ms / 60000); } catch {}
     }
@@ -1042,11 +1044,15 @@ async function drawAudit(body, name) {
   const a = audits[0]; const act = activeFor(name).filter(x => /ranking|audit/i.test(x.label));
   // Ranking levels. Games stack: a new ranking of the same list, opponents and engine reuses every game already played
   // (scripts/dispatch.py reuses cached games and only plays up to the target), so a tighter level only adds the difference.
-  const LEVELS = [[2.0, 'Quick'], [1.2, 'Standard'], [1.0, 'Thorough'], [0.8, 'Fine']];
-  const p = a && a.arms?.[0]?.games >= 1000 ? a.arms[0].wins / a.arms[0].games : BASE_P;
-  const gamesFor = prec => Math.ceil(p * (1 - p) * (1 + 0.1 / 0.9) / (0.1 * (prec / 196) ** 2));   // as dispatch.py audit_games
-  const precOf = n => 196 * Math.sqrt(p * (1 - p) * (1 + 0.1 / 0.9) / (0.1 * n));
-  const hrs = n => { const m = n / ((SHARDS + 58) * 4 * GPM) + 12; return m < 55 ? `~${Math.max(5, Math.round(m / 5) * 5)} min` : `~${(Math.round(m / 30) / 2).toString().replace('.5', '½')} h`; };
+  // Rankings play a fixed number of games (user, Dec 26, 2026); the ± each size gives is estimated from the deck's last
+  // ranking: its win rate and how often its typical card is seen (as dispatch.py seen_share / last_rank_p)
+  const LEVELS = [[10000, 'Standard'], [15000, 'Thorough'], [20000, 'Fine'], [30000, 'Finest']];
+  const last = audits.find(r => !r.peek && r.arms?.[0]?.games >= 1000);
+  const p = last ? last.arms[0].wins / last.arms[0].games : BASE_P;
+  const seen = (() => { const c = (last?.audit?.cards || []).map(x => x.seen).filter(Boolean).sort((x, y) => x - y);
+    return c.length ? Math.min(0.3, Math.max(0.1, c[c.length >> 1] / last.arms[0].games)) : 0.15; })();
+  const precOf = n => 196 * Math.sqrt(p * (1 - p) * (1 + seen / (1 - seen)) / (seen * n));
+  const hrs = n => { const m = runMin(n) + 12; return m < 55 ? `~${Math.max(5, Math.round(m / 5) * 5)} min` : `~${(Math.round(m / 30) / 2).toString().replace('.5', '½')} h`; };
   const have = a?.arms?.[0]?.games || 0;
   // can this list's earlier games be reused? same cards, same opponent pool, no AI change since
   const listNow = new Set((S.deck?.name === name ? S.deck.d : await loadDeck(name)).main.map(r => r.name));
@@ -1054,15 +1060,16 @@ async function drawAudit(body, name) {
   const engineDate = Object.values(S.hints || {}).map(x => x.since).sort().pop() || '';
   const stacks = a && !a.peek && listThen.size && [...listNow].every(c => listThen.has(c)) && [...listThen].every(c => listNow.has(c))
     && String(a.auditPool) === String(deckBracket(name)) && !(engineDate && (a.date || '') < engineDate);
-  const curPrec = stacks ? precOf(have) : null;
-  const opts = stacks ? LEVELS.filter(([v]) => v < curPrec - 0.05) : LEVELS;
+  const ciNow = (() => { const c = (a?.audit?.cards || []).map(x => x.ci).filter(x => x != null).sort((x, y) => x - y); return c.length ? c[c.length >> 1] : null; })();
+  const curPrec = stacks ? (ciNow ?? precOf(have)) : null;   // the typical card's measured range, else the estimate
+  const opts = stacks ? LEVELS.filter(([v]) => v >= have + 1000) : LEVELS;
   const runBtn = stacks && !opts.length
-    ? `<p class="small muted" style="margin:0">This ranking is already at ±${curPrec.toFixed(1)} (${have.toLocaleString()} games), the finest level offered.</p>`
+    ? `<p class="small muted" style="margin:0">This ranking is already at ±${curPrec.toFixed(1)} (${have.toLocaleString()} games), the largest size offered.</p>`
     : stacks
     ? `<p class="small muted" style="margin:0 0 8px">Now ±${curPrec.toFixed(1)} from ${have.toLocaleString()} games. More games are added to these, so only the difference is played.</p>
-       <div class="row"><select id="aprec" style="width:auto">${opts.map(([v, l], i) => `<option value="${v}"${i === 0 ? ' selected' : ''}>${l} ±${v.toFixed(1)} · adds ${Math.round((gamesFor(v) - have) / 1000)}k games · ${hrs(gamesFor(v) - have)}</option>`).join('')}</select><button class="primary" id="arun" data-label="Increase precision">Increase precision</button></div>`
+       <div class="row"><select id="aprec" style="width:auto">${opts.map(([v, l], i) => `<option value="${v}"${i === 0 ? ' selected' : ''}>${l} · ${v / 1000}k games · about ±${precOf(v).toFixed(1)} · adds ${Math.round((v - have) / 1000)}k · ${hrs(v - have)}</option>`).join('')}</select><button class="primary" id="arun" data-label="Increase precision">Increase precision</button></div>`
     : `${a ? `<p class="small muted" style="margin:0 0 8px">${a.peek ? 'The current ranking is still running.' : 'The list, opponents or AI changed since the last ranking, so its games can\'t be reused: this starts fresh.'}</p>` : ''}
-       <div class="row"><select id="aprec" style="width:auto">${opts.map(([v, l]) => `<option value="${v}"${v === 2.0 ? ' selected' : ''}>${l} ±${v.toFixed(1)} · ${hrs(gamesFor(v))}</option>`).join('')}</select><button class="primary" id="arun" data-label="Run a new ranking">Run a new ranking</button></div>`;
+       <div class="row"><select id="aprec" style="width:auto">${opts.map(([v, l]) => `<option value="${v}"${v === RANK_GAMES ? ' selected' : ''}>${l} · ${v / 1000}k games · about ±${precOf(v).toFixed(1)} · ${hrs(v)}</option>`).join('')}</select><button class="primary" id="arun" data-label="Run a new ranking">Run a new ranking</button></div>`;
   let h = act.length ? `<div class="note" style="margin-bottom:12px">Ranking ${act.some(x => x.state === 'Testing now') ? 'running' : 'queued'} · <a href="#runs">Runs</a></div>` : '';
   if (!a) {
     body.innerHTML = h + `<div class="card stack"><h2>Find this deck's weakest slots</h2>
@@ -1100,8 +1107,8 @@ function bindAuditRun(name) {
   const b = $('#arun'); if (!b) return;
   b.onclick = async () => {
     if (needToken()) return;
-    const precision = +$('#aprec').value, pool = POOLS()[deckBracket(name)]?.decks || OPP_DEFAULT;
-    const req = { mode: 'audit', base: name, name: `Ranking of ${name}`, precision, shards: SHARDS, opponents: pool, submitted: new Date().toISOString() };
+    const rank_games = +$('#aprec').value, pool = POOLS()[deckBracket(name)]?.decks || OPP_DEFAULT;
+    const req = { mode: 'audit', base: name, name: `Ranking of ${name}`, rank_games, shards: SHARDS, opponents: pool, submitted: new Date().toISOString() };
     const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15);
     b.disabled = true; b.innerHTML = '<span class="spin"></span> Queuing';
     try { await putFile(`queue/${stamp}-audit-${name.toLowerCase()}.json`, JSON.stringify(req, null, 2) + '\n', `Deck Lab: queue ranking of ${name}`); toast('Ranking queued.'); S.runs = null; location.hash = '#runs'; }
@@ -1196,7 +1203,7 @@ const PREC_DEFAULT = { swap: 1.5, package: 2.5, decks: 2.5 };
 function estimate(arms, precision) {
   // worst case: nothing reused from earlier tests
   const n = Math.ceil(2 * BASE_P * (1 - BASE_P) * (196 / precision) ** 2);
-  const total = Math.min(170, Math.ceil(arms * n / (SHARDS * 4 * GPM) + 1.5)) + 12; return { n, total };   // runs now stop when their games are done
+  const total = Math.min(170, Math.ceil(runMin(arms * n) + 1.5)) + 12; return { n, total };   // runs now stop when their games are done
 }
 async function viewTest(v) {
   await loadCardMeta();   // also loads the measured game speed used by the time estimate
@@ -1214,7 +1221,7 @@ async function viewTest(v) {
     if (!B || T.mode !== 'swap' || T.slots.length !== 1 || B[sl.out] == null) return null;
     const vers = [sl.out, ...sl.ins]; const have = vers.map(c => B[c] || 0); if (!have.some(Boolean)) return null;
     const add = have.reduce((t, h) => t + Math.max(0, est.n - h), 0);
-    const m = Math.round(add / ((SHARDS + 58) * 4 * GPM) + 12);
+    const m = Math.round(runMin(add) + 12);
     return { m, note: `<p class="small muted" style="margin:6px 0 0">Already played here: ${vers.map((c, i) => `${esc(c.split(',')[0])} ${have[i].toLocaleString()}`).join(' · ')}. Those games are kept, so this adds about ${Math.round(add / 1000)}k new games. Tap × on a card to drop it.${T.left?.length ? ` A test holds 8 versions, so the lowest-scoring ${T.left.length > 1 ? 'challengers were' : 'challenger was'} left out: ${T.left.map(c => esc(c.split(',')[0])).join(', ')}. Swap one in by dropping another.` : ''}</p>` };
   })();
   const inDeck = new Set([...base.main.map(r => r.name), ...base.commander]);
