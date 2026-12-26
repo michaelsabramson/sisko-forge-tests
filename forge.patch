@@ -11321,6 +11321,27 @@ index 2fa9f2f3..97d5599c 100644
          game.getTracker().freeze(); //prevent views flickering during while updating for state-based effects
  
          final Map<StaticAbilityLayer, Set<Card>> affectedPerLayer = Maps.newHashMap();
+diff --git a/forge-game/src/main/java/forge/game/GameEntity.java b/forge-game/src/main/java/forge/game/GameEntity.java
+index d2dd595f..57f9ed83 100644
+--- a/forge-game/src/main/java/forge/game/GameEntity.java
++++ b/forge-game/src/main/java/forge/game/GameEntity.java
+@@ -53,6 +53,8 @@ public abstract class GameEntity implements GameObject, IIdentifiable {
+     private String name = "";
+     protected CardCollection attachedCards = new CardCollection();
+     protected Multiset<CounterType> counters = HashMultiset.create();
++    protected int countersStamp = 0;   // bumped on every counters write (CardState replacement-flag memo)
++    public final int countersStamp() { return countersStamp; }
+     protected List<Pair<Integer, Boolean>> damageReceivedThisTurn = Lists.newArrayList();
+     protected List<Pair<Integer, Boolean>> damageReceivedLastTurn = Lists.newArrayList();
+ 
+@@ -325,6 +327,7 @@ public abstract class GameEntity implements GameObject, IIdentifiable {
+     }
+ 
+     public void setCounters(final CounterType counterType, final Integer num) {
++        countersStamp++;
+         counters.setCount(counterType, num);
+     }
+ 
 diff --git a/forge-game/src/main/java/forge/game/Match.java b/forge-game/src/main/java/forge/game/Match.java
 index d60456f4..984e58d1 100644
 --- a/forge-game/src/main/java/forge/game/Match.java
@@ -11415,7 +11436,7 @@ index 81e60125..4ff12691 100644
          if (targetPlayer != null) {
              list = CardLists.filterControlledBy(list, targetPlayer);
 diff --git a/forge-game/src/main/java/forge/game/card/Card.java b/forge-game/src/main/java/forge/game/card/Card.java
-index a3fa5d80..c249bf0a 100644
+index a3fa5d80..091e1929 100644
 --- a/forge-game/src/main/java/forge/game/card/Card.java
 +++ b/forge-game/src/main/java/forge/game/card/Card.java
 @@ -1805,11 +1805,20 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
@@ -11439,7 +11460,23 @@ index a3fa5d80..c249bf0a 100644
              if (addAmount > 0) {
                  runParams.put(AbilityKey.CounterAmount, addAmount);
                  runParams.put(AbilityKey.FirstTime, addedThisTurn == 0);
-@@ -3418,6 +3427,34 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -1947,6 +1956,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+     @Override
+     public final void setCounters(final Multiset<CounterType> allCounters) {
+         boolean changed = counters.contains(CounterEnumType.MANABOND) || counters.elementSet().stream().anyMatch(CounterType::isKeywordCounter);
++        countersStamp++;
+         counters = allCounters;
+         view.updateCounters(this);
+ 
+@@ -1967,6 +1977,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+         if (counters.isEmpty()) { return; }
+         boolean changed = counters.contains(CounterEnumType.MANABOND) || counters.elementSet().stream().anyMatch(CounterType::isKeywordCounter);
+ 
++        countersStamp++;
+         counters.clear();
+         view.updateCounters(this);
+ 
+@@ -3418,6 +3429,34 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
          return currentState.hasSpellAbility(id);
      }
  
@@ -11474,7 +11511,7 @@ index a3fa5d80..c249bf0a 100644
      public boolean hasRemoveIntrinsic() {
          if (changedCardTypes.isEmpty()) {
              return false;
-@@ -4027,6 +4064,33 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -4027,6 +4066,33 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
          currentState.setCreatureTypes(ctypes);
      }
  
@@ -11508,7 +11545,7 @@ index a3fa5d80..c249bf0a 100644
      public final CardTypeView getType() {
          return currentState.getTypeWithChanges();
      }
-@@ -5920,8 +5984,10 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -5920,8 +5986,10 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
      @Override
      public boolean hasProperty(final String property, final Player sourceController, final Card source, CardTraitBase spellAbility) {
          if (property.startsWith("!")) {
@@ -11519,7 +11556,7 @@ index a3fa5d80..c249bf0a 100644
          return CardProperty.cardHasProperty(this, property, sourceController, source, spellAbility);
      }
  
-@@ -7083,6 +7149,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -7083,6 +7151,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
      }
  
      public final FCollectionView<StaticAbility> getStaticAbilities() {
@@ -11527,7 +11564,7 @@ index a3fa5d80..c249bf0a 100644
          return currentState.getStaticAbilities();
      }
      public final StaticAbility addStaticAbility(final String s) {
-@@ -7121,6 +7188,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -7121,6 +7190,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
      }
  
      public final FCollectionView<Trigger> getTriggers() {
@@ -11535,7 +11572,7 @@ index a3fa5d80..c249bf0a 100644
          return currentState.getTriggers();
      }
      public final Trigger addTrigger(final Trigger t) {
-@@ -7145,8 +7213,13 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -7145,8 +7215,13 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
      }
  
      public FCollectionView<ReplacementEffect> getReplacementEffects() {
@@ -13257,10 +13294,56 @@ index 16f1eb87..af315776 100644
                  return false;
              }
 diff --git a/forge-game/src/main/java/forge/game/card/CardState.java b/forge-game/src/main/java/forge/game/card/CardState.java
-index 535f2332..22468698 100644
+index 535f2332..5adf92fc 100644
 --- a/forge-game/src/main/java/forge/game/card/CardState.java
 +++ b/forge-game/src/main/java/forge/game/card/CardState.java
-@@ -828,10 +828,15 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+@@ -174,12 +174,14 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+         return type;
+     }
+     public final void addType(String type0) {
++        typeStamp++;
+         if (type.add(type0)) {
+             updateTypes();
+             updateTypesForView();
+         }
+     }
+     public final void addType(Iterable<String> type0) {
++        typeStamp++;
+         if (type.addAll(type0)) {
+             updateTypes();
+             updateTypesForView();
+@@ -192,12 +194,14 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+         }
+         if (type0.isEmpty() && type.isEmpty()) { return; }
+         type.clear();
++        typeStamp++;
+         type.addAll(type0);
+         updateTypes();
+         updateTypesForView();
+     }
+ 
+     public final void removeType(final CardType.Supertype st) {
++        typeStamp++;
+         if (type.remove(st)) {
+             updateTypes();
+             updateTypesForView();
+@@ -205,6 +209,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+     }
+ 
+     public final void removeCardTypes(boolean sanisfy) {
++        typeStamp++;
+         type.removeCardTypes();
+         if (sanisfy) {
+             type.sanisfySubtypes();
+@@ -215,6 +220,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+     }
+ 
+     public final void setCreatureTypes(Collection<String> ctypes) {
++        typeStamp++;
+         if (type.setCreatureTypes(ctypes)) {
+             updateTypes();
+             updateTypesForView();
+@@ -828,10 +834,15 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
       * hidden inputs (type flags, counters, ...) are evaluated on every read as a small bitmask and compared.
       */
      public FCollectionView<ReplacementEffect> getReplacementEffects(boolean rulesHost) {
@@ -13277,7 +13360,7 @@ index 535f2332..22468698 100644
          }
  
          CardState left = null;
-@@ -853,7 +858,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+@@ -853,7 +864,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
                  && cache.keywords == keywords && cache.flags == flags
                  && cache.ownVersion == ownVersion
                  && cache.leftVersion == leftVersion && cache.rightVersion == rightVersion) {
@@ -13286,7 +13369,7 @@ index 535f2332..22468698 100644
          }
  
          // the stamps above were taken before building, so a change during the build is caught on the next read
-@@ -865,7 +870,16 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+@@ -865,7 +876,16 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
          } else {
              replacementCacheNoRules = fresh;
          }
@@ -13304,6 +13387,62 @@ index 535f2332..22468698 100644
      }
  
      /** Same as staticAbilitiesStamp(), for the replacement effect list. */
+@@ -874,7 +894,55 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+     }
+ 
+     /** Everything besides the tables, lists and keywords that decides what buildReplacementEffects returns. */
++    // Speed (exact, Dec 26, 2026): remember replacementFlags until one of its inputs changes — the card's type-change
++    // table (also all hasRemoveIntrinsic reads), this state's changed type object, its base type (typeStamp) and the
++    // card's counters (countersStamp). -Dsisko.fastFlags2=false: always recompute; .verify: recompute and compare.
++    static final boolean FAST_FLAGS2 = Boolean.parseBoolean(System.getProperty("sisko.fastFlags2", "true"));
++    static final boolean FAST_FLAGS2_VERIFY = Boolean.getBoolean("sisko.fastFlags2.verify");
++    static final java.util.concurrent.atomic.AtomicLong FF2_CHECKS = new java.util.concurrent.atomic.AtomicLong();
++    static final java.util.concurrent.atomic.AtomicLong FF2_DIFFS = new java.util.concurrent.atomic.AtomicLong();
++    static {
++        if (FAST_FLAGS2_VERIFY) {
++            Runtime.getRuntime().addShutdownHook(new Thread(() ->
++                    System.out.println("FASTFLAGS2 checks=" + FF2_CHECKS.get() + " diffs=" + FF2_DIFFS.get())));
++        }
++    }
++    private int typeStamp = 0;
++    private boolean fmValid = false;
++    private boolean fmRules;
++    private int fmFlags;
++    private Object fmTypesVersion;
++    private CardTypeView fmChangedType;
++    private int fmTypeStamp;
++    private int fmCounters;
++
+     private int replacementFlags(final boolean rulesHost) {
++        if (!FAST_FLAGS2) {
++            return replacementFlags0(rulesHost);
++        }
++        final Object tv = FSnapshotTable.versionOf(card.getChangedCardTypes());
++        final int cs = card.countersStamp();
++        if (tv != null && fmValid && fmRules == rulesHost && fmTypesVersion == tv && fmChangedType == changedType
++                && fmTypeStamp == typeStamp && fmCounters == cs) {
++            if (FAST_FLAGS2_VERIFY) {
++                FF2_CHECKS.incrementAndGet();
++                final int fresh = replacementFlags0(rulesHost);
++                if (fresh != fmFlags && FF2_DIFFS.incrementAndGet() <= 5) {
++                    System.out.println("FASTFLAGS2 diff " + card + " memo=" + fmFlags + " fresh=" + fresh);
++                }
++                return fresh;
++            }
++            return fmFlags;
++        }
++        final int f = replacementFlags0(rulesHost);
++        if (tv != null) {
++            fmValid = true; fmRules = rulesHost; fmFlags = f; fmTypesVersion = tv; fmChangedType = changedType;
++            fmTypeStamp = typeStamp; fmCounters = cs;
++        }
++        return f;
++    }
++
++    private int replacementFlags0(final boolean rulesHost) {
+         int flags = card.hasRemoveIntrinsic() ? 1 : 0; // LandTraitChanges
+         final CardTypeView typeWithChanges = getTypeWithChanges(); // LandTraitChanges
+         if (typeWithChanges.isPlaneswalker()) flags |= 2;
 diff --git a/forge-game/src/main/java/forge/game/card/PropertyIndex.java b/forge-game/src/main/java/forge/game/card/PropertyIndex.java
 new file mode 100644
 index 00000000..48caab41
