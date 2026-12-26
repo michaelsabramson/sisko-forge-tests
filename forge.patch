@@ -11415,7 +11415,7 @@ index 81e60125..4ff12691 100644
          if (targetPlayer != null) {
              list = CardLists.filterControlledBy(list, targetPlayer);
 diff --git a/forge-game/src/main/java/forge/game/card/Card.java b/forge-game/src/main/java/forge/game/card/Card.java
-index a3fa5d80..175fc6da 100644
+index a3fa5d80..660bad9e 100644
 --- a/forge-game/src/main/java/forge/game/card/Card.java
 +++ b/forge-game/src/main/java/forge/game/card/Card.java
 @@ -1805,11 +1805,20 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
@@ -11439,10 +11439,17 @@ index a3fa5d80..175fc6da 100644
              if (addAmount > 0) {
                  runParams.put(AbilityKey.CounterAmount, addAmount);
                  runParams.put(AbilityKey.FirstTime, addedThisTurn == 0);
-@@ -3418,6 +3427,27 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -3418,6 +3427,34 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
          return currentState.hasSpellAbility(id);
      }
  
++    // -Dsisko.measure=re,st,tr,rescan (measurement only, Dec 25, 2026): read each card's replacement effects / static
++    // abilities / triggers twice, or run the replacement scan over all cards twice; the extra time is what one read costs.
++    static final java.util.Set<String> MEASURE = new java.util.HashSet<>(java.util.Arrays.asList(System.getProperty("sisko.measure", "").split(",")));
++    static final boolean MEASURE_RE = MEASURE.contains("re");
++    static final boolean MEASURE_ST = MEASURE.contains("st");
++    static final boolean MEASURE_TR = MEASURE.contains("tr");
++    public static final boolean MEASURE_RESCAN = MEASURE.contains("rescan");
 +    static final boolean FAST_COUNTER_TRIGGERS = Boolean.parseBoolean(System.getProperty("sisko.fastCounterTriggers", "true"));
 +
 +    /** No card in the game (any zone, any state) has a "counter added" trigger or a script line that could grant one. */
@@ -11467,7 +11474,7 @@ index a3fa5d80..175fc6da 100644
      public boolean hasRemoveIntrinsic() {
          if (changedCardTypes.isEmpty()) {
              return false;
-@@ -4027,6 +4057,33 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -4027,6 +4064,33 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
          currentState.setCreatureTypes(ctypes);
      }
  
@@ -11501,7 +11508,7 @@ index a3fa5d80..175fc6da 100644
      public final CardTypeView getType() {
          return currentState.getTypeWithChanges();
      }
-@@ -5920,8 +5977,10 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -5920,8 +5984,10 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
      @Override
      public boolean hasProperty(final String property, final Player sourceController, final Card source, CardTraitBase spellAbility) {
          if (property.startsWith("!")) {
@@ -11510,6 +11517,30 @@ index a3fa5d80..175fc6da 100644
          }
 +        if (PropertyIndex.VERIFY && PropertyIndex.ON) return PropertyIndex.verified(this, property, sourceController, source, spellAbility);
          return CardProperty.cardHasProperty(this, property, sourceController, source, spellAbility);
+     }
+ 
+@@ -7083,6 +7149,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+     }
+ 
+     public final FCollectionView<StaticAbility> getStaticAbilities() {
++        if (MEASURE_ST) { currentState.getStaticAbilities(); } // measurement only: read it twice
+         return currentState.getStaticAbilities();
+     }
+     public final StaticAbility addStaticAbility(final String s) {
+@@ -7121,6 +7188,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+     }
+ 
+     public final FCollectionView<Trigger> getTriggers() {
++        if (MEASURE_TR) { currentState.getTriggers(); } // measurement only: read it twice
+         return currentState.getTriggers();
+     }
+     public final Trigger addTrigger(final Trigger t) {
+@@ -7145,6 +7213,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+     }
+ 
+     public FCollectionView<ReplacementEffect> getReplacementEffects() {
++        if (MEASURE_RE) { currentState.getReplacementEffects(); } // measurement only: read it twice
+         return currentState.getReplacementEffects();
      }
  
 diff --git a/forge-game/src/main/java/forge/game/card/CardProperty.java b/forge-game/src/main/java/forge/game/card/CardProperty.java
@@ -13722,6 +13753,21 @@ index bc17c7f4..4729654d 100644
          }
  
          if (isCombat) {
+diff --git a/forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java b/forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java
+index 6a4a4ef3..290d5048 100644
+--- a/forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java
++++ b/forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java
+@@ -110,6 +110,10 @@ public class ReplacementHandler {
+ 
+         final List<ReplacementEffect> possibleReplacers = Lists.newArrayList();
+ 
++        if (Card.MEASURE_RESCAN) { // measurement only: an extra pass reading every card's replacement effects
++            game.forEachCardInGame(crd -> { (preList == null ? crd : preList.get(crd)).getReplacementEffects(); return true; });
++        }
++
+         // Round up Static replacement effects
+         game.forEachCardInGame(crd -> {
+             Card c = preList == null ? crd : preList.get(crd);
 diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantAttackBlock.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantAttackBlock.java
 index f0554b1e..eb03e2a3 100644
 --- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityCantAttackBlock.java
