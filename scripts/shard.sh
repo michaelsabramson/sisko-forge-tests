@@ -132,7 +132,7 @@ start_proc() {   # slot, arm, generation (0 = the run's first assignment; 1+ = a
   JV=",$(jq -r ".arms[$i].jvm // .jvm // \"j25,xms\"" $REQ),"; JX=""; JAVA=java
   case $JV in *,gc1,*) JX="$JX -XX:ParallelGCThreads=1";; esac
   case $JV in *,xms,*) JX="$JX -Xms3g";; esac
-  case $JV in *,nolog,*) JX="$JX -Dsisko.nolog=true";; esac
+  JX="$JX -Dsisko.nolog=true"   # headless runs never read Forge's game log (Dec 25, 2026: same games, 2–8% faster); was opt-in ("nolog")
   case $JV in *,j25,*) [ -n "${JAVA_HOME_25_X64:-}" ] && { JAVA="$JAVA_HOME_25_X64/bin/java"; JX="$JX -XX:+UseCompactObjectHeaders"; };; esac
   case $JV in *,p3,*) [ $p -eq 3 ] && [ $gen -eq 0 ] && return 1;; esac
   # CPU profile (request "profile_jfr"): the first runner's first two processes record 10 minutes, after a 3-minute warm-up
