@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-26-smartblock2-w2",
+  "question": "Block rules 2.0 for the tested deck only: after Forge picks its blocks, score a few alternatives (Forge's plan, no blocks, and for the 4 biggest attackers: let it through / trade / chump) by playing the combat out on a copy and reading our win share, and keep the best. Against production at every seat. Win rate and time per game. Branch smartblock2-2026-12-26 = production + this switch (off unless -Dsisko.smartBlock2=true); both arms use that branch. Wave 2 of 8.",
+  "baseline": {
+    "label": "production (Forge's block logic)",
+    "ref": "smartblock2-2026-12-26",
+    "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+  },
+  "variants": [
+    {
+      "label": "+ block rules 2.0 for the tested deck",
+      "ref": "smartblock2-2026-12-26",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.smartBlock2=true"
+    }
+  ],
+  "decks": "archetypes",
+  "minutes": 15
+}
