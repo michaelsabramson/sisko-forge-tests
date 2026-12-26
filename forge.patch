@@ -11436,7 +11436,7 @@ index 81e60125..4ff12691 100644
          if (targetPlayer != null) {
              list = CardLists.filterControlledBy(list, targetPlayer);
 diff --git a/forge-game/src/main/java/forge/game/card/Card.java b/forge-game/src/main/java/forge/game/card/Card.java
-index a3fa5d80..091e1929 100644
+index a3fa5d80..bd3f07f0 100644
 --- a/forge-game/src/main/java/forge/game/card/Card.java
 +++ b/forge-game/src/main/java/forge/game/card/Card.java
 @@ -1805,11 +1805,20 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
@@ -11476,7 +11476,7 @@ index a3fa5d80..091e1929 100644
          counters.clear();
          view.updateCounters(this);
  
-@@ -3418,6 +3429,34 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -3418,6 +3429,39 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
          return currentState.hasSpellAbility(id);
      }
  
@@ -11508,10 +11508,15 @@ index a3fa5d80..091e1929 100644
 +        return true;
 +    }
 +
++    /** Version token of the type-change table (null when it is not a snapshot table): CardState's flag memo. */
++    public final Object changedCardTypesVersion() {
++        return forge.util.collect.FSnapshotTable.versionOf(changedCardTypes);
++    }
++
      public boolean hasRemoveIntrinsic() {
          if (changedCardTypes.isEmpty()) {
              return false;
-@@ -4027,6 +4066,33 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -4027,6 +4071,33 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
          currentState.setCreatureTypes(ctypes);
      }
  
@@ -11545,7 +11550,7 @@ index a3fa5d80..091e1929 100644
      public final CardTypeView getType() {
          return currentState.getTypeWithChanges();
      }
-@@ -5920,8 +5986,10 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -5920,8 +5991,10 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
      @Override
      public boolean hasProperty(final String property, final Player sourceController, final Card source, CardTraitBase spellAbility) {
          if (property.startsWith("!")) {
@@ -11556,7 +11561,7 @@ index a3fa5d80..091e1929 100644
          return CardProperty.cardHasProperty(this, property, sourceController, source, spellAbility);
      }
  
-@@ -7083,6 +7151,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -7083,6 +7156,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
      }
  
      public final FCollectionView<StaticAbility> getStaticAbilities() {
@@ -11564,7 +11569,7 @@ index a3fa5d80..091e1929 100644
          return currentState.getStaticAbilities();
      }
      public final StaticAbility addStaticAbility(final String s) {
-@@ -7121,6 +7190,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -7121,6 +7195,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
      }
  
      public final FCollectionView<Trigger> getTriggers() {
@@ -11572,7 +11577,7 @@ index a3fa5d80..091e1929 100644
          return currentState.getTriggers();
      }
      public final Trigger addTrigger(final Trigger t) {
-@@ -7145,8 +7215,13 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -7145,8 +7220,13 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
      }
  
      public FCollectionView<ReplacementEffect> getReplacementEffects() {
@@ -13294,7 +13299,7 @@ index 16f1eb87..af315776 100644
                  return false;
              }
 diff --git a/forge-game/src/main/java/forge/game/card/CardState.java b/forge-game/src/main/java/forge/game/card/CardState.java
-index 535f2332..5adf92fc 100644
+index 535f2332..d8105400 100644
 --- a/forge-game/src/main/java/forge/game/card/CardState.java
 +++ b/forge-game/src/main/java/forge/game/card/CardState.java
 @@ -174,12 +174,14 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
@@ -13417,7 +13422,7 @@ index 535f2332..5adf92fc 100644
 +        if (!FAST_FLAGS2) {
 +            return replacementFlags0(rulesHost);
 +        }
-+        final Object tv = FSnapshotTable.versionOf(card.getChangedCardTypes());
++        final Object tv = card.changedCardTypesVersion();
 +        final int cs = card.countersStamp();
 +        if (tv != null && fmValid && fmRules == rulesHost && fmTypesVersion == tv && fmChangedType == changedType
 +                && fmTypeStamp == typeStamp && fmCounters == cs) {
