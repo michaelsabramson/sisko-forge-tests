@@ -480,9 +480,14 @@ def main():
             a["cached"] = a["prior_games"] >= 0.9 * est
     req["allcached"] = all(a["cached"] for a in arms)
     req["seedbase"] = 10000 + (int(time.time()) // 60 % 1_000_000) * 200   # fresh seeds every run
+    # Rankings get one run (user, Dec 26, 2026): no automatic follow-up runs to reach the target precision. A Ranking
+    # that ends short of it says so in its report, and whether to run more is decided separately.
+    one_run = req.get("mode") == "audit"
+    if one_run and req.get("capped"):
+        req["capped"], req["short_of_target"] = False, True
     with open("tests/request.json", "w", encoding="utf-8") as f:
         json.dump(req, f, indent=2)
-    if req.get("capped") and not req["allcached"] and r.get("chunk", 1) < 8:
+    if req.get("capped") and not req["allcached"] and r.get("chunk", 1) < 8 and not one_run:
         # more games needed than one run allows: keep it queued; the next run continues from the cache
         r["result_name"], r["chunk"] = n, r.get("chunk", 1) + 1
         req["chunk"] = r["chunk"] - 1
