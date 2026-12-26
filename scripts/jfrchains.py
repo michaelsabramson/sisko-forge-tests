@@ -9,7 +9,7 @@ for line in sys.stdin:
     s = line.strip()
     if s.startswith(']') or s == '...':
         if frames:
-            n += 1; chains[' <- '.join(frames[:5])] += 1
+            n += 1; chains[' <- '.join(frames[:int(__import__('os').environ.get('DEPTH','5'))])] += 1
         frames = None; continue
     m = re.match(r'([\w.$<>]+)\(.*?line:\s*(\d+)', s)
     if m: frames.append(f"{m.group(1).replace('forge.game.','').replace('forge.ai.','ai.')}:{m.group(2)}")

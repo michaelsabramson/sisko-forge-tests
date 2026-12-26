@@ -83,4 +83,4 @@ jobs:
             for c in $(seq 1 ${{ inputs.copies }}); do echo "copy $c: $(grep -a '^G[0-9]* winner=' gameC$c.log | grep -oE '[0-9]+ms' | tr '\n' ' ')"; done
             echo "alone: $(grep -a '^G[0-9]* winner=' game.log | grep -oE '[0-9]+ms' | tr '\n' ' ')"
           fi
-          if [ -f rec.jfr ]; then echo "=== CPU profile"; "$JAVA_HOME_25_X64/bin/jfr" print --events jdk.ExecutionSample rec.jfr | python3 scripts/jfrsummary.py || true; echo "=== hot call chains"; "$JAVA_HOME_25_X64/bin/jfr" print --events jdk.ExecutionSample rec.jfr | python3 scripts/jfrchains.py || true; fi
+          if [ -f rec.jfr ]; then echo "=== CPU profile"; "$JAVA_HOME_25_X64/bin/jfr" print --events jdk.ExecutionSample rec.jfr | python3 scripts/jfrsummary.py || true; echo "=== hot call chains"; "$JAVA_HOME_25_X64/bin/jfr" print --stack-depth 20 --events jdk.ExecutionSample rec.jfr | DEPTH=10 python3 scripts/jfrchains.py || true; fi
