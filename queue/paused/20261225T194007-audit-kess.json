@@ -2,7 +2,7 @@
 "mode": "audit",
 "base": "Kess",
 "name": "Ranking of Kess",
-"precision": 1.2,
+"precision": 2.0,
 "shards": 38,
 "opponents": [
 "ARC-Aang-2",

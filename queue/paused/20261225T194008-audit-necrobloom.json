@@ -2,7 +2,7 @@
 "mode": "audit",
 "base": "Necrobloom",
 "name": "Ranking of Necrobloom",
-"precision": 1.2,
+"precision": 2.0,
 "shards": 38,
 "opponents": [
 "ARC-Aang-2",

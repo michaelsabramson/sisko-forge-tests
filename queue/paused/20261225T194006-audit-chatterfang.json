@@ -2,7 +2,7 @@
 "mode": "audit",
 "base": "Chatterfang",
 "name": "Ranking of Chatterfang",
-"precision": 1.2,
+"precision": 2.0,
 "shards": 38,
 "opponents": [
 "ARC-Aang-2",
