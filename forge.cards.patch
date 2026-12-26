@@ -366,7 +366,7 @@ index 2a4dbdb1..cb8d5b7d 100644
  
      private static boolean sortCreatureSpells(final List<SpellAbility> all) {
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
-index de60776b..d7c7eba4 100644
+index de60776b..86f03d7f 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 +++ b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 @@ -900,9 +900,26 @@ public class PlayerControllerAi extends PlayerController {
@@ -413,7 +413,32 @@ index de60776b..d7c7eba4 100644
          if (brains.useSmartMulligan()) {
              try {
                  return CardCollection.getView(OpeningHand.toBottom(player, hand, cardsToReturn,
-@@ -1663,6 +1690,13 @@ public class PlayerControllerAi extends PlayerController {
+@@ -969,12 +996,22 @@ public class PlayerControllerAi extends PlayerController {
+ 
+     @Override
+     public void declareAttackers(Player attacker, Combat combat) {
+-        brains.declareAttackers(attacker, combat);
++        final boolean was = CombatTimes.decide();
++        try {
++            brains.declareAttackers(attacker, combat);
++        } finally {
++            CombatTimes.undecide(was);
++        }
+     }
+ 
+     @Override
+     public void declareBlockers(Player defender, Combat combat) {
+-        brains.declareBlockersFor(defender, combat);
++        final boolean was = CombatTimes.decide();
++        try {
++            brains.declareBlockersFor(defender, combat);
++        } finally {
++            CombatTimes.undecide(was);
++        }
+         // CR 805.10d: an illegal team block is declared again, so drop this player's blocks rather than repeat it
+         if (defender.getSharedTeam().size() > 1 && CombatUtil.validateTeamBlock(combat, defender) != null) {
+             for (final Card blocker : CardLists.filterControlledBy(combat.getAllBlockers(), defender)) {
+@@ -1663,6 +1700,13 @@ public class PlayerControllerAi extends PlayerController {
  
      @Override
      public TargetChoices chooseNewTargetsFor(SpellAbility ability, Predicate<GameObject> filter, boolean optional) {

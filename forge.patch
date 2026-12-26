@@ -1,5 +1,5 @@
 diff --git a/forge-ai/src/main/java/forge/ai/AiAttackController.java b/forge-ai/src/main/java/forge/ai/AiAttackController.java
-index 7183cd2e..c6d1edbd 100644
+index 7183cd2e..f9cc9729 100644
 --- a/forge-ai/src/main/java/forge/ai/AiAttackController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiAttackController.java
 @@ -234,7 +234,7 @@ public class AiAttackController {
@@ -11,16 +11,18 @@ index 7183cd2e..c6d1edbd 100644
              int lowLifeThreshold = Math.min(20, opp.getStartingLife());
              if (life > 0 && life < lowLifeThreshold) {
                  // TODO commander damage
-@@ -865,6 +865,17 @@ public class AiAttackController {
+@@ -865,6 +865,19 @@ public class AiAttackController {
       * @return a {@link forge.game.combat.Combat} object.
       */
      public final int declareAttackers(final Combat combat) {
 +        // sisko (Dec 25, speed): within one attack decision the board does not change, so "would this player's combat
 +        // be skipped" is asked once per player instead of once per creature (each asking scans every card in the game)
 +        ComputerUtilCombat.phaseSkipEnter();
++        final long ct0 = CombatTimes.enter();
 +        try {
 +            return declareAttackers0(combat);
 +        } finally {
++            CombatTimes.exit(ct0, false, ai.getGame());
 +            ComputerUtilCombat.phaseSkipExit();
 +        }
 +    }
@@ -30,7 +32,7 @@ index 7183cd2e..c6d1edbd 100644
          final long id = AITimeoutTracker.key(ai.getGame().getId(), ai.getId());
          final long timeoutNanos = TimeUnit.SECONDS.toNanos(ai.getGame().getAITimeout());
 diff --git a/forge-ai/src/main/java/forge/ai/AiBlockController.java b/forge-ai/src/main/java/forge/ai/AiBlockController.java
-index 4dfcdd59..638a9f3d 100644
+index 4dfcdd59..1eb23da3 100644
 --- a/forge-ai/src/main/java/forge/ai/AiBlockController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiBlockController.java
 @@ -177,7 +177,7 @@ public class AiBlockController {
@@ -105,19 +107,20 @@ index 4dfcdd59..638a9f3d 100644
          if (lifeInDanger && !unblocked.isEmpty()) {
              makeChumpBlocks(combat, new ArrayList<>(unblocked));
          }
-@@ -1073,6 +1073,11 @@ public class AiBlockController {
+@@ -1073,6 +1073,12 @@ public class AiBlockController {
          }
      }
      public void assignBlockersForCombat(final Combat combat, final CardCollection excludedBlockers) {
 +        CombatUtil.beginBlockMemo(ai.getGame());   // test hook (speed): token grouping while planning blocks
-+        try { assignBlockersForCombatInner(combat, excludedBlockers); } finally { CombatUtil.endBlockMemo(); }
++        final long ct0 = CombatTimes.enter();
++        try { assignBlockersForCombatInner(combat, excludedBlockers); } finally { CombatTimes.exit(ct0, true, ai.getGame()); CombatUtil.endBlockMemo(); }
 +    }
 +
 +    private void assignBlockersForCombatInner(final Combat combat, final CardCollection excludedBlockers) {
          // TODO plan blocks together with teammates (CR 805.10d)
          List<Card> possibleBlockers = ai.getCreaturesInPlay();
          if (excludedBlockers != null && !excludedBlockers.isEmpty()) {
-@@ -1153,7 +1158,7 @@ public class AiBlockController {
+@@ -1153,7 +1159,7 @@ public class AiBlockController {
  
          // When the AI holds some Fog effect, don't bother about lifeInDanger
          if (!ComputerUtil.hasAFogEffect(ai, ai, checkingOther)) {
@@ -126,7 +129,7 @@ index 4dfcdd59..638a9f3d 100644
              makeTradeBlocks(combat);
  
              if (lifeInDanger) {
-@@ -1161,7 +1166,7 @@ public class AiBlockController {
+@@ -1161,7 +1167,7 @@ public class AiBlockController {
              }
  
              // Reinforce blockers blocking attackers with trample if life is still in danger
@@ -135,7 +138,7 @@ index 4dfcdd59..638a9f3d 100644
                  reinforceBlockersAgainstTrample(combat);
              } else {
                  lifeInDanger = false;
-@@ -1174,7 +1179,7 @@ public class AiBlockController {
+@@ -1174,7 +1180,7 @@ public class AiBlockController {
  
              // TODO could be made more accurate if this would be inside each blocker choosing loop instead
              if (removeUnpayableBlocks(combat) || lifeInDanger) {
@@ -144,7 +147,7 @@ index 4dfcdd59..638a9f3d 100644
              }
  
              // == 2. If the AI life would still be in danger make a safer approach ==
-@@ -1186,7 +1191,7 @@ public class AiBlockController {
+@@ -1186,7 +1192,7 @@ public class AiBlockController {
                  makeChumpBlocks(combat);
  
                  // Reinforce blockers blocking attackers with trample if life is still in danger
@@ -153,7 +156,7 @@ index 4dfcdd59..638a9f3d 100644
                      reinforceBlockersAgainstTrample(combat);
                  } else {
                      lifeInDanger = false;
-@@ -1201,13 +1206,13 @@ public class AiBlockController {
+@@ -1201,13 +1207,13 @@ public class AiBlockController {
                  clearBlockers(combat, possibleBlockers);
                  makeChumpBlocks(combat);
  
@@ -169,7 +172,7 @@ index 4dfcdd59..638a9f3d 100644
                      reinforceBlockersAgainstTrample(combat);
                  } else {
                      lifeInDanger = false;
-@@ -1340,7 +1345,22 @@ public class AiBlockController {
+@@ -1340,7 +1346,22 @@ public class AiBlockController {
          return first;
      }
  
@@ -988,6 +991,64 @@ index 00000000..15bb02ab
 +            }
 +        }
 +        return -t;
++    }
++}
+diff --git a/forge-ai/src/main/java/forge/ai/CombatTimes.java b/forge-ai/src/main/java/forge/ai/CombatTimes.java
+new file mode 100644
+index 00000000..c4570d7f
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/CombatTimes.java
+@@ -0,0 +1,52 @@
++package forge.ai;
++
++import java.util.concurrent.atomic.AtomicLong;
++
++import forge.game.Game;
++
++/**
++ * Measurement only (Dec 26, 2026): wall time spent in the AI's attack and block logic, split into the real game's own
++ * declarations, predictions made inside the real game (other AI logic asking "how would combat go"), and the planner's
++ * simulated games. Only the outermost call is counted (a block prediction inside an attack decision is attack time).
++ * Printed at exit as COMBATTIME. Always on: two clock reads per call.
++ */
++public final class CombatTimes {
++    private CombatTimes() { }
++    static final AtomicLong[] MS = new AtomicLong[6], N = new AtomicLong[6];
++    static final ThreadLocal<int[]> DEPTH = ThreadLocal.withInitial(() -> new int[1]);
++    static final ThreadLocal<boolean[]> DECIDING = ThreadLocal.withInitial(() -> new boolean[1]);
++    static {
++        for (int i = 0; i < 6; i++) { MS[i] = new AtomicLong(); N[i] = new AtomicLong(); }
++        Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println("COMBATTIME"
++                + " attack_real_ms=" + MS[0].get() / 1000000 + " n=" + N[0].get()
++                + " attack_pred_ms=" + MS[1].get() / 1000000 + " n=" + N[1].get()
++                + " attack_sim_ms=" + MS[2].get() / 1000000 + " n=" + N[2].get()
++                + " block_real_ms=" + MS[3].get() / 1000000 + " n=" + N[3].get()
++                + " block_pred_ms=" + MS[4].get() / 1000000 + " n=" + N[4].get()
++                + " block_sim_ms=" + MS[5].get() / 1000000 + " n=" + N[5].get())));
++    }
++
++    /** Returns a start stamp, or 0 when this call is nested inside another counted one. */
++    static long enter() {
++        return DEPTH.get()[0]++ == 0 ? System.nanoTime() : 0;
++    }
++
++    static void exit(final long t0, final boolean block, final Game g) {
++        DEPTH.get()[0]--;
++        if (t0 == 0) return;
++        final int k = (block ? 3 : 0) + (g != null && g.isSimulationCopy() ? 2 : DECIDING.get()[0] ? 0 : 1);
++        MS[k].addAndGet(System.nanoTime() - t0);
++        N[k].incrementAndGet();
++    }
++
++    /** Marks the real declaration (PlayerControllerAi) so it is told apart from predictions. */
++    static boolean decide() {
++        final boolean was = DECIDING.get()[0];
++        DECIDING.get()[0] = true;
++        return was;
++    }
++
++    static void undecide(final boolean was) {
++        DECIDING.get()[0] = was;
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ComboProtect.java b/forge-ai/src/main/java/forge/ai/ComboProtect.java
