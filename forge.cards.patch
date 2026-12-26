@@ -469,10 +469,10 @@ index de60776b..d7c7eba4 100644
      }
 diff --git a/forge-ai/src/main/java/forge/ai/SmartBlock2.java b/forge-ai/src/main/java/forge/ai/SmartBlock2.java
 new file mode 100644
-index 00000000..37459f4f
+index 00000000..0c15febb
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/SmartBlock2.java
-@@ -0,0 +1,211 @@
+@@ -0,0 +1,213 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -673,6 +673,8 @@ index 00000000..37459f4f
 +            final Player att = cc.getAttackingPlayer();
 +            cg.getPhaseHandler().devAdvanceToPhase(PhaseType.MAIN2, () -> ModelPlanner.resolve(cg, att));
 +            ModelPlanner.resolve(cg, att);
++            if (TRACE) System.out.println("SB2plan " + p + " life " + me.getLife() + "->" + cme.getLife() + " ours " + me.getCreaturesInPlay().size() + "->" + cme.getCreaturesInPlay().size()
++                    + " phase " + cg.getPhaseHandler().getPhase() + " lost " + cme.hasLost() + " share " + String.format("%.5f", Stakes.share(cg, cme)));
 +            if (cme.hasLost()) return -1;
 +            double s = Stakes.share(cg, cme);
 +            if (cme.canLoseLife() && SmartCombat.nextSwing(cme, att, cme.getCreaturesInPlay()) >= cme.getLife()) s -= DEAD_NEXT;
