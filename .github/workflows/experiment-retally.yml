@@ -1,0 +1,26 @@
+name: experiment-retally
+# Re-tally a finished experiment run from its stored game logs (artifacts kept 7 days) with the current report script,
+# e.g. after a report fix. Standard tested-deck design only. Saves report and result to backend/experiments like the run did.
+on:
+  workflow_dispatch:
+    inputs:
+      spec: { description: 'experiment spec path, e.g. experiments/x.json', required: true }
+      run_id: { description: 'the experiment run id', required: true }
+permissions:
+  contents: read
+  actions: read
+jobs:
+  retally:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "games-*", path: res, run-id: '${{ inputs.run_id }}', github-token: '${{ github.token }}' }
+      - run: python3 scripts/experiment_report.py "${{ inputs.spec }}" res && grep -a "Paired games\|\*\*.*\*\* |" report.md | head -5
+      - name: Ledger (backend/experiments)
+        env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
+        run: |
+          id=$(jq -r .id "${{ inputs.spec }}")
+          mkdir -p led/results && cp report.md "led/$id.md" && cp result.json "led/results/$id.json"
+          scripts/backend_push.sh led experiments "Experiment $id (re-tallied)"
