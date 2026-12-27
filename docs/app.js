@@ -598,8 +598,7 @@ async function viewHome(v) {
       <div class="row"><button class="primary" id="newDeck">+ New deck</button></div></div>
     ${S.lab.labFailed ? `<div class="note bad" style="margin-bottom:12px">Your deck list didn't load (connection). <a href="javascript:location.reload()">Refresh</a> to try again.</div>` : ''}
     <div class="deckgrid" id="dgrid">${prim.map(n => `<a class="dcard" href="#deck/${encodeURIComponent(n)}" data-name="${esc(n)}"><div class="art"></div><div class="body"><div class="res-title">${esc(deckTitle(n))}</div>${/bracket/i.test(deckTitle(n)) ? '' : `<div class="small muted">Bracket ${deckBracket(n)}</div>`}<div class="dmeta small muted"><span class="spin"></span></div></div></a>`).join('')}</div>
-    <details class="more"><summary>Test variants and older lists (${others.length})</summary><div class="row" style="margin-top:10px">${others.map(n => `<a class="pill" href="#deck/${encodeURIComponent(n)}/list">${esc(n)}</a>`).join('')}</div></details>
-    <details class="more"><summary>Opponent pools</summary>${Object.entries(ACTIVE_POOLS()).map(([b, p]) => `<div style="margin-top:10px"><div class="small"><b>${esc(p.label)}</b></div><div class="row" style="margin-top:6px">${p.decks.map(n => `<a class="pill" href="#deck/${encodeURIComponent(n)}/list">${esc(n)}</a>`).join('')}</div></div>`).join('')}</details>`;
+    <details class="more"><summary>Test variants and older lists (${others.length})</summary><div class="row" style="margin-top:10px">${others.map(n => `<a class="pill" href="#deck/${encodeURIComponent(n)}/list">${esc(n)}</a>`).join('')}</div></details>`;   // opponent pools are no longer listed on the Decks tab (user, Dec 27, 2026)
   $('#newDeck').onclick = () => { location.hash = '#new'; };
   if (!S.results) await loadResults();
   await loadCardMeta();
