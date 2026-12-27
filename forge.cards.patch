@@ -1028,11 +1028,241 @@ index 6dc9a8c7..fdcb6591 100644
          return doMassRemovalLogic(aiPlayer, sa);
      }
  
+diff --git a/forge-core/src/main/java/forge/util/ReplEpoch.java b/forge-core/src/main/java/forge/util/ReplEpoch.java
+new file mode 100644
+index 00000000..cd6d09f8
+--- /dev/null
++++ b/forge-core/src/main/java/forge/util/ReplEpoch.java
+@@ -0,0 +1,17 @@
++package forge.util;
++
++import java.util.concurrent.atomic.AtomicLong;
++
++/**
++ * Deck Lab (Dec 26, 2026): a JVM-wide counter bumped by every change that can alter which cards have replacement effects
++ * or the order cards are visited in (card trait/keyword/type tables, a card's own replacement list, types, counters,
++ * current state, zone contents, players in the game). ReplacementHandler's index of cards with replacement effects is
++ * valid while the counter is unchanged. Bumping too often only costs a rebuild; a missing bump would be a bug, which
++ * -Dsisko.reIndex.verify=true detects by comparing every indexed lookup with the full scan.
++ */
++public final class ReplEpoch {
++    private ReplEpoch() { }
++    private static final AtomicLong V = new AtomicLong();
++    public static void bump() { V.incrementAndGet(); }
++    public static long get() { return V.get(); }
++}
+diff --git a/forge-core/src/main/java/forge/util/collect/FSnapshotTable.java b/forge-core/src/main/java/forge/util/collect/FSnapshotTable.java
+index 75ba1135..a2e8de3f 100644
+--- a/forge-core/src/main/java/forge/util/collect/FSnapshotTable.java
++++ b/forge-core/src/main/java/forge/util/collect/FSnapshotTable.java
+@@ -527,6 +527,7 @@ public final class FSnapshotTable<R, C, V> implements Table<R, C, V>, Serializab
+     private FSnapshotTable(boolean sorted, Snap<R, C, V> initial) {
+         this.sorted = sorted;
+         this.snap = initial;
++        forge.util.ReplEpoch.bump();
+     }
+ 
+     /** Replacement for TreeBasedTable.create() */
+@@ -574,6 +575,7 @@ public final class FSnapshotTable<R, C, V> implements Table<R, C, V>, Serializab
+             final Table<R, C, V> next = hashCopy();
+             next.put(rowKey, columnKey, value);
+             snap = new HashSnap<>(next);
++            forge.util.ReplEpoch.bump();
+             return old;
+         }
+         final SortedSnap<R, C, V> s = sortedSnap();
+@@ -584,9 +586,11 @@ public final class FSnapshotTable<R, C, V> implements Table<R, C, V>, Serializab
+                 return old; // same instance already stored, nothing changes
+             }
+             snap = s.withValue(i, value);
++            forge.util.ReplEpoch.bump();
+             return old;
+         }
+         snap = s.inserted(-i - 1, rowKey, columnKey, value);
++        forge.util.ReplEpoch.bump();
+         return null;
+     }
+ 
+@@ -598,6 +602,7 @@ public final class FSnapshotTable<R, C, V> implements Table<R, C, V>, Serializab
+             final Table<R, C, V> next = hashCopy();
+             final V old = next.remove(rowKey, columnKey);
+             snap = new HashSnap<>(next);
++            forge.util.ReplEpoch.bump();
+             return old;
+         }
+         final SortedSnap<R, C, V> s = sortedSnap();
+@@ -605,6 +610,7 @@ public final class FSnapshotTable<R, C, V> implements Table<R, C, V>, Serializab
+         if (i < 0) return null;
+         final V old = (V) s.d[3 * i + 2];
+         snap = s.without(i);
++        forge.util.ReplEpoch.bump();
+         return old;
+     }
+ 
+@@ -615,6 +621,7 @@ public final class FSnapshotTable<R, C, V> implements Table<R, C, V>, Serializab
+             final Table<R, C, V> next = hashCopy();
+             next.putAll(table);
+             snap = new HashSnap<>(next);
++            forge.util.ReplEpoch.bump();
+             return;
+         }
+         final SortedSnap<R, C, V> s = sortedSnap();
+@@ -656,6 +663,7 @@ public final class FSnapshotTable<R, C, V> implements Table<R, C, V>, Serializab
+         }
+         if (changed) {
+             snap = new SortedSnap<>(d.length == 3 * n ? d : Arrays.copyOf(d, 3 * n), n);
++            forge.util.ReplEpoch.bump();
+         }
+     }
+ 
+@@ -663,6 +671,7 @@ public final class FSnapshotTable<R, C, V> implements Table<R, C, V>, Serializab
+     public synchronized void clear() {
+         if (snap.size() == 0) return;
+         snap = sorted ? new SortedSnap<R, C, V>(SortedSnap.NO_DATA, 0) : new HashSnap<R, C, V>(HashBasedTable.<R, C, V>create());
++        forge.util.ReplEpoch.bump();
+     }
+ 
+     /**
+@@ -682,6 +691,7 @@ public final class FSnapshotTable<R, C, V> implements Table<R, C, V>, Serializab
+             }
+             if (!changed) return false;
+             snap = new HashSnap<>(next);
++            forge.util.ReplEpoch.bump();
+             return true;
+         }
+         final SortedSnap<R, C, V> s = sortedSnap();
+@@ -706,6 +716,7 @@ public final class FSnapshotTable<R, C, V> implements Table<R, C, V>, Serializab
+             }
+         }
+         snap = w == 0 ? new SortedSnap<R, C, V>(SortedSnap.NO_DATA, 0) : new SortedSnap<R, C, V>(Arrays.copyOf(out, 3 * w), w);
++        forge.util.ReplEpoch.bump();
+         return true;
+     }
+ 
+@@ -762,9 +773,11 @@ public final class FSnapshotTable<R, C, V> implements Table<R, C, V>, Serializab
+         final Table<R, C, V> t = (Table<R, C, V>) in.readObject();
+         if (sorted) {
+             snap = new SortedSnap<R, C, V>(SortedSnap.NO_DATA, 0);
++            forge.util.ReplEpoch.bump();
+             putAll(t);
+         } else {
+             snap = new HashSnap<>(t);
++            forge.util.ReplEpoch.bump();
+         }
+     }
+ 
+diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
+index 87e32aa7..555a668a 100644
+--- a/forge-game/src/main/java/forge/game/Game.java
++++ b/forge-game/src/main/java/forge/game/Game.java
+@@ -371,6 +371,7 @@ public class Game {
+             Player pl = factory.createIngamePlayer(this, id == null ? plId++ : id);
+             allPlayers.add(pl);
+             ingamePlayers.add(pl);
++            forge.util.ReplEpoch.bump();
+             playerCache.put(pl);
+             if (startingLife != -1) {
+                 pl.setStartingLife(startingLife);
+@@ -1130,6 +1131,7 @@ public class Game {
+         getStack().removeInstancesControlledBy(p);
+ 
+         ingamePlayers.remove(p);
++        forge.util.ReplEpoch.bump();
+         lostPlayers.add(p);
+ 
+         // free any mindslaves
+diff --git a/forge-game/src/main/java/forge/game/GameEntity.java b/forge-game/src/main/java/forge/game/GameEntity.java
+index 57f9ed83..422ffba8 100644
+--- a/forge-game/src/main/java/forge/game/GameEntity.java
++++ b/forge-game/src/main/java/forge/game/GameEntity.java
+@@ -328,6 +328,7 @@ public abstract class GameEntity implements GameObject, IIdentifiable {
+ 
+     public void setCounters(final CounterType counterType, final Integer num) {
+         countersStamp++;
++        forge.util.ReplEpoch.bump();
+         counters.setCount(counterType, num);
+     }
+ 
 diff --git a/forge-game/src/main/java/forge/game/card/Card.java b/forge-game/src/main/java/forge/game/card/Card.java
-index 4eb0a7a6..f014392b 100644
+index 4eb0a7a6..74bcc5e5 100644
 --- a/forge-game/src/main/java/forge/game/card/Card.java
 +++ b/forge-game/src/main/java/forge/game/card/Card.java
-@@ -7702,12 +7702,52 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -425,7 +425,9 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+         view = textFromSource || (game0 != null && game0.isNoGUIUser())
+                 ? new DummyCardView(id0, tracker0) : new CardView(id0, tracker0);
+         currentState = new CardState(view.getCurrentState(), this);
++        forge.util.ReplEpoch.bump();
+         states.put(CardStateName.Original, currentState);
++        forge.util.ReplEpoch.bump();
+         view.updateChangedColorWords(this);
+         view.updateChangedTypes(this);
+         view.updateSickness(this);
+@@ -555,6 +557,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+     public CardState getFaceDownState() {
+         if (!states.containsKey(CardStateName.FaceDown)) {
+             states.put(CardStateName.FaceDown, CardUtil.getFaceDownCharacteristic(this));
++            forge.util.ReplEpoch.bump();
+         }
+         return states.get(CardStateName.FaceDown);
+     }
+@@ -562,7 +565,9 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+     public void setOriginalStateAsFaceDown() {
+         // For Ertai's Meddling a morph spell
+         currentState = CardUtil.getFaceDownCharacteristic(this, CardStateName.Original);
++        forge.util.ReplEpoch.bump();
+         states.put(CardStateName.Original, currentState);
++        forge.util.ReplEpoch.bump();
+     }
+ 
+     public boolean changeToState(final CardStateName state) {
+@@ -603,6 +608,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+ 
+         currentStateName = state;
+         currentState = getState(state);
++        forge.util.ReplEpoch.bump();
+         // CR 123.6c - name stickers apply to the name the object has now, face-down included
+         if (isStickered()) {
+             recomputeStickerName();
+@@ -643,17 +649,21 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+     // use by CopyPermanent
+     public void setStates(Map<CardStateName, CardState> map) {
+         states.clear();
++        forge.util.ReplEpoch.bump();
+         states.putAll(map);
++        forge.util.ReplEpoch.bump();
+     }
+ 
+     public final void addAlternateState(final CardStateName state, final boolean updateView) {
+         states.put(state, new CardState(this, state));
++        forge.util.ReplEpoch.bump();
+         if (updateView) {
+             updateStateForView();
+         }
+     }
+ 
+     public void clearStates(final CardStateName state, boolean updateView) {
++        forge.util.ReplEpoch.bump();
+         if (states.remove(state) == null) {
+             return;
+         }
+@@ -1957,6 +1967,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+     public final void setCounters(final Multiset<CounterType> allCounters) {
+         boolean changed = counters.contains(CounterEnumType.MANABOND) || counters.elementSet().stream().anyMatch(CounterType::isKeywordCounter);
+         countersStamp++;
++        forge.util.ReplEpoch.bump();
+         counters = allCounters;
+         view.updateCounters(this);
+ 
+@@ -1978,6 +1989,8 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+         boolean changed = counters.contains(CounterEnumType.MANABOND) || counters.elementSet().stream().anyMatch(CounterType::isKeywordCounter);
+ 
+         countersStamp++;
++
++        forge.util.ReplEpoch.bump();
+         counters.clear();
+         view.updateCounters(this);
+ 
+@@ -7702,12 +7715,52 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
          renderForUi = value;
      }
  
@@ -1085,6 +1315,115 @@ index 4eb0a7a6..f014392b 100644
          final String name = getName();
          final String set = getSetCode();
  
+@@ -8281,6 +8334,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+     public CardState getEmptyRoomState() {
+         if (!states.containsKey(CardStateName.EmptyRoom)) {
+             states.put(CardStateName.EmptyRoom, CardUtil.getEmptyRoomCharacteristic(this));
++            forge.util.ReplEpoch.bump();
+         }
+         return states.get(CardStateName.EmptyRoom);
+     }
+diff --git a/forge-game/src/main/java/forge/game/card/CardState.java b/forge-game/src/main/java/forge/game/card/CardState.java
+index f941085b..6bffe222 100644
+--- a/forge-game/src/main/java/forge/game/card/CardState.java
++++ b/forge-game/src/main/java/forge/game/card/CardState.java
+@@ -165,6 +165,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+ 
+     public void updateTypes() {
+         this.changedType = getType().getTypeWithChanges(card.getChangedCardTypes());
++        forge.util.ReplEpoch.bump();
+     }
+     public void updateTypesForView() {
+         view.updateType(this);
+@@ -175,6 +176,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+     }
+     public final void addType(String type0) {
+         typeStamp++;
++        forge.util.ReplEpoch.bump();
+         if (type.add(type0)) {
+             updateTypes();
+             updateTypesForView();
+@@ -182,6 +184,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+     }
+     public final void addType(Iterable<String> type0) {
+         typeStamp++;
++        forge.util.ReplEpoch.bump();
+         if (type.addAll(type0)) {
+             updateTypes();
+             updateTypesForView();
+@@ -195,6 +198,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+         if (type0.isEmpty() && type.isEmpty()) { return; }
+         type.clear();
+         typeStamp++;
++        forge.util.ReplEpoch.bump();
+         type.addAll(type0);
+         updateTypes();
+         updateTypesForView();
+@@ -202,6 +206,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+ 
+     public final void removeType(final CardType.Supertype st) {
+         typeStamp++;
++        forge.util.ReplEpoch.bump();
+         if (type.remove(st)) {
+             updateTypes();
+             updateTypesForView();
+@@ -210,6 +215,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+ 
+     public final void removeCardTypes(boolean sanisfy) {
+         typeStamp++;
++        forge.util.ReplEpoch.bump();
+         type.removeCardTypes();
+         if (sanisfy) {
+             type.sanisfySubtypes();
+@@ -221,6 +227,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+ 
+     public final void setCreatureTypes(Collection<String> ctypes) {
+         typeStamp++;
++        forge.util.ReplEpoch.bump();
+         if (type.setCreatureTypes(ctypes)) {
+             updateTypes();
+             updateTypesForView();
+@@ -401,6 +408,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+ 
+     public final void setCachedKeywords(final KeywordCollection col) {
+         cachedKeywords = col;
++        forge.util.ReplEpoch.bump();
+     }
+ 
+     public final boolean hasKeyword(Keyword key) {
+@@ -1010,6 +1018,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+     public boolean addReplacementEffect(final ReplacementEffect replacementEffect) {
+         final boolean changed = replacementEffects.add(replacementEffect);
+         replacementEffectsVersion++;
++        forge.util.ReplEpoch.bump();
+         return changed;
+     }
+ 
+@@ -1169,6 +1178,8 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+         }
+ 
+         replacementEffectsVersion++;
++
++        forge.util.ReplEpoch.bump();
+         staticAbilities.clear();
+         for (StaticAbility sa : source.staticAbilities) {
+             if (sa.isIntrinsic()) {
+@@ -1178,6 +1189,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+         staticAbilitiesVersion++;
+         if (lki) {
+             this.changedType = source.changedType;
++            forge.util.ReplEpoch.bump();
+             if (source.landAbility != null) {
+                 landAbility = source.landAbility.copy(card, true);
+             }
+@@ -1235,6 +1247,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+             }
+         }
+         replacementEffectsVersion++;
++        forge.util.ReplEpoch.bump();
+ 
+         for (StaticAbility sa : source.staticAbilities) {
+             if (sa.isIntrinsic()) {
 diff --git a/forge-game/src/main/java/forge/game/phase/PhaseHandler.java b/forge-game/src/main/java/forge/game/phase/PhaseHandler.java
 index 19206268..9375e77c 100644
 --- a/forge-game/src/main/java/forge/game/phase/PhaseHandler.java
@@ -1102,6 +1441,205 @@ index 19206268..9375e77c 100644
          // CR 509.2
          combat.orderBlockersForDamageAssignment();
          // CR 509.3
+diff --git a/forge-game/src/main/java/forge/game/player/Player.java b/forge-game/src/main/java/forge/game/player/Player.java
+index 4729654d..b2caf80b 100644
+--- a/forge-game/src/main/java/forge/game/player/Player.java
++++ b/forge-game/src/main/java/forge/game/player/Player.java
+@@ -2807,9 +2807,11 @@ public class Player extends GameEntity implements Comparable<Player> {
+     }
+     public void addInboundToken(Card c) {
+         inboundTokens.add(c);
++        forge.util.ReplEpoch.bump();
+     }
+     public void removeInboundToken(Card c) {
+         inboundTokens.remove(c);
++        forge.util.ReplEpoch.bump();
+     }
+ 
+     public void onMulliganned() {
+diff --git a/forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java b/forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java
+index 6a4a4ef3..42e8ec8f 100644
+--- a/forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java
++++ b/forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java
+@@ -68,6 +68,56 @@ public class ReplacementHandler {
+         game = gameState;
+     }
+ 
++    /** -Dsisko.reIndex (default on): visit only the cards that have replacement effects (see ReplEpoch). */
++    static final boolean RE_INDEX = !"false".equals(System.getProperty("sisko.reIndex"));
++    static final boolean RE_INDEX_VERIFY = Boolean.getBoolean("sisko.reIndex.verify");
++    static final boolean RE_INDEX_STATS = RE_INDEX_VERIFY || Boolean.getBoolean("sisko.reIndex.stats");
++    static final java.util.concurrent.atomic.AtomicLong RX_CHECKS = new java.util.concurrent.atomic.AtomicLong(),
++            RX_DIFFS = new java.util.concurrent.atomic.AtomicLong(), RX_BUILDS = new java.util.concurrent.atomic.AtomicLong(),
++            RX_USES = new java.util.concurrent.atomic.AtomicLong(), RX_BYPASS = new java.util.concurrent.atomic.AtomicLong(),
++            RX_SIZE = new java.util.concurrent.atomic.AtomicLong(), RX_ALL = new java.util.concurrent.atomic.AtomicLong();
++    static {
++        if (RE_INDEX_STATS) {
++            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println("REINDEX checks=" + RX_CHECKS.get()
++                    + " diffs=" + RX_DIFFS.get() + " uses=" + RX_USES.get() + " builds=" + RX_BUILDS.get() + " bypass=" + RX_BYPASS.get()
++                    + " avgIndexed=" + (RX_BUILDS.get() == 0 ? 0 : RX_SIZE.get() / RX_BUILDS.get())
++                    + " avgCards=" + (RX_BUILDS.get() == 0 ? 0 : RX_ALL.get() / RX_BUILDS.get()))));
++        }
++    }
++    private long idxEpoch = -1;
++    private List<Card> idxCards = new ArrayList<>();   // replaced, never changed in place: a lookup nested inside a scan may rebuild it
++
++    /** The cards that have replacement effects, in Game.forEachCardInGame order; rebuilt whenever ReplEpoch moved. */
++    private List<Card> index() {
++        if (RE_INDEX_STATS) RX_USES.incrementAndGet();
++        final long now = forge.util.ReplEpoch.get();
++        if (now == idxEpoch) {
++            return idxCards;
++        }
++        final List<Card> built = new ArrayList<>();
++        final int[] all = {0};
++        game.forEachCardInGame(c -> {
++            all[0]++;
++            if (!c.getReplacementEffects().isEmpty()) {
++                built.add(c);
++            }
++            return true;
++        }, false);
++        idxCards = built;
++        // building can itself move the counter (lazy caches): then trust the list for this lookup only
++        idxEpoch = forge.util.ReplEpoch.get() == now ? now : -1;
++        if (RE_INDEX_STATS) { RX_BUILDS.incrementAndGet(); RX_SIZE.addAndGet(idxCards.size()); RX_ALL.addAndGet(all[0]); }
++        return idxCards;
++    }
++
++    private static String describe(final List<ReplacementEffect> l) {
++        final StringBuilder sb = new StringBuilder("[");
++        for (final ReplacementEffect re : l) {
++            sb.append(re.getHostCard() == null ? "?" : re.getHostCard().getName()).append(':').append(re.getMode()).append(' ');
++        }
++        return sb.append(']').toString();
++    }
++
+     public List<ReplacementEffect> getReplacementList(final ReplacementType event, final Map<AbilityKey, Object> runParams, final ReplacementLayer layer) {
+         // only the ETB (Moved to battlefield) path needs a prelist; avoid allocating one for every check
+         final boolean etbCheck = ReplacementType.Moved.equals(event) && ZoneType.Battlefield.equals(runParams.get(AbilityKey.Destination));
+@@ -111,7 +161,8 @@ public class ReplacementHandler {
+         final List<ReplacementEffect> possibleReplacers = Lists.newArrayList();
+ 
+         // Round up Static replacement effects
+-        game.forEachCardInGame(crd -> {
++        final boolean withSideboard = affectedCard != null && affectedCard.isInZone(ZoneType.Sideboard);
++        final forge.util.Visitor<Card> scan = crd -> {
+             Card c = preList == null ? crd : preList.get(crd);
+ 
+             // only when not prelist
+@@ -171,7 +222,39 @@ public class ReplacementHandler {
+                 }
+             }
+             return true;
+-        }, affectedCard != null && affectedCard.isInZone(ZoneType.Sideboard));
++        };
++        // index of the cards that have replacement effects (Dec 26, 2026): used only for lookups where every card is
++        // visited as itself (no ETB prelist, no last-known battlefield state, no sideboard), where cards without
++        // replacement effects are skipped anyway; see ReplEpoch for when it is rebuilt
++        final boolean indexable = RE_INDEX && preList == null && !withSideboard
++                && !(event == ReplacementType.Moved && runParams.get(AbilityKey.LastStateBattlefield) != null);
++        if (!indexable) {
++            if (RE_INDEX_STATS) RX_BYPASS.incrementAndGet();
++            game.forEachCardInGame(scan, withSideboard);
++        } else if (RE_INDEX_VERIFY) {
++            // play the full scan (so games are unchanged) and compare the indexed lookup with it
++            final List<Card> idx = index();
++            for (int k = 0; k < idx.size(); k++) {
++                if (!scan.visit(idx.get(k))) {
++                    break;
++                }
++            }
++            final List<ReplacementEffect> viaIndex = Lists.newArrayList(possibleReplacers);
++            possibleReplacers.clear();
++            game.forEachCardInGame(scan, false);
++            final List<ReplacementEffect> full = possibleReplacers;
++            RX_CHECKS.incrementAndGet();
++            if (!viaIndex.equals(full) && RX_DIFFS.incrementAndGet() <= 8) {
++                System.out.println("REINDEX diff " + event + " index=" + describe(viaIndex) + " full=" + describe(full));
++            }
++        } else {
++            final List<Card> idx = index();
++            for (int k = 0; k < idx.size(); k++) {
++                if (!scan.visit(idx.get(k))) {
++                    break;
++                }
++            }
++        }
+ 
+         if (affectedLKI != null) {
+             // need to set the Host Card there so it is not connected to LKI anymore?
+diff --git a/forge-game/src/main/java/forge/game/zone/Zone.java b/forge-game/src/main/java/forge/game/zone/Zone.java
+index 247703ea..fca496a8 100644
+--- a/forge-game/src/main/java/forge/game/zone/Zone.java
++++ b/forge-game/src/main/java/forge/game/zone/Zone.java
+@@ -82,7 +82,9 @@ public class Zone implements java.io.Serializable, Iterable<Card> {
+ 
+     public final void reorder(final Card c, final int index) {
+         cardList.remove(c);
++        forge.util.ReplEpoch.bump();
+         cardList.add(index, c);
++        forge.util.ReplEpoch.bump();
+     }
+ 
+     public final void add(final Card c) {
+@@ -142,8 +144,10 @@ public class Zone implements java.io.Serializable, Iterable<Card> {
+         if ((zoneType == ZoneType.Battlefield || !c.isToken() || c.getCurrentStateName() == CardStateName.PreparedSpell) || (zoneType == ZoneType.Stack && c.getCopiedPermanent() != null)) {
+             if (index == null) {
+                 cardList.add(c);
++                forge.util.ReplEpoch.bump();
+             } else {
+                 cardList.add(index, c);
++                forge.util.ReplEpoch.bump();
+             }
+         }
+         onChanged();
+@@ -160,6 +164,7 @@ public class Zone implements java.io.Serializable, Iterable<Card> {
+     }
+ 
+     public void remove(final Card c) {
++        forge.util.ReplEpoch.bump();
+         if (cardList.remove(c)) {
+             onChanged();
+             game.fireEvent(new GameEventZone(zoneType, getPlayer(), EventValueChangeType.Removed, c));
+@@ -168,9 +173,11 @@ public class Zone implements java.io.Serializable, Iterable<Card> {
+ 
+     public final void setCards(final Iterable<Card> cards) {
+         cardList.clear();
++        forge.util.ReplEpoch.bump();
+         for (Card c : cards) {
+             c.setZone(this);
+             cardList.add(c);
++            forge.util.ReplEpoch.bump();
+         }
+         onChanged();
+         game.fireEvent(new GameEventZone(zoneType, getPlayer(), EventValueChangeType.ComplexUpdate, null));
+@@ -179,6 +186,7 @@ public class Zone implements java.io.Serializable, Iterable<Card> {
+     public final void removeAllCards(boolean forcedWithoutEvents) {
+         if (forcedWithoutEvents) {
+             cardList.clear();
++            forge.util.ReplEpoch.bump();
+         } else {
+             for (Card c : cardList) {
+                 remove(c);
+@@ -260,6 +268,7 @@ public class Zone implements java.io.Serializable, Iterable<Card> {
+ 
+     public void shuffle() {
+         Collections.shuffle(cardList, MyRandom.getRandom());
++        forge.util.ReplEpoch.bump();
+         onChanged();
+     }
+ 
+@@ -269,7 +278,9 @@ public class Zone implements java.io.Serializable, Iterable<Card> {
+         l.sort(java.util.Comparator.comparingInt(Card::getId));   // the same start order on every copy
+         Collections.shuffle(l, new java.util.Random(seed));
+         cardList.clear();
++        forge.util.ReplEpoch.bump();
+         cardList.addAll(l);
++        forge.util.ReplEpoch.bump();
+         onChanged();
+     }
+ 
 diff --git a/forge-gui/res/cardsfolder/a/abundant_harvest.txt b/forge-gui/res/cardsfolder/a/abundant_harvest.txt
 index 7b248856..3109b991 100644
 --- a/forge-gui/res/cardsfolder/a/abundant_harvest.txt
