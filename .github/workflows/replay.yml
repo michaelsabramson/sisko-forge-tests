@@ -13,6 +13,7 @@ on:
       variant: { description: 'extra flags: after the game, play it again with these added, in the same job, and compare', required: false, default: '' }
       copies: { description: 'contention check: after the game, play N copies of it at once (as a runner plays 4 games at once) and print each time', required: false, default: '1' }
       copyflags: { description: 'contention check: extra JVM flags for the copies only (compared with the game alone on production flags)', required: false, default: '' }
+      focus: { description: 'profile: also list the game/AI code calling frames that match this regex (e.g. CardDb)', required: false, default: '' }
       pin: { description: 'contention check: pin copy c to CPU (c-1)*2 (one copy per physical core)', required: false, default: 'false' }
 permissions:
   contents: read
@@ -91,4 +92,4 @@ jobs:
             for c in $(seq 1 ${{ inputs.copies }}); do echo "copy $c: $(grep -a '^G[0-9]* winner=' gameC$c.log | grep -oE '[0-9]+ms' | tr '\n' ' ')"; done
             echo "alone: $(grep -a '^G[0-9]* winner=' game.log | grep -oE '[0-9]+ms' | tr '\n' ' ')"
           fi
-          if [ -f rec.jfr ]; then echo "=== CPU profile"; "$JAVA_HOME_25_X64/bin/jfr" print --events jdk.ExecutionSample rec.jfr | python3 scripts/jfrsummary.py || true; echo "=== hot call chains"; "$JAVA_HOME_25_X64/bin/jfr" print --stack-depth 20 --events jdk.ExecutionSample rec.jfr | DEPTH=10 python3 scripts/jfrchains.py || true; fi
+          if [ -f rec.jfr ]; then echo "=== CPU profile"; "$JAVA_HOME_25_X64/bin/jfr" print --events jdk.ExecutionSample rec.jfr | python3 scripts/jfrsummary.py || true; echo "=== hot call chains"; "$JAVA_HOME_25_X64/bin/jfr" print --stack-depth 64 --events jdk.ExecutionSample rec.jfr | DEPTH=10 FOCUS='${{ inputs.focus }}' python3 scripts/jfrchains.py || true; fi
