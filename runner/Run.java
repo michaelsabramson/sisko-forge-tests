@@ -151,7 +151,10 @@ public class Run {
     GameRules rules=new GameRules(GameType.Commander); rules.setAppliedVariants(EnumSet.of(GameType.Commander)); rules.setSimTimeout(timeout);
     List<Deck> ds=new ArrayList<>(); for(String d:decks){ Deck dk=DeckSerializer.fromFile(new File(d)); if(dk==null) throw new RuntimeException("bad deck "+d); ds.add(dk);
       for(var e:dk.getMain()) { } }
-    Map<String,Integer> wins=new LinkedHashMap<>(); for(Deck d:ds) wins.put(d.getName(),0); wins.put("Draw",0);
+    // -Dsisko.alwaysWith=<deck file> (Dec 26, 2026, voltron test): this deck takes the last random seat of every pod (an untracked opponent)
+    final String awPath=System.getProperty("sisko.alwaysWith"); final Deck alwaysWith=awPath==null?null:DeckSerializer.fromFile(new File(awPath));
+    if(awPath!=null && alwaysWith==null) throw new RuntimeException("bad deck "+awPath);
+    Map<String,Integer> wins=new LinkedHashMap<>(); for(Deck d:ds) wins.put(d.getName(),0); wins.put("Draw",0); if(alwaysWith!=null) wins.putIfAbsent(alwaysWith.getName(),0);
     final Runnable[] dmgHook={null};
     // shared quota: the processes on one runner that play the same arm draw games from one pool (a counter file),
     // so a process that gets slow games doesn't hold the runner up while its neighbours sit idle
@@ -165,6 +168,7 @@ public class Run {
       // rotate seating so the first-player advantage is spread out
       Random gr=new Random(seed*100003L+g); MyRandom.setRandom(new Random(seed*7919L+g));
       int fixedN=Integer.getInteger("fixed",1); List<Deck> pod=new ArrayList<>(ds.subList(0,fixedN)); List<Deck> pool=new ArrayList<>(ds.subList(fixedN,ds.size())); Collections.shuffle(pool,gr); pod.addAll(pool.subList(0,Math.min(4-fixedN,pool.size())));
+      if(alwaysWith!=null && fixedN<4 && pod.size()>fixedN && pod.stream().noneMatch(x->x.getName().equals(alwaysWith.getName()))) pod.set(pod.size()-1, alwaysWith);
       // reached-mode blanking: the replay copies the full-deck game's keep/mulligan choices (engine class forge.ai.MullReplay, where present)
       if(PASSES==2 && fixedN>=1) try{ Class.forName("forge.ai.MullReplay").getMethod("start",String.class,String.class).invoke(null, pass==0?"record":"replay", ds.get(0).getName()); }catch(Throwable mrx){}
       final Set<String> trackedNames=new HashSet<>(); for(Deck d:ds.subList(0,fixedN)) trackedNames.add(d.getName());
