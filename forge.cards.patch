@@ -1028,6 +1028,63 @@ index 6dc9a8c7..fdcb6591 100644
          return doMassRemovalLogic(aiPlayer, sa);
      }
  
+diff --git a/forge-game/src/main/java/forge/game/card/Card.java b/forge-game/src/main/java/forge/game/card/Card.java
+index 4eb0a7a6..f014392b 100644
+--- a/forge-game/src/main/java/forge/game/card/Card.java
++++ b/forge-game/src/main/java/forge/game/card/Card.java
+@@ -7702,12 +7702,52 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+         renderForUi = value;
+     }
+ 
++    /**
++     * -Dsisko.fastPaperCard (Dec 26, 2026; default on): a card with no printed card attached (tokens, effect cards, their
++     * copies) used to search the card database by name on every call (getCMC -> isSplitCard -> getRules), about 15% of
++     * CPU in planner games. The search is a fixed function of the name and set code, so its answer is kept per name+set.
++     * -Dsisko.fastPaperCard.verify=true: also run the search each time and count answers that differ (FASTPAPER line).
++     */
++    static final boolean FAST_PAPER = !"false".equals(System.getProperty("sisko.fastPaperCard"));
++    static final boolean VERIFY_PAPER = Boolean.getBoolean("sisko.fastPaperCard.verify");
++    private static final ConcurrentHashMap<String, Optional<IPaperCard>> PAPER_LOOKUP = new ConcurrentHashMap<>();
++    private static final java.util.concurrent.atomic.AtomicLong PAPER_CHECKS = new java.util.concurrent.atomic.AtomicLong(),
++            PAPER_DIFFS = new java.util.concurrent.atomic.AtomicLong(), PAPER_SAMEVALUE = new java.util.concurrent.atomic.AtomicLong();
++    static {
++        if (VERIFY_PAPER) {
++            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println("FASTPAPER checks=" + PAPER_CHECKS.get()
++                    + " diffs=" + PAPER_DIFFS.get() + " equalOtherObject=" + PAPER_SAMEVALUE.get() + " names=" + PAPER_LOOKUP.size())));
++        }
++    }
++
+     public IPaperCard getPaperCard() {
+         IPaperCard cp = paperCard;
+         if (cp != null) {
+             return cp;
+         }
++        if (!FAST_PAPER) {
++            return lookupPaperCard();
++        }
++        final String key = String.valueOf(getName()) + '\u0000' + String.valueOf(getSetCode());
++        Optional<IPaperCard> known = PAPER_LOOKUP.get(key);
++        if (known == null) {
++            known = Optional.ofNullable(lookupPaperCard());
++            PAPER_LOOKUP.putIfAbsent(key, known);
++        }
++        if (VERIFY_PAPER) {
++            PAPER_CHECKS.incrementAndGet();
++            final IPaperCard fresh = lookupPaperCard();
++            if (!Objects.equals(fresh, known.orElse(null))) {
++                PAPER_DIFFS.incrementAndGet();
++            } else if (fresh != known.orElse(null)) {
++                PAPER_SAMEVALUE.incrementAndGet();   // equal but a different object (only matters if someone compares identity)
++            }
++        }
++        return known.orElse(null);
++    }
+ 
++    private IPaperCard lookupPaperCard() {
++        IPaperCard cp;
+         final String name = getName();
+         final String set = getSetCode();
+ 
 diff --git a/forge-game/src/main/java/forge/game/phase/PhaseHandler.java b/forge-game/src/main/java/forge/game/phase/PhaseHandler.java
 index 19206268..9375e77c 100644
 --- a/forge-game/src/main/java/forge/game/phase/PhaseHandler.java
