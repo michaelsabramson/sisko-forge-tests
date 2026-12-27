@@ -1,12 +1,12 @@
 {
-  "name": "ranking_of_kess_15",
-  "title": "Ranking of Kess",
+  "name": "ranking_of_necrobloom_11",
+  "title": "Ranking of Necrobloom",
   "arms": [
     {
-      "deck": "Kess",
+      "deck": "Necrobloom",
       "card": "@audit",
-      "label": "Audit of Kess",
-      "key": "62c55f7ec8a8814899b9",
+      "label": "Audit of Necrobloom",
+      "key": "7e321d4fe0309c644bc6",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 10000,
@@ -18,8 +18,8 @@
   "minutes": 170,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261225T194007-audit-kess.json",
-  "started": "2026-12-27T05:15:55Z",
+  "queued_from": "20261225T194008-audit-necrobloom.json",
+  "started": "2026-12-27T07:04:13Z",
   "opponents": [
     "ARC-Aang-2",
     "ARC-Aang-7",
@@ -3416,7 +3416,7 @@
     -1
   ],
   "gpm": [
-    0.933
+    0.955
   ],
   "quota": [
     53
@@ -3426,12 +3426,12 @@
     15
   ],
   "batch": [
-    19
+    20
   ],
   "batches": [
-    375
+    356
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 194505000
+  "seedbase": 194526800
 }
