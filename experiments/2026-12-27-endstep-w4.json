@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-27-endstep-w4",
+  "question": "End-step rule (EndStepUse, in production since Dec 27): at an opponent's end step, tap abilities on permanents that untap before we need them are played out on a copy and used if they raise our win share. Tested deck with vs without it; opponents run production (with it) in both arms; database pool. Win rate and time per game. Wave 4 of 8.",
+  "baseline": {
+    "label": "tested deck without the end-step rule",
+    "ref": "endstep-test-2026-12-27",
+    "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.endStepUse.testedOff=true"
+  },
+  "variants": [
+    {
+      "label": "tested deck with the end-step rule (production)",
+      "ref": "endstep-test-2026-12-27",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+    }
+  ],
+  "decks": "archetypes",
+  "minutes": 15
+}
