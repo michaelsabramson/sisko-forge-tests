@@ -461,15 +461,20 @@ function speedCurve(pace, pool, only) {
     const W2 = 340, H2 = 150, l2 = 30, r2 = 8, t2 = 8, b2 = 22, ym = Math.max(2, Math.ceil(Math.max(...a, ...b) / 5) * 5);
     const xx = i => l2 + i * (W2 - l2 - r2) / (RR.length - 1), yy = v => t2 + (1 - v / ym) * (H2 - t2 - b2);
     const ln = vs => vs.map((v, i) => `${i ? 'L' : 'M'}${xx(i).toFixed(1)},${yy(v).toFixed(1)}`).join('');
+    // average round of a win (user, Dec 27, 2026): rounds weighted by the wins in them (the first bucket counts as its round)
+    const avgR = vs => { const t = vs.reduce((x, y) => x + y, 0); return t > 0 ? vs.reduce((x, v, i) => x + v * RR[i], 0) / t : null; };
+    const xr = r => { let k = 0; while (k < RR.length - 2 && RR[k + 1] < r) k++; return xx(k) + (r - RR[k]) / (RR[k + 1] - RR[k]) * (xx(k + 1) - xx(k)); };
+    const vline = (r, col, who, up) => r == null ? '' : `<line x1="${xr(r).toFixed(1)}" x2="${xr(r).toFixed(1)}" y1="${t2}" y2="${H2 - b2}" stroke="${col}" stroke-width="1.5" stroke-dasharray="4 3"><title>${who}: average win in round ${r.toFixed(1)}</title></line><text x="${(xr(r) + 3).toFixed(1)}" y="${t2 + (up ? 9 : 20)}" font-size="9.5" fill="${col}">avg ${r.toFixed(1)}</text>`;
     const ticks = []; for (let v = 0; v <= ym; v += ym > 20 ? 10 : 5) ticks.push(v);
     const dots = (vs, col, who) => vs.map((v, i) => `<circle cx="${xx(i).toFixed(1)}" cy="${yy(v).toFixed(1)}" r="4" fill="${col}" stroke="var(--bg)" stroke-width="2"><title>Round ${RR[i]}: ${who} won ${v.toFixed(1)}% of games</title></circle>`).join('');
     return `<svg viewBox="0 0 ${W2} ${H2}" style="width:100%;max-width:520px;display:block;margin-top:14px" role="img" aria-label="Share of games won in each round, this deck and one average deck">
     ${ticks.map(v => `<line x1="${l2}" x2="${W2 - r2}" y1="${yy(v)}" y2="${yy(v)}" stroke="var(--line)"/><text x="${l2 - 5}" y="${yy(v) + 3.5}" text-anchor="end" font-size="10" fill="var(--muted)">${v}%</text>`).join('')}
     ${RR.map((r, i) => `<text x="${xx(i)}" y="${H2 - 6}" text-anchor="middle" font-size="10" fill="var(--muted)">${i ? '' : 'R'}${r}</text>`).join('')}
+    ${vline(avgR(b), '#f47230', 'One average deck', false)}${vline(avgR(a), 'var(--accent)', 'This deck', true)}
     <path d="${ln(b)}" fill="none" stroke="#f47230" stroke-width="2"/>
     <path d="${ln(a)}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
     ${dots(b, '#f47230', 'one average deck')}${dots(a, 'var(--accent)', 'this deck')}</svg>
-    <p class="small muted" style="margin:4px 0 0">Share of games won in each round: <span style="color:var(--accent);font-weight:600">this deck</span> vs <span style="color:#f47230;font-weight:600">one average deck</span>. Where its line is higher, this deck wins more games in that round.</p>`;
+    <p class="small muted" style="margin:4px 0 0">Share of games won in each round: <span style="color:var(--accent);font-weight:600">this deck</span> vs <span style="color:#f47230;font-weight:600">one average deck</span>. Where its line is higher, this deck wins more games in that round. Dashed lines: the average round of each one's wins.</p>`;
   })();
   return `<div class="sect" id="speed">Speed</div>
     <div class="row" style="align-items:baseline;gap:8px;margin:4px 0 6px"><span class="pill ${cls}">${head}${tail}</span><span class="small muted">${say}</span></div>
