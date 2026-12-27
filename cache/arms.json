@@ -18978,6 +18978,15 @@
   ],
   "wins": 11533.000000000016
  },
+ "5db78a903c8cc5111439": {
+  "card": "Counterspell|An Offer You Can't Refuse|Consider the Prime Directive",
+  "deck": "SiskoFinal",
+  "games": 1888,
+  "runs": [
+   "package_deep_space_9_seedborn_muse_aura_shards_for_counterspell_an_offer_you_can:52136338555"
+  ],
+  "wins": 601.9166666666667
+ },
  "5e07f60fb5be7b7760f5": {
   "card": "Ancient Tomb",
   "deck": "NorinB3__AncientTomb__for__TheOneRing",
@@ -30622,6 +30631,15 @@
    "norin_after_the_careful_rank_new_cards_a_also_cutting_outpost_siege_and_molten_e:46682316118"
   ],
   "wins": 1896.166666666666
+ },
+ "93ba17c0afcbe2036f40": {
+  "card": "Deep Space 9|Seedborn Muse|Aura Shards",
+  "deck": "SiskoFinal__pkg_6e989f36",
+  "games": 1892,
+  "runs": [
+   "package_deep_space_9_seedborn_muse_aura_shards_for_counterspell_an_offer_you_can:52136338555"
+  ],
+  "wins": 649.4166666666667
  },
  "94a3f35aaece8e19a8d9": {
   "card": "@audit",
