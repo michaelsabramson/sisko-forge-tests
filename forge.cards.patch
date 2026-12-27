@@ -414,10 +414,10 @@ index 2a4dbdb1..cb8d5b7d 100644
      private static boolean sortCreatureSpells(final List<SpellAbility> all) {
 diff --git a/forge-ai/src/main/java/forge/ai/EndStepUse.java b/forge-ai/src/main/java/forge/ai/EndStepUse.java
 new file mode 100644
-index 00000000..3af3107f
+index 00000000..bd6439c2
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/EndStepUse.java
-@@ -0,0 +1,158 @@
+@@ -0,0 +1,166 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -451,6 +451,13 @@ index 00000000..3af3107f
 +    static final boolean ON = !"false".equals(System.getProperty("sisko.endStepUse"));
 +    static final boolean TRACE = Boolean.getBoolean("sisko.endStepUse.trace");
 +    static final boolean STATS = TRACE || Boolean.getBoolean("sisko.endStepUse.stats");
++    /** -Dsisko.endStepUse.testedOff=true: the tested deck plays without the rule (win-rate test baseline). */
++    static final boolean TESTED_OFF = Boolean.getBoolean("sisko.endStepUse.testedOff");
++
++    static boolean off(final Player ai) {
++        return !ON || TESTED_OFF && TestScope.applies(ai);
++    }
++
 +    static final int MAX_TARGETS = Integer.getInteger("sisko.endStepUse.maxTargets", 8);
 +    static final double MARGIN = Double.parseDouble(System.getProperty("sisko.endStepUse.margin", "0.001"));
 +    static final AtomicLong N_LOOK = new AtomicLong(), N_CAND = new AtomicLong(), N_USED = new AtomicLong(),
@@ -465,6 +472,7 @@ index 00000000..3af3107f
 +
 +    /** It is an opponent's end step and host (and the lands that pay for it) untap before we next need them. */
 +    public static boolean window(final Player ai, final Card host) {
++        if (off(ai)) return false;
 +        final Game g = ai.getGame();
 +        final PhaseHandler ph = g.getPhaseHandler();
 +        if (ph.isPlayerTurn(ai) || !ph.is(PhaseType.END_OF_TURN)) return false;
@@ -479,7 +487,7 @@ index 00000000..3af3107f
 +
 +    /** The tap ability to use now, or null. */
 +    public static SpellAbility choose(final Player ai) {
-+        if (!ON || ai == null) return null;
++        if (ai == null || off(ai)) return null;
 +        final Game g = ai.getGame();
 +        if (g.isSimulationCopy() || Stakes.simulating() || !RuleScope.applies(ai) || !g.getStack().isEmpty()) return null;
 +        final PhaseHandler ph = g.getPhaseHandler();
