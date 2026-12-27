@@ -1,15 +1,15 @@
 {
-  "name": "ranking_of_norinb3_14",
-  "title": "Ranking of NorinB3",
+  "name": "ranking_of_willy_3",
+  "title": "Ranking of Willy",
   "arms": [
     {
-      "deck": "NorinB3",
+      "deck": "Willy",
       "card": "@audit",
-      "label": "Audit of NorinB3",
-      "key": "3ecf38da385f933eea34",
+      "label": "Audit of Willy",
+      "key": "772410e0efb55ddc9cc2",
       "prior_games": 0,
       "prior_wins": 0,
-      "target_new": 15184,
+      "target_new": 10000,
       "cached": false
     }
   ],
@@ -18,8 +18,8 @@
   "minutes": 170,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261225T194004-audit-norinb3.json",
-  "started": "2026-12-26T22:56:50Z",
+  "queued_from": "20261225T194005-audit-willy.json",
+  "started": "2026-12-27T00:45:02Z",
   "opponents": [
     "ARC-Aang-2",
     "ARC-Aang-7",
@@ -3028,7 +3028,7 @@
   "main_shards": 38,
   "helper": "magic-the-science/sisko-forge-helper",
   "ppr": 2,
-  "precision": 2.0,
+  "rank_games": 10000,
   "procs": [
     0,
     0,
@@ -3416,24 +3416,22 @@
     -1
   ],
   "gpm": [
-    0.976
+    0.9
   ],
   "quota": [
-    80
+    53
   ],
-  "earlystop": true,
-  "target_ci": 2.0,
-  "checkpoint": 10,
+  "earlystop": false,
   "first": [
-    23
+    15
   ],
   "batch": [
-    20
+    19
   ],
   "batches": [
-    539
+    375
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 194429200
+  "seedbase": 194451000
 }
