@@ -3178,10 +3178,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..bdd4ecf7
+index 00000000..99e8baac
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,2173 @@
+@@ -0,0 +1,2222 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -4169,6 +4169,7 @@ index 00000000..bdd4ecf7
 +    static final java.util.concurrent.atomic.AtomicLong N_CALL = new java.util.concurrent.atomic.AtomicLong(),
 +            N_SINGLE = new java.util.concurrent.atomic.AtomicLong(), N_FOLLOW = new java.util.concurrent.atomic.AtomicLong(),
 +            N_PLAN = new java.util.concurrent.atomic.AtomicLong(), N_CAND = new java.util.concurrent.atomic.AtomicLong(),
++            N_TRANSPOS = new java.util.concurrent.atomic.AtomicLong(), N_TRANSPOS_SAME = new java.util.concurrent.atomic.AtomicLong(),
 +            N_COPY = new java.util.concurrent.atomic.AtomicLong(), T_APPROVE = new java.util.concurrent.atomic.AtomicLong(),
 +            T_PLAN = new java.util.concurrent.atomic.AtomicLong(), T_APPLY = new java.util.concurrent.atomic.AtomicLong(),
 +            T_LINE = new java.util.concurrent.atomic.AtomicLong(), T_PHASE = new java.util.concurrent.atomic.AtomicLong(),
@@ -4176,6 +4177,11 @@ index 00000000..bdd4ecf7
 +            T_ACT = new java.util.concurrent.atomic.AtomicLong(), T_PAY = new java.util.concurrent.atomic.AtomicLong(),
 +            N_PAY = new java.util.concurrent.atomic.AtomicLong(), T_RESOLVE = new java.util.concurrent.atomic.AtomicLong();
 +    static final long T0 = System.nanoTime();
++    static {
++        if (STATS) {
++            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println("MPTRANSPOS same_position_candidates=" + N_TRANSPOS.get() + " same_score=" + N_TRANSPOS_SAME.get() + " of cand=" + N_CAND.get())));
++        }
++    }
 +    static {
 +        if (STATS) {
 +            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println(String.format(
@@ -4845,6 +4851,25 @@ index 00000000..bdd4ecf7
 +    static final java.util.concurrent.atomic.AtomicLong N_LINE_VETO = new java.util.concurrent.atomic.AtomicLong();
 +
 +    /** Scores a play (null: pass) the way choose0 does; NaN if it can't be played on the copy. */
++    static final boolean LOG_DEC = Boolean.getBoolean("sisko.modelPlanner.logDecisions");
++
++    /** card name ; api ; spell|ability ; zone ; mana value ; types (for MPDEC, the candidate-predictor study) */
++    static String decFeatures(final SpellAbility sa) {
++        final forge.game.card.Card c = sa.getHostCard();
++        if (c == null) return "?;" + sa.getApi() + ";" + (sa.isSpell() ? "spell" : "ability") + ";?;?;?";
++        final StringBuilder t = new StringBuilder();
++        if (c.isLand()) t.append('L');
++        if (c.isCreature()) t.append('C');
++        if (c.isArtifact()) t.append('A');
++        if (c.isEnchantment()) t.append('E');
++        if (c.isPlaneswalker()) t.append('P');
++        if (c.isInstant()) t.append('I');
++        if (c.isSorcery()) t.append('S');
++        final forge.game.zone.Zone z = c.getGame().getZoneOf(c);
++        return c.getName().replace('|', '/').replace('\t', ' ') + ";" + sa.getApi() + ";" + (sa.isSpell() ? "spell" : sa.isLandAbility() ? "land" : "ability")
++                + ";" + (z == null ? "?" : z.getZoneType()) + ";" + c.getCMC() + ";" + t;
++    }
++
 +    static double lineScore(final Player ai, final SpellAbility sa) {
 +        final Game game = ai.getGame();
 +        final GameSimulator sim = new GameSimulator(game, ai);
@@ -4975,7 +5000,9 @@ index 00000000..bdd4ecf7
 +        SpellAbility best = approved.get(0);
 +        double bestScore = Double.NEGATIVE_INFINITY;
 +        final StringBuilder dbg = DEBUG ? new StringBuilder("MPLAN ").append(ai.getName()).append(" t").append(game.getPhaseHandler().getTurn()) : null;
++        final StringBuilder dec = LOG_DEC ? new StringBuilder() : null;   // -Dsisko.modelPlanner.logDecisions: one MPDEC line per plan
 +        final java.util.Set<String> twinsSeen = TWINS ? new java.util.HashSet<>() : null;
++        final java.util.Map<Long, Double> seenPos = STATS ? new java.util.HashMap<>() : null;
 +        final long capAt = capDeadline(ai);
 +        SpellAbility capHit = null;
 +        for (int i = 0; i < Math.min(MAX, approved.size()); i++) {
@@ -4998,6 +5025,7 @@ index 00000000..bdd4ecf7
 +                }
 +            }
 +            double score;
++            long posFp = 0;
 +            List<int[]> rec = null;
 +            try {
 +                final long ta = STATS ? System.nanoTime() : 0;
@@ -5008,6 +5036,9 @@ index 00000000..bdd4ecf7
 +                if (!applied) {
 +                    continue;
 +                }
++                // measurement only (Dec 26, 2026, idea 6): does an earlier candidate reach the very same position, and if so
++                // does playing it out give the very same score?
++                posFp = STATS ? fingerprint(sim.getSimulatedGameState(), sim.getSimulatedAiPlayer()) : 0;
 +                final long tl = STATS ? System.nanoTime() : 0;
 +                final Player p = sim.getSimulatedAiPlayer();
 +                rec = FOLLOW && ENGINE_TURNS ? new ArrayList<>() : null;
@@ -5023,6 +5054,18 @@ index 00000000..bdd4ecf7
 +            if (dbg != null) {
 +                dbg.append(" | ").append(sa.getHostCard() == null ? sa.toString() : sa.getHostCard().getName()).append(String.format("=%.4f", score));
 +            }
++            if (STATS && posFp != 0) {
++                final Double prev = seenPos.get(posFp);
++                if (prev == null) {
++                    seenPos.put(posFp, score);
++                } else {
++                    N_TRANSPOS.incrementAndGet();
++                    if (Math.abs(prev - score) < 1e-9) N_TRANSPOS_SAME.incrementAndGet();
++                }
++            }
++            if (dec != null) {
++                dec.append('\t').append(i).append('|').append(decFeatures(sa)).append('|').append(String.format(java.util.Locale.ROOT, "%.5f", score));
++            }
 +            if (score > bestScore + 1e-9) {
 +                bestScore = score;
 +                best = sa;
@@ -5030,6 +5073,12 @@ index 00000000..bdd4ecf7
 +            }
 +        }
 +        if (capHit != null && capHit != best) N_CAP_CHANGED.incrementAndGet();
++        if (dec != null) {
++            System.out.println("MPDEC\t" + ai.getName() + "\tt" + turnNow + "\t" + phaseNow + "\tturns=" + turns + "\tapproved=" + approved.size()
++                    + "\tchosen=" + approved.indexOf(best) + "\tlife=" + ai.getLife() + "\tlands=" + ai.getLandsInPlay().size()
++                    + "\tcreatures=" + ai.getCreaturesInPlay().size() + "\thand=" + ai.getCardsIn(forge.game.zone.ZoneType.Hand).size()
++                    + "\tperm=" + game.getCardsIn(forge.game.zone.ZoneType.Battlefield).size() + dec);
++        }
 +        if (STATS) T_PLAN.addAndGet(System.nanoTime() - tPlan);
 +        if (SAME_POSITION && best != null) {
 +            LAST.put(ai, new Last(game, fpNow, best));
@@ -6515,10 +6564,10 @@ index 00000000..37f79a89
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/SmartCombat.java b/forge-ai/src/main/java/forge/ai/SmartCombat.java
 new file mode 100644
-index 00000000..f5a1fb1f
+index 00000000..d2d53b81
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/SmartCombat.java
-@@ -0,0 +1,752 @@
+@@ -0,0 +1,764 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -7191,6 +7240,18 @@ index 00000000..f5a1fb1f
 +    }
 +
 +    /** lethal on some opponent next turn with an all-out swing? */
++    /** A commander of p that, unblocked by what an opponent has, would bring that opponent to 21 commander damage. */
++    static boolean commanderLethalNextTurn(Player p) {
++        for (Card c : attackersOf(p)) {
++            if (!c.isCommander()) continue;
++            for (Player r : p.getGame().getPlayers()) {
++                if (r == p || r.hasLost() || !r.isOpponentOf(p) || !r.canLoseLife()) continue;
++                if (r.getCommanderDamage(c) + unblocked(List.of(c), r.getCreaturesInPlay()) >= 21) return true;
++            }
++        }
++        return false;
++    }
++
 +    static boolean lethalNextTurn(Player p) {
 +        List<Card> att = attackersOf(p);
 +        for (Player r : p.getGame().getPlayers()) {
@@ -7202,13 +7263,13 @@ index 00000000..f5a1fb1f
 +
 +    /** As leader(q), judged from ai's seat: with -Dsisko.leaderModel, the model's runaway leader (or about to win). */
 +    static boolean leader(Player q, Player ai) {
-+        if (TableThreat.on(ai)) return TableThreat.runaway(q);
++        if (TableThreat.on(ai)) return TableThreat.runaway(q, TableThreat.voltron(ai));
 +        return leader(q);
 +    }
 +
 +    /** is p about to win: a runaway board, or lethal on some player next turn? */
 +    static boolean leaderWinning(Player p, Player ai) {
-+        if (TableThreat.on(ai)) return TableThreat.aboutToWin(p) || TableThreat.runaway(p);
++        if (TableThreat.on(ai)) return TableThreat.aboutToWin(p, TableThreat.voltron(ai)) || TableThreat.runaway(p, TableThreat.voltron(ai));
 +        return leaderWinning(p);
 +    }
 +
@@ -7681,10 +7742,10 @@ index 00000000..ee54c5f3
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/TableThreat.java b/forge-ai/src/main/java/forge/ai/TableThreat.java
 new file mode 100644
-index 00000000..a0724c2b
+index 00000000..6e568583
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/TableThreat.java
-@@ -0,0 +1,135 @@
+@@ -0,0 +1,174 @@
 +package forge.ai;
 +
 +import java.util.HashMap;
@@ -7711,6 +7772,13 @@ index 00000000..a0724c2b
 +
 +    private TableThreat() { }
 +
++    /** -Dsisko.voltronThreat (Dec 26, 2026, user): count commander-damage lethal and weight commanders (V6Model.VOLTRON). */
++    static final boolean VOLTRON = Boolean.getBoolean("sisko.voltronThreat");
++
++    static boolean voltron(final Player ai) {
++        return VOLTRON && ai != null && TestScope.applies(ai);
++    }
++
 +    public static boolean on(final Player ai) {
 +        return ON && ai != null && RuleScope.applies(ai);
 +    }
@@ -7719,6 +7787,13 @@ index 00000000..a0724c2b
 +
 +    /** Every live player's share of the table's win chance (cached while the position is unchanged). */
 +    public static Map<Player, Double> shares(final Game g) {
++        return shares(g, false);
++    }
++
++    private static final ThreadLocal<Object[]> CACHE_V = new ThreadLocal<>();
++
++    public static Map<Player, Double> shares(final Game g, final boolean voltron) {
++        final ThreadLocal<Object[]> CACHE = voltron ? CACHE_V : TableThreat.CACHE;
 +        long key = g.getPhaseHandler().getTurn() * 31L + g.getPhaseHandler().getPhase().ordinal();
 +        key = key * 31 + g.getStack().size();
 +        for (final Player p : g.getPlayers()) {
@@ -7736,10 +7811,13 @@ index 00000000..a0724c2b
 +        for (final Player p : g.getPlayers()) {
 +            if (p.hasLost()) continue;
 +            double w;
++            if (voltron) V6Model.VOLTRON.set(Boolean.TRUE);
 +            try {
 +                w = 1.0 / (1.0 + Math.exp(-ModelPlanner.eval(g, p)));
 +            } catch (final RuntimeException e) {
 +                w = 0.25;
++            } finally {
++                if (voltron) V6Model.VOLTRON.set(Boolean.FALSE);
 +            }
 +            m.put(p, w);
 +            sum += w;
@@ -7753,6 +7831,21 @@ index 00000000..a0724c2b
 +
 +    public static double share(final Player p) {
 +        return shares(p.getGame()).getOrDefault(p, 0.0);
++    }
++
++    public static double share(final Player p, final boolean voltron) {
++        return shares(p.getGame(), voltron).getOrDefault(p, 0.0);
++    }
++
++    /** As aboutToWin, also counting lethal commander damage when the deciding seat is voltron-aware. */
++    public static boolean aboutToWin(final Player p, final boolean voltron) {
++        if (aboutToWin(p)) return true;
++        if (!voltron || p.hasLost()) return false;
++        try {
++            return SmartCombat.commanderLethalNextTurn(p);
++        } catch (final RuntimeException e) {
++            return false;
++        }
 +    }
 +
 +    /** Lethal on some opponent next turn, or a combo in play one piece (or none) from assembled. */
@@ -7779,8 +7872,12 @@ index 00000000..a0724c2b
 +
 +    /** At least RUNAWAY times the next player's share, or about to win. */
 +    public static boolean runaway(final Player q) {
-+        if (aboutToWin(q)) return true;
-+        final Map<Player, Double> m = shares(q.getGame());
++        return runaway(q, false);
++    }
++
++    public static boolean runaway(final Player q, final boolean voltron) {
++        if (aboutToWin(q, voltron)) return true;
++        final Map<Player, Double> m = shares(q.getGame(), voltron);
 +        final double mine = m.getOrDefault(q, 0.0);
 +        double next = 0;
 +        for (final Map.Entry<Player, Double> e : m.entrySet()) {
@@ -7791,11 +7888,12 @@ index 00000000..a0724c2b
 +
 +    /** The opponent of ai who leads: one about to win first, then the largest share. */
 +    public static Player leader(final Player ai) {
++        final boolean vt = voltron(ai);
 +        Player best = null;
 +        double bestV = -1;
 +        for (final Player o : ai.getOpponents()) {
 +            if (o.hasLost()) continue;
-+            final double v = (aboutToWin(o) ? 10 : 0) + share(o);
++            final double v = (aboutToWin(o, vt) ? 10 : 0) + share(o, vt);
 +            if (v > bestV) {
 +                bestV = v;
 +                best = o;
@@ -7807,17 +7905,19 @@ index 00000000..a0724c2b
 +    /** How much more a card of this player is worth removing: 0.5 for a trailing player, 1 for the leader, 2 if about to win. */
 +    public static double ownerWeight(final Player ai, final Player owner) {
 +        if (owner == null || owner == ai || !owner.isOpponentOf(ai)) return 1.0;
-+        if (aboutToWin(owner)) return 2.0;
++        final boolean vt = voltron(ai);
++        if (aboutToWin(owner, vt)) return 2.0;
 +        double max = 1e-6;
 +        for (final Player o : ai.getOpponents()) {
-+            if (!o.hasLost()) max = Math.max(max, share(o));
++            if (!o.hasLost()) max = Math.max(max, share(o, vt));
 +        }
-+        return 0.5 + 0.5 * Math.min(1.0, share(owner) / max);
++        return 0.5 + 0.5 * Math.min(1.0, share(owner, vt) / max);
 +    }
 +
 +    /** Attack-target score in the units of Forge's threat score (higher = attack them). */
 +    public static int attackScore(final Player ai, final Player opp) {
-+        return (int) Math.round(1000 * share(opp)) + (aboutToWin(opp) ? 1000 : 0);
++        final boolean vt = voltron(ai);
++        return (int) Math.round(1000 * share(opp, vt)) + (aboutToWin(opp, vt) ? 1000 : 0);
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/TestScope.java b/forge-ai/src/main/java/forge/ai/TestScope.java
@@ -7885,10 +7985,10 @@ index 00000000..953e3e00
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/V6Model.java b/forge-ai/src/main/java/forge/ai/V6Model.java
 new file mode 100644
-index 00000000..c6a65a13
+index 00000000..b070d5c2
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/V6Model.java
-@@ -0,0 +1,507 @@
+@@ -0,0 +1,530 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -8080,6 +8180,28 @@ index 00000000..c6a65a13
 +        return Math.max(0, Math.min(v, m));
 +    }
 +
++    /**
++     * Voltron-aware threat (Dec 26, 2026, user; -Dsisko.voltronThreat, set by TableThreat around its scoring): a
++     * commander's damage kills at 21 regardless of life, so in the threat score its power, toughness and keywords count
++     * reps = round(opponents' average life / (21 - the most commander damage it has dealt to one of them)) times, 1..3
++     * (about 2 at 40 life, the user's "double").
++     */
++    static final ThreadLocal<Boolean> VOLTRON = ThreadLocal.withInitial(() -> Boolean.FALSE);
++
++    static int voltronReps(final Card c, final Player p) {
++        double life = 0, dealt = 0;
++        int n = 0;
++        for (final Player o : p.getOpponents()) {
++            if (o.hasLost()) continue;
++            life += Math.max(0, o.getLife());
++            dealt = Math.max(dealt, o.getCommanderDamage(c));
++            n++;
++        }
++        if (n == 0) return 1;
++        final double f = (life / n) / Math.max(1.0, 21 - dealt);
++        return (int) Math.max(1, Math.min(3, Math.round(f)));
++    }
++
 +    /** Per-seat raw values, as the v6 state log records them (indices as in the STATE seat fields). */
 +    static double[] seat(final Player p) {
 +        final double[] s = new double[78];
@@ -8094,7 +8216,8 @@ index 00000000..c6a65a13
 +            if (ModelPlanner.repeatingTrigger(c)) eng++;
 +            if (c.isCreature()) {
 +                cre++;
-+                final int pw0 = Math.max(0, c.getNetPower()), t = Math.max(0, c.getNetToughness());
++                final int reps = VOLTRON.get() && c.isCommander() ? voltronReps(c, p) : 1;
++                final int pw0 = reps * Math.max(0, c.getNetPower()), t = reps * Math.max(0, c.getNetToughness());
 +                pw += pw0;
 +                tou += t;
 +                final boolean fly = c.hasKeyword(Keyword.FLYING), air = fly || c.hasKeyword(Keyword.REACH);
@@ -8110,7 +8233,7 @@ index 00000000..c6a65a13
 +                }
 +                for (int k = 0; k < 10; k++) {
 +                    if (c.hasKeyword(KW[k]) || k == 8 && c.hasKeyword(Keyword.WARD)) {
-+                        kw[k]++;
++                        kw[k] += reps;
 +                        kwP[k] += pw0;
 +                    }
 +                }
@@ -11149,10 +11272,10 @@ index 90e80e71..87e32aa7 100644
          final PlayerCollection players = getPlayers();
          final int playerCount = players.size();
 diff --git a/forge-game/src/main/java/forge/game/GameAction.java b/forge-game/src/main/java/forge/game/GameAction.java
-index 2fa9f2f3..97d5599c 100644
+index 2fa9f2f3..b418df26 100644
 --- a/forge-game/src/main/java/forge/game/GameAction.java
 +++ b/forge-game/src/main/java/forge/game/GameAction.java
-@@ -1104,6 +1104,116 @@ public class GameAction {
+@@ -1104,6 +1104,148 @@ public class GameAction {
          if (game.isGameOver()) {
              return;
          }
@@ -11265,10 +11388,95 @@ index 2fa9f2f3..97d5599c 100644
 +        return h == 0 ? 1 : h;
 +    }
 +
++    /**
++     * -Dsisko.statIndex (Dec 26, 2026): when nothing changed since the previous static-ability pass ended (ReplEpoch), the
++     * cards carrying static abilities are the same, so the pass visits only those instead of every card in the game.
++     */
++    static final boolean STAT_INDEX = !"false".equals(System.getProperty("sisko.statIndex"));
++    static final boolean STAT_VERIFY = Boolean.getBoolean("sisko.statIndex.verify");
++    static final boolean STAT_STATS = STAT_VERIFY || Boolean.getBoolean("sisko.statIndex.stats");
++    static final java.util.concurrent.atomic.AtomicLong SX_CHECKS = new java.util.concurrent.atomic.AtomicLong(),
++            SX_DIFFS = new java.util.concurrent.atomic.AtomicLong(), SX_REUSE = new java.util.concurrent.atomic.AtomicLong(),
++            SX_FULL = new java.util.concurrent.atomic.AtomicLong(), SX_PASSES = new java.util.concurrent.atomic.AtomicLong(),
++            SX_CLEAN = new java.util.concurrent.atomic.AtomicLong();
++    static {
++        if (STAT_STATS) {
++            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println("STATINDEX checks=" + SX_CHECKS.get()
++                    + " diffs=" + SX_DIFFS.get() + " reuse=" + SX_REUSE.get() + " full=" + SX_FULL.get()
++                    + " passes=" + SX_PASSES.get() + " cleanStart=" + SX_CLEAN.get())));
++        }
++    }
++    private long stEndEpoch = -1;
++    private List<Card> stCards = new ArrayList<>();
++
 +    private void checkStaticAbilities0(final boolean runEvents, final Set<Card> affectedCards, final CardCollectionView preList, final Set<Card> enteringWith) {
++        final boolean cleanStart = forge.util.ReplEpoch.get() == stEndEpoch;   // nothing changed since the last pass ended
++        final boolean stReuse = cleanStart && stCards != null;
++        if (STAT_STATS) { SX_PASSES.incrementAndGet(); if (cleanStart) SX_CLEAN.incrementAndGet(); }
++        try {
++            checkStaticAbilities1(runEvents, affectedCards, preList, enteringWith, stReuse);
++        } finally {
++            stEndEpoch = STAT_INDEX && preList.isEmpty() ? forge.util.ReplEpoch.get() : -1;
++        }
++    }
++
++    private void checkStaticAbilities1(final boolean runEvents, final Set<Card> affectedCards, final CardCollectionView preList, final Set<Card> enteringWith, final boolean stReuse) {
          game.getTracker().freeze(); //prevent views flickering during while updating for state-based effects
  
          final Map<StaticAbilityLayer, Set<Card>> affectedPerLayer = Maps.newHashMap();
+@@ -1119,7 +1261,8 @@ public class GameAction {
+             dependencies = HashBasedTable.create();
+         }
+ 
+-        game.forEachCardInGame(c -> {
++        final List<Card> stSeen = STAT_INDEX && preList.isEmpty() && stReuse ? null : new ArrayList<>();
++        final forge.util.Visitor<Card> stScan = c -> {
+             // need to get Card from preList if able
+             final Card co = preList.get(c);
+             for (StaticAbility stAb : co.getStaticAbilities()) {
+@@ -1130,13 +1273,41 @@ public class GameAction {
+             if (!co.getStaticCommandList().isEmpty()) {
+                 staticList.add(co);
+             }
++            boolean any = !co.getStaticCommandList().isEmpty();
+             for (StaticAbility stAb : co.getHiddenStaticAbilities()) {
++                any = true;
+                 if (stAb.checkMode(StaticAbilityMode.Continuous) && stAb.zonesCheck()) {
+                     staticAbilities.add(stAb);
+                 }
+             }
++            if (stSeen != null && (any || !co.getStaticAbilities().isEmpty())) {
++                stSeen.add(c);
++            }
+             return true;
+-        }, true);
++        };
++        if (stSeen == null) {
++            // nothing changed since the last pass ended: the same cards carry static abilities (see ReplEpoch)
++            if (STAT_STATS) SX_REUSE.incrementAndGet();
++            for (int k = 0; k < stCards.size(); k++) {
++                stScan.visit(stCards.get(k));
++            }
++            if (STAT_VERIFY) {
++                final List<StaticAbility> viaIndex = new ArrayList<>(staticAbilities);
++                final List<Card> listIdx = new ArrayList<>(staticList);
++                staticAbilities.clear(); staticList.clear();
++                game.forEachCardInGame(stScan, true);
++                SX_CHECKS.incrementAndGet();
++                if ((!viaIndex.equals(new ArrayList<>(staticAbilities)) || !listIdx.equals(new ArrayList<>(staticList))) && SX_DIFFS.incrementAndGet() <= 8) {
++                    System.out.println("STATINDEX diff index=" + viaIndex.size() + " full=" + staticAbilities.size());
++                }
++            }
++        } else {
++            if (STAT_STATS) SX_FULL.incrementAndGet();
++            game.forEachCardInGame(stScan, true);
++            if (STAT_INDEX && preList.isEmpty()) {
++                stCards = stSeen;
++            }
++        }
+ 
+         staticAbilities.sort(effectOrder);
+ 
 diff --git a/forge-game/src/main/java/forge/game/GameEntity.java b/forge-game/src/main/java/forge/game/GameEntity.java
 index d2dd595f..57f9ed83 100644
 --- a/forge-game/src/main/java/forge/game/GameEntity.java
@@ -11500,6 +11708,37 @@ index a3fa5d80..4eb0a7a6 100644
          }
 +        if (PropertyIndex.VERIFY && PropertyIndex.ON) return PropertyIndex.verified(this, property, sourceController, source, spellAbility);
          return CardProperty.cardHasProperty(this, property, sourceController, source, spellAbility);
+     }
+ 
+diff --git a/forge-game/src/main/java/forge/game/card/CardLists.java b/forge-game/src/main/java/forge/game/card/CardLists.java
+index 30abe93f..e44f8443 100644
+--- a/forge-game/src/main/java/forge/game/card/CardLists.java
++++ b/forge-game/src/main/java/forge/game/card/CardLists.java
+@@ -327,11 +327,26 @@ public class CardLists {
+      * @return a subset of this CardCollection whose items meet the filtering
+      *         criteria; may be empty, but never null.
+      */
++    /** -Dsisko.fastFilter (Dec 26, 2026): filter with a plain loop instead of a stream-backed iterable (same cards, same order, same predicate calls). */
++    static final boolean FAST_FILTER = !"false".equals(System.getProperty("sisko.fastFilter"));
++
+     public static CardCollection filter(Iterable<Card> cardList, Predicate<Card> filt) {
++        if (FAST_FILTER) {
++            final CardCollection out = new CardCollection();
++            for (final Card c : cardList) {
++                if (filt.test(c)) {
++                    out.add(c);
++                }
++            }
++            return out;
++        }
+         return new CardCollection(IterableUtil.filter(cardList, filt));
+     }
+ 
+     public static CardCollection filter(Iterable<Card> cardList, Predicate<Card> f1, Predicate<Card> f2) {
++        if (FAST_FILTER) {
++            return filter(cardList, f1.and(f2));
++        }
+         return new CardCollection(IterableUtil.filter(cardList, f1.and(f2)));
      }
  
 diff --git a/forge-game/src/main/java/forge/game/card/CardProperty.java b/forge-game/src/main/java/forge/game/card/CardProperty.java
@@ -13903,7 +14142,7 @@ index 7f5a1939..eb5893da 100644
                  return false;
          }
 diff --git a/forge-game/src/main/java/forge/game/trigger/TriggerHandler.java b/forge-game/src/main/java/forge/game/trigger/TriggerHandler.java
-index 24a1c2da..862a1116 100644
+index 24a1c2da..042a3792 100644
 --- a/forge-game/src/main/java/forge/game/trigger/TriggerHandler.java
 +++ b/forge-game/src/main/java/forge/game/trigger/TriggerHandler.java
 @@ -55,6 +55,11 @@ public class TriggerHandler {
@@ -13918,7 +14157,78 @@ index 24a1c2da..862a1116 100644
      public final void registerDelayedTrigger(final Trigger trig) {
          delayedTriggers.add(trig);
      }
-@@ -257,6 +262,30 @@ public class TriggerHandler {
+@@ -207,7 +212,7 @@ public class TriggerHandler {
+             collectTriggerForWaiting();
+         }
+         activeTriggers.clear();
+-        game.forEachCardInGame(c -> {
++        final forge.util.Visitor<Card> scan = c -> {
+             for (final Trigger t : c.getTriggers()) {
+                 if (c.isInPlay() && lastStateBattlefield != null && !lastStateBattlefield.contains(c) && t.looksBackInTime()) {
+                     continue;
+@@ -217,7 +222,61 @@ public class TriggerHandler {
+                 }
+             }
+             return true;
++        };
++        if (!TRIG_INDEX) {
++            game.forEachCardInGame(scan);
++            return;
++        }
++        final List<Card> idx = trigIndex();
++        for (int k = 0; k < idx.size(); k++) {
++            scan.visit(idx.get(k));
++        }
++        if (TRIG_VERIFY) {
++            // play the full scan (games unchanged) and compare
++            final List<Trigger> viaIndex = new ArrayList<>(activeTriggers);
++            activeTriggers.clear();
++            game.forEachCardInGame(scan);
++            TX_CHECKS.incrementAndGet();
++            if (!viaIndex.equals(new ArrayList<>(activeTriggers)) && TX_DIFFS.incrementAndGet() <= 8) {
++                System.out.println("TRIGINDEX diff index=" + viaIndex.size() + " full=" + activeTriggers.size());
++            }
++        }
++    }
++
++    /** -Dsisko.trigIndex (Dec 26, 2026): rebuild the active-trigger list from the cards that have triggers only (see ReplEpoch). */
++    static final boolean TRIG_INDEX = !"false".equals(System.getProperty("sisko.trigIndex"));
++    static final boolean TRIG_VERIFY = Boolean.getBoolean("sisko.trigIndex.verify");
++    static final boolean TRIG_STATS = TRIG_VERIFY || Boolean.getBoolean("sisko.trigIndex.stats");
++    static final java.util.concurrent.atomic.AtomicLong TX_CHECKS = new java.util.concurrent.atomic.AtomicLong(),
++            TX_DIFFS = new java.util.concurrent.atomic.AtomicLong(), TX_USES = new java.util.concurrent.atomic.AtomicLong(),
++            TX_BUILDS = new java.util.concurrent.atomic.AtomicLong(), TX_SIZE = new java.util.concurrent.atomic.AtomicLong();
++    static {
++        if (TRIG_STATS) {
++            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println("TRIGINDEX checks=" + TX_CHECKS.get()
++                    + " diffs=" + TX_DIFFS.get() + " uses=" + TX_USES.get() + " builds=" + TX_BUILDS.get()
++                    + " avgIndexed=" + (TX_BUILDS.get() == 0 ? 0 : TX_SIZE.get() / TX_BUILDS.get()))));
++        }
++    }
++    private long tEpoch = -1;
++    private List<Card> tCards = new ArrayList<>();
++
++    private List<Card> trigIndex() {
++        if (TRIG_STATS) TX_USES.incrementAndGet();
++        final long now = forge.util.ReplEpoch.get();
++        if (now == tEpoch) {
++            return tCards;
++        }
++        final List<Card> built = new ArrayList<>();
++        game.forEachCardInGame(c -> {
++            if (!c.getTriggers().isEmpty()) {
++                built.add(c);
++            }
++            return true;
+         });
++        tCards = built;
++        tEpoch = forge.util.ReplEpoch.get() == now ? now : -1;
++        if (TRIG_STATS) { TX_BUILDS.incrementAndGet(); TX_SIZE.addAndGet(built.size()); }
++        return built;
+     }
+ 
+     public final void clearActiveTriggers(final Card c, Zone zoneFrom) {
+@@ -257,6 +316,30 @@ public class TriggerHandler {
          return false;
      }
  
