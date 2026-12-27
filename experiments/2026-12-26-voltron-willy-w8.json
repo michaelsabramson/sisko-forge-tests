@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-26-voltron-willy-w8",
+  "question": "Voltron-aware threat detection for the tested deck only (user, Dec 26): 'about to win' also counts lethal commander damage (21), and in the threat score a commander's power, toughness and keywords count round(opponents' life / (21 - commander damage it has dealt)) times (1-3, about 2 at 40 life). Against production at every seat; Willy (the user's Wilson voltron deck, production AI) takes one opponent seat in every pod, the other two from the database pool. Win rate and time per game. Both arms on branch voltron-2026-12-26 (switch off in the baseline). Willy edition, wave 8 of 8.",
+  "baseline": {
+    "label": "production threat detection",
+    "ref": "voltron-2026-12-26",
+    "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.alwaysWith=decks/Willy.dck"
+  },
+  "variants": [
+    {
+      "label": "+ voltron-aware threat detection (tested deck)",
+      "ref": "voltron-2026-12-26",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.voltronThreat=true -Dsisko.alwaysWith=decks/Willy.dck"
+    }
+  ],
+  "decks": "archetypes",
+  "minutes": 15
+}
