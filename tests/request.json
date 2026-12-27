@@ -1,12 +1,12 @@
 {
-  "name": "ranking_of_willy_3",
-  "title": "Ranking of Willy",
+  "name": "ranking_of_chatterfang_10",
+  "title": "Ranking of Chatterfang",
   "arms": [
     {
-      "deck": "Willy",
+      "deck": "Chatterfang",
       "card": "@audit",
-      "label": "Audit of Willy",
-      "key": "772410e0efb55ddc9cc2",
+      "label": "Audit of Chatterfang",
+      "key": "b72598d45feb350d50a9",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 10000,
@@ -18,8 +18,8 @@
   "minutes": 170,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261225T194005-audit-willy.json",
-  "started": "2026-12-27T00:45:02Z",
+  "queued_from": "20261225T194006-audit-chatterfang.json",
+  "started": "2026-12-27T03:43:17Z",
   "opponents": [
     "ARC-Aang-2",
     "ARC-Aang-7",
@@ -3416,7 +3416,7 @@
     -1
   ],
   "gpm": [
-    0.9
+    0.939
   ],
   "quota": [
     53
@@ -3433,5 +3433,5 @@
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 194451000
+  "seedbase": 194486600
 }
