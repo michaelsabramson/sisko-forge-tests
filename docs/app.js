@@ -451,25 +451,25 @@ function speedCurve(pace, pool, only) {
     ${(() => { const up = me[me.length - 1] >= pr[pr.length - 1];   // the higher line's label above it, the lower one's below, so they never overlap
       return `<text x="${x(R.length - 1) - 2}" y="${y(pr[pr.length - 1]) + (up ? 13 : -5)}" text-anchor="end" font-size="10" fill="var(--muted)">Par</text>
     <text x="${x(R.length - 1) - 2}" y="${y(me[me.length - 1]) + (up ? -6 : 13)}" text-anchor="end" font-size="10" fill="var(--accent)" font-weight="600">This deck</text>`; })()}</svg>`;
-  // round by round: of the wins this deck or one average pool deck (par) takes in each round, this deck's share; 50% = even pace
+  // round by round (user, Dec 27, 2026): the share of games each wins in that round, this deck and one average pool deck
+  // (par), as two lines; was a bar per round splitting the two decks' wins to 100%, which read like a win rate
   const h2h = (() => {
     const RR = pace.rounds.filter(r => par.rounds.includes(r)); if (RR.length < 3) return '';
     const cum = (arr, rs, r) => arr[rs.indexOf(r)];
-    const cols = RR.map((r, i) => [cum(pace.won, pace.rounds, r) - (i ? cum(pace.won, pace.rounds, RR[i - 1]) : 0), cum(par.par, par.rounds, r) - (i ? cum(par.par, par.rounds, RR[i - 1]) : 0), r]);
-    const last = RR[RR.length - 1];
-    cols.push(pace.final != null && par.final != null ? [pace.final, par.final, 'All'] : [cum(pace.won, pace.rounds, last), cum(par.par, par.rounds, last), 'All']);
-    const W2 = 340, H2 = 170, l2 = 30, t2 = 4, b2 = 34, gw = (W2 - l2) / cols.length, bw = gw - 3, yy = v => t2 + (1 - v / 100) * (H2 - t2 - b2);
-    return `<svg viewBox="0 0 ${W2} ${H2}" style="width:100%;max-width:520px;display:block;margin-top:14px" role="img" aria-label="This deck's share of each round's wins against one average deck">
-    ${[0, 50, 100].map(v => `<text x="${l2 - 4}" y="${yy(v) + 3.5}" text-anchor="end" font-size="10" fill="var(--muted)">${v}%</text>`).join('')}
-    ${cols.map(([n, q, r], i) => { const tot = n + q; if (tot <= 0) return ''; const sh = 100 * n / tot, x = l2 + i * gw + 1.5 + (r === 'All' ? 2 : 0), op = tot < 1 && r !== 'All' ? 0.45 : 1;
-      return `<g opacity="${op}"><title>Round ${r}: this deck ${sh.toFixed(0)}%, average deck ${(100 - sh).toFixed(0)}% (${n.toFixed(2)}% vs ${q.toFixed(2)}% of games won)</title>
-      <rect x="${x}" y="${yy(100)}" width="${bw}" height="${Math.max(0, yy(sh) - yy(100) - 1)}" fill="#f47230"/>
-      <rect x="${x}" y="${yy(sh) + 1}" width="${bw}" height="${Math.max(0, yy(0) - yy(sh) - 1)}" fill="var(--accent)"/>
-      ${sh >= 10 ? `<text x="${x + bw / 2}" y="${yy(0) - 5}" text-anchor="middle" font-size="9.5" fill="var(--bg)" font-weight="600">${Math.round(sh)}</text>` : ''}</g>
-      <text x="${x + bw / 2}" y="${H2 - b2 + 13}" text-anchor="middle" font-size="10" fill="var(--muted)" font-weight="${r === 'All' ? 600 : 400}">${i ? '' : 'R'}${r}</text>
-      <text x="${x + bw / 2}" y="${H2 - b2 + 26}" text-anchor="middle" font-size="8.5" fill="var(--muted)" opacity=".75">${tot.toFixed(1)}</text>`; }).join('')}
-    <line x1="${l2}" x2="${W2}" y1="${yy(50)}" y2="${yy(50)}" stroke="var(--ink)" stroke-dasharray="4 3" stroke-width="1"/></svg>
-    <p class="small muted" style="margin:4px 0 0"><span style="color:var(--accent);font-weight:600">This deck</span> vs <span style="color:#f47230;font-weight:600">one average deck</span>: each bar splits the wins the two take in that round; above the dashed line is ahead of pace. Small numbers: % of games won that round (pale under 1%, so noisy).</p>`;
+    const per = (arr, rs) => RR.map((r, i) => Math.max(0, cum(arr, rs, r) - (i ? cum(arr, rs, RR[i - 1]) : 0)));
+    const a = per(pace.won, pace.rounds), b = per(par.par, par.rounds);
+    const W2 = 340, H2 = 150, l2 = 30, r2 = 8, t2 = 8, b2 = 22, ym = Math.max(2, Math.ceil(Math.max(...a, ...b) / 5) * 5);
+    const xx = i => l2 + i * (W2 - l2 - r2) / (RR.length - 1), yy = v => t2 + (1 - v / ym) * (H2 - t2 - b2);
+    const ln = vs => vs.map((v, i) => `${i ? 'L' : 'M'}${xx(i).toFixed(1)},${yy(v).toFixed(1)}`).join('');
+    const ticks = []; for (let v = 0; v <= ym; v += ym > 20 ? 10 : 5) ticks.push(v);
+    const dots = (vs, col, who) => vs.map((v, i) => `<circle cx="${xx(i).toFixed(1)}" cy="${yy(v).toFixed(1)}" r="4" fill="${col}" stroke="var(--bg)" stroke-width="2"><title>Round ${RR[i]}: ${who} won ${v.toFixed(1)}% of games</title></circle>`).join('');
+    return `<svg viewBox="0 0 ${W2} ${H2}" style="width:100%;max-width:520px;display:block;margin-top:14px" role="img" aria-label="Share of games won in each round, this deck and one average deck">
+    ${ticks.map(v => `<line x1="${l2}" x2="${W2 - r2}" y1="${yy(v)}" y2="${yy(v)}" stroke="var(--line)"/><text x="${l2 - 5}" y="${yy(v) + 3.5}" text-anchor="end" font-size="10" fill="var(--muted)">${v}%</text>`).join('')}
+    ${RR.map((r, i) => `<text x="${xx(i)}" y="${H2 - 6}" text-anchor="middle" font-size="10" fill="var(--muted)">${i ? '' : 'R'}${r}</text>`).join('')}
+    <path d="${ln(b)}" fill="none" stroke="#f47230" stroke-width="2"/>
+    <path d="${ln(a)}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+    ${dots(b, '#f47230', 'one average deck')}${dots(a, 'var(--accent)', 'this deck')}</svg>
+    <p class="small muted" style="margin:4px 0 0">Share of games won in each round: <span style="color:var(--accent);font-weight:600">this deck</span> vs <span style="color:#f47230;font-weight:600">one average deck</span>. Where its line is higher, this deck wins more games in that round.</p>`;
   })();
   return `<div class="sect" id="speed">Speed</div>
     <div class="row" style="align-items:baseline;gap:8px;margin:4px 0 6px"><span class="pill ${cls}">${head}${tail}</span><span class="small muted">${say}</span></div>
