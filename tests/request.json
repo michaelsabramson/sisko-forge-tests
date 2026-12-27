@@ -1,11 +1,11 @@
 {
-  "name": "database_build_2_of_4_random_pods_from_the_whole_17870_deck_pool_every_seat_reco",
-  "title": "Database build 2 of 4: random pods from the whole 17870-deck pool, every seat recorded",
+  "name": "database_build_3_of_4_random_pods_from_the_whole_17870_deck_pool_every_seat_reco",
+  "title": "Database build 3 of 4: random pods from the whole 17870-deck pool, every seat recorded",
   "arms": [
     {
       "deck": "ARC-Aang-1",
       "card": "",
-      "key": "629eabff20e5912d6034",
+      "key": "f2c0c8c45146a6ab3134",
       "prior_games": 0,
       "prior_wins": 0,
       "cached": false
@@ -16,8 +16,8 @@
   "minutes": 170,
   "shards": 96,
   "mode": "ladder",
-  "queued_from": "20261227-034722-db-build-02.json",
-  "started": "2026-12-27T17:08:47Z",
+  "queued_from": "20261227-034722-db-build-03.json",
+  "started": "2026-12-27T20:43:29Z",
   "opponents": [
     "ARC-Aang-1",
     "ARC-Aang-2",
@@ -17911,5 +17911,5 @@
   "helper": "magic-the-science/sisko-forge-helper",
   "ppr": 2,
   "allcached": false,
-  "seedbase": 194647600
+  "seedbase": 194690600
 }
