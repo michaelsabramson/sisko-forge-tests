@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-26-voltron-tables-w2",
+  "question": "User's design (Dec 26): Willy (the user's Wilson voltron deck, production AI) is the tracked deck; the other three seats (database pool) get voltron-aware threat detection in the variant ('about to win' counts commander-damage lethal; commanders' stats and keywords weighted by life/(21-dealt)). Does Willy win less? Win rate and time per game. Both arms on branch voltron-2026-12-26. Wave 2 of 8.",
+  "baseline": {
+    "label": "Willy vs production tables",
+    "ref": "voltron-2026-12-26",
+    "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true"
+  },
+  "variants": [
+    {
+      "label": "Willy vs voltron-aware tables",
+      "ref": "voltron-2026-12-26",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.modelPlanner.stats=true -Dsisko.voltronThreat=true -Dsisko.voltronThreat.scope=opponents"
+    }
+  ],
+  "decks": [
+    "Willy@0",
+    "Willy@1",
+    "Willy@2",
+    "Willy@3",
+    "Willy@4",
+    "Willy@5",
+    "Willy@6",
+    "Willy@7",
+    "Willy@8",
+    "Willy@9",
+    "Willy@10",
+    "Willy@11",
+    "Willy@12",
+    "Willy@13",
+    "Willy@14",
+    "Willy@15",
+    "Willy@16",
+    "Willy@17",
+    "Willy@18",
+    "Willy@19",
+    "Willy@20",
+    "Willy@21",
+    "Willy@22"
+  ],
+  "minutes": 15
+}
