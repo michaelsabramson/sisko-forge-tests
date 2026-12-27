@@ -3178,10 +3178,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..bdd4ecf7
+index 00000000..cf05399a
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,2173 @@
+@@ -0,0 +1,2202 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -4845,6 +4845,25 @@ index 00000000..bdd4ecf7
 +    static final java.util.concurrent.atomic.AtomicLong N_LINE_VETO = new java.util.concurrent.atomic.AtomicLong();
 +
 +    /** Scores a play (null: pass) the way choose0 does; NaN if it can't be played on the copy. */
++    static final boolean LOG_DEC = Boolean.getBoolean("sisko.modelPlanner.logDecisions");
++
++    /** card name ; api ; spell|ability ; zone ; mana value ; types (for MPDEC, the candidate-predictor study) */
++    static String decFeatures(final SpellAbility sa) {
++        final forge.game.card.Card c = sa.getHostCard();
++        if (c == null) return "?;" + sa.getApi() + ";" + (sa.isSpell() ? "spell" : "ability") + ";?;?;?";
++        final StringBuilder t = new StringBuilder();
++        if (c.isLand()) t.append('L');
++        if (c.isCreature()) t.append('C');
++        if (c.isArtifact()) t.append('A');
++        if (c.isEnchantment()) t.append('E');
++        if (c.isPlaneswalker()) t.append('P');
++        if (c.isInstant()) t.append('I');
++        if (c.isSorcery()) t.append('S');
++        final forge.game.zone.Zone z = c.getGame().getZoneOf(c);
++        return c.getName().replace('|', '/').replace('\t', ' ') + ";" + sa.getApi() + ";" + (sa.isSpell() ? "spell" : sa.isLandAbility() ? "land" : "ability")
++                + ";" + (z == null ? "?" : z.getZoneType()) + ";" + c.getCMC() + ";" + t;
++    }
++
 +    static double lineScore(final Player ai, final SpellAbility sa) {
 +        final Game game = ai.getGame();
 +        final GameSimulator sim = new GameSimulator(game, ai);
@@ -4975,6 +4994,7 @@ index 00000000..bdd4ecf7
 +        SpellAbility best = approved.get(0);
 +        double bestScore = Double.NEGATIVE_INFINITY;
 +        final StringBuilder dbg = DEBUG ? new StringBuilder("MPLAN ").append(ai.getName()).append(" t").append(game.getPhaseHandler().getTurn()) : null;
++        final StringBuilder dec = LOG_DEC ? new StringBuilder() : null;   // -Dsisko.modelPlanner.logDecisions: one MPDEC line per plan
 +        final java.util.Set<String> twinsSeen = TWINS ? new java.util.HashSet<>() : null;
 +        final long capAt = capDeadline(ai);
 +        SpellAbility capHit = null;
@@ -5023,6 +5043,9 @@ index 00000000..bdd4ecf7
 +            if (dbg != null) {
 +                dbg.append(" | ").append(sa.getHostCard() == null ? sa.toString() : sa.getHostCard().getName()).append(String.format("=%.4f", score));
 +            }
++            if (dec != null) {
++                dec.append('\t').append(i).append('|').append(decFeatures(sa)).append('|').append(String.format(java.util.Locale.ROOT, "%.5f", score));
++            }
 +            if (score > bestScore + 1e-9) {
 +                bestScore = score;
 +                best = sa;
@@ -5030,6 +5053,12 @@ index 00000000..bdd4ecf7
 +            }
 +        }
 +        if (capHit != null && capHit != best) N_CAP_CHANGED.incrementAndGet();
++        if (dec != null) {
++            System.out.println("MPDEC\t" + ai.getName() + "\tt" + turnNow + "\t" + phaseNow + "\tturns=" + turns + "\tapproved=" + approved.size()
++                    + "\tchosen=" + approved.indexOf(best) + "\tlife=" + ai.getLife() + "\tlands=" + ai.getLandsInPlay().size()
++                    + "\tcreatures=" + ai.getCreaturesInPlay().size() + "\thand=" + ai.getCardsIn(forge.game.zone.ZoneType.Hand).size()
++                    + "\tperm=" + game.getCardsIn(forge.game.zone.ZoneType.Battlefield).size() + dec);
++        }
 +        if (STATS) T_PLAN.addAndGet(System.nanoTime() - tPlan);
 +        if (SAME_POSITION && best != null) {
 +            LAST.put(ai, new Last(game, fpNow, best));

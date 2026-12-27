@@ -1184,7 +1184,7 @@ index 57f9ed83..422ffba8 100644
      }
  
 diff --git a/forge-game/src/main/java/forge/game/card/Card.java b/forge-game/src/main/java/forge/game/card/Card.java
-index 4eb0a7a6..74bcc5e5 100644
+index 4eb0a7a6..1db31e44 100644
 --- a/forge-game/src/main/java/forge/game/card/Card.java
 +++ b/forge-game/src/main/java/forge/game/card/Card.java
 @@ -425,7 +425,9 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
@@ -1262,7 +1262,53 @@ index 4eb0a7a6..74bcc5e5 100644
          counters.clear();
          view.updateCounters(this);
  
-@@ -7702,12 +7715,52 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -3455,7 +3468,45 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+         return forge.util.collect.FSnapshotTable.versionOf(changedCardTypes);
+     }
+ 
++    /**
++     * -Dsisko.fastRemoveIntrinsic (Dec 26, 2026; default on): hasRemoveIntrinsic walked every type change on the card on
++     * each call (8.5% of CPU on big boards, from CardState.getStaticAbilities on every static-ability pass). The answer
++     * depends only on the type-change table, so it is kept until that table changes (its snapshot identity).
++     * -Dsisko.fastRemoveIntrinsic.verify=true: also compute it each time and count differences (FASTRMI line).
++     */
++    static final boolean FAST_RMI = !"false".equals(System.getProperty("sisko.fastRemoveIntrinsic"));
++    static final boolean VERIFY_RMI = Boolean.getBoolean("sisko.fastRemoveIntrinsic.verify");
++    private static final java.util.concurrent.atomic.AtomicLong RMI_CHECKS = new java.util.concurrent.atomic.AtomicLong(),
++            RMI_DIFFS = new java.util.concurrent.atomic.AtomicLong();
++    static {
++        if (VERIFY_RMI) {
++            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println("FASTRMI checks=" + RMI_CHECKS.get() + " diffs=" + RMI_DIFFS.get())));
++        }
++    }
++    private Object rmiVersion;
++    private boolean rmiValue;
++
+     public boolean hasRemoveIntrinsic() {
++        if (!FAST_RMI) {
++            return hasRemoveIntrinsic0();
++        }
++        final Object v = forge.util.collect.FSnapshotTable.versionOf(changedCardTypes);
++        if (v != null && v == rmiVersion) {
++            if (VERIFY_RMI) {
++                RMI_CHECKS.incrementAndGet();
++                if (hasRemoveIntrinsic0() != rmiValue) RMI_DIFFS.incrementAndGet();
++            }
++            return rmiValue;
++        }
++        final boolean r = hasRemoveIntrinsic0();
++        if (v != null) {
++            rmiValue = r;
++            rmiVersion = v;
++        }
++        return r;
++    }
++
++    private boolean hasRemoveIntrinsic0() {
+         if (changedCardTypes.isEmpty()) {
+             return false;
+         }
+@@ -7702,12 +7753,52 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
          renderForUi = value;
      }
  
@@ -1315,7 +1361,7 @@ index 4eb0a7a6..74bcc5e5 100644
          final String name = getName();
          final String set = getSetCode();
  
-@@ -8281,6 +8334,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -8281,6 +8372,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
      public CardState getEmptyRoomState() {
          if (!states.containsKey(CardStateName.EmptyRoom)) {
              states.put(CardStateName.EmptyRoom, CardUtil.getEmptyRoomCharacteristic(this));
