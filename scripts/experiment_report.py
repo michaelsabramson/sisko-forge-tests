@@ -16,7 +16,7 @@ for f in glob.glob(f"{RES}/**/*.log", recursive=True):
     arm, d, p = m.groups(); g = G.setdefault((arm, d, p), {}); last = {}
     for l in open(f, errors="replace"):
         x = re.match(r"G(\d+) winner=(\S+) turn=\d+ \(round ([\d.]+)\) (\d+)ms", l)
-        if x: g[int(x.group(1))] = (x.group(2) == d, int(x.group(4)), float(x.group(3)))
+        if x: g[int(x.group(1))] = (x.group(2) == d.split("@")[0], int(x.group(4)), float(x.group(3)))   # <deck>@<k>: the k-th runner of that deck
         elif l.startswith("FLATMC-STATS "):
             kv = dict(x.split("=", 1) for x in l.split()[1:] if "=" in x)
             HEALTH[(arm, d, p)] = [int(kv.get(k, 0)) for k in ("decisions", "byRollouts", "rollouts", "failures")]   # cumulative: keep the last
