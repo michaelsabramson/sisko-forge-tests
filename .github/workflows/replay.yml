@@ -64,7 +64,7 @@ jobs:
           done
           wait $PID || true
           echo "=== result"; grep -a "^G1 winner=" game.log || echo "no winner"
-          echo "=== last game lines"; grep -av "^Warning: default" game.log | grep -av "^MPSTATS\|^SLOW" | tail -25 | cut -c1-200; grep -a "^SLOW" game.log | tail -3 | fold -w 250; grep -a "^MPSTATS" game.log | fold -w 250; grep -a "^FASTPROPS\|^FASTSTATICS\|^FASTPAPER\|^FASTRMI\|^REINDEX\|^TRIGINDEX\|^STATINDEX\|^MPTRANSPOS\|^LKISTATS\|^VIEWSTATS\|^SHARESTATS" game.log | head -45
+          echo "=== last game lines"; grep -av "^Warning: default" game.log | grep -av "^MPSTATS\|^SLOW" | tail -25 | cut -c1-200; grep -a "^SLOW" game.log | tail -3 | fold -w 250; grep -a "^MPSTATS" game.log | fold -w 250; grep -a "^FASTPROPS\|^FASTSTATICS\|^FASTPAPER\|^FASTRMI\|^REINDEX\|^TRIGINDEX\|^STATINDEX\|^MPTRANSPOS\|^LKISTATS\|^VIEWSTATS\|^SHARESTATS\|^ENDSTEPUSE" game.log | head -45
           echo "=== warning counts"; grep -a "^Warning: default" game.err | sort | uniq -c | sort -rn | head -5 | cut -c1-200
           echo "=== games"; grep -a "^G[0-9]* winner=" game.log | cut -c1-120
           grep -a "^MPDEC" game.log | cut -c1-3000 || true   # planner decisions (-Dsisko.modelPlanner.logDecisions)
