@@ -151,6 +151,19 @@ public class Run {
     GameRules rules=new GameRules(GameType.Commander); rules.setAppliedVariants(EnumSet.of(GameType.Commander)); rules.setSimTimeout(timeout);
     List<Deck> ds=new ArrayList<>(); for(String d:decks){ Deck dk=DeckSerializer.fromFile(new File(d)); if(dk==null) throw new RuntimeException("bad deck "+d); ds.add(dk);
       for(var e:dk.getMain()) { } }
+    // -Dsisko.pairSwap=N (Dec 27, 2026, paired-seed study; off by default): both arms deal every library by card name
+    // (the "pair" mode below), so the same games come out, and N spells of the tested deck (picked from its name) share
+    // their slots with N Wastes. -Dsisko.pairSwapApply=true plays the Wastes in their place: a 3-card change on the same
+    // games, to measure how alike paired results stay when the deck itself differs.
+    { final int pairSwap=Integer.getInteger("sisko.pairSwap",0);
+      if(pairSwap>0 && !ds.isEmpty()){ Deck td=ds.get(0); List<forge.item.PaperCard> sp=new ArrayList<>();
+        for(var e:td.getMain()){ var pc=e.getKey(); if(!pc.getRules().getType().isLand() && e.getValue()==1 && sp.stream().noneMatch(x->x.getName().equals(pc.getName()))) sp.add(pc); }
+        sp.sort(Comparator.comparing(forge.item.PaperCard::getName)); Collections.shuffle(sp,new Random(td.getName().hashCode()));
+        List<forge.item.PaperCard> out=new ArrayList<>(sp.subList(0,Math.min(pairSwap,sp.size())));
+        StringBuilder key=new StringBuilder("Wastes"); for(forge.item.PaperCard o:out) key.append("|").append(o.getName());
+        System.setProperty("pair","1"); System.setProperty("swapkey",key.toString()); System.setProperty("pairBand","1");
+        if(Boolean.getBoolean("sisko.pairSwapApply")){ for(forge.item.PaperCard o:out) td.getMain().remove(o); td.getMain().add("Wastes",out.size()); }
+        System.out.println("PAIRSWAP\t"+td.getName()+"\t"+out.size()+(Boolean.getBoolean("sisko.pairSwapApply")?"\tapplied":"\tkeyed")); } }
     Map<String,Integer> wins=new LinkedHashMap<>(); for(Deck d:ds) wins.put(d.getName(),0); wins.put("Draw",0);
     final Runnable[] dmgHook={null};
     // shared quota: the processes on one runner that play the same arm draw games from one pool (a counter file),
