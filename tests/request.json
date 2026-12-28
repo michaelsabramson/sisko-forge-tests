@@ -1,36 +1,32 @@
 {
-  "name": "package_deep_space_9_seedborn_muse_aura_shards_for_counterspell_an_offer_you_can_4",
-  "title": "Package: Deep Space 9, Seedborn Muse, Aura Shards for Counterspell, An Offer You Can't Refuse, Consider the Prime Directive (natural draws, paired, after the slot-map fix)",
+  "name": "training_grounds_for_boros_charm_natural_draws_paired_2",
+  "title": "Training Grounds for Boros Charm (natural draws, paired)",
   "arms": [
     {
       "deck": "SiskoFinal",
       "card": "",
       "label": "Current list",
-      "key": "ff6acf7747edd689145f",
+      "key": "de9898166ad6679cd223",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 1419,
       "cached": false
     },
     {
-      "deck": "SiskoFinal__pkg_6e989f36",
+      "deck": "SiskoFinal__TrainingGrounds__for__BorosCharm",
       "card": "",
-      "label": "Deep Space 9, Seedborn Muse, Aura Shards for Counterspell, An Offer You Can't Refuse, Consider the Prime Directive",
+      "label": "Training Grounds for Boros Charm",
       "swap": {
         "out": [
-          "Counterspell",
-          "An Offer You Can't Refuse",
-          "Consider the Prime Directive"
+          "Boros Charm"
         ],
         "in": [
-          "Deep Space 9",
-          "Seedborn Muse",
-          "Aura Shards"
+          "Training Grounds"
         ]
       },
       "play_as": "SiskoFinal",
-      "slot_map": "SiskoFinal|Counterspell=Deep Space 9;An Offer You Can't Refuse=Seedborn Muse;Consider the Prime Directive=Aura Shards",
-      "key": "0b1f62bfe02ab30fc75e",
+      "slot_map": "SiskoFinal|Boros Charm=Training Grounds",
+      "key": "a531650da2348ce86491",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 1419,
@@ -46,9 +42,9 @@
   "band": 0,
   "minutes": 29,
   "shards": 96,
-  "mode": "package",
-  "queued_from": "20261228-0920-a-sisko-package-natural.json",
-  "started": "2026-12-28T09:05:01Z",
+  "mode": "swap",
+  "queued_from": "20261228-0920-b-training-grounds-natural.json",
+  "started": "2026-12-28T09:38:57Z",
   "paired": true,
   "natural": true,
   "opponents": [
@@ -3833,8 +3829,8 @@
   ],
   "refill": false,
   "gpm": [
-    0.797,
-    0.858
+    0.806,
+    0.785
   ],
   "quota": [
     15,
@@ -3856,5 +3852,5 @@
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 194839000
+  "seedbase": 194845600
 }
