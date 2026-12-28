@@ -34,5 +34,19 @@
       "test": "package_deep_space_9_seedborn_muse_aura_shards_for_counterspell_an_offer_you_can_3",
       "verdict": "Likely better (with the first run: +2.7 \u00b1 2.3)"
     }
+  },
+  {
+    "date": "2026-12-28T07:59:35.000Z",
+    "out": [
+      "Deep Space 9",
+      "Seedborn Muse",
+      "Aura Shards"
+    ],
+    "in": [
+      "Counterspell",
+      "An Offer You Can't Refuse",
+      "Consider the Prime Directive"
+    ],
+    "undo": 1
   }
 ]
