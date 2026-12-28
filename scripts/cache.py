@@ -34,7 +34,9 @@ RUNNER_VERSION = "runner-6"   # runner-6: concession at 2x power / 3x creatures;
 
 
 def engine_sig():
-    parts = [open(p, "rb").read() for p in ("FORGE_COMMIT", "forge.patch")]
+    # forge.cards.patch counts too (Dec 27, 2026): it has carried general AI code (AiController, ...) since Dec 15, and a
+    # push that changed only that file kept old keys, so a package test reused games from before two new AI rules
+    parts = [open(p, "rb").read() for p in ("FORGE_COMMIT", "forge.patch", "forge.cards.patch")]
     for extra in ("decks/combos.txt.gz", "decks/payoffs.txt"):   # the combos the engine plays out (ComboShortcut)
         try:
             parts.append(open(extra, "rb").read())
