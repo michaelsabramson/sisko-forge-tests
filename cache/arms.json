@@ -8600,6 +8600,15 @@
   ],
   "wins": 752.0
  },
+ "30416ecbd8a433756bdb": {
+  "card": "Counterspell|An Offer You Can't Refuse|Consider the Prime Directive",
+  "deck": "SiskoFinal",
+  "games": 1347,
+  "runs": [
+   "package_deep_space_9_seedborn_muse_aura_shards_for_counterspell_an_offer_you_can_3:52203443461"
+  ],
+  "wins": 457.0833333333333
+ },
  "30ac7c8515a6b078ba6f": {
   "card": "",
   "deck": "Breya_B3",
@@ -36060,6 +36069,15 @@
    "norin_big_bracket_3_package_kazuul_mayhem_devil_harsh_mentor_on_the_no_orbs_list:46567462892"
   ],
   "wins": 1764.8333333333326
+ },
+ "a53cb3692ec485073b08": {
+  "card": "Deep Space 9|Seedborn Muse|Aura Shards",
+  "deck": "SiskoFinal__pkg_6e989f36",
+  "games": 1546,
+  "runs": [
+   "package_deep_space_9_seedborn_muse_aura_shards_for_counterspell_an_offer_you_can_3:52203443461"
+  ],
+  "wins": 574.8333333333334
  },
  "a68a9791601c89935efa": {
   "card": "",
