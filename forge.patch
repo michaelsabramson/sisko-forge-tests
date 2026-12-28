@@ -3178,10 +3178,10 @@ index 00000000..3c1b5a5f
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 new file mode 100644
-index 00000000..99e8baac
+index 00000000..fda3b16c
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-@@ -0,0 +1,2222 @@
+@@ -0,0 +1,2230 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -3293,6 +3293,12 @@ index 00000000..99e8baac
 +    }
 +
 +    /** As above; rec (may be null) gets this turn's steps of the line, {card id, 1 if a cast}, in order. */
++    /** Mulligan shadow scores (Dec 27, 2026, test only): when set, engineLine leaves the position its line ends in here. */
++    static final ThreadLocal<Object[]> LINE_END = new ThreadLocal<>();
++    static final ThreadLocal<Boolean> CAPTURE = ThreadLocal.withInitial(() -> Boolean.FALSE);
++    static void setFastNow(final boolean v) { FAST_NOW.set(v); }
++    static boolean fastNow() { return FAST_NOW.get(); }
++
 +    static double engineLine(Game g, Player p, final List<int[]> rec, final int turns) {
 +        if (ABILITIES) {
 +            final Object[] r = bestOrder(g, p, rec);
@@ -3305,6 +3311,7 @@ index 00000000..99e8baac
 +            castGreedy(g, p, null);   // second main phase
 +        }
 +        if (turns <= 1) {
++            if (CAPTURE.get()) LINE_END.set(new Object[] {g, p});
 +            return eval(g, p);
 +        }
 +        if (PHASES) {
@@ -3387,6 +3394,7 @@ index 00000000..99e8baac
 +                }
 +            }
 +        }
++        if (CAPTURE.get()) LINE_END.set(new Object[] {g, p});
 +        if (!PER_TURN) {
 +            return all[all.length - 1];
 +        }
@@ -5406,10 +5414,10 @@ index 00000000..99e8baac
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/MullChain.java b/forge-ai/src/main/java/forge/ai/MullChain.java
 new file mode 100644
-index 00000000..855e8547
+index 00000000..854ea893
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/MullChain.java
-@@ -0,0 +1,190 @@
+@@ -0,0 +1,262 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -5445,7 +5453,16 @@ index 00000000..855e8547
 + */
 +public final class MullChain {
 +    static final String MODE = System.getProperty("sisko.mull.chain", "off");
-+    static final boolean ON = "mean".equals(MODE) || "backward".equals(MODE) || Boolean.getBoolean("sisko.mull.shadow");
++    /**
++     * -Dsisko.mull.shadow3=true (Dec 27, 2026, user; measurement only, the standard rule decides): at every keep-or-mulligan
++     * decision, the hand's chain is played out (TURNS turns, opponents doing nothing, HAND_DRAW_SAMPLES random draw
++     * samples) and three scores of where it ends are logged (MPMULL3): the old chain score (the whole-table value
++     * model), our side only (our own seat score in that same model, plus how much it brought the opponents' seat scores
++     * down, i.e. damage and the like, in the same units), and the mana value of the spells we cast. The last line
++     * before a player's game result is the hand they kept.
++     */
++    static final boolean SHADOW3 = Boolean.getBoolean("sisko.mull.shadow3");
++    static final boolean ON = "mean".equals(MODE) || "backward".equals(MODE) || Boolean.getBoolean("sisko.mull.shadow") || SHADOW3;
 +    static final int SAMPLES = Integer.getInteger("sisko.mull.samples", 24);
 +    static final int TURNS = Integer.getInteger("sisko.mull.turns", 3);
 +    static final int MIN_KEEP = 4;
@@ -5474,6 +5491,22 @@ index 00000000..855e8547
 +            final int finalSize = ai.getCardsIn(ZoneType.Hand).size() - cardsToReturn;
 +            if (finalSize <= MIN_KEEP) {
 +                return true;
++            }
++            if (SHADOW3) {
++                final Random rnd3 = new Random(31L * ai.getGame().getId() + ai.getId() * 7L + n);
++                final double[] acc = new double[4];
++                int ok = 0;
++                for (int i = 0; i < HAND_DRAW_SAMPLES; i++) {
++                    final double[] r = score3(ai, new CardCollection(ai.getCardsIn(ZoneType.Hand)), cardsToReturn, onPlay, plan, rnd3);
++                    if (r == null) continue;
++                    for (int k = 0; k < 4; k++) acc[k] += r[k];
++                    ok++;
++                }
++                if (ok > 0) {
++                    System.out.println(String.format(java.util.Locale.ROOT, "MPMULL3\t%s\tdecision=%d\tback=%d\tsize=%d\tplay=%b\told=%.4f\tmine=%.4f\tdmg=%.4f\tmv=%.3f",
++                            ai.getName(), n, cardsToReturn, finalSize, onPlay, acc[0] / ok, acc[1] / ok, acc[2] / ok, acc[3] / ok));
++                }
++                return null;
 +            }
 +            final int next = n == 0 && cardsToReturn == 0 ? 0 : cardsToReturn + 1;   // the first mulligan is free
 +            final double[][] s = sampled(ai, onPlay, plan);
@@ -5594,11 +5627,58 @@ index 00000000..855e8547
 +                    break;
 +                }
 +            }
++            if (ModelPlanner.CAPTURE.get()) {
++                final java.util.Map<Integer, Double> st = new java.util.HashMap<>();
++                for (final Player o : g.getPlayers()) if (o.getId() != p.getId() && o.isOpponentOf(p)) st.put(o.getId(), V6Model.seatScore(V6Model.seat(o)));
++                START.set(st);
++            }
 +            return ModelPlanner.engineLine(g, p, null, TURNS);
 +        } catch (final RuntimeException e) {
 +            return Double.NaN;
 +        }
 +    }
++
++    /** score() with the three shadow scores: {old chain score, our seat score at the end, opponents' seat scores brought down, mana value cast}. */
++    static double[] score3(final Player ai, final CardCollectionView seven, final int back, final boolean onPlay, final DeckPlan plan, final Random rnd) {
++        final boolean fast = ModelPlanner.fastNow();
++        try {
++            ModelPlanner.CAPTURE.set(Boolean.TRUE);
++            ModelPlanner.LINE_END.remove();
++            ModelPlanner.setFastNow(false);   // no line-cache shortcuts: the line must really reach its end
++            START.remove();
++            final double old = score(ai, seven, back, onPlay, plan, rnd);
++            final Object[] end = ModelPlanner.LINE_END.get();
++            final java.util.Map<Integer, Double> start = START.get();
++            if (Double.isNaN(old) || end == null || start == null) return null;
++            final Game g = (Game) end[0];
++            final Player p = (Player) end[1];
++            final double mine = V6Model.seatScore(V6Model.seat(p));
++            double dmg = 0;
++            int opps = 0;
++            for (final Player o : g.getPlayers()) {
++                if (o.getId() == p.getId() || !start.containsKey(o.getId())) continue;
++                dmg += start.get(o.getId()) - (o.hasLost() ? start.get(o.getId()) + 5 : V6Model.seatScore(V6Model.seat(o)));
++                opps++;
++            }
++            double mv = 0;
++            for (final ZoneType z : new ZoneType[] {ZoneType.Battlefield, ZoneType.Graveyard, ZoneType.Exile}) {
++                for (final Card c : g.getCardsIn(z)) {
++                    if (c.getOwner() != null && c.getOwner().getId() == p.getId() && !c.isToken() && !c.isLand()) mv += c.getCMC();
++                }
++            }
++            return new double[] {old, mine, opps > 0 ? dmg / opps : 0, mv};
++        } catch (final RuntimeException e) {
++            return null;
++        } finally {
++            ModelPlanner.CAPTURE.set(Boolean.FALSE);
++            ModelPlanner.LINE_END.remove();
++            ModelPlanner.setFastNow(fast);
++            START.remove();
++        }
++    }
++    /** Opponents' seat scores where the line starts, by player id (set by score() while capturing). */
++    static final ThreadLocal<java.util.Map<Integer, Double>> START = new ThreadLocal<>();
++
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/MullReplay.java b/forge-ai/src/main/java/forge/ai/MullReplay.java
 new file mode 100644
