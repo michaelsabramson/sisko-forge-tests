@@ -38291,6 +38291,47 @@
   ],
   "wins": 700.5833333333334
  },
+ "af4b293c6b82fb6d5dde": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 1384,
+  "pace": {
+   "games": 1384,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 54,
+   "won": [
+    0,
+    2,
+    14,
+    75,
+    220,
+    339,
+    409,
+    443,
+    463,
+    473,
+    478,
+    481
+   ]
+  },
+  "runs": [
+   "training_grounds_for_boros_charm_natural_draws_paired:52253801006"
+  ],
+  "wins": 486.8333333333333
+ },
  "af79d6bc32a457686abd": {
   "card": "@audit",
   "cards": {
@@ -43810,6 +43851,413 @@
   ],
   "wins": 9582.833333333327
  },
+ "c14ade455852bde2c581": {
+  "card": "@audit",
+  "cards": {
+   "Abrade": [
+    114,
+    31.25
+   ],
+   "Abzan Charm": [
+    126,
+    40
+   ],
+   "Academy Instructor": [
+    119,
+    38.25
+   ],
+   "Agate Instigator": [
+    94,
+    40.666666666666664
+   ],
+   "An Offer You Can't Refuse": [
+    131,
+    50.833333333333336
+   ],
+   "Arid Mesa": [
+    155,
+    54.83333333333333
+   ],
+   "Assassin's Trophy": [
+    132,
+    38.33333333333333
+   ],
+   "Badlands": [
+    155,
+    69.5
+   ],
+   "Bayou": [
+    155,
+    62
+   ],
+   "Birds of Paradise": [
+    91,
+    33.33333333333333
+   ],
+   "Black Market Connections": [
+    119,
+    57
+   ],
+   "Blood Crypt": [
+    164,
+    59.583333333333336
+   ],
+   "Bloodstained Mire": [
+    178,
+    67.33333333333333
+   ],
+   "Bloom Tender": [
+    122,
+    37
+   ],
+   "Boros Charm": [
+    109,
+    38.583333333333336
+   ],
+   "Captain James T. Kirk": [
+    135,
+    52.5
+   ],
+   "City of Brass": [
+    151,
+    56.25
+   ],
+   "Collective Defiance": [
+    103,
+    39.833333333333336
+   ],
+   "Collective Effort": [
+    132,
+    46.333333333333336
+   ],
+   "Command Decision": [
+    93,
+    31.25
+   ],
+   "Command Tower": [
+    137,
+    46
+   ],
+   "Consider the Prime Directive": [
+    124,
+    40.58333333333333
+   ],
+   "Corpse Knight": [
+    119,
+    38
+   ],
+   "Counterspell": [
+    111,
+    39.25
+   ],
+   "Cultivate": [
+    110,
+    45.58333333333333
+   ],
+   "Deadly Rollick": [
+    107,
+    43.5
+   ],
+   "Diabolic Intent": [
+    126,
+    34.083333333333336
+   ],
+   "Elesh Norn, Mother of Machines": [
+    123,
+    55
+   ],
+   "Elim Garak, Simple Tailor": [
+    127,
+    42.25
+   ],
+   "Ertai Resurrected": [
+    118,
+    31
+   ],
+   "Esper Charm": [
+    96,
+    23
+   ],
+   "Esper Sentinel": [
+    127,
+    57.583333333333336
+   ],
+   "Farseek": [
+    122,
+    44.25
+   ],
+   "Fatal Push": [
+    126,
+    42
+   ],
+   "Federation Outpost": [
+    161,
+    51.83333333333333
+   ],
+   "Fierce Guardianship": [
+    131,
+    35
+   ],
+   "Flooded Strand": [
+    163,
+    59.33333333333333
+   ],
+   "Forest": [
+    176,
+    61.75
+   ],
+   "Gala Greeters": [
+    106,
+    49.08333333333333
+   ],
+   "Godless Shrine": [
+    172,
+    62.5
+   ],
+   "Heartless Act": [
+    112,
+    34.25
+   ],
+   "Impact Tremors": [
+    125,
+    47.5
+   ],
+   "Impossible Choice": [
+    108,
+    33.25
+   ],
+   "Island": [
+    180,
+    70.91666666666666
+   ],
+   "Jeska's Will": [
+    121,
+    43.5
+   ],
+   "Llanowar Elves": [
+    113,
+    42.333333333333336
+   ],
+   "Make It So": [
+    105,
+    30.583333333333332
+   ],
+   "Mana Confluence": [
+    182,
+    67.25
+   ],
+   "Manamorphose": [
+    126,
+    38
+   ],
+   "Marsh Flats": [
+    166,
+    55
+   ],
+   "Misty Rainforest": [
+    175,
+    56.833333333333336
+   ],
+   "Molten Gatekeeper": [
+    103,
+    42.25
+   ],
+   "Ni'Var Science Academy": [
+    160,
+    68.58333333333334
+   ],
+   "Noble Hierarch": [
+    108,
+    47.5
+   ],
+   "Norin the Wary": [
+    118,
+    49.25
+   ],
+   "Ojer Axonil, Deepest Might": [
+    126,
+    45.583333333333336
+   ],
+   "Outlaws' Merriment": [
+    101,
+    36.5
+   ],
+   "Overgrown Tomb": [
+    166,
+    53
+   ],
+   "Panharmonicon": [
+    121,
+    44
+   ],
+   "Parallel Lives": [
+    119,
+    44.5
+   ],
+   "Path to Exile": [
+    125,
+    46.333333333333336
+   ],
+   "Plains": [
+    142,
+    48.25
+   ],
+   "Plateau": [
+    167,
+    65.58333333333334
+   ],
+   "Polluted Delta": [
+    150,
+    51
+   ],
+   "Prismari Command": [
+    120,
+    51.5
+   ],
+   "Purphoros, God of the Forge": [
+    121,
+    50.5
+   ],
+   "Pyroblast": [
+    137,
+    42
+   ],
+   "Q Continuum": [
+    151,
+    65.83333333333333
+   ],
+   "Quark's Bar": [
+    157,
+    54
+   ],
+   "Rapid Hybridization": [
+    124,
+    36.25
+   ],
+   "Resistance Is Futile": [
+    121,
+    44
+   ],
+   "Retreat to Hagra": [
+    126,
+    56
+   ],
+   "Rhystic Study": [
+    104,
+    35.75
+   ],
+   "Riku of Many Paths": [
+    108,
+    33.83333333333333
+   ],
+   "Roaming Throne": [
+    111,
+    44.75
+   ],
+   "Sacred Foundry": [
+    178,
+    51.66666666666667
+   ],
+   "Savannah": [
+    167,
+    61.25
+   ],
+   "Scalding Tarn": [
+    181,
+    70.5
+   ],
+   "Scrubland": [
+    172,
+    64
+   ],
+   "Smuggler's Surprise": [
+    123,
+    36.33333333333333
+   ],
+   "Sol Ring": [
+    119,
+    49
+   ],
+   "Steam Vents": [
+    174,
+    66
+   ],
+   "Swords to Plowshares": [
+    112,
+    29
+   ],
+   "Sylvan Library": [
+    142,
+    42
+   ],
+   "Taiga": [
+    167,
+    59.25
+   ],
+   "Test of Conviction": [
+    101,
+    31.666666666666664
+   ],
+   "Test of Loyalty": [
+    118,
+    44
+   ],
+   "Test of Priorities": [
+    111,
+    40.25
+   ],
+   "The Unicomplex": [
+    163,
+    58
+   ],
+   "Tropical Island": [
+    172,
+    61.25
+   ],
+   "Tundra": [
+    162,
+    50.58333333333333
+   ],
+   "Underground Sea": [
+    144,
+    49.25
+   ],
+   "Utopia Sprawl": [
+    110,
+    38
+   ],
+   "Verdant Catacombs": [
+    164,
+    64.5
+   ],
+   "Volcanic Island": [
+    177,
+    71.16666666666666
+   ],
+   "Warleader's Call": [
+    129,
+    50.583333333333336
+   ],
+   "Windswept Heath": [
+    148,
+    46.25
+   ],
+   "Witty Roastmaster": [
+    110,
+    38.083333333333336
+   ],
+   "Wooded Foothills": [
+    169,
+    67.25
+   ]
+  },
+  "deck": "SiskoFinal",
+  "games": 1363,
+  "runs": [
+   "training_grounds_for_boros_charm_natural_draws_paired:52253801006:side"
+  ],
+  "wins": 486.8333333333333
+ },
  "c16ddf821160496dad03": {
   "card": "@audit",
   "cards": {
@@ -45131,6 +45579,47 @@
    "chalice_of_the_void_and_shattering_spree_and_winter_orb_and_silent_arbiter_and_s:46473995338"
   ],
   "wins": 351.9166666666667
+ },
+ "cae9f8ec5008c46823eb": {
+  "card": "",
+  "deck": "SiskoFinal__TrainingGrounds__for__BorosCharm",
+  "games": 1382,
+  "pace": {
+   "games": 1382,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 66,
+   "won": [
+    0,
+    2,
+    14,
+    76,
+    218,
+    338,
+    408,
+    442,
+    462,
+    472,
+    477,
+    480
+   ]
+  },
+  "runs": [
+   "training_grounds_for_boros_charm_natural_draws_paired:52253801006"
+  ],
+  "wins": 485.8333333333333
  },
  "cbaee386ea21bc6ebd01": {
   "card": "Fiery Islet",
