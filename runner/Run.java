@@ -330,6 +330,10 @@ public class Run {
       // put onto the battlefield from anywhere, or cast from anywhere (e.g. from exile). Milled or exiled-and-never-played
       // cards don't count, nor do tokens, the commander, or cards seen only in mulligan hands. "SEEN" line before the G line.
       final Map<String,Integer> seenA=new LinkedHashMap<>(); final int[] seenT={0}; final boolean[] seenGo={false}; final List<String> keptHand=new ArrayList<>();   // the kept opening hand (after mulligans): "HAND" line
+      // Dec 28, 2026 (user): the audited deck's library order at the same moment (top first): "LIB" line. With HAND it
+      // gives every card's starting depth, which the shuffle randomizes: rankings can compare games by where a card
+      // started (opening hand, top 10, 10-20 ... deep = not reached), a causal estimate next to "when seen". Logging only.
+      final List<String> libOrder=new ArrayList<>();
       // -Dsisko.stateLog (Dec 18, 2026): every seat's state at the end of every turn, for fitting what life, cards, lands and
       // board are worth in win chance. STATE turn active | seat life hand lands creatures power otherNonland lost untappedManaSources castable evasivePower engines(repeating triggers only) commanderCasts maxCommanderDamageTaken
         // triggers by kind: enters, cast, phase, leaves-battlefield, attack, other ... ;
@@ -495,7 +499,8 @@ public class Run {
         @com.google.common.eventbus.Subscribe public void sTurn(forge.game.event.GameEventTurnBegan e){
           for(Player p:game.getRegisteredPlayers()) if(p.getName().equals(auditDeck)){
             if(e.turnOwner().toString().contains(p.getName())) seenT[0]++;
-            if(!seenGo[0]){ seenGo[0]=true; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Hand)) if(mine(c)){ seenA.putIfAbsent(c.getName(),seenT[0]); keptHand.add(c.getName()); } } } }
+            if(!seenGo[0]){ seenGo[0]=true; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Hand)) if(mine(c)){ seenA.putIfAbsent(c.getName(),seenT[0]); keptHand.add(c.getName()); }
+              for(var c:p.getCardsIn(forge.game.zone.ZoneType.Library)) libOrder.add(mine(c) ? c.getName() : "-"); } } }
         @com.google.common.eventbus.Subscribe public void sZone(forge.game.event.GameEventCardChangeZone e){
           if(!seenGo[0] || e.to()==null || e.card()==null) return;
           forge.game.card.Card c=game.findById(e.card().getId()); if(!mine(c)) return;
@@ -787,6 +792,7 @@ public class Run {
       StringBuilder life=new StringBuilder(); for(Player p:game.getRegisteredPlayers()) life.append(p.getName().replaceAll(" .*","")).append("=").append(p.getLife()).append(p.hasLost()?"x ":" ");
       if(!use.isEmpty()){ StringBuilder ub=new StringBuilder("USE"); for(var en:use.entrySet()){ int[] r=en.getValue(); ub.append("\t").append(en.getKey()).append("~").append(r[0]).append("~").append(r[1]).append("~").append(r[2]).append("~").append(r[3]).append("~").append(r[4]); } System.out.println(ub); }
       if(!keptHand.isEmpty()){ System.out.println("HAND\t"+String.join("\t",keptHand)); }
+      if(!libOrder.isEmpty()){ System.out.println("LIB\t"+String.join("\t",libOrder)); }
       if(PASSES==2 && pass==0){ LAST_SEEN.clear(); LAST_SEEN.addAll(seenA.keySet()); }
       if(!seenA.isEmpty()){ StringBuilder sb=new StringBuilder("SEEN"); for(var en:seenA.entrySet()) sb.append("\t").append(en.getKey()).append("~").append(en.getValue()); System.out.println(sb); }
       for(var pe2:handP.entrySet()) System.out.println("HANDP\t"+pe2.getKey()+(pe2.getValue().isEmpty()?"":"\t"+String.join("\t",pe2.getValue())));
