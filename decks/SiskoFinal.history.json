@@ -14,5 +14,25 @@
       "test": "riku_of_many_paths_for_pact_of_negation",
       "verdict": "Better"
     }
+  },
+  {
+    "date": "2026-12-28T06:06:11.000Z",
+    "out": [
+      "Counterspell",
+      "An Offer You Can't Refuse",
+      "Consider the Prime Directive"
+    ],
+    "in": [
+      "Deep Space 9",
+      "Seedborn Muse",
+      "Aura Shards"
+    ],
+    "result": {
+      "diff": 3.2,
+      "ci": 3.5,
+      "games": 2893,
+      "test": "package_deep_space_9_seedborn_muse_aura_shards_for_counterspell_an_offer_you_can_3",
+      "verdict": "Likely better (with the first run: +2.7 \u00b1 2.3)"
+    }
   }
 ]
