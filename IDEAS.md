@@ -106,6 +106,17 @@ everything that passes as one engine update with one par rebuild and one round o
   aggregator combining replays with the untouched games. Replaces dealt slot tests.
 - Note: merging main into a branch carries tests/request.json and re-runs it there; clear it when merging.
 
+## Promoting a package by replaying the Rank's affected games (ON HOLD, user, Dec 28, 2026)
+- Same mechanism as the slot-test idea above, with several slots: after a package is promoted, replay only the Rank's
+  games where an old package card was encountered, with the new cards dealt into the old cards' slots (same seeds, paired
+  slot map, -Dsisko.slotBlank), keep every other game, and write the merged result as the deck's new Rank. About 40% of a
+  full rerank, paired, full precision.
+- Needs the same pieces as the slot tests: a "play these game numbers with this slot map" runner mode, the replay set from
+  the Rank's SEEN logs, a tally that merges replays with untouched games, and the Rank's engine version (replays must run
+  on it; if it is too old, rerank instead).
+- Checks: replaying the old cards themselves must reproduce the Rank; measure how often kept (unaffected) games would still
+  change (the planner imagines draws from its own shuffled library, so a list change can matter before the card is drawn).
+
 ## Card-value database for priors (started 2026-12-06)
 - Every finished Rank appends its card values to cache/priors.jsonl (scripts/priors.py): card, deck, commander, centred
   value, interval, games, land flag, engine version, pool, bracket. Backfilled from the 8 Ranks of 2026-12-03.
