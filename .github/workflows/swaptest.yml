@@ -1,6 +1,7 @@
 name: swap-test
 on:
   push:
+    branches: [main]   # Dec 27, 2026: a pushed test branch carrying main's request.json started a duplicate 38-runner run
     paths: ['tests/request.json']
   workflow_dispatch: {}
 permissions:
