@@ -30,8 +30,12 @@ adjrec = []                    # audit: (seat, opponents, result, arm, cards tal
 import adjust
 paced = []                     # audit: (won, round, stall) per game, for the speed curve (scripts/pace.py)
 import pace
+pgames = [dict() for _ in arms]   # paired games: (pair index, game number) -> result, per list
 for f in glob.glob('out/**/arm*_*.log', recursive=True):
-    i = int(re.match(r'arm(\d+)_', os.path.basename(f)).group(1)); me = arms[i]['deck']; top = None; fc = None; ec = None; anyset = None; handl = None
+    i = int(re.match(r'arm(\d+)_', os.path.basename(f)).group(1)); me = arms[i].get('play_as') or arms[i]['deck']; top = None; fc = None; ec = None; anyset = None; handl = None
+    # paired games: this process's pair index (scripts/dispatch.py "pairk", by runner slot)
+    _pk = re.match(r'arm\d+_(\d+)\.log$', os.path.basename(f))
+    pkey = req['pairk'][int(_pk.group(1))] if req.get('paired') and _pk and int(_pk.group(1)) < len(req.get('pairk', [])) else None
     # Rank games are kept one by one (seed, game number, result, cards seen) so slot tests can replay them: a batch's seed
     # is the request's seedbase + its shard number (+100000 per relaunch), as scripts/shard.sh sets it
     _sm = re.match(r'arm\d+_(\d+)(?:r(\d+))?\.log$', os.path.basename(f))
@@ -141,6 +145,9 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
                 pg = pace.game(l, me)
                 if pg: paced.append(pg)
             new[i][1] += 1; new[i][0] += won
+            if pkey is not None and pkey >= 0:
+                gm_ = re.match(r'G(\d+) ', l)
+                if gm_: pgames[i][(pkey, int(gm_.group(1)))] = won
             pg2 = pace.game(l, me)
             if pg2: stl[i][0] += pg2[2]; stl[i][1] += pg2[0]
             if pg2 and arms[i]['card'] == '': armpace[i].append(pg2)
@@ -191,8 +198,25 @@ pairs = req.get('compare') or [[0, i] for i in range(1, len(arms))]
 t.append("\nGaps (95% interval):\n")
 lab = lambda a: a.get('label') or a['card'] or a['deck']
 settled = bool(pairs)   # early stop: every gap clear of zero at 99%
+paired_gaps = {}
+def paired_gap(b, i):
+    # paired games: the mean of the per-game differences over the games both lists played (same seed and game number)
+    ks = [k for k in pgames[i] if k in pgames[b]]
+    if len(ks) < 30: return None
+    ds = [pgames[i][k] - pgames[b][k] for k in ks]; m = sum(ds) / len(ds)
+    v = sum((x - m) ** 2 for x in ds) / (len(ds) - 1)
+    same = sum(1 for k in ks if pgames[i][k] == pgames[b][k])
+    return m, math.sqrt(v / len(ds)), len(ks), same
 for b, i in pairs:
     p0, n0 = p(b); pi, n = p(i); se = math.sqrt(p0*(1-p0)/max(1, n0) + pi*(1-pi)/max(1, n))
+    pg_ = paired_gap(b, i) if req.get('paired') else None
+    if pg_:
+        d_, se_, n_, same_ = pg_
+        paired_gaps[f"{b},{i}"] = {"diff": round(100 * d_, 3), "ci": round(196 * se_, 3), "games": n_, "same": same_, "unpaired_ci": round(196 * se, 3)}
+        t.append(f"- **{lab(arms[i])} vs {lab(arms[b])}: {100*d_:+.1f} ± {196*se_:.1f} points** (paired over {n_:,} games both lists played;"
+                 f" {100*same_/n_:.0f}% came out the same for both; unpaired the range would be ± {196*se:.1f})")
+        settled = settled and abs(d_) > 2.576 * se_
+        continue
     t.append(f"- **{lab(arms[i])} vs {lab(arms[b])}: {100*(pi-p0):+.1f} ± {196*se:.1f} points**")
     settled = settled and abs(pi - p0) > 2.576 * se
 tail_rows = None
@@ -519,7 +543,7 @@ data = {"name": req['name'], "title": req.get('title'), "mode": req.get('mode', 
                   "reused": a.get('prior_games', 0), **({"profile": a['profile']} if a.get('profile') else {}), **({"mc": a['mc']} if a.get('mc') else {}), **({"label": a['label']} if a.get('label') else {}),
                   **({"swap": a['swap']} if a.get('swap') else {})} for i, a in enumerate(arms)],
         "batching": batching, **({"profile": req['profile']} if req.get('profile') else {}), **({"opp_profile": req['opp_profile']} if req.get('opp_profile') else {}), **({"hidden": True} if req.get('hidden') else {}), **({"stopped": True} if STOPPED else {}),
-        "compare": pairs, "opponents": req.get('opponents'),
+        "compare": pairs, "opponents": req.get('opponents'), **({"paired": True, "paired_gaps": paired_gaps} if req.get('paired') else {}),
         **({"cutoffs": {"n": cutoffs["n"], "alive": cutoffs["alive"], "me_alive": cutoffs["me_alive"],
                         "median_life": sorted(cutoffs["life"])[len(cutoffs["life"]) // 2] if cutoffs["life"] else None,
                         "opp": cutoffs["opp"], "why": cutoffs["why"], "opp_why": cutoffs["opp_why"],

@@ -9,6 +9,11 @@ Prints the request name, or nothing if the queue is empty.
 import glob, hashlib, json, math, os, re, sys, time
 import cache
 
+# paired games need this share of the unpaired games for the same precision (pairseed study, Dec 27, 2026: 0.65 on a
+# 3-card change; kept a little higher, and early stop ends a run once its answer is clear)
+PAIRED_SHARE = 0.75
+
+
 def read_deck(name):
     path = f"decks/{name}.dck"
     if not os.path.exists(path) and os.path.exists(f"decks/ref/{name}.dck"): path = f"decks/ref/{name}.dck"   # reference decks
@@ -356,6 +361,18 @@ def main():
            "minutes": int(r.get("minutes", 160)), "shards": int(r.get("shards", 38)),
            "mode": r.get("mode", "swap"), "queued_from": os.path.basename(src),
            "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    # paired games (Dec 27, 2026, user): every list plays the same games. A changed list is played as the base list with
+    # each cut card's slot taken by its replacement (forge.patch Match.java -Dsisko.slotBlank: same place in the deck
+    # order, same card ids), with the same seeds and game numbers, so shuffles, opening hands, mulligans and opponents
+    # match until the swapped cards matter. The gaps are then paired differences (scripts/aggregate.py): measured on a
+    # 3-card change, ~35% less variance. No games reused from the cache (they can't be paired).
+    if r.get("paired") and req["mode"] in ("swap", "package") and arms and \
+            all(len(a["swap"]["out"]) == len(a["swap"]["in"]) for a in arms if a.get("swap")):
+        req["paired"] = True
+        for a in arms:
+            if a.get("swap"):
+                a["play_as"] = r["base"]
+                a["slot_map"] = r["base"] + "|" + ";".join(f"{o}={i}" for o, i in zip(a["swap"]["out"], a["swap"]["in"]))
     if r.get("opponents"):
         req["opponents"] = r["opponents"]
     elif r.get("mode") == "ladder" and r.get("opponents_all"):
@@ -418,7 +435,7 @@ def main():
         if a.get("jvm"): a["key"] = cache._h((a["key"] + "|jvm=" + a["jvm"]).encode())[:20]   # speed experiments stay apart
         if a.get("card") == "@audit":   # Ranks score cards seen at any point (2026-12): their tallies don't mix with older ones
             a["key"] = cache._h((a["key"] + "|rank=any").encode())[:20]
-        if r.get("tail_rank") or r.get("fresh"):   # a study that must play its own games: no reuse of (or from) the cache
+        if r.get("tail_rank") or r.get("fresh") or req.get("paired"):   # a study that must play its own games: no reuse of (or from) the cache
             a["key"] = cache._h((a["key"] + "|fresh=" + str(int(time.time()))).encode())[:20]
         e = c.get(a["key"], {})
         a["prior_games"], a["prior_wins"] = e.get("games", 0), e.get("wins", 0)
@@ -447,6 +464,14 @@ def main():
             if r.get("whole_runners"):   # speed experiments: each runner plays one arm only, so arms don't share a machine
                 req["procs"] = slots([todo[(k // ppr) % len(todo)] for k in range(procs_total)])
                 req["refill"] = False   # and a runner that finishes its arm doesn't take on another arm's games
+            if req.get("paired"):
+                # each group of len(todo) consecutive processes plays the same games, one list each (pair index q // N)
+                need = [math.ceil(PAIRED_SHARE * x) for x in need]
+                for a, n_new in zip(arms, need): a["target_new"] = n_new
+                N_ = len(todo); full_ = procs_total - procs_total % N_
+                req["procs"] = slots([todo[q % N_] if q < full_ else -1 for q in range(procs_total)])
+                req["pairk"] = slots([q // N_ if q < full_ else -1 for q in range(procs_total)])
+                req["refill"] = False
             per = [req["procs"].count(i) for i in range(len(arms))]
             gpm = [measured_gpm(a["deck"], opps, speed_profile(a, req)) for a in arms]
             req["gpm"] = [round(g, 3) for g in gpm]
@@ -492,6 +517,10 @@ def main():
             req["first"] = first
             req["batch"] = size
             req["batches"] = [math.ceil(rest[i] / size[i]) if size[i] else 0 for i in range(len(arms))]
+            if req.get("paired"):
+                # every process plays its quota of the shared game numbers: no shared pools or batches, which would hand
+                # different game numbers to the two lists
+                req["first"], req["batch"], req["batches"] = [0] * len(arms), [0] * len(arms), [0] * len(arms)
             mins = max(need[i] / (per[i] * gpm[i]) for i in todo) + STARTUP_MIN
             req["minutes"] = max(8, min(MAX_MIN, math.ceil(mins * 1.4)))
             if req["mode"] == "audit":

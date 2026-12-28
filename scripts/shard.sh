@@ -149,7 +149,16 @@ start_proc() {   # slot, arm, generation (0 = the run's first assignment; 1+ = a
   # so the runner finishes together instead of waiting on whichever process drew the slowest games
   Q=$(jq -r ".quota[$i] // 0" $REQ); POOL=""; B=$(jq -r ".batch[$i] // 0" $REQ 2>/dev/null || echo 0)
   M=0; for q in 0 1 2 3; do kk=$((S*4+q)); [ "$(jq -r ".procs[$kk] // -1" $REQ)" = "$i" ] && M=$((M+1)); done
-  LOGN=arm${i}_${k}; SEED=$((SB+k)); TO=${MIN}m
+  LOGN=arm${i}_${k}; SEED=$((SB+k)); TO=${MIN}m; STARTG=$((k*1000)); NG=1000; SMAP=""
+  # paired games (request "paired", scripts/dispatch.py): the processes with the same pair index play the same seeds and
+  # game numbers, one list each; a changed list is the base list with its cut cards' slots taken by the new cards
+  # (forge.patch Match.java -Dsisko.slotBlank), under the base list's name, so every shuffle and opponent matches
+  PK=$(jq -r ".pairk[$k] // -1" $REQ)
+  if [ "$(jq -r '.paired // false' $REQ)" = "true" ] && [ "$PK" != "-1" ] && [ $gen -eq 0 ]; then
+    SEED=$((SB+PK)); STARTG=$((PK*1000)); NG=$(( Q > 0 ? Q : 1000 )); Q=0; B=0
+    PA=$(jq -r ".arms[$i].play_as // empty" $REQ); [ -n "$PA" ] && D=$PA
+    SMAP=$(jq -r ".arms[$i].slot_map // empty" $REQ)
+  fi
   if [ $gen -gt 0 ]; then
     # refill: a fresh pool holding the batch just claimed for arm i, claiming more of arm i's batches as it runs dry;
     # its own seeds and log, and only the minutes the run has left
@@ -163,7 +172,7 @@ start_proc() {   # slot, arm, generation (0 = the run's first assignment; 1+ = a
   elif [ "$Q" -gt 0 ] 2>/dev/null; then
     POOL="-Dpool=out/pool_$i -DpoolMax=$((Q*M))"
   fi
-  timeout $TO $JAVA -Xmx3g -XX:+UseParallelGC -XX:-DontCompileHugeMethods -Dsisko.breakLoops=true -Dsisko.loopLimit=200 -Dsisko.comboShortcut=true -Dsisko.combos=decks/combos.txt.gz -Dsisko.payoffs=decks/payoffs.txt -Dsisko.runawayWipe=true -Dsisko.valueSac=true -Dsisko.bareEngines=true -Dsisko.tutorValues=decks/values -Dsisko.tutorValuesLive=out/calib/values -Dsisko.adNauseam=true -Dsisko.adNauseamAnyTime=true -Dsisko.protectAll=true -Dsisko.channel=true -Dsisko.concedePower=2 -Dsisko.concedeRatio=3 -Dsisko.smartCombat=all -Dsisko.attackMode=hybPR -Dsisko.lifeAware=true -Dsisko.doomed=false -Dsisko.alone=voltron -Dsisko.voltron=true -Dsisko.modelPlanner=true $JX -Dsisko.profile=$PROF -Dsisko.oppProfile=$OPROF -Dsisko.mc=$MC -Dsisko.oppMc=$OMC -DroundCap=$RC $PLAN $FULL $AUD $POOL -Dstart=$((k*1000)) -DforceBand=$BAND ${SWAP:+"-Dsisko.slotSwap=$SWAP"} "-Dstrat=$D=$C" -cp "$CP" Run $RES 1000 $SEED $GT nolog $(dk $D) $AO > out/$LOGN.log 2>out/$LOGN.err &
+  timeout $TO $JAVA -Xmx3g -XX:+UseParallelGC -XX:-DontCompileHugeMethods -Dsisko.breakLoops=true -Dsisko.loopLimit=200 -Dsisko.comboShortcut=true -Dsisko.combos=decks/combos.txt.gz -Dsisko.payoffs=decks/payoffs.txt -Dsisko.runawayWipe=true -Dsisko.valueSac=true -Dsisko.bareEngines=true -Dsisko.tutorValues=decks/values -Dsisko.tutorValuesLive=out/calib/values -Dsisko.adNauseam=true -Dsisko.adNauseamAnyTime=true -Dsisko.protectAll=true -Dsisko.channel=true -Dsisko.concedePower=2 -Dsisko.concedeRatio=3 -Dsisko.smartCombat=all -Dsisko.attackMode=hybPR -Dsisko.lifeAware=true -Dsisko.doomed=false -Dsisko.alone=voltron -Dsisko.voltron=true -Dsisko.modelPlanner=true $JX -Dsisko.profile=$PROF -Dsisko.oppProfile=$OPROF -Dsisko.mc=$MC -Dsisko.oppMc=$OMC -DroundCap=$RC $PLAN $FULL $AUD $POOL -Dstart=$STARTG -DforceBand=$BAND ${SWAP:+"-Dsisko.slotSwap=$SWAP"} ${SMAP:+"-Dsisko.slotBlank=$SMAP"} "-Dstrat=$D=$C" -cp "$CP" Run $RES $NG $SEED $GT nolog $(dk $D) $AO > out/$LOGN.log 2>out/$LOGN.err &
   PID[$p]=$!
 }
 declare -a PID; END=$(( $(date +%s) + MIN*60 ))
