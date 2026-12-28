@@ -262,7 +262,7 @@ function parseResult(path, md) {
       const se = Math.sqrt(p0 * (1 - p0) / Math.max(1, A.games) + p1 * (1 - p1) / Math.max(1, B.games));
       // paired games (Dec 27, 2026): both lists played the same games; the gap is the mean per-game difference
       const pg = d.paired_gaps?.[`${b},${i}`];
-      gaps.push({ label: lab(B) + (d.profile && d.profile !== 'Default' && d.opp_profile !== d.profile ? ` (${d.profile} AI)` : ''), vs: lab(A), diff: pg ? pg.diff : 100 * (p1 - p0), ci: pg ? pg.ci : 196 * se, paired: !!pg, base: A.deck, mode: d.mode || 'swap', games: B.games, swap: B.swap, other: B.deck, pool, aswap: A.swap, agames: A.games, natural: (d.mode || '') === 'package' && !B.card, pace: d.arms[i].pace, apace: d.arms[b].pace, win: 100 * p1 });
+      gaps.push({ label: lab(B) + (d.profile && d.profile !== 'Default' && d.opp_profile !== d.profile ? ` (${d.profile} AI)` : ''), vs: lab(A), diff: pg ? pg.diff : 100 * (p1 - p0), ci: pg ? pg.ci : 196 * se, paired: !!pg, base: A.deck, mode: d.mode || 'swap', games: B.games, swap: B.swap, other: B.deck, pool, aswap: A.swap, agames: A.games, natural: !!d.natural || (d.mode || '') === 'package' && !B.card, pace: d.arms[i].pace, apace: d.arms[b].pace, win: 100 * p1 });
     }
   } else {
     for (const m of md.matchAll(/^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*([\d.]+)%\s*\|$/gm)) arms.push({ deck: m[1], card: m[2], games: +m[3], wins: +m[4] });

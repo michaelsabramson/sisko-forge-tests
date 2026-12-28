@@ -184,6 +184,7 @@ if PEEK and sum(g for _, g in new) == 0:
 def p(i): w, n = res[i]; return w / max(1, n), n
 intro = ("Same list piloted by different Forge AI profiles (opponents on Default), nothing forced into the opening hand." if req.get('mode') == 'pilot'
          else "Whole lists compared, nothing forced into the opening hand." if req.get('mode') == 'decks'
+         else ("Natural draws: nothing forced into the opening hand; each new card is dealt where the card it replaces would have been, and the AI keeps or mulligans its real hand." + (" Paired games: every list played the same games." if req.get('paired') else "")) if req.get('natural')
          else "Package swap: each game forces one card of the package (or of the cards it replaces) into the opening hand, rotating through them." if req.get('mode') == 'package'
          else f"Swapped card forced into opening hand (band {req.get('band', 0)}).")
 reused = sum(a.get('prior_games', 0) for a in arms)

@@ -282,6 +282,23 @@ def main():
                          "label": f"{p['profile']} AI" + {"off": "", "on": " + lookahead", "max": " + lookahead (desktop)"}[mc]
                                   + (f" [{p['jvm']}]" if p.get("jvm") else "")})
         compare = [[0, i] for i in range(1, len(arms))]
+    elif r.get("mode", "swap") == "swap" and r.get("natural", not r.get("forced")):
+        # natural draws (default since Dec 28, 2026, user): nothing forced into the opening hand; the new card sits where
+        # the cut card would have been dealt, so it turns up (or not) when the shuffle deals it, and the AI keeps or
+        # mulligans its real hand. With paired games, games where neither card shows up come out the same and add no
+        # noise. "forced": true gives the old design (the card dealt into the kept opening hand).
+        base = r["base"]
+        arms.append({"deck": base, "card": "", "label": "Current list"})
+        for s in r["slots"]:
+            first = len(arms)
+            for c in s["ins"]:
+                arms.append({"deck": swap_deck(base, s["out"], c), "card": "", "label": f"{c} for {s['out']}",
+                             "swap": {"out": [s["out"]], "in": [c]}})
+                compare.append([0, len(arms) - 1])
+            ins_idx = list(range(first, len(arms)))
+            for x in range(len(ins_idx)):
+                for y in range(x + 1, len(ins_idx)):
+                    compare.append([ins_idx[x], ins_idx[y]])
     elif r.get("mode", "swap") == "swap":
         base = r["base"]
         for s in r["slots"]:
@@ -321,7 +338,7 @@ def main():
         # short unforced run that logs how the AI handles every card it holds (cast rate, turns held while affordable)
         read_deck(r["base"])
         arms.append({"deck": r["base"], "card": "@usage", "label": f"Card usage in {r['base']}"})
-    elif r.get("mode") == "package" and r.get("natural"):
+    elif r.get("mode") == "package" and r.get("natural", not r.get("forced")):   # natural is the default (Dec 28, 2026)
         # natural draws: the current list and each package's list play with nothing dealt early, so the package cards
         # turn up together however the shuffle deals them (tests a plan, not one card). Every list is compared with the
         # current list and the packages with each other.
@@ -374,6 +391,8 @@ def main():
             if a.get("swap"):
                 a["play_as"] = r["base"]
                 a["slot_map"] = r["base"] + "|" + ";".join(f"{o}={i}" for o, i in zip(a["swap"]["out"], a["swap"]["in"]))
+    if req["mode"] in ("swap", "package") and arms and all(a.get("card") == "" for a in arms):
+        req["natural"] = True
     if r.get("opponents"):
         req["opponents"] = r["opponents"]
     elif r.get("mode") == "ladder" and r.get("opponents_all"):
