@@ -366,7 +366,8 @@ def main():
     # order, same card ids), with the same seeds and game numbers, so shuffles, opening hands, mulligans and opponents
     # match until the swapped cards matter. The gaps are then paired differences (scripts/aggregate.py): measured on a
     # 3-card change, ~35% less variance. No games reused from the cache (they can't be paired).
-    if r.get("paired") and req["mode"] in ("swap", "package") and arms and \
+    # default for swap and package tests since Dec 28, 2026 (user); "paired": false in a queue file turns it off
+    if r.get("paired", True) and req["mode"] in ("swap", "package") and arms and \
             all(len(a["swap"]["out"]) == len(a["swap"]["in"]) for a in arms if a.get("swap")):
         req["paired"] = True
         for a in arms:
