@@ -30,9 +30,19 @@ jobs:
           gh api -X POST "repos/$H/actions/workflows/helper.yml/dispatches" -f ref=main \
             -f "inputs[repo]=${{ github.repository }}" -f "inputs[run]=${{ github.run_id }}" -f "inputs[sha]=${{ github.sha }}" \
             -f "inputs[first]=$(jq -r .main_shards tests/request.json)" || echo "::warning::helper runners could not be started"
+      # Dec 28, 2026 (user OK, plumbing): the packaged engine is cached by everything it is built from (Forge commit,
+      # both patches, the runner), so a test on an unchanged engine skips the ~70 s fetch and build
+      - name: Reuse a packaged engine built from the same sources
+        id: bcache
+        uses: actions/cache@v4
+        with:
+          path: build.tgz
+          key: build-${{ hashFiles('FORGE_COMMIT', 'forge.patch', 'forge.cards.patch', 'runner/**') }}
       - uses: actions/setup-java@v4
+        if: steps.bcache.outputs.cache-hit != 'true'
         with: { distribution: temurin, java-version: '21' }
       - name: Fetch Forge at pinned commit
+        if: steps.bcache.outputs.cache-hit != 'true'
         run: |
           git init forge && cd forge
           git remote add origin https://github.com/Card-Forge/forge
@@ -41,6 +51,7 @@ jobs:
           git apply ../forge.patch
           if [ -s ../forge.cards.patch ]; then git apply ../forge.cards.patch; fi   # card-scoped changes (scripts/cache.py)
       - name: Reuse downloaded build dependencies
+        if: steps.bcache.outputs.cache-hit != 'true'
         # Forge's build pulls a few hundred packages from Maven Central; keeping them between runs makes the build
         # faster and lets a run go ahead when Maven Central is briefly unreachable
         uses: actions/cache@v4
@@ -49,6 +60,7 @@ jobs:
           key: maven-${{ hashFiles('FORGE_COMMIT') }}
           restore-keys: maven-
       - name: Build engine (core, game, ai)
+        if: steps.bcache.outputs.cache-hit != 'true'
         run: |
           cd forge
           mvn -v >> ../build.log 2>&1 || true
@@ -63,10 +75,12 @@ jobs:
           git config user.name "swaptest-bot"; git config user.email "actions@users.noreply.github.com"
           git add results/build-error.log && git commit -m "Build error log" && git push origin HEAD:${{ github.ref_name }}
       - name: Compile runner
+        if: steps.bcache.outputs.cache-hit != 'true'
         run: |
           mkdir -p runner-classes
           javac -nowarn -cp "lib/*" -d runner-classes runner/Run.java
       - name: Package
+        if: steps.bcache.outputs.cache-hit != 'true'
         run: tar czf build.tgz lib runner-classes forge/forge-gui/res
       - uses: actions/upload-artifact@v4
         with: { name: build, path: build.tgz, retention-days: 2 }
