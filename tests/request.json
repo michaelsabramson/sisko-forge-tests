@@ -1,12 +1,11 @@
 {
-  "name": "training_grounds_for_boros_charm_natural_draws_paired_2",
-  "title": "Training Grounds for Boros Charm (natural draws, paired)",
+  "name": "training_grounds_for_boros_charm_dealt_into_the_opening_hand_paired",
+  "title": "Training Grounds for Boros Charm (dealt into the opening hand, paired)",
   "arms": [
     {
       "deck": "SiskoFinal",
-      "card": "",
-      "label": "Current list",
-      "key": "de9898166ad6679cd223",
+      "card": "Boros Charm",
+      "key": "2b857f91c74231de3911",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 1419,
@@ -14,8 +13,7 @@
     },
     {
       "deck": "SiskoFinal__TrainingGrounds__for__BorosCharm",
-      "card": "",
-      "label": "Training Grounds for Boros Charm",
+      "card": "Training Grounds",
       "swap": {
         "out": [
           "Boros Charm"
@@ -26,7 +24,7 @@
       },
       "play_as": "SiskoFinal",
       "slot_map": "SiskoFinal|Boros Charm=Training Grounds",
-      "key": "a531650da2348ce86491",
+      "key": "bdc9e4c2d61d6a714345",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 1419,
@@ -43,10 +41,9 @@
   "minutes": 29,
   "shards": 96,
   "mode": "swap",
-  "queued_from": "20261228-0920-b-training-grounds-natural.json",
-  "started": "2026-12-28T09:38:57Z",
+  "queued_from": "20261228-0920-c-training-grounds-forced.json",
+  "started": "2026-12-28T10:12:56Z",
   "paired": true,
-  "natural": true,
   "opponents": [
     "ARC-Aang-2",
     "ARC-Aang-7",
@@ -3830,7 +3827,7 @@
   "refill": false,
   "gpm": [
     0.806,
-    0.785
+    0.782
   ],
   "quota": [
     15,
@@ -3852,5 +3849,5 @@
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 194845600
+  "seedbase": 194852400
 }
