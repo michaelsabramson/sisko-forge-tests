@@ -402,87 +402,46 @@ function pkCurve(rows) {
     <text x="${x(R.length - 1) + 4}" y="${ly.get(sr)}" font-size="10" fill="${sr.cur ? 'var(--muted)' : 'var(--accent)'}" font-weight="${sr.cur ? 400 : 600}">${sr.cur ? 'now' : esc(sr.name.slice(0, 2))}</text>`).join(''); })()}</svg>
   <p class="small muted" style="margin:4px 0 0">Share of games won by each round. Dashed (now): the current list; solid: each package, lettered at the right.</p>`;
 }
-function speedCurve(pace, pool, only) {
+function speedCurve(pace, pool, only, win) {
   if (!pace) return '';
-  // from round 3 where both the deck's and the pool's par curves have it (user, Dec 27, 2026; was 6): rankings run before
-  // then count rounds 5-14, so their curves start at 5 until a rerun fills in rounds 3-4
-  const par = S.par?.[pool];
-  const R = pace.rounds.filter(r => r >= 3 && r <= 13 && (!par || par.rounds.includes(r))), me = R.map(r => pace.won[pace.rounds.indexOf(r)]); let pr = par ? R.map(r => par.par[par.rounds.indexOf(r)]) : null;
-  // a last "End" point: the share won once every game has ended (long games finish past the plotted rounds)
-  const fin = pace.final != null && (!pr || par.final != null);
-  if (fin) { R.push('End'); me.push(pace.final); if (pr) pr.push(par.final); }
-  if (!pr || pr.some(v => v == null)) {   // no par line for this opponent pool yet: the deck's own curve
-    if (only) return { cls: '', head: 'Win curve', say: 'No par line for this opponent pool yet.', win: me[me.length - 1], par: null };
-    const W = 340, H = 140, pl = 30, pr2 = 8, pt = 8, pb = 22, ymax = Math.max(10, Math.ceil(Math.max(...me) / 10) * 10);
-    const x = i => pl + i * (W - pl - pr2) / (R.length - 1), y = v => pt + (1 - v / ymax) * (H - pt - pb);
-    const ticks = []; for (let v = 0; v <= ymax; v += 10) ticks.push(v);
-    return `<div class="sect" id="speed">Speed</div>
-    <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:520px;display:block;margin-top:6px" role="img" aria-label="Share of games won by each round">
-    ${ticks.map(v => `<line x1="${pl}" x2="${W - pr2}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl - 5}" y="${y(v) + 3.5}" text-anchor="end" font-size="10" fill="var(--muted)">${v}%</text>`).join('')}
-    ${R.map((r, i) => i % 2 ? '' : `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--muted)">${i ? '' : 'Round '}${r}</text>`).join('')}
-    <path d="${me.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('')}" fill="none" stroke="var(--accent)" stroke-width="2.5"/></svg>
-    <p class="small muted" style="margin:4px 0 0">Share of games won by each round. The par line (the average opponent) for this opponent pool is still being built.</p>`;
-  }
-  const at = r => { const i = R.indexOf(r); return me[i] - pr[i]; }, early = at(8), end = me[me.length - 1] - pr[pr.length - 1], late = end - early;
-  // pace by stage, from the round-by-round split: this deck's share of the wins it and one average deck take
-  // in the early rounds (up to 7), the middle (8-9) and late (10 on, through the end); 50% = even pace
-  const cw = (arr, rs, r) => { let v = 0; rs.forEach((x, k) => { if (x <= r) v = arr[k]; }); return v; };
-  const lastMe = pace.final != null && par.final != null ? pace.final : pace.won[pace.won.length - 1], lastPr = pace.final != null && par.final != null ? par.final : par.par[par.par.length - 1];
-  const share = (a, b) => a + b > 0 ? 100 * a / (a + b) : 50;
-  const sE = share(cw(pace.won, pace.rounds, 7), cw(par.par, par.rounds, 7));
-  const sM = share(cw(pace.won, pace.rounds, 9) - cw(pace.won, pace.rounds, 7), cw(par.par, par.rounds, 9) - cw(par.par, par.rounds, 7));
-  const sL = share(lastMe - cw(pace.won, pace.rounds, 9), lastPr - cw(par.par, par.rounds, 9));
-  const lvl = v => v >= 55 ? 'ahead' : v >= 45 ? 'even' : 'behind';
-  // the headline follows the early share, then how the late share moved from it (8+ points is a real shift)
-  const same = { ahead: 'Ahead throughout', even: 'Keeps pace throughout', behind: 'Behind throughout' }, shift = sL - sE;
-  const head = Math.abs(shift) < 8 ? same[lvl((sE + sM + sL) / 3)] : { ahead: 'Fast start', even: 'Keeps pace early', behind: 'Behind early' }[lvl(sE)];
-  const tail = Math.abs(shift) < 8 ? '' : shift > 0 ? (sL >= 55 ? ', strong late' : ', catches up late') : (sL < 45 ? ', fades late' : ', slows late');
-  const cls = end >= -1 ? 'good' : end <= -3 ? 'warn' : '';
-  const pct = v => Math.round(v) + '%';
-  const say = `Share of wins vs an average deck: ${pct(sE)} early (rounds ≤7), ${pct(sM)} mid (8–9), ${pct(sL)} late (10+). 50% is even.`;
-  if (only) return { cls, head: head + tail, say, win: me[me.length - 1], par: pr[pr.length - 1] };
-  const W = 340, H = 140, pl = 30, pr2 = 8, pt = 8, pb = 22, ymax = Math.max(10, Math.ceil(Math.max(...me, ...pr) / 10) * 10);
-  const x = i => pl + i * (W - pl - pr2) / (R.length - 1), y = v => pt + (1 - v / ymax) * (H - pt - pb);
-  const line = vs => vs.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
-  const ticks = []; for (let v = 0; v <= ymax; v += 10) ticks.push(v);
-  const svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:520px;display:block" role="img" aria-label="Share of games won by each round, this deck vs par">
-    ${ticks.map(v => `<line x1="${pl}" x2="${W - pr2}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl - 5}" y="${y(v) + 3.5}" text-anchor="end" font-size="10" fill="var(--muted)">${v}%</text>`).join('')}
-    ${R.map((r, i) => i % 2 ? '' : `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--muted)">${i ? '' : 'Round '}${r}</text>`).join('')}
-    <path d="${line(pr)}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
-    <path d="${line(me)}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
-    ${(() => { const up = me[me.length - 1] >= pr[pr.length - 1];   // the higher line's label above it, the lower one's below, so they never overlap
-      return `<text x="${x(R.length - 1) - 2}" y="${y(pr[pr.length - 1]) + (up ? 13 : -5)}" text-anchor="end" font-size="10" fill="var(--muted)">Par</text>
-    <text x="${x(R.length - 1) - 2}" y="${y(me[me.length - 1]) + (up ? -6 : 13)}" text-anchor="end" font-size="10" fill="var(--accent)" font-weight="600">This deck</text>`; })()}</svg>`;
-  // round by round (user, Dec 27, 2026): the share of games each wins in that round, this deck and one average pool deck
-  // (par), as two lines; was a bar per round splitting the two decks' wins to 100%, which read like a win rate
-  const h2h = (() => {
-    const RR = pace.rounds.filter(r => par.rounds.includes(r)); if (RR.length < 3) return '';
-    const cum = (arr, rs, r) => arr[rs.indexOf(r)];
-    const per = (arr, rs) => RR.map((r, i) => Math.max(0, cum(arr, rs, r) - (i ? cum(arr, rs, RR[i - 1]) : 0)));
-    const a = per(pace.won, pace.rounds), b = per(par.par, par.rounds);
-    const W2 = 340, H2 = 150, l2 = 30, r2 = 8, t2 = 8, b2 = 22, ym = Math.max(2, Math.ceil(Math.max(...a, ...b) / 5) * 5);
-    const xx = i => l2 + i * (W2 - l2 - r2) / (RR.length - 1), yy = v => t2 + (1 - v / ym) * (H2 - t2 - b2);
-    const ln = vs => vs.map((v, i) => `${i ? 'L' : 'M'}${xx(i).toFixed(1)},${yy(v).toFixed(1)}`).join('');
-    // average round of a win (user, Dec 27, 2026): rounds weighted by the wins in them (the first bucket counts as its round)
-    const avgR = vs => { const t = vs.reduce((x, y) => x + y, 0); return t > 0 ? vs.reduce((x, v, i) => x + v * RR[i], 0) / t : null; };
-    const xr = r => { let k = 0; while (k < RR.length - 2 && RR[k + 1] < r) k++; return xx(k) + (r - RR[k]) / (RR[k + 1] - RR[k]) * (xx(k + 1) - xx(k)); };
-    const vline = (r, col, who, up) => r == null ? '' : `<line x1="${xr(r).toFixed(1)}" x2="${xr(r).toFixed(1)}" y1="${t2}" y2="${H2 - b2}" stroke="${col}" stroke-width="1.5" stroke-dasharray="4 3"><title>${who}: average win in round ${r.toFixed(1)}</title></line><text x="${(xr(r) + 3).toFixed(1)}" y="${t2 + (up ? 9 : 20)}" font-size="9.5" fill="${col}">avg ${r.toFixed(1)}</text>`;
-    const ticks = []; for (let v = 0; v <= ym; v += ym > 20 ? 10 : 5) ticks.push(v);
-    const dots = (vs, col, who) => vs.map((v, i) => `<circle cx="${xx(i).toFixed(1)}" cy="${yy(v).toFixed(1)}" r="4" fill="${col}" stroke="var(--bg)" stroke-width="2"><title>Round ${RR[i]}: ${who} won ${v.toFixed(1)}% of games</title></circle>`).join('');
-    return `<svg viewBox="0 0 ${W2} ${H2}" style="width:100%;max-width:520px;display:block;margin-top:14px" role="img" aria-label="Share of games won in each round, this deck and one average deck">
+  // one chart (user, Dec 27, 2026): the share of games won in each round, this deck vs one average pool deck (par); the
+  // running-total chart above it was dropped, since its end points repeat the win rate. Rounds from 3 where both curves
+  // have them: rankings before Dec 27 count rounds 5-14, so their charts start at 5 until a rerun fills in 3-4
+  const par = S.par?.[pool]?.par ? S.par[pool] : null;
+  const RR = pace.rounds.filter(r => !par || par.rounds.includes(r));
+  const cum = (arr, rs, r) => arr[rs.indexOf(r)];
+  const per = (arr, rs) => RR.map((r, i) => Math.max(0, cum(arr, rs, r) - (i ? cum(arr, rs, RR[i - 1]) : 0)));
+  const a = per(pace.won, pace.rounds), b = par ? per(par.par, par.rounds) : null;
+  // average round of a win: rounds weighted by the wins in them (the first point holds every win up to its round)
+  const avgR = vs => { const t = vs.reduce((x, y) => x + y, 0); return t > 0 ? vs.reduce((x, v, i) => x + v * RR[i], 0) / t : null; };
+  const mA = avgR(a), mB = b ? avgR(b) : null, peak = RR[a.indexOf(Math.max(...a))];
+  const wins = (pace.games || 0) * a.reduce((x, y) => x + y, 0) / 100;
+  // the headline (user, Dec 27, 2026: no colour commentary for a deck at par): within half a round of the average
+  // deck's average win round is a typical pace; speed is a style, not a score, so the pill stays neutral
+  const dR = mA != null && mB != null ? mA - mB : null;
+  const head = dR == null ? 'Win curve' : wins < 150 ? 'Too few wins to tell' : Math.abs(dR) < 0.5 ? 'Typical pace'
+    : dR < 0 ? (dR <= -1.25 ? 'Much faster than average' : 'Faster than average') : (dR >= 1.25 ? 'Much slower than average' : 'Slower than average');
+  const say = !b ? 'No par line for this opponent pool yet.'
+    : `${win != null ? `Wins ${win.toFixed(1)}% of games vs 25% for an average deck. ` : ''}Its wins peak in round ${peak}${RR.indexOf(peak) === 0 ? ' or before' : ''}; its average win comes in round ${mA.toFixed(1)} vs ${mB.toFixed(1)}.`;
+  if (only) return { cls: '', head, say, win: pace.final ?? pace.won[pace.won.length - 1], par: b ? (par.final ?? par.par[par.par.length - 1]) : null };
+  if (RR.length < 3) return '';
+  const W2 = 340, H2 = 150, l2 = 30, r2 = 8, t2 = 8, b2 = 22, ym = Math.max(2, Math.ceil(Math.max(...a, ...(b || [])) / 5) * 5);
+  const xx = i => l2 + i * (W2 - l2 - r2) / (RR.length - 1), yy = v => t2 + (1 - v / ym) * (H2 - t2 - b2);
+  const ln = vs => vs.map((v, i) => `${i ? 'L' : 'M'}${xx(i).toFixed(1)},${yy(v).toFixed(1)}`).join('');
+  const xr = r => { let k = 0; while (k < RR.length - 2 && RR[k + 1] < r) k++; return xx(k) + (r - RR[k]) / (RR[k + 1] - RR[k]) * (xx(k + 1) - xx(k)); };
+  const vline = (r, col, who, up) => r == null ? '' : `<line x1="${xr(r).toFixed(1)}" x2="${xr(r).toFixed(1)}" y1="${t2}" y2="${H2 - b2}" stroke="${col}" stroke-width="1.5" stroke-dasharray="4 3"><title>${who}: average win in round ${r.toFixed(1)}</title></line><text x="${(xr(r) + 4).toFixed(1)}" y="${t2 + (up ? 10 : 24)}" font-size="10" fill="${col}">avg ${r.toFixed(1)}</text>`;
+  const ticks = []; for (let v = 0; v <= ym; v += ym > 20 ? 10 : 5) ticks.push(v);
+  const dots = (vs, col, who) => vs.map((v, i) => `<circle cx="${xx(i).toFixed(1)}" cy="${yy(v).toFixed(1)}" r="4" fill="${col}" stroke="var(--bg)" stroke-width="2"><title>Round ${RR[i]}${i ? '' : ' or before'}: ${who} won ${v.toFixed(1)}% of games</title></circle>`).join('');
+  return `<div class="sect" id="speed">Speed</div>
+    <div class="row" style="align-items:baseline;gap:8px;margin:4px 0 6px"><span class="pill">${head}</span><span class="small muted">${say}</span></div>
+    <svg viewBox="0 0 ${W2} ${H2}" style="width:100%;max-width:520px;display:block" role="img" aria-label="Share of games won in each round, this deck${b ? ' and one average deck' : ''}">
     ${ticks.map(v => `<line x1="${l2}" x2="${W2 - r2}" y1="${yy(v)}" y2="${yy(v)}" stroke="var(--line)"/><text x="${l2 - 5}" y="${yy(v) + 3.5}" text-anchor="end" font-size="10" fill="var(--muted)">${v}%</text>`).join('')}
     ${RR.map((r, i) => `<text x="${xx(i)}" y="${H2 - 6}" text-anchor="middle" font-size="10" fill="var(--muted)">${i ? '' : 'R'}${r}</text>`).join('')}
-    ${vline(avgR(b), '#f47230', 'One average deck', false)}${vline(avgR(a), 'var(--accent)', 'This deck', true)}
-    <path d="${ln(b)}" fill="none" stroke="#f47230" stroke-width="2"/>
+    ${b ? vline(mB, '#f47230', 'One average deck', false) : ''}${vline(mA, 'var(--accent)', 'This deck', true)}
+    ${b ? `<path d="${ln(b)}" fill="none" stroke="#f47230" stroke-width="2"/>` : ''}
     <path d="${ln(a)}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
-    ${dots(b, '#f47230', 'one average deck')}${dots(a, 'var(--accent)', 'this deck')}</svg>
-    <p class="small muted" style="margin:4px 0 0">Share of games won in each round: <span style="color:var(--accent);font-weight:600">this deck</span> vs <span style="color:#f47230;font-weight:600">one average deck</span>. Where its line is higher, this deck wins more games in that round. Dashed lines: the average round of each one's wins.</p>`;
-  })();
-  return `<div class="sect" id="speed">Speed</div>
-    <div class="row" style="align-items:baseline;gap:8px;margin:4px 0 6px"><span class="pill ${cls}">${head}${tail}</span><span class="small muted">${say}</span></div>
-    ${svg}
-    <p class="small muted" style="margin:4px 0 0">Share of games won by each round${fin ? ', and once every game has ended (End)' : ''}.</p>
-    ${h2h}`;
+    ${b ? dots(b, '#f47230', 'one average deck') : ''}${dots(a, 'var(--accent)', 'this deck')}</svg>
+    <p class="small muted" style="margin:4px 0 0">Share of games won in each round${b ? `: <span style="color:var(--accent);font-weight:600">this deck</span> vs <span style="color:#f47230;font-weight:600">one average deck</span>. Where its line is higher, this deck wins more games in that round` : ''}. The first point counts every win up to that round. Dashed lines: the average round of ${b ? 'each one\'s' : 'its'} wins.</p>`;
 }
 function forestSVG(gaps, link) {
   const nar = innerWidth < 640; const W = nar ? 360 : 900, rowH = nar ? 30 : 36, padL = nar ? 132 : 250, padR = nar ? 44 : 80, H = gaps.length * rowH + 26;
@@ -629,7 +588,7 @@ async function viewHome(v) {
     const pkp = d ? promotedPackage(n, d.main.map(r => r.name), rk) : null;   // a promoted package since the ranking
     const w = pkp ? pkp.win : rk ? 100 * rk.arms[0].wins / rk.arms[0].games : null, nt = new Set(rows.map(r => r.label)).size;
     $('.dmeta', el).innerHTML = `${d ? esc(d.commander.join(' + ')) + '<br>' : ''}${pkp ? `Tested ${pkp.date ? esc(ago(pkp.date)) : ''} (since the last ranking)` : rk ? `Ranked ${rk.date ? esc(ago(rk.date)) : ''}` : 'Not ranked yet'}${nt ? ` · ${nt} card${nt > 1 ? 's' : ''} tested` : ''}
-      ${w != null ? `<div style="margin-top:6px"><span class="pill ${w - 25 >= -1 ? 'good' : w - 25 <= -3 ? 'warn' : ''}">Wins ${w.toFixed(1)}%</span> <span class="small muted">${w >= 25 ? '+' : ''}${(w - 25).toFixed(1)} vs par</span></div>` : ''}
+      ${w != null ? `<div style="margin-top:6px"><span class="pill ${w - 25 >= 2 ? 'good' : w - 25 <= -2 ? 'warn' : ''}">Wins ${w.toFixed(1)}%</span> <span class="small muted">${w >= 25 ? '+' : ''}${(w - 25).toFixed(1)} vs par</span></div>` : ''}
       ${best ? `<div style="margin-top:6px"><span class="pill good">${esc(best.label.split(',')[0])} for ${esc(best.vs.split(',')[0])}: +${best.diff.toFixed(1)}</span></div>` : ''}
       ${act.length ? `<div style="margin-top:6px"><span class="pill gold">${esc(act[0].state)}${act.length > 1 ? ` +${act.length - 1}` : ''}</span></div>` : ''}`;
   });
@@ -1029,10 +988,10 @@ async function drawOverview(body, name) {
   const h2h = tests.filter(g => g.mode === 'decks' && !g.peek);
   const h2hLatest = [...new Map(h2h.map(g => [g.other, g])).values()];
   if (sp || h2hLatest.length) h += tile('Power', `#deck/${enc}/tests`, `${sp ? `<div class="row" style="align-items:baseline;gap:8px">${(() => { const w = pk ? pk.win : a.arms?.[0]?.games ? 100 * a.arms[0].wins / a.arms[0].games : sp.win, d = w - 25;   // scored with shared draws, the average pool deck wins exactly an even 25% share
-    return `<span class="pill ${sp.par == null ? '' : d >= -1 ? 'good' : d <= -3 ? 'warn' : ''}">Wins ${w.toFixed(1)}%</span><span class="small muted">${sp.par == null ? 'of all games' : `${d > 0 ? '+' : ''}${d.toFixed(1)} vs par (25%, the average pool deck)`}</span>`; })()}</div>` : ''}
+    return `<span class="pill ${sp.par == null ? '' : d >= 2 ? 'good' : d <= -2 ? 'warn' : ''}">Wins ${w.toFixed(1)}%</span><span class="small muted">${sp.par == null ? 'of all games' : `${d > 0 ? '+' : ''}${d.toFixed(1)} vs par (25%, the average pool deck)`}</span>`; })()}</div>` : ''}
     ${h2hLatest.length ? `<div class="small" style="margin-top:6px">${h2hLatest.map(g => `${esc(g.label)}: <span class="pill ${verdict(g)[0]}">${f(g.diff)}</span>`).join(' · ')}</div>` : ''}`);
   // mana and speed in full, with their charts (the same sections as on the Cards tab)
-  if (a || pk) { const m = a ? manaBalance(rows, a.arms?.[0]?.games, a.audit.lands) : '', s = speedCurve(paceNow, poolNow);
+  if (a || pk) { const m = a ? manaBalance(rows, a.arms?.[0]?.games, a.audit.lands) : '', s = speedCurve(paceNow, poolNow, false, pk ? pk.win : a?.arms?.[0]?.games ? 100 * a.arms[0].wins / a.arms[0].games : null);
     if (m) h += `<div class="card">${m}</div>`; if (s) h += `<div class="card">${s}</div>`; }
   if (!a) h += `<div class="card"><div class="sect" style="margin:0 0 6px">No ranking yet</div><p class="small muted" style="margin:0">Run a ranking on the Rank tab to get power, mana and speed for this deck.</p><a class="btn sm" style="margin-top:8px;display:inline-block" href="#deck/${enc}/audit">Go to Rank</a></div>`;
   if (!h) h = `<div class="card empty">No tests for this deck yet.<br><a class="btn primary" style="display:inline-block;margin-top:12px" href="#test/${enc}">Start one</a></div>`;
