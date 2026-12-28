@@ -1,0 +1,24 @@
+name: mull3-analyze
+# Mulligan shadow scores (Dec 27, 2026): read the MPMULL3 lines of finished experiment runs (artifacts) and print how
+# well each hand score predicts a win (scripts/mull3_analyze.py). Prints only; changes nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      runs: { description: 'experiment run ids in this repo, space-separated', required: false, default: '' }
+      helper_runs: { description: 'experiment run ids in the helper repo, space-separated', required: false, default: '' }
+permissions:
+  contents: read
+  actions: read
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: Download
+        env: { GH_TOKEN: "${{ github.token }}", HELPER_TOKEN: "${{ secrets.HELPER_TOKEN }}" }
+        run: |
+          for r in ${{ inputs.runs }}; do gh run download "$r" -R "${{ github.repository }}" -p 'games-*' -D "res/p$r" || true; done
+          for r in ${{ inputs.helper_runs }}; do GH_TOKEN="$HELPER_TOKEN" gh run download "$r" -R magic-the-science/sisko-forge-helper -p 'games-*' -D "res/h$r" || true; done
+          find res -name '*.log' | wc -l; grep -rl '^MPMULL3' res | wc -l
+      - run: python3 scripts/mull3_analyze.py res
