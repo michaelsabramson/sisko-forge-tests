@@ -1,6 +1,7 @@
 import glob, json, math, re, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cache
+import pace
 
 PEEK = bool(os.environ.get("PEEK"))
 req = json.load(open('tests/request.json')); arms = req['arms']
@@ -18,7 +19,7 @@ side = [[{}, 0, 0] for _ in arms]   # other modes, per arm: same card tallies, g
 tops = []                      # audit: (first 10 cards, won) per game, for the land curve
 early_g = {}                   # tail Rank: card -> [games dealt it early, wins, games where it was among the first 10, wins]
 forced_g = {}                  # adaptive Rank: card -> [games where the plan forced it into the opening hand, wins]
-partally = {"games": 0, "seats": 0, "won": [0] * 10}   # opponents' wins by round (for the pool's par line)
+partally = {"games": 0, "seats": 0, "won": [0] * len(pace.ROUNDS), "rounds": pace.ROUNDS}   # opponents' wins by round (for the pool's par line)
 cutoffs = {"opp": {}, "alive": {}, "me_alive": 0, "n": 0, "life": [], "why": {}, "opp_why": {}, "ms": []}   # round-cap draws: who/what was left
 allrecs = []                   # record_all: every game with every seat (pod, winner, round, each seat's shares, kept hand, cards seen)
 usep = {}                      # record_all: this game's USEP lines (cards cast/played, ability activations)
@@ -284,7 +285,7 @@ if req.get('mode') == 'audit':
         lt = landcurve.tally(tops, L, {k: list(v) for k, v in prior_l.items()})
         audit["land_tallies"] = lt; audit["lands"] = landcurve.summarize(lt)
     prior_p = cache.load().get(a0.get('key'), {}).get('pace')
-    pt = pace.tally(paced, {"games": prior_p["games"], "stalls": prior_p["stalls"], "won": list(prior_p["won"])} if prior_p else None)
+    pt = pace.tally(paced, pace.prior(prior_p))   # an older tally on other rounds is not mixed in
     audit["pace_tallies"] = pt; audit["pace"] = pace.summarize(pt)
     t.append(f"\nDeck audit: {N:,} games, {100*W/max(1,N):.1f}% wins. Each card's change in win rate when it was seen at any point in the game (kept opening hand, drawn, tutored, cast or put into play), vs games where it never was, shown against the deck's average card (weakest first):\n")
     if adj_info: t.append(f"Card values are corrected for each game's seat and opponents ({adj_info['games']:,} games; ranges {100 * (1 - VR ** 0.5):.0f}% narrower).\n")
@@ -432,7 +433,7 @@ armpace_t = [None] * len(arms); armpace_sum = [None] * len(arms)
 for i_, a_ in enumerate(arms):
     if a_['card'] != '' or not (armpace[i_] or a_.get('key')): continue
     pp = cache.load().get(a_.get('key'), {}).get('pace')
-    armpace_t[i_] = pace.tally(armpace[i_], {"games": pp["games"], "stalls": pp["stalls"], "won": list(pp["won"])} if pp else None)
+    armpace_t[i_] = pace.tally(armpace[i_], pace.prior(pp))
     armpace_sum[i_] = pace.summarize(armpace_t[i_])
 dbr = None
 if req.get('record_all') and allrecs and not req.get('no_ranks'):

@@ -404,8 +404,10 @@ function pkCurve(rows) {
 }
 function speedCurve(pace, pool, only) {
   if (!pace) return '';
-  const R = pace.rounds.filter(r => r >= 6 && r <= 13), me = R.map(r => pace.won[pace.rounds.indexOf(r)]);
-  const par = S.par?.[pool]; let pr = par ? R.map(r => par.par[par.rounds.indexOf(r)]) : null;
+  // from round 3 where both the deck's and the pool's par curves have it (user, Dec 27, 2026; was 6): rankings run before
+  // then count rounds 5-14, so their curves start at 5 until a rerun fills in rounds 3-4
+  const par = S.par?.[pool];
+  const R = pace.rounds.filter(r => r >= 3 && r <= 13 && (!par || par.rounds.includes(r))), me = R.map(r => pace.won[pace.rounds.indexOf(r)]); let pr = par ? R.map(r => par.par[par.rounds.indexOf(r)]) : null;
   // a last "End" point: the share won once every game has ended (long games finish past the plotted rounds)
   const fin = pace.final != null && (!pr || par.final != null);
   if (fin) { R.push('End'); me.push(pace.final); if (pr) pr.push(par.final); }
