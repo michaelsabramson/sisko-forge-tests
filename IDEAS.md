@@ -151,3 +151,9 @@ being tested on branch mana-first. Other ordering ideas, not built:
 - Spellslinger: about fifteen rules tested Dec 13-14 (timing, targeting, big turns, lethal checks, redirects, fogs,
   graveyard recursion, enablers first, draw-go, card usage) all came out flat. Suspected simulator limit; consider
   flagging spellslinger ratings in the app as possibly a few points low.
+
+## Card value: In Deck / Corrected GIH / GIH toggle on the Rank tab (ON HOLD, user, Dec 28, 2026)
+- In Deck: wins per 100 games vs an average card, from where the shuffle put the card (LIB line; scripts/depthbands.py --json). Unbiased, ±1.1 per card at 10k games.
+- Corrected GIH: GIH minus a bias learned per kind of card (land, instant/sorcery, creature, mana value, seen rate) by comparing GIH with In Deck / seen rate; prototype in backend experiments/results/corrected_gih_siskofinal_14.json. Proposed default.
+- GIH: the current "when seen" number, kept for comparing with older rankings.
+- Preview shown Dec 28 (Sisko_14). Build when the user says go; fit the bias model across all decks with LIB data.
