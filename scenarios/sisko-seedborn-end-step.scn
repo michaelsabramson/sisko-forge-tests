@@ -1,0 +1,18 @@
+# Seedborn Muse + Captain Benjamin Sisko (user, Dec 28): at the end step of an opponent who is NOT followed by us, Sisko
+# untaps during the next player's untap step (Seedborn), so with 2WUBRG open the AI should activate him now
+# (EndStepUse: "use it or lose it", window includes Seedborn untaps)
+[expect]
+players=3
+turns=1
+cast=Captain Benjamin Sisko
+[state]
+turn=9
+activeplayer=p1
+activephase=END_OF_TURN
+p0battlefield=Plains;Island;Swamp;Mountain;Forest;Plains;Island;Captain Benjamin Sisko;Seedborn Muse
+p0library=Swords to Plowshares;Sol Ring;Brainstorm;Ponder;Llanowar Elves;Island;Island;Island
+p0life=40
+p1battlefield=Swamp;Swamp;Swamp
+p1library=Swamp;Swamp;Swamp
+p2battlefield=Mountain;Mountain;Mountain
+p2library=Mountain;Mountain;Mountain

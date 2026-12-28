@@ -1,0 +1,17 @@
+# Control for sisko-seedborn-end-step: no Seedborn Muse, and another opponent plays before us, so Sisko would stay
+# tapped through that turn: the end-step rule should not fire here (information: the rules AI may still choose to)
+[expect]
+players=3
+turns=1
+notcast=Captain Benjamin Sisko
+[state]
+turn=9
+activeplayer=p1
+activephase=END_OF_TURN
+p0battlefield=Plains;Island;Swamp;Mountain;Forest;Plains;Island;Captain Benjamin Sisko
+p0library=Swords to Plowshares;Sol Ring;Brainstorm;Ponder;Llanowar Elves;Island;Island;Island
+p0life=40
+p1battlefield=Swamp;Swamp;Swamp
+p1library=Swamp;Swamp;Swamp
+p2battlefield=Mountain;Mountain;Mountain
+p2library=Mountain;Mountain;Mountain

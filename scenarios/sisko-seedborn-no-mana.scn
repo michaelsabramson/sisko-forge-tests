@@ -1,0 +1,16 @@
+# Control for sisko-seedborn-end-step: the same board one land short (no Forest, so no G): Sisko can't be activated
+[expect]
+players=3
+turns=1
+notcast=Captain Benjamin Sisko
+[state]
+turn=9
+activeplayer=p1
+activephase=END_OF_TURN
+p0battlefield=Plains;Island;Swamp;Mountain;Plains;Island;Captain Benjamin Sisko;Seedborn Muse
+p0library=Swords to Plowshares;Sol Ring;Brainstorm;Ponder;Llanowar Elves;Island;Island;Island
+p0life=40
+p1battlefield=Swamp;Swamp;Swamp
+p1library=Swamp;Swamp;Swamp
+p2battlefield=Mountain;Mountain;Mountain
+p2library=Mountain;Mountain;Mountain
