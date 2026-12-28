@@ -217,6 +217,12 @@ for b, i in pairs:
         t.append(f"- **{lab(arms[i])} vs {lab(arms[b])}: {100*d_:+.1f} ± {196*se_:.1f} points** (paired over {n_:,} games both lists played;"
                  f" {100*same_/n_:.0f}% came out the same for both; unpaired the range would be ± {196*se:.1f})")
         settled = settled and abs(d_) > 2.576 * se_
+        swapped_ = [x for x in (arms[i].get('swap'), arms[b].get('swap')) if x and x.get('out') != x.get('in')]
+        if swapped_ and n_ >= 200 and same_ == n_:
+            # Dec 28, 2026: a changed list that never once changes a result means the change wasn't played (the slot map
+            # was dropped before the fix that day): don't trust or stop on it
+            t.append("  - ⚠️ Every paired game came out the same for both lists: the change may not have been played. Check before trusting this gap.")
+            settled = False
         continue
     t.append(f"- **{lab(arms[i])} vs {lab(arms[b])}: {100*(pi-p0):+.1f} ± {196*se:.1f} points**")
     settled = settled and abs(pi - p0) > 2.576 * se
