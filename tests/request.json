@@ -1,12 +1,12 @@
 {
-  "name": "ranking_of_siskofinal_13",
+  "name": "ranking_of_siskofinal_14",
   "title": "Ranking of SiskoFinal",
   "arms": [
     {
       "deck": "SiskoFinal",
       "card": "@audit",
       "label": "Audit of SiskoFinal",
-      "key": "885a92b02bfd616ad96f",
+      "key": "e721c76f45bb31c12de6",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 10000,
@@ -18,8 +18,8 @@
   "minutes": 170,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261228-1700-ranking-siskofinal.json",
-  "started": "2026-12-28T16:57:06Z",
+  "queued_from": "20261228-2035-ranking-siskofinal-depth.json",
+  "started": "2026-12-28T20:31:42Z",
   "opponents": [
     "ARC-Aang-2",
     "ARC-Aang-7",
@@ -3416,7 +3416,7 @@
     -1
   ],
   "gpm": [
-    0.832
+    0.914
   ],
   "quota": [
     53
@@ -3426,12 +3426,12 @@
     15
   ],
   "batch": [
-    17
+    19
   ],
   "batches": [
-    419
+    375
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 194933400
+  "seedbase": 194976200
 }
