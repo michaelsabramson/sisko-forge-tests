@@ -1,5 +1,5 @@
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index befe46f9..3d7a4849 100644
+index befe46f9..d7bf405f 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -208,7 +208,30 @@ public class AiController {
@@ -124,7 +124,7 @@ index befe46f9..3d7a4849 100644
              } catch (AITimeoutTracker.Expired e) {
                  // out of time: keep the blocks decided so far (each block is added atomically, so combat stays consistent)
                  AITimeoutTracker.disarm(limit); // the fallback below must not be cut short again
-@@ -1977,11 +2035,31 @@ public class AiController {
+@@ -1977,11 +2035,36 @@ public class AiController {
              return singleSpellAbilityList(comboAnswer);
          }
  
@@ -132,6 +132,11 @@ index befe46f9..3d7a4849 100644
 +        final SpellAbility comboGuard = ComboProtect.choose(player);
 +        if (comboGuard != null) {
 +            return singleSpellAbilityList(comboGuard);
++        }
++        // in response (user, Dec 27): our permanent is about to be removed, so use its abilities now (EndStepUse.respond)
++        final SpellAbility inResponse = EndStepUse.respond(player);
++        if (inResponse != null) {
++            return singleSpellAbilityList(inResponse);
 +        }
 +        // use it or lose it (user, Dec 27): tap abilities that untap before we need them, at an opponent's end step (EndStepUse)
 +        final SpellAbility endStep = EndStepUse.choose(player);
@@ -156,7 +161,7 @@ index befe46f9..3d7a4849 100644
  
          if (waitsForMainPhase()) {
              return null; // nothing to do before the first main phase
-@@ -2010,6 +2088,15 @@ public class AiController {
+@@ -2010,6 +2093,15 @@ public class AiController {
          if (combo != null) {
              return singleSpellAbilityList(combo);
          }
@@ -172,7 +177,7 @@ index befe46f9..3d7a4849 100644
  
          if (usesFullSimulation()) {
              return singleSpellAbilityList(simPicker.chooseSpellAbilityToPlay(null));
-@@ -2287,6 +2374,60 @@ public class AiController {
+@@ -2287,6 +2379,60 @@ public class AiController {
  
          // Monte Carlo on the opponent's turn (or in response to their spell): then the heuristic counter is only one of
          // the candidates, to be compared with passing and with what else the AI could do with the mana.
@@ -233,7 +238,7 @@ index befe46f9..3d7a4849 100644
          final FlatMonteCarloPicker.Mode reactiveMode = reactiveMonteCarloMode(mustRespond);
          SpellAbility heuristicCounter = null;
          if (!game.getStack().isEmpty()) {
-@@ -2438,6 +2579,26 @@ public class AiController {
+@@ -2438,6 +2584,26 @@ public class AiController {
                  FlatMonteCarloStats.noteFailure("controller: " + e);
                  chosenSa = approved.isEmpty() ? null : approved.get(0);
              }
@@ -260,7 +265,7 @@ index befe46f9..3d7a4849 100644
          } else {
              chosenSa = chooseSpellAbilityToPlayFromList(saList, true);
          }
-@@ -3130,6 +3291,9 @@ public class AiController {
+@@ -3130,6 +3296,9 @@ public class AiController {
      }
  
      /** Like {@link #chooseSpellAbilityToPlayFromList} but keeps looking until {@code maxResults} plays are approved. */
@@ -270,7 +275,7 @@ index befe46f9..3d7a4849 100644
      private List<SpellAbility> chooseSpellAbilitiesToPlayFromList(final List<SpellAbility> all, boolean skipCounter, final int maxResults) {
          return chooseSpellAbilitiesToPlayFromList(all, skipCounter, maxResults, null);
      }
-@@ -3251,7 +3415,11 @@ public class AiController {
+@@ -3251,7 +3420,11 @@ public class AiController {
                                  + "\toffered=" + (extrasOut != null) + "\t" + game.getPhaseHandler().getPhase());
                      }
  
@@ -414,10 +419,10 @@ index 2a4dbdb1..cb8d5b7d 100644
      private static boolean sortCreatureSpells(final List<SpellAbility> all) {
 diff --git a/forge-ai/src/main/java/forge/ai/EndStepUse.java b/forge-ai/src/main/java/forge/ai/EndStepUse.java
 new file mode 100644
-index 00000000..3af3107f
+index 00000000..a8661dc8
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/EndStepUse.java
-@@ -0,0 +1,158 @@
+@@ -0,0 +1,268 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -427,6 +432,7 @@ index 00000000..3af3107f
 +import forge.ai.simulation.GameSimulator;
 +import forge.game.Game;
 +import forge.game.GameEntity;
++import forge.game.GameObject;
 +import forge.game.spellability.TargetRestrictions;
 +import forge.game.card.Card;
 +import forge.game.phase.PhaseHandler;
@@ -451,6 +457,13 @@ index 00000000..3af3107f
 +    static final boolean ON = !"false".equals(System.getProperty("sisko.endStepUse"));
 +    static final boolean TRACE = Boolean.getBoolean("sisko.endStepUse.trace");
 +    static final boolean STATS = TRACE || Boolean.getBoolean("sisko.endStepUse.stats");
++    /** -Dsisko.endStepUse.testedOff=true: the tested deck plays without the rule (win-rate test baseline). */
++    static final boolean TESTED_OFF = Boolean.getBoolean("sisko.endStepUse.testedOff");
++
++    static boolean off(final Player ai) {
++        return !ON || TESTED_OFF && TestScope.applies(ai);
++    }
++
 +    static final int MAX_TARGETS = Integer.getInteger("sisko.endStepUse.maxTargets", 8);
 +    static final double MARGIN = Double.parseDouble(System.getProperty("sisko.endStepUse.margin", "0.001"));
 +    static final AtomicLong N_LOOK = new AtomicLong(), N_CAND = new AtomicLong(), N_USED = new AtomicLong(),
@@ -465,6 +478,7 @@ index 00000000..3af3107f
 +
 +    /** It is an opponent's end step and host (and the lands that pay for it) untap before we next need them. */
 +    public static boolean window(final Player ai, final Card host) {
++        if (off(ai)) return false;
 +        final Game g = ai.getGame();
 +        final PhaseHandler ph = g.getPhaseHandler();
 +        if (ph.isPlayerTurn(ai) || !ph.is(PhaseType.END_OF_TURN)) return false;
@@ -479,7 +493,7 @@ index 00000000..3af3107f
 +
 +    /** The tap ability to use now, or null. */
 +    public static SpellAbility choose(final Player ai) {
-+        if (!ON || ai == null) return null;
++        if (ai == null || off(ai)) return null;
 +        final Game g = ai.getGame();
 +        if (g.isSimulationCopy() || Stakes.simulating() || !RuleScope.applies(ai) || !g.getStack().isEmpty()) return null;
 +        final PhaseHandler ph = g.getPhaseHandler();
@@ -556,6 +570,107 @@ index 00000000..3af3107f
 +            best.getTargets().add(bestT);
 +        }
 +        if (best != null && STATS) N_USED.incrementAndGet();
++        return best;
++    }
++
++    /**
++     * In response (user, Dec 27, 2026; -Dsisko.responseUse, default on): when an opponent's spell or ability on top of
++     * the stack will remove one of our permanents (destroy, exile, bounce, damage, sacrifice: Forge's own threat
++     * prediction), its activated abilities are worth using now, since waiting loses them (Sisko targeted by removal).
++     * Each untargeted or single-target one is played out on a copy with the removal still resolving, kept if better.
++     */
++    static final boolean RESPOND = !"false".equals(System.getProperty("sisko.responseUse"));
++    static final AtomicLong R_LOOK = new AtomicLong(), R_CAND = new AtomicLong(), R_USED = new AtomicLong();
++    static {
++        if (STATS) {
++            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println("RESPONSEUSE threatened_looks=" + R_LOOK.get()
++                    + " candidates=" + R_CAND.get() + " used=" + R_USED.get())));
++        }
++    }
++
++    public static SpellAbility respond(final Player ai) {
++        if (!RESPOND || ai == null || TESTED_OFF && TestScope.applies(ai)) return null;
++        final Game g = ai.getGame();
++        if (g.isSimulationCopy() || Stakes.simulating() || !RuleScope.applies(ai) || g.getStack().isEmpty()) return null;
++        final SpellAbility top = g.getStack().peekAbility();
++        if (top == null || top.getActivatingPlayer() == null || !top.getActivatingPlayer().isOpponentOf(ai)) return null;
++        final List<GameObject> threatened;
++        try {
++            threatened = ComputerUtil.predictThreatenedObjects(ai, null, true);
++        } catch (final RuntimeException e) {
++            return null;
++        }
++        final List<SpellAbility> cands = new ArrayList<>();
++        final List<GameEntity> tgts = new ArrayList<>();
++        for (final GameObject o : threatened) {
++            if (!(o instanceof Card)) continue;
++            final Card c = (Card) o;
++            if (c.getController() != ai || !c.isInPlay()) continue;
++            if (STATS) R_LOOK.incrementAndGet();
++            for (final SpellAbility sa : c.getSpellAbilities()) {
++                if (!sa.isActivatedAbility() || sa.isManaAbility() || sa.getPayCosts() == null) continue;
++                addCandidates(ai, c, sa, cands, tgts);
++            }
++        }
++        if (cands.isEmpty()) return null;
++        if (STATS) R_CAND.addAndGet(cands.size());
++        final SpellAbility best = pickBest(g, ai, cands, tgts);
++        if (best != null && STATS) R_USED.incrementAndGet();
++        return best;
++    }
++
++    /** sa as candidates: once if untargeted, once per legal target (up to MAX_TARGETS) if it takes one target. */
++    private static void addCandidates(final Player ai, final Card c, final SpellAbility sa, final List<SpellAbility> cands, final List<GameEntity> tgts) {
++        sa.setActivatingPlayer(ai);
++        final List<GameEntity> options = new ArrayList<>();
++        try {
++            if (!sa.canPlay() || !ComputerUtilCost.canPayCost(sa, ai, false)) return;
++            if (sa.usesTargeting()) {
++                final TargetRestrictions tr = sa.getTargetRestrictions();
++                if (tr == null || tr.getMinTargets(c, sa) != 1 || sa.getSubAbility() != null && sa.getSubAbility().usesTargeting()) return;
++                for (final GameEntity e : tr.getAllCandidates(sa)) {
++                    if (sa.canTarget(e)) options.add(e);
++                    if (options.size() >= MAX_TARGETS) break;
++                }
++                if (options.isEmpty()) return;
++            } else {
++                options.add(null);
++            }
++        } catch (final RuntimeException e) {
++            return;
++        }
++        for (final GameEntity e : options) {
++            cands.add(sa);
++            tgts.add(e);
++        }
++    }
++
++    /** The candidate (with its target set) whose copy ends with our best win share, if it beats doing nothing. */
++    private static SpellAbility pickBest(final Game g, final Player ai, final List<SpellAbility> cands, final List<GameEntity> tgts) {
++        final double base = score(g, ai, null);
++        if (Double.isNaN(base)) return null;
++        SpellAbility best = null;
++        GameEntity bestT = null;
++        double bestS = base + MARGIN;
++        for (int k = 0; k < cands.size(); k++) {
++            final SpellAbility sa = cands.get(k);
++            final GameEntity t = tgts.get(k);
++            if (t != null) {
++                sa.resetTargets();
++                sa.getTargets().add(t);
++            }
++            final double s = score(g, ai, sa);
++            if (t != null) sa.resetTargets();
++            if (!Double.isNaN(s) && s > bestS) {
++                bestS = s;
++                best = sa;
++                bestT = t;
++            }
++        }
++        if (best != null && bestT != null) {
++            best.resetTargets();
++            best.getTargets().add(bestT);
++        }
 +        return best;
 +    }
 +
