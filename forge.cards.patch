@@ -1667,7 +1667,7 @@ index 75ba1135..a2e8de3f 100644
      }
  
 diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
-index 87e32aa7..555a668a 100644
+index 87e32aa7..ac43b824 100644
 --- a/forge-game/src/main/java/forge/game/Game.java
 +++ b/forge-game/src/main/java/forge/game/Game.java
 @@ -371,6 +371,7 @@ public class Game {
@@ -1678,7 +1678,46 @@ index 87e32aa7..555a668a 100644
              playerCache.put(pl);
              if (startingLife != -1) {
                  pl.setStartingLife(startingLife);
-@@ -1130,6 +1131,7 @@ public class Game {
+@@ -687,6 +688,38 @@ public class Game {
+             final CardCollectionView frozen = forge.game.combat.CombatUtil.frozenStaticZoneCards(this);
+             if (frozen != null) return frozen;
+         }
++        if (zones == ZoneType.STATIC_ABILITIES_SOURCE_ZONES && ZONE_MEMO) {
++            // -Dsisko.zoneMemo (Dec 28, 2026; exact): every static-ability check asks for the cards in these zones; the
++            // list is reused while nothing changed which cards are where (ReplEpoch: zone contents, phasing, players)
++            final long now = forge.util.ReplEpoch.get();
++            if (now == szEpoch && szCards != null) {
++                if (ZONE_MEMO_VERIFY) {
++                    final CardCollectionView fresh = getCardsIn0(zones);
++                    ZM_CHECKS.incrementAndGet();
++                    if (!new java.util.ArrayList<>(fresh).equals(new java.util.ArrayList<>(szCards)) && ZM_DIFFS.incrementAndGet() <= 8) {
++                        System.out.println("ZONEMEMO diff memo=" + szCards.size() + " fresh=" + fresh.size());
++                    }
++                    return fresh;
++                }
++                return szCards;
++            }
++            final CardCollectionView built = getCardsIn0(zones);
++            szCards = built;
++            szEpoch = forge.util.ReplEpoch.get() == now ? now : -1;
++            return built;
++        }
++        return getCardsIn0(zones);
++    }
++    static final boolean ZONE_MEMO = !"false".equals(System.getProperty("sisko.zoneMemo"));
++    static final boolean ZONE_MEMO_VERIFY = Boolean.getBoolean("sisko.zoneMemo.verify");
++    static final java.util.concurrent.atomic.AtomicLong ZM_CHECKS = new java.util.concurrent.atomic.AtomicLong(), ZM_DIFFS = new java.util.concurrent.atomic.AtomicLong();
++    static {
++        if (ZONE_MEMO_VERIFY) Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println("ZONEMEMO checks=" + ZM_CHECKS.get() + " diffs=" + ZM_DIFFS.get())));
++    }
++    private long szEpoch = -1;
++    private CardCollectionView szCards;
++
++    private CardCollectionView getCardsIn0(final Iterable<ZoneType> zones) {
+ 
+         final PlayerCollection players = getPlayers();
+         final int playerCount = players.size();
+@@ -1130,6 +1163,7 @@ public class Game {
          getStack().removeInstancesControlledBy(p);
  
          ingamePlayers.remove(p);
@@ -1699,7 +1738,7 @@ index 57f9ed83..422ffba8 100644
      }
  
 diff --git a/forge-game/src/main/java/forge/game/card/Card.java b/forge-game/src/main/java/forge/game/card/Card.java
-index 4eb0a7a6..74bcc5e5 100644
+index 4eb0a7a6..d841fc6f 100644
 --- a/forge-game/src/main/java/forge/game/card/Card.java
 +++ b/forge-game/src/main/java/forge/game/card/Card.java
 @@ -425,7 +425,9 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
@@ -1777,7 +1816,30 @@ index 4eb0a7a6..74bcc5e5 100644
          counters.clear();
          view.updateCounters(this);
  
-@@ -7702,12 +7715,52 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -5764,6 +5777,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+     public final void setPhasedOut(final Player phasedOut0) {
+         if (phasedOut == phasedOut0) { return; }
+         phasedOut = phasedOut0;
++        forge.util.ReplEpoch.bump();   // phasing changes which cards the zone lists return (Game.getCardsIn memo)
+         view.updatePhasedOut(this);
+     }
+ 
+@@ -7151,6 +7165,14 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+     public final FCollectionView<StaticAbility> getStaticAbilities() {
+         return currentState.getStaticAbilities();
+     }
++    // Dec 28, 2026 (speed, exact): read-only views of the cached merged lists, without the per-call copy; for the
++    // whole-game scans (static-ability pass, trigger and replacement indexes) that only read them. Never modify them.
++    // -Dsisko.noCopyReads=false: the old copying reads (for timing comparisons only)
++    static final boolean NO_COPY_READS = !"false".equals(System.getProperty("sisko.noCopyReads"));
++    public final Iterable<StaticAbility> staticAbilitiesReadOnly() { return NO_COPY_READS ? currentState.staticAbilitiesValue() : currentState.getStaticAbilities(); }
++    public final boolean hasAnyStaticAbilities() { return NO_COPY_READS ? !currentState.staticAbilitiesValue().isEmpty() : !currentState.getStaticAbilities().isEmpty(); }
++    public final boolean hasAnyTriggers() { return NO_COPY_READS ? !currentState.triggersValue().isEmpty() : !currentState.getTriggers().isEmpty(); }
++    public final boolean hasAnyReplacementEffects() { return NO_COPY_READS ? !currentState.replacementEffectsValue(true).isEmpty() : !currentState.getReplacementEffects().isEmpty(); }
+     public final StaticAbility addStaticAbility(final String s) {
+         if (!s.trim().isEmpty()) {
+             final StaticAbility stAb = StaticAbility.create(s, this, currentState, true);
+@@ -7702,12 +7724,52 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
          renderForUi = value;
      }
  
@@ -1830,7 +1892,7 @@ index 4eb0a7a6..74bcc5e5 100644
          final String name = getName();
          final String set = getSetCode();
  
-@@ -8281,6 +8334,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
+@@ -8281,6 +8343,7 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
      public CardState getEmptyRoomState() {
          if (!states.containsKey(CardStateName.EmptyRoom)) {
              states.put(CardStateName.EmptyRoom, CardUtil.getEmptyRoomCharacteristic(this));
@@ -1839,7 +1901,7 @@ index 4eb0a7a6..74bcc5e5 100644
          return states.get(CardStateName.EmptyRoom);
      }
 diff --git a/forge-game/src/main/java/forge/game/card/CardState.java b/forge-game/src/main/java/forge/game/card/CardState.java
-index f941085b..c561b8ea 100644
+index f941085b..05e865a1 100644
 --- a/forge-game/src/main/java/forge/game/card/CardState.java
 +++ b/forge-game/src/main/java/forge/game/card/CardState.java
 @@ -165,6 +165,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
@@ -1941,7 +2003,85 @@ index f941085b..c561b8ea 100644
          return intrinsicKeywords.removeAll(k);
      }
  
-@@ -726,6 +740,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+@@ -700,7 +714,77 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+         return abilities.add(a);
+     }
+ 
++    /**
++     * -Dsisko.trigCache (Dec 28, 2026; default on): the merged trigger list is cached and re-validated on every read,
++     * exactly like getStaticAbilities (same inputs: this state's own list and the split halves' lists, the card's trait
++     * change tables, whether intrinsic abilities are removed, and the keyword collection). Before, every read rebuilt the
++     * list and re-applied keyword and trait triggers (big-board profile: 5.4% of CPU). -Dsisko.trigCache.verify=true
++     * compares every cached answer with a fresh build.
++     */
++    static final boolean TRIG_CACHE = !"false".equals(System.getProperty("sisko.trigCache"));
++    static final boolean TRIG_CACHE_VERIFY = Boolean.getBoolean("sisko.trigCache.verify");
++    static final java.util.concurrent.atomic.AtomicLong TC_HITS = new java.util.concurrent.atomic.AtomicLong(), TC_MISSES = new java.util.concurrent.atomic.AtomicLong(), TC_DIFFS = new java.util.concurrent.atomic.AtomicLong();
++    static {
++        if (TRIG_CACHE_VERIFY || Boolean.getBoolean("sisko.trigCache.stats")) {
++            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println("TRIGCACHE hits=" + TC_HITS.get() + " misses=" + TC_MISSES.get() + " diffs=" + TC_DIFFS.get())));
++        }
++    }
++    private static final class TriggersCache {
++        final FCollection<Trigger> value; final Object traits, traitsByText; final KeywordCollection keywords;
++        final boolean removeIntrinsic; final int own, left, right;
++        TriggersCache(FCollection<Trigger> value, Object traits, Object traitsByText, KeywordCollection keywords, boolean removeIntrinsic, int own, int left, int right) {
++            this.value = value; this.traits = traits; this.traitsByText = traitsByText; this.keywords = keywords;
++            this.removeIntrinsic = removeIntrinsic; this.own = own; this.left = left; this.right = right;
++        }
++    }
++    private TriggersCache trigCache;
++
+     public final FCollectionView<Trigger> getTriggers() {
++        final FCollection<Trigger> v = triggersValue();
++        return v == trigCacheValue() ? v.shareCopy() : v;
++    }
++    private FCollection<Trigger> trigCacheValue() { final TriggersCache c = trigCache; return c == null ? null : c.value; }
++    /** Read-only: the merged trigger list without a copy (the cached list itself when valid). Never modify it. */
++    final FCollection<Trigger> triggersValue() {
++        if (!TRIG_CACHE) {
++            return buildTriggers();
++        }
++        final Object traits = FSnapshotTable.versionOf(card.getChangedCardTraits());
++        final Object traitsByText = FSnapshotTable.versionOf(card.getChangedCardTraitsByText());
++        if (traits == null || traitsByText == null) {
++            return buildTriggers();
++        }
++        CardState left = null, right = null;
++        if (getStateName().equals(CardStateName.Original)) {
++            if (getCard().hasState(CardStateName.LeftSplit)) left = getCard().getState(CardStateName.LeftSplit);
++            if (getCard().hasState(CardStateName.RightSplit)) right = getCard().getState(CardStateName.RightSplit);
++        }
++        final int lv = left == null ? -1 : left.triggers.version(), rv = right == null ? -1 : right.triggers.version();
++        final int own = triggers.version();
++        final boolean removeIntrinsic = card.hasRemoveIntrinsic();
++        final KeywordCollection keywords = cachedKeywords;
++        final TriggersCache c = trigCache;
++        if (c != null && c.traits == traits && c.traitsByText == traitsByText && c.keywords == keywords
++                && c.removeIntrinsic == removeIntrinsic && c.own == own && c.left == lv && c.right == rv) {
++            if (TRIG_CACHE_VERIFY) {
++                TC_HITS.incrementAndGet();
++                final FCollection<Trigger> fresh = buildTriggers();
++                if (!fresh.equals(c.value)) {
++                    TC_DIFFS.incrementAndGet();
++                    System.out.println("TRIGCACHE diff " + card + " cached=" + c.value + " fresh=" + fresh);
++                    return fresh;
++                }
++            }
++            return c.value;
++        }
++        if (TRIG_CACHE_VERIFY) TC_MISSES.incrementAndGet();
++        // the stamps above were taken before building, so a change during the build is caught on the next read
++        final FCollection<Trigger> result = buildTriggers();
++        trigCache = new TriggersCache(result, traits, traitsByText, keywords, removeIntrinsic, own, lv, rv);
++        return result;
++    }
++
++    private FCollection<Trigger> buildTriggers() {
+         FCollection<Trigger> result = new FCollection<>(triggers);
+         if (getStateName().equals(CardStateName.Original)) {
+             if (getCard().hasState(CardStateName.LeftSplit))
+@@ -726,6 +810,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
      }
  
      public final boolean addTrigger(final Trigger t) {
@@ -1949,7 +2089,37 @@ index f941085b..c561b8ea 100644
          return triggers.add(t);
      }
  
-@@ -818,11 +833,13 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+@@ -737,6 +822,12 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+      * (land type changes), and the keyword collection.
+      */
+     public final FCollectionView<StaticAbility> getStaticAbilities() {
++        final FCollection<StaticAbility> v = staticAbilitiesValue();
++        final StaticAbilitiesCache c = staticCache;
++        return c != null && v == c.value ? v.shareCopy() : v;
++    }
++    /** Read-only: the merged static abilities without a copy (the cached list itself when valid). Never modify it. */
++    final FCollection<StaticAbility> staticAbilitiesValue() {
+         final Object traits = FSnapshotTable.versionOf(card.getChangedCardTraits());
+         final Object traitsByText = FSnapshotTable.versionOf(card.getChangedCardTraitsByText());
+         if (traits == null || traitsByText == null) {
+@@ -762,14 +853,14 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+                 && cache.keywords == keywords && cache.removeIntrinsic == removeIntrinsic
+                 && cache.ownVersion == ownVersion
+                 && cache.leftVersion == leftVersion && cache.rightVersion == rightVersion) {
+-            return cache.value.shareCopy();
++            return cache.value;
+         }
+ 
+         // the stamps above were taken before building, so a change during the build is caught on the next read
+         final FCollection<StaticAbility> result = buildStaticAbilities();
+         staticCache = new StaticAbilitiesCache(result, traits, traitsByText, keywords, removeIntrinsic,
+                 ownVersion, leftVersion, rightVersion);
+-        return result.shareCopy();
++        return result;
+     }
+ 
+     /**
+@@ -818,11 +909,13 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
      public final boolean addStaticAbility(StaticAbility stab) {
          final boolean changed = staticAbilities.add(stab);
          staticAbilitiesVersion++;
@@ -1963,7 +2133,38 @@ index f941085b..c561b8ea 100644
          return changed;
      }
  
-@@ -1010,6 +1027,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+@@ -834,6 +927,12 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+      * hidden inputs (type flags, counters, ...) are evaluated on every read as a small bitmask and compared.
+      */
+     public FCollectionView<ReplacementEffect> getReplacementEffects(boolean rulesHost) {
++        final FCollection<ReplacementEffect> v = replacementEffectsValue(rulesHost);
++        final ReplacementEffectsCache c = rulesHost ? replacementCacheRules : replacementCacheNoRules;
++        return c != null && v == c.value ? v.shareCopy() : v;
++    }
++    /** Read-only: the merged replacement effects without a copy (the cached list itself when valid). Never modify it. */
++    final FCollection<ReplacementEffect> replacementEffectsValue(boolean rulesHost) {
+         final Object traits = FSnapshotTable.versionOf(card.getChangedCardTraits());
+         final Object traitsByText = FSnapshotTable.versionOf(card.getChangedCardTraitsByText());
+         if (traits == null || traitsByText == null) {
+@@ -859,7 +958,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+                 && cache.keywords == keywords && cache.flags == flags
+                 && cache.ownVersion == ownVersion
+                 && cache.leftVersion == leftVersion && cache.rightVersion == rightVersion) {
+-            return cache.value.shareCopy();
++            return cache.value;
+         }
+ 
+         // the stamps above were taken before building, so a change during the build is caught on the next read
+@@ -871,7 +970,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+         } else {
+             replacementCacheNoRules = fresh;
+         }
+-        return result.shareCopy();
++        return result;
+     }
+ 
+     /** Same as staticAbilitiesStamp(), for the replacement effect list. */
+@@ -1010,6 +1109,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
      public boolean addReplacementEffect(final ReplacementEffect replacementEffect) {
          final boolean changed = replacementEffects.add(replacementEffect);
          replacementEffectsVersion++;
@@ -1971,7 +2172,7 @@ index f941085b..c561b8ea 100644
          return changed;
      }
  
-@@ -1142,12 +1160,15 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+@@ -1142,12 +1242,15 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
          }
  
          triggers.clear();
@@ -1987,7 +2188,7 @@ index f941085b..c561b8ea 100644
              }
          }
          ReplacementEffect runRE = null;
-@@ -1169,6 +1190,8 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+@@ -1169,6 +1272,8 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
          }
  
          replacementEffectsVersion++;
@@ -1996,7 +2197,7 @@ index f941085b..c561b8ea 100644
          staticAbilities.clear();
          for (StaticAbility sa : source.staticAbilities) {
              if (sa.isIntrinsic()) {
-@@ -1176,8 +1199,10 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+@@ -1176,8 +1281,10 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
              }
          }
          staticAbilitiesVersion++;
@@ -2007,7 +2208,7 @@ index f941085b..c561b8ea 100644
              if (source.landAbility != null) {
                  landAbility = source.landAbility.copy(card, true);
              }
-@@ -1221,11 +1246,13 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+@@ -1221,11 +1328,13 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
  
          for (KeywordInterface k : source.intrinsicKeywords) {
              intrinsicKeywords.insert(k.copy(card, lki));
@@ -2021,7 +2222,7 @@ index f941085b..c561b8ea 100644
              }
          }
  
-@@ -1235,6 +1262,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+@@ -1235,6 +1344,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
              }
          }
          replacementEffectsVersion++;
@@ -2029,7 +2230,7 @@ index f941085b..c561b8ea 100644
  
          for (StaticAbility sa : source.staticAbilities) {
              if (sa.isIntrinsic()) {
-@@ -1242,6 +1270,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
+@@ -1242,6 +1352,7 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
              }
          }
          staticAbilitiesVersion++;
@@ -2071,7 +2272,7 @@ index 4729654d..b2caf80b 100644
  
      public void onMulliganned() {
 diff --git a/forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java b/forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java
-index 6a4a4ef3..42e8ec8f 100644
+index 6a4a4ef3..dc50be4d 100644
 --- a/forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java
 +++ b/forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java
 @@ -68,6 +68,56 @@ public class ReplacementHandler {
@@ -2108,7 +2309,7 @@ index 6a4a4ef3..42e8ec8f 100644
 +        final int[] all = {0};
 +        game.forEachCardInGame(c -> {
 +            all[0]++;
-+            if (!c.getReplacementEffects().isEmpty()) {
++            if (c.hasAnyReplacementEffects()) {
 +                built.add(c);
 +            }
 +            return true;
