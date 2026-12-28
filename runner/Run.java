@@ -526,12 +526,14 @@ public class Run {
           if(h.isCreature()) return w?"creature-threat":"creature-small";
           return h.isPermanent() ? (w?"permanent-3+":"permanent-minor") : (w?"spell-4+":"spell-small"); }
         boolean isCtr(forge.game.card.Card c){ if(c==null) return false; for(var x:c.getSpellAbilities()) if(x.isSpell() && x.getApi()==forge.game.ability.ApiType.Counter) return true; return false; }
-        int ctrErr=0;
+        int ctrErr=0, ctrDbg=0;
         @com.google.common.eventbus.Subscribe public void sCtr(forge.game.event.GameEventSpellAbilityCast e){
           try { sCtr0(e); } catch(Throwable x){ if(ctrErr++<3) System.out.println("CTRERR\t"+x); } }
         void sCtr0(forge.game.event.GameEventSpellAbilityCast e){
+          if(Boolean.getBoolean("sisko.ctrDebug") && ctrDbg++<6) System.out.println("CTRDBG\tgo="+seenGo[0]+" sa="+(e.sa()==null?"null":e.sa().getId())+" stack="+game.getStack().size());
           if(!seenGo[0] || e.sa()==null) return; forge.game.spellability.SpellAbility sa=null;
           for(var si:game.getStack()){ var x=si.getSpellAbility(); if(x!=null && x.getId()==e.sa().getId()){ sa=x; break; } }
+          if(Boolean.getBoolean("sisko.ctrDebug") && ctrDbg<12){ ctrDbg++; System.out.println("CTRDBG2\tfound="+(sa!=null)+(sa==null?"":" who="+sa.getActivatingPlayer()+" api="+sa.getApi()+" host="+sa.getHostCard())); }
           if(sa==null || sa.getActivatingPlayer()==null || sa.getHostCard()==null || sa.isManaAbility()) return;
           Player who=sa.getActivatingPlayer(); Player me=null; for(Player p:game.getRegisteredPlayers()) if(p.getName().equals(auditDeck)) me=p; if(me==null) return;
           int turn=game.getPhaseHandler().getTurn();
