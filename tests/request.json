@@ -1,32 +1,36 @@
 {
-  "name": "training_grounds_for_boros_charm_natural_draws_paired",
-  "title": "Training Grounds for Boros Charm (natural draws, paired)",
+  "name": "package_deep_space_9_seedborn_muse_aura_shards_for_counterspell_an_offer_you_can_4",
+  "title": "Package: Deep Space 9, Seedborn Muse, Aura Shards for Counterspell, An Offer You Can't Refuse, Consider the Prime Directive (natural draws, paired, after the slot-map fix)",
   "arms": [
     {
       "deck": "SiskoFinal",
       "card": "",
       "label": "Current list",
-      "key": "af4b293c6b82fb6d5dde",
+      "key": "ff6acf7747edd689145f",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 1419,
       "cached": false
     },
     {
-      "deck": "SiskoFinal__TrainingGrounds__for__BorosCharm",
+      "deck": "SiskoFinal__pkg_6e989f36",
       "card": "",
-      "label": "Training Grounds for Boros Charm",
+      "label": "Deep Space 9, Seedborn Muse, Aura Shards for Counterspell, An Offer You Can't Refuse, Consider the Prime Directive",
       "swap": {
         "out": [
-          "Boros Charm"
+          "Counterspell",
+          "An Offer You Can't Refuse",
+          "Consider the Prime Directive"
         ],
         "in": [
-          "Training Grounds"
+          "Deep Space 9",
+          "Seedborn Muse",
+          "Aura Shards"
         ]
       },
       "play_as": "SiskoFinal",
-      "slot_map": "SiskoFinal|Boros Charm=Training Grounds",
-      "key": "cae9f8ec5008c46823eb",
+      "slot_map": "SiskoFinal|Counterspell=Deep Space 9;An Offer You Can't Refuse=Seedborn Muse;Consider the Prime Directive=Aura Shards",
+      "key": "0b1f62bfe02ab30fc75e",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 1419,
@@ -40,11 +44,11 @@
     ]
   ],
   "band": 0,
-  "minutes": 32,
+  "minutes": 29,
   "shards": 96,
-  "mode": "swap",
-  "queued_from": "20261228-0810-a-training-grounds-natural.json",
-  "started": "2026-12-28T08:08:20Z",
+  "mode": "package",
+  "queued_from": "20261228-0920-a-sisko-package-natural.json",
+  "started": "2026-12-28T09:05:01Z",
   "paired": true,
   "natural": true,
   "opponents": [
@@ -3829,8 +3833,8 @@
   ],
   "refill": false,
   "gpm": [
-    0.695,
-    0.862
+    0.797,
+    0.858
   ],
   "quota": [
     15,
@@ -3852,5 +3856,5 @@
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 194827600
+  "seedbase": 194839000
 }
