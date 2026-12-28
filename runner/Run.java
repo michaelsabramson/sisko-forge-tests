@@ -494,6 +494,9 @@ public class Run {
            .append(' ').append(focus).append(' ').append(gyNow).append(' ').append(attached).append(' ').append(ctrs).append(' ').append(tok).append(' ').append(tokP)
            .append(' ').append(p.isMonarch()?1:0).append(' ').append(p.hasInitiative()?1:0); }
         System.out.println(b); } });
+      if(Boolean.getBoolean("sisko.ctrDebug")) game.subscribeToEvents(new Object(){ int n=0;
+        @com.google.common.eventbus.Subscribe public void castDbg(forge.game.event.GameEventSpellAbilityCast e){ if(n++<5) System.out.println("CASTDBG\t"+e.sa()); }
+        @com.google.common.eventbus.Subscribe public void anyDbg(forge.game.event.GameEvent e){ if(n<5 && e.getClass().getSimpleName().contains("Cast")) System.out.println("ANYDBG\t"+e.getClass().getName()); } });
       if(auditDeck!=null) game.subscribeToEvents(new Object(){
         boolean mine(forge.game.card.Card c){ return c!=null && !c.isToken() && !c.isCommander() && !c.isFaceDown() && c.getName()!=null && !c.getName().isEmpty() && c.getOwner()!=null && c.getOwner().getName().equals(auditDeck); }
         @com.google.common.eventbus.Subscribe public void sTurn(forge.game.event.GameEventTurnBegan e){
