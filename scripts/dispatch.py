@@ -469,7 +469,9 @@ def main():
                 need = [math.ceil(PAIRED_SHARE * x) for x in need]
                 for a, n_new in zip(arms, need): a["target_new"] = n_new
                 N_ = len(todo); full_ = procs_total - procs_total % N_
-                req["procs"] = slots([todo[q % N_] if q < full_ else -1 for q in range(procs_total)])
+                # the list on a runner's first slot rotates with the pair index: in the first paired run the first slot was
+                # slower (more time-limit cut-offs: 43 vs 34 and 62 vs 49), which tilted every gap toward the list on the second
+                req["procs"] = slots([todo[(q + q // N_) % N_] if q < full_ else -1 for q in range(procs_total)])
                 req["pairk"] = slots([q // N_ if q < full_ else -1 for q in range(procs_total)])
                 req["refill"] = False
             per = [req["procs"].count(i) for i in range(len(arms))]
