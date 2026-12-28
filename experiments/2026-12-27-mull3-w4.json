@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-27-mull3-w4",
+  "question": "Mulligan shadow test (measurement only, the standard rule still decides): at every keep-or-mulligan decision of the tested deck, its hand is played out for 3 turns with opponents doing nothing and three scores are logged (MPMULL3): the old chain score (whole-table value model), our side only in that same model (our seat score plus how far we brought opponents' seat scores down), and mana value cast. Which score best predicts who wins? Wave 4 of 4.",
+  "baseline": {
+    "label": "production",
+    "ref": "main",
+    "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true"
+  },
+  "variants": [
+    {
+      "label": "production + mulligan shadow scores (logged only)",
+      "ref": "mullshadow3-2026-12-27",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.mull.shadow3=true"
+    }
+  ],
+  "decks": "archetypes",
+  "minutes": 15
+}
