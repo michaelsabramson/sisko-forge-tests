@@ -64,7 +64,7 @@ jobs:
           done
           wait $PID || true
           echo "=== result"; grep -a "^G1 winner=" game.log || echo "no winner"
-          echo "=== last game lines"; grep -av "^Warning: default" game.log | grep -av "^MPSTATS\|^SLOW" | tail -25 | cut -c1-200; grep -a "^SLOW" game.log | tail -3 | fold -w 250; grep -a "^MPSTATS" game.log | fold -w 250; grep -a "^FASTPROPS\|^FASTSTATICS\|^FASTPAPER\|^FASTRMI\|^REINDEX\|^TRIGINDEX\|^STATINDEX\|^TRIGCACHE\|^ZONEMEMO\|^MPTRANSPOS\|^LKISTATS\|^VIEWSTATS\|^SHARESTATS\|^ENDSTEPUSE\|^RESPONSEUSE" game.log | head -45
+          echo "=== last game lines"; grep -av "^Warning: default" game.log | grep -av "^MPSTATS\|^SLOW" | tail -25 | cut -c1-200; grep -a "^SLOW" game.log | tail -3 | fold -w 250; grep -a "^MPSTATS" game.log | fold -w 250; grep -a "^FASTPROPS\|^FASTSTATICS\|^FASTPAPER\|^FASTRMI\|^REINDEX\|^TRIGINDEX\|^STATINDEX\|^TRIGCACHE\|^ZONEMEMO\|^LASTSTATE\|^MPTRANSPOS\|^LKISTATS\|^VIEWSTATS\|^SHARESTATS\|^ENDSTEPUSE\|^RESPONSEUSE" game.log | head -45
           echo "=== warning counts"; grep -a "^Warning: default" game.err | sort | uniq -c | sort -rn | head -5 | cut -c1-200
           echo "=== games"; grep -a "^G[0-9]* winner=" game.log | cut -c1-120
           grep -a "^MPDEC" game.log | cut -c1-3000 || true   # planner decisions (-Dsisko.modelPlanner.logDecisions)
@@ -73,7 +73,7 @@ jobs:
           if [ -n "${{ inputs.variant }}" ]; then
             echo "=== variant: same game again with ${{ inputs.variant }}"
             T0=$(date +%s); timeout 9m "$JAVA_HOME_25_X64/bin/java" -Xmx3g -Xms3g -XX:+UseParallelGC -XX:-DontCompileHugeMethods -XX:+UseCompactObjectHeaders -Dsisko.breakLoops=true -Dsisko.loopLimit=200 -Dsisko.comboShortcut=true -Dsisko.combos=decks/combos.txt.gz -Dsisko.payoffs=decks/payoffs.txt -Dsisko.runawayWipe=true -Dsisko.valueSac=true -Dsisko.bareEngines=true -Dsisko.tutorValues=decks/values -Dsisko.adNauseam=true -Dsisko.adNauseamAnyTime=true -Dsisko.protectAll=true -Dsisko.channel=true -Dsisko.concedePower=2 -Dsisko.concedeRatio=3 -Dsisko.smartCombat=all -Dsisko.attackMode=hybPR -Dsisko.lifeAware=true -Dsisko.doomed=false -Dsisko.alone=voltron -Dsisko.voltron=true -Dsisko.modelPlanner=true -Dsisko.nolog=true -Dsisko.profile=Default -Dsisko.oppProfile=Default -Dsisko.mc=off -Dsisko.oppMc=off ${{ inputs.flags }} ${{ inputs.variant }} -cp "eng-$R/runner:eng-$R/lib/*" Run forge/forge-gui/res ${{ inputs.games }} ${{ inputs.seed }} 900 nolog $DK > game2.log 2> game2.err || true
-            grep -a "^G[0-9]* winner=\|^MPDECK\|^FAST\|^ENDSTEPUSE\|^RESPONSEUSE\|^REINDEX\|^TRIGINDEX\|^STATINDEX\|^TRIGCACHE\|^ZONEMEMO" game2.log | cut -c1-200
+            grep -a "^G[0-9]* winner=\|^MPDECK\|^FAST\|^ENDSTEPUSE\|^RESPONSEUSE\|^REINDEX\|^TRIGINDEX\|^STATINDEX\|^TRIGCACHE\|^ZONEMEMO\|^LASTSTATE" game2.log | cut -c1-200
             echo "variant fingerprint: $(fp game2.log | md5sum)"; echo "baseline fingerprint: $(fp game.log | md5sum)"
             [ "$(fp game.log | md5sum)" = "$(fp game2.log | md5sum)" ] && echo "SAME GAME" || echo "DIFFERENT GAME"
             b=$(grep -a "^G1 winner=" game.log | grep -oE "[0-9]+ms" | head -1); v=$(grep -a "^G1 winner=" game2.log | grep -oE "[0-9]+ms" | head -1); echo "game time: baseline $b, variant $v (same runner)"
