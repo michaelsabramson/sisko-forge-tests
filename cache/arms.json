@@ -3424,6 +3424,15 @@
   ],
   "wins": 811.4166666666666
  },
+ "0ddee389f1cb28017d68": {
+  "card": "Deep Space 9|Seedborn Muse|Aura Shards",
+  "deck": "SiskoFinal",
+  "games": 1413,
+  "runs": [
+   "paired_package_check_the_pre_promotion_sisko_cards_back_in_for_deep_space_9_seed:52237886971"
+  ],
+  "wins": 545.0
+ },
  "0e2b0ab6e2b31b3ba7ae": {
   "card": "Cursed Totem",
   "deck": "NorinB3__CursedTotem__for__Pandemonium",
@@ -4437,6 +4446,15 @@
    "power_ladder_calibration:45290614068"
   ],
   "wins": 17
+ },
+ "1722b614363332975080": {
+  "card": "Sol Ring",
+  "deck": "SiskoFinal",
+  "games": 1434,
+  "runs": [
+   "paired_package_check_the_pre_promotion_sisko_cards_back_in_for_deep_space_9_seed:52237886971"
+  ],
+  "wins": 674.2499999999999
  },
  "174d4181d7a3aec04f0b": {
   "card": "Chalice of the Void",
@@ -47075,6 +47093,15 @@
   ],
   "wins": 484.83333333333303
  },
+ "d92b1349e20f92b1f673": {
+  "card": "Sol Ring",
+  "deck": "SiskoFinal__pkg_9b96858f",
+  "games": 1436,
+  "runs": [
+   "paired_package_check_the_pre_promotion_sisko_cards_back_in_for_deep_space_9_seed:52237886971"
+  ],
+  "wins": 683.4999999999999
+ },
  "d9bce5146c0aae8249d5": {
   "card": "@audit",
   "cards": {
@@ -53914,6 +53941,15 @@
    "par_games_value_sacrifices_engines_tutors_the_bracket_3_pool_against_itself_play:47683855455"
   ],
   "wins": 1404.2499999999998
+ },
+ "f3c1401e88f70374f853": {
+  "card": "Counterspell|An Offer You Can't Refuse|Consider the Prime Directive",
+  "deck": "SiskoFinal__pkg_044818c3",
+  "games": 1431,
+  "runs": [
+   "paired_package_check_the_pre_promotion_sisko_cards_back_in_for_deep_space_9_seed:52237886971"
+  ],
+  "wins": 585.5833333333333
  },
  "f3c6b2bfb6f94cf0a808": {
   "card": "",
