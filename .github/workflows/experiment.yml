@@ -114,7 +114,7 @@ jobs:
         if: always()
         run: |
           for f in out/*.err; do n=$(grep -ac Exception "$f"); [ "$n" -gt 0 ] && { echo "== $f: $n errors"; grep -a -m1 -A12 Exception "$f"; }; done || true
-          for f in out/*.log; do grep -aE '^(G[0-9]|POD |MCDEC |FLATMC-STATS |MPSTATS |MPSHADOW |MPVERIFY |MPQUIET |MPDECK |MPMULL |MPMULLBAR |COMBO|TUTORPLAN|TUTORTIME|STAKES|MPCAP|SEEN	|BLANKED	|PASS	|CRASH	|STATE	|HOLD	|USE	|TGT	|RESP	|WINNER	)' "$f" > "$f.t" && mv "$f.t" "$f"; done; for f in out/*.err; do grep -a Exception "$f" | head -200 > "$f.t"; mv "$f.t" "$f"; done
+          for f in out/*.log; do grep -aE '^(G[0-9]|POD |MCDEC |FLATMC-STATS |MPSTATS |MPSHADOW |MPVERIFY |MPQUIET |MPDECK |MPMULL |MPMULL3	|MPMULLBAR |COMBO|TUTORPLAN|TUTORTIME|STAKES|MPCAP|SEEN	|BLANKED	|PASS	|CRASH	|STATE	|HOLD	|USE	|TGT	|RESP	|WINNER	)' "$f" > "$f.t" && mv "$f.t" "$f"; done; for f in out/*.err; do grep -a Exception "$f" | head -200 > "$f.t"; mv "$f.t" "$f"; done
           grep -ahE '^(MPSTATS|MPSHADOW|MPVERIFY|MPQUIET|MPDECK)' out/*.log | head -300 || true
           case "${{ needs.plan.outputs.id }}" in *cap*) for f in out/*.log; do printf 'CAPFILE %s ' "$f"; grep -a '^MPCAP' "$f" || echo; done | head -500 || true;; esac
           case "${{ needs.plan.outputs.id }}" in *tutortrace*) for f in out/*.log; do printf 'TRACEFILE %s\n' "$f"; grep -aE '^(TUTORPLAN|TUTORTIME|STAKES|G[0-9]+ winner=)' "$f"; done | head -20000 || true;; esac
