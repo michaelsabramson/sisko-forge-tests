@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-27-pairseed-w1",
+  "question": "Shared-seed study (measurement only, nothing ships): both arms deal every library by card name, so they play the same games; the variant plays 3 Wastes in place of 3 of the tested deck's spells (picked from the deck's name). How alike do the paired results stay when the deck itself differs? That sets how many games paired swap tests would save. Wave 1 of 4.",
+  "baseline": {
+    "label": "tested deck as listed (dealt by card name)",
+    "ref": "pairseed-2026-12-27",
+    "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.pairSwap=3"
+  },
+  "variants": [
+    {
+      "label": "3 spells swapped for Wastes (same games)",
+      "ref": "pairseed-2026-12-27",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.pairSwap=3 -Dsisko.pairSwapApply=true"
+    }
+  ],
+  "decks": "archetypes",
+  "minutes": 15
+}
