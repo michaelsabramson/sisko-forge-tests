@@ -1,0 +1,8 @@
+{
+  "id": "2026-12-28-lkinoview-w2",
+  "question": "Exactness and speed check (nothing ships without the user's OK): the speed branch with and without -Dsisko.lkiNoView (skip refreshing display data on last-known copies; big-board replay: same games, 6-11% faster). Paired games must come out identical. Wave 2 of 2.",
+  "baseline": {"label": "speed branch", "ref": "speed-2026-12-28", "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true"},
+  "variants": [{"label": "speed branch + lkiNoView", "ref": "speed-2026-12-28", "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.lkiNoView=true"}],
+  "decks": "archetypes",
+  "minutes": 15
+}
