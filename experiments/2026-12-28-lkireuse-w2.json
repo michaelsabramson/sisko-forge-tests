@@ -1,0 +1,8 @@
+{
+  "id": "2026-12-28-lkireuse-w2",
+  "question": "Exactness and speed check (nothing ships without the user's OK): production vs per-card reuse of last-known copies in board snapshots (branch lkireuse2-2026-12-28; big-board replay: 75% of copies reused, 0 differences, same games, 3.9% faster). Paired games must come out identical. Wave 2 of 2.",
+  "baseline": {"label": "production", "ref": "main", "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true"},
+  "variants": [{"label": "per-card snapshot reuse", "ref": "lkireuse2-2026-12-28", "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true"}],
+  "decks": "archetypes",
+  "minutes": 15
+}
