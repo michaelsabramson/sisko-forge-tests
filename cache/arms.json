@@ -3045,6 +3045,47 @@
   ],
   "wins": 941
  },
+ "0b1f62bfe02ab30fc75e": {
+  "card": "",
+  "deck": "SiskoFinal__pkg_6e989f36",
+  "games": 1400,
+  "pace": {
+   "games": 1400,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 47,
+   "won": [
+    0,
+    1,
+    16,
+    97,
+    246,
+    368,
+    441,
+    495,
+    519,
+    529,
+    530,
+    533
+   ]
+  },
+  "runs": [
+   "package_deep_space_9_seedborn_muse_aura_shards_for_counterspell_an_offer_you_can_4:52262462922"
+  ],
+  "wins": 538.0
+ },
  "0b84bb7ca8031ac35e07": {
   "card": "",
   "deck": "TheUrDragon_B3",
@@ -58585,5 +58626,46 @@
    "norin_stax_package_natural_draws_careful_light_chalice_winter_orb_arbiter_vs_hea:46508154430"
   ],
   "wins": 1373.0833333333333
+ },
+ "ff6acf7747edd689145f": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 1407,
+  "pace": {
+   "games": 1407,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 58,
+   "won": [
+    0,
+    0,
+    18,
+    94,
+    230,
+    363,
+    461,
+    506,
+    530,
+    538,
+    542,
+    544
+   ]
+  },
+  "runs": [
+   "package_deep_space_9_seedborn_muse_aura_shards_for_counterspell_an_offer_you_can_4:52262462922"
+  ],
+  "wins": 546.1666666666667
  }
 }
