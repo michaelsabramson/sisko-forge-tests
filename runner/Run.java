@@ -526,7 +526,10 @@ public class Run {
           if(h.isCreature()) return w?"creature-threat":"creature-small";
           return h.isPermanent() ? (w?"permanent-3+":"permanent-minor") : (w?"spell-4+":"spell-small"); }
         boolean isCtr(forge.game.card.Card c){ if(c==null) return false; for(var x:c.getSpellAbilities()) if(x.isSpell() && x.getApi()==forge.game.ability.ApiType.Counter) return true; return false; }
+        int ctrErr=0;
         @com.google.common.eventbus.Subscribe public void sCtr(forge.game.event.GameEventSpellAbilityCast e){
+          try { sCtr0(e); } catch(Throwable x){ if(ctrErr++<3) System.out.println("CTRERR\t"+x); } }
+        void sCtr0(forge.game.event.GameEventSpellAbilityCast e){
           if(!seenGo[0] || e.sa()==null) return; forge.game.spellability.SpellAbility sa=null;
           for(var si:game.getStack()){ var x=si.getSpellAbility(); if(x!=null && x.getId()==e.sa().getId()){ sa=x; break; } }
           if(sa==null || sa.getActivatingPlayer()==null || sa.getHostCard()==null || sa.isManaAbility()) return;
