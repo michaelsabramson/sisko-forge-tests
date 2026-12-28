@@ -49,6 +49,10 @@ public class Run {
       f.seek(0); f.writeInt(used+1); f.writeInt(granted); return true;
     }catch(Exception e){ return true; }   // if the pool file fails, fall back to the process's own game count
   }
+  /* Dec 28, 2026 fix: a slot map given on the command line (paired swap/package tests: the changed list played as the base
+     list with its cut cards' slots taken by the new ones) is kept for every game. The blanking study below used to clear
+     the property before each game, so paired runs before this fix played the base list on both sides. */
+  static final String SLOT_BLANK0=System.getProperty("sisko.slotBlank");
   static int CardLists_count(Player p){ int n=0; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Battlefield)) if(c.getType().hasCreatureType("Officer")) n++; return n; }
   /* adaptive Rank: scripts/shard.sh keeps a plan file of "weight<TAB>card" lines up to date from the run's early reads;
      each game draws from it which card (if any) to force into the opening hand. "@natural" = a normal shuffled game. */
@@ -176,7 +180,7 @@ public class Run {
          deck's distinct spells for this game, each in its own card's library slot (engine: -Dsisko.slotBlank, Match),
          numbered Test Blank 01.. so a blank seen tells whose slot it took. Its own random stream: the game's are untouched.
          "BLANKED\t<card>=Test Blank NN\t..." line before the G line. */
-      { final double bf=PASSES==2 ? (pass==1 ? blankReached : 0) : Double.parseDouble(System.getProperty("sisko.blankFrac","0")); System.clearProperty("sisko.slotBlank");
+      { final double bf=PASSES==2 ? (pass==1 ? blankReached : 0) : Double.parseDouble(System.getProperty("sisko.blankFrac","0")); if(SLOT_BLANK0==null) System.clearProperty("sisko.slotBlank"); else System.setProperty("sisko.slotBlank",SLOT_BLANK0);
         if(bf>0 && fixedN>=1){ Deck td=ds.get(0); List<String> spells=new ArrayList<>();
           for(var en:td.getMain()){ var pc=en.getKey(); if(!pc.getRules().getType().isLand() && !spells.contains(pc.getName()) && (PASSES==1 || LAST_SEEN.contains(pc.getName()))) spells.add(pc.getName()); }
           Collections.sort(spells); Collections.shuffle(spells,new Random(seed*31337L+g));
