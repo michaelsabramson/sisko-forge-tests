@@ -505,7 +505,44 @@ public class Run {
           if(!seenGo[0] || e.to()==null || e.card()==null) return;
           forge.game.card.Card c=game.findById(e.card().getId()); if(!mine(c)) return;
           var z=e.to().zoneType();
-          if(z==forge.game.zone.ZoneType.Hand || z==forge.game.zone.ZoneType.Battlefield || z==forge.game.zone.ZoneType.Stack) seenA.putIfAbsent(c.getName(),seenT[0]); } });
+          if(z==forge.game.zone.ZoneType.Hand || z==forge.game.zone.ZoneType.Battlefield || z==forge.game.zone.ZoneType.Stack) seenA.putIfAbsent(c.getName(),seenT[0]); }
+        // CTR (Dec 28, 2026): what the ranked deck's counterspells hit, and which counter rule called it worth a card.
+        // CTRO: an opponent's spell cast while the ranked deck holds a counterspell (what it could have countered, and
+        // whether the rule would call it worth it), so held counters can be compared with what came by.
+        String ctrKind(forge.game.card.Card h){ if(h==null) return "?"; if(h.isCreature()) return "creature"; if(h.isPlaneswalker()) return "planeswalker";
+          if(h.isInstant()) return "instant"; if(h.isSorcery()) return "sorcery"; if(h.isArtifact()) return "artifact"; if(h.isEnchantment()) return "enchantment"; if(h.isBattle()) return "battle"; return "other"; }
+        String ctrWhy(Player ai, forge.game.spellability.SpellAbility t){
+          if(t==null) return "ability";
+          for(var s2=t; s2!=null; s2=s2.getSubAbility()){ var api=s2.getApi();
+            if(api==forge.game.ability.ApiType.DestroyAll || api==forge.game.ability.ApiType.DamageAll || api==forge.game.ability.ApiType.ChangeZoneAll || api==forge.game.ability.ApiType.SacrificeAll) return "wipe";
+            if(api==forge.game.ability.ApiType.WinsGame || api==forge.game.ability.ApiType.LosesGame || api==forge.game.ability.ApiType.AddTurn) return "game";
+            if(api==forge.game.ability.ApiType.Counter) return "counter";
+            for(Object o:s2.getTargets()){ if(o==ai) return "aims-at-us:player";
+              if(o instanceof forge.game.card.Card c && ai.equals(c.getController())) return "aims-at-us:"+(c.isToken()?"token":c.isCommander()?"commander":c.isCreature()?"creature":c.isLand()?"land":"permanent");
+              if(o instanceof forge.game.spellability.SpellAbility x && ai.equals(x.getActivatingPlayer())) return "aims-at-us:spell"; } }
+          var h=t.getHostCard(); if(h==null) return "nohost";
+          if(h.isCommander()) return "commander"; if(h.isPlaneswalker()) return "planeswalker";
+          boolean w=false; try { w=forge.ai.CounterWorth.worth(ai,t); } catch(Throwable x){ }
+          if(h.isCreature()) return w?"creature-threat":"creature-small";
+          return h.isPermanent() ? (w?"permanent-3+":"permanent-minor") : (w?"spell-4+":"spell-small"); }
+        boolean isCtr(forge.game.card.Card c){ if(c==null) return false; for(var x:c.getSpellAbilities()) if(x.isSpell() && x.getApi()==forge.game.ability.ApiType.Counter) return true; return false; }
+        @com.google.common.eventbus.Subscribe public void sCtr(forge.game.event.GameEventSpellAbilityCast e){
+          if(!seenGo[0] || e.sa()==null) return; forge.game.spellability.SpellAbility sa=null;
+          for(var si:game.getStack()){ var x=si.getSpellAbility(); if(x!=null && x.getId()==e.sa().getId()){ sa=x; break; } }
+          if(sa==null || sa.getActivatingPlayer()==null || sa.getHostCard()==null || sa.isManaAbility()) return;
+          Player who=sa.getActivatingPlayer(); Player me=null; for(Player p:game.getRegisteredPlayers()) if(p.getName().equals(auditDeck)) me=p; if(me==null) return;
+          int turn=game.getPhaseHandler().getTurn();
+          if(who==me && sa.isSpell() && sa.getApi()==forge.game.ability.ApiType.Counter && mine(sa.getHostCard())){
+            for(var t:sa.getTargets().getTargetSpells()){ var h=t.getHostCard();
+              System.out.println("CTR\t"+turn+"\t"+sa.getHostCard().getName()+"\t"+(h==null?"?":h.getName())+"\t"+(h==null?-1:h.getCMC())+"\t"+ctrKind(h)+"\t"+ctrWhy(me,t)+"\t"+(sa.getPayingMana().isEmpty()?"free":"paid")+"\t"+(t.getActivatingPlayer()==null?"?":t.getActivatingPlayer().getName().equals(auditDeck)?"self":"opp")); }
+            return; }
+          if(who!=me && who.isOpponentOf(me) && sa.isSpell()){
+            List<String> held=new ArrayList<>(); for(var c:me.getCardsIn(forge.game.zone.ZoneType.Hand)) if(mine(c) && isCtr(c)) held.add(c.getName());
+            if(held.isEmpty()) return;
+            int unt=0; for(var c:me.getCardsIn(forge.game.zone.ZoneType.Battlefield)) if(c.isUntapped() && !c.getManaAbilities().isEmpty()) unt++;
+            boolean cmdr=false; for(var c:me.getCardsIn(forge.game.zone.ZoneType.Battlefield)) if(c.isCommander()) cmdr=true;
+            var h=sa.getHostCard();
+            System.out.println("CTRO\t"+turn+"\t"+String.join("|",held)+"\t"+h.getName()+"\t"+h.getCMC()+"\t"+ctrKind(h)+"\t"+ctrWhy(me,sa)+"\t"+unt+"\t"+(cmdr?1:0)); } } });
       // every seat (-Dallseats): the same kept hand + cards seen as above, for each player, so one game feeds every deck's
       // Rank and par can come from the same games ("HANDP\t<player>\t..." and "SEENP\t<player>\t<card>~<own turn>..." lines)
       final Map<String,Map<String,Integer>> seenP=new LinkedHashMap<>(); final Map<String,List<String>> handP=new LinkedHashMap<>();

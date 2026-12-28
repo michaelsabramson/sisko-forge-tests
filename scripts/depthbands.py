@@ -28,7 +28,7 @@ for f in [a for a in sys.argv[1:] if not a.startswith("--")]:
         for g in d["games"]:
             g[3] = [m[i] for i in g[3]]; g[4] = [m[i] for i in g[4]]
             if len(g) > 5: g[5] = [m[i] if i >= 0 else -1 for i in g[5]]
-    games += [g for g in d["games"] if len(g) > 5]
+    games += [g for g in d["games"] if len(g) > 5 and g[5]]
 if not games: sys.exit("no games with library order (LIB) in these records")
 print(f"{len(games)} games with library order, {len(names)} cards", file=sys.stderr)
 

@@ -32,7 +32,7 @@ paced = []                     # audit: (won, round, stall) per game, for the sp
 import pace
 pgames = [dict() for _ in arms]   # paired games: (pair index, game number) -> result, per list
 for f in glob.glob('out/**/arm*_*.log', recursive=True):
-    i = int(re.match(r'arm(\d+)_', os.path.basename(f)).group(1)); me = arms[i].get('play_as') or arms[i]['deck']; top = None; fc = None; ec = None; anyset = None; handl = None; libl = None
+    i = int(re.match(r'arm(\d+)_', os.path.basename(f)).group(1)); me = arms[i].get('play_as') or arms[i]['deck']; top = None; fc = None; ec = None; anyset = None; handl = None; libl = None; ctrl = []
     # paired games: this process's pair index (scripts/dispatch.py "pairk", by runner slot)
     _pk = re.match(r'arm\d+_(\d+)\.log$', os.path.basename(f))
     pkey = req['pairk'][int(_pk.group(1))] if req.get('paired') and _pk and int(_pk.group(1)) < len(req.get('pairk', [])) else None
@@ -59,6 +59,7 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
             allrecs[-1]['place'] = l[6:].split(); continue
         if l.startswith('HAND\t'): handl = l.rstrip('\n').split('\t')[1:]; continue   # Rank: the kept opening hand
         if l.startswith('LIB\t'): libl = l.rstrip('\n').split('\t')[1:]; continue   # Rank: the library order then, top first ('-' = not ranked)
+        if l.startswith('CTR'): ctrl.append(l.rstrip('\n').split('\t')); continue   # Rank: counterspell casts (CTR) and chances (CTRO), Dec 28, 2026
         if l.startswith('SEEN\t'): anyset = {e.rsplit('~', 1)[0] for e in l.rstrip('\n').split('\t')[1:]} - {''}; continue   # '' = a face-down card
         if l.startswith('USE\t'):
             for ent in l.rstrip('\n').split('\t')[1:]:
@@ -157,8 +158,8 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
                 for c in top: e = sd[0].setdefault(c, [0, 0]); e[0] += 1; e[1] += won
             if arms[i]['card'] == '@audit' and i == 0 and anyset is not None and gseed is not None:
                 gm = re.match(r'G(\d+) ', l)
-                if gm: gamerecs.append([gseed, int(gm.group(1)) - 1, round(won, 4), sorted(anyset), handl or []] + ([libl] if libl else []))   # the log counts games from 1; [5] = library order (Dec 28, 2026)
-            handl = None; libl = None
+                if gm: gamerecs.append([gseed, int(gm.group(1)) - 1, round(won, 4), sorted(anyset), handl or []] + ([libl or [], ctrl] if (libl or ctrl) else []))   # the log counts games from 1; [5] = library order (Dec 28, 2026)
+            handl = None; libl = None; ctrl = []
             if top is not None:
                 for c in (anyset if anyset is not None and arms[i]['card'] == '@audit' else top): e = seen.setdefault(c, [0, 0]); e[0] += 1; e[1] += won
                 if arms[i]['card'] == '@audit': tops.append((topl, won))
@@ -647,7 +648,7 @@ if not PEEK:
         for rec_ in gamerecs:
             sd_, g_, w_, cs_, hd_ = rec_[:5]
             # seed, game, won, seen, kept hand, and since Dec 28, 2026 the library order then (top first; -1 = a card that isn't ranked)
-            gold["games"].append([sd_, g_, w_, [_ix(n) for n in cs_], [_ix(n) for n in hd_]] + ([[(-1 if n == '-' else _ix(n)) for n in rec_[5]]] if len(rec_) > 5 else []))
+            gold["games"].append([sd_, g_, w_, [_ix(n) for n in cs_], [_ix(n) for n in hd_]] + ([[(-1 if n == '-' else _ix(n)) for n in rec_[5]]] if len(rec_) > 5 else []) + ([rec_[6]] if len(rec_) > 6 and rec_[6] else []))   # [6] = counterspell lines
         with gzip.open(gp, 'wt') as fh: json.dump(gold, fh, separators=(',', ':'))
     c = cache.load(); changed = False
     for i, a in enumerate(arms):

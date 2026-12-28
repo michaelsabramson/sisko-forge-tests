@@ -11,7 +11,7 @@ if [ -f tests/request.json ] && jq -e '.record_all' tests/request.json >/dev/nul
   (cd out && find . -type d) | while read -r d; do mkdir -p "trimmed/$d"; done
   (cd out && find . -type f) | while read -r f; do
     case "$(basename "$f")" in
-      arm*.log) grep -aE '^(RSEED |POD |G[0-9]|USE	|USEP	|TOP |SEEN	|SEENP	|HAND	|HANDP	|LIB	|PLACE |FORCE |EARLY |SLOW |OFF |STRAT |PACTEXIT|DETCAL|MCSTAT|CMDR	)' "out/$f" > "trimmed/$f" ;;
+      arm*.log) grep -aE '^(RSEED |POD |G[0-9]|USE	|USEP	|TOP |SEEN	|SEENP	|HAND	|HANDP	|LIB	|CTR	|CTRO	|PLACE |FORCE |EARLY |SLOW |OFF |STRAT |PACTEXIT|DETCAL|MCSTAT|CMDR	)' "out/$f" > "trimmed/$f" ;;
       arm*.err) { grep -aE '^(DETCAL|MCSTAT)' "out/$f"; tail -n 200 "out/$f"; } > "trimmed/$f" ;;
       *) cp "out/$f" "trimmed/$f" ;;
     esac
