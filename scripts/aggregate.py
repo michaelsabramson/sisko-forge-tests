@@ -1,4 +1,4 @@
-import glob, json, math, re, os, sys, time
+import glob, json, math, re, os, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cache
 import pace
@@ -213,13 +213,43 @@ if req.get('mode') == 'tail':
 # slot tests stop early once the answer is settled: every gap clear at 99% (stricter than the 95% shown, because the run
 # is checked several times) and every arm at least a quarter of its planned games in. The early read leaves stop.flag;
 # peek.yml turns it into the ref refs/stop/<run>, which the runners watch for.
+# Dec 27, 2026 (user OK): a stop needs the answer settled at two early reads in a row and every arm at least half its
+# planned games in (was one read and a quarter). One read stopped the Sisko package test on a lucky high: +5.9 +/- 4.1
+# at the read, +3.2 +/- 3.5 once the games still being played were in, while the report said the gap was clear.
 STOPPED = bool(os.environ.get("STOPPED"))
-if PEEK and req.get('earlystop') and settled and all(new[i][1] >= 0.25 * a.get('target_new', 0) for i, a in enumerate(arms)):
-    open('stop.flag', 'w').write('1'); print("settled: asking the runners to stop")
+SWAP_RUN = os.environ.get('RANK_RUN') if PEEK else os.environ.get('GITHUB_RUN_ID')
+def last_read():
+    # this run's previous early read (its data block): from this checkout, else from main (the final tally's checkout
+    # is the run's own commit, which predates its early reads)
+    def parse(txt):
+        m_ = re.search(r'<!-- data (\{.*\}) -->', txt or '')
+        try: d_ = json.loads(m_.group(1)) if m_ else {}
+        except ValueError: d_ = {}
+        return d_ if SWAP_RUN and d_.get('swap_run') == SWAP_RUN else {}
+    try: d_ = parse(open(f"results/{req['name']}_peek.md").read())
+    except OSError: d_ = {}
+    if not d_ and not PEEK:
+        try:
+            subprocess.run(["git", "fetch", "-q", "--depth=1", "origin", "main"], capture_output=True, timeout=60)
+            d_ = parse(subprocess.run(["git", "show", f"origin/main:results/{req['name']}_peek.md"], capture_output=True, text=True, timeout=30).stdout)
+        except Exception: d_ = {}
+    return d_
+prev_read = last_read() if (PEEK or STOPPED) and req.get('mode') != 'audit' else {}
+games_now = sum(r[1] for r in res)
+stop_read = prev_read.get('stop_read')
+if PEEK and req.get('earlystop') and settled and prev_read.get('settled_read') and all(new[i][1] >= 0.5 * a.get('target_new', 0) for i, a in enumerate(arms)):
+    open('stop.flag', 'w').write('1'); print("settled at two reads in a row: asking the runners to stop")
+    stop_read = {"games": games_now}
 if STOPPED and req.get('mode') != 'audit':
-    t[0] += (f"\nStopped early: every gap was clear at 99% confidence after {sum(r[1] for r in res):,} games"
-             f" ({100*sum(new[i][1] for i in range(len(arms)))/max(1, sum(a.get('target_new', 0) for a in arms)):.0f}% of the planned run)."
-             + (" Every card's verdict is settled." if tail_rows is not None else " The winner is settled; the size of the gap is less precise than a full run.") + "\n")
+    share = 100*sum(new[i][1] for i in range(len(arms)))/max(1, sum(a.get('target_new', 0) for a in arms))
+    at = f" at {stop_read['games']:,} games" if stop_read else ""
+    if settled:
+        t[0] += (f"\nStopped early{at}: the gap was clear at 99% confidence at two early reads in a row, and it still is with all"
+                 f" {games_now:,} games in ({share:.0f}% of the planned run)."
+                 + (" Every card's verdict is settled." if tail_rows is not None else " The winner is settled; the size of the gap is less precise than a full run.") + "\n")
+    else:
+        t[0] += (f"\nStopped early{at}, when the gap looked clear at 99% confidence. With all {games_now:,} games in ({share:.0f}% of the"
+                 f" planned run), it no longer is: the games played after the stop pulled it back. Treat the winner as likely, not settled.\n")
 audit = None
 if req.get('mode') == 'audit':
     # every card: win rate when it was in the kept hand or the next 3 draws, vs games where it wasn't
@@ -482,7 +512,7 @@ if req.get('record_all') and allrecs and not req.get('no_ranks'):
         t.append("\nDrawn but rarely used (seen in 200+ games, cast/played or activated in under 25% of them):\n")
         t.append("| Deck | Card | Seen | Used | Activations |"); t.append("|---|---|---|---|---|")
         for d_, r_ in flags_[:40]: t.append(f"| {d_} | {r_['card']} | {r_['seen']} | {r_['used']} | {r_['acts']} |")
-data = {"name": req['name'], "title": req.get('title'), "mode": req.get('mode', 'swap'), "run_id": os.environ.get('GITHUB_RUN_ID'),
+data = {"name": req['name'], "title": req.get('title'), "mode": req.get('mode', 'swap'), "run_id": os.environ.get('GITHUB_RUN_ID'), "swap_run": SWAP_RUN, "settled_read": bool(settled) if req.get('mode') != 'audit' else None, **({"stop_read": stop_read} if stop_read else {}),
         "finished": time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
         "arms": [{**({"pace": armpace_sum[i]} if armpace_sum[i] else {}), "deck": a['deck'], "card": a['card'], "games": res[i][1], "wins": res[i][0],
                   **({"run_games": new[i][1], "run_stalls": stl[i][0], "run_clean_wins": stl[i][1]} if new[i][1] else {}),
