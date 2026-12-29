@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-28-removebar-w1",
+  "question": "Single-target removal: the tested deck removes an opponent's card when its loss is worth a flat 2-point bar of win share, vs production's flat 5 points (Sisko's Swords/Path/Push/Trophy are cast in 38-50% of games where drawn). Counters unchanged. Opponents on production. Wave 1 of 2.",
+  "baseline": {
+    "label": "production (flat 5-point bar)",
+    "ref": "main",
+    "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true"
+  },
+  "variants": [
+    {
+      "label": "2-point removal bar",
+      "ref": "stakesremove-2026-12-28",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.removeTested=0.02"
+    }
+  ],
+  "decks": "archetypes",
+  "minutes": 15
+}
