@@ -1,6 +1,6 @@
 {
-  "id": "2026-12-29-ablationX-w4",
-  "question": "Which piece of the combined answer rules works (user: test thoroughly tonight). Part X: curves alone; everything but the curves; function-value removal with per-turn posting alone. All arms on the same paired games vs production; tested deck only; 34 public decks. Wave 4 of 4.",
+  "id": "2026-12-29-ablationx-w1",
+  "question": "Which piece of the combined answer rules works (user: test thoroughly tonight). Part X: curves alone; everything but the curves; function-value removal with per-turn posting alone. All arms on the same paired games vs production; tested deck only; 34 public decks. Wave 1 of 4.",
   "baseline": {
     "label": "production",
     "ref": "main",
