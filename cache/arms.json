@@ -16073,6 +16073,47 @@
   ],
   "wins": 379.0
  },
+ "49967fa937d2c43d0d03": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 3773,
+  "pace": {
+   "games": 3773,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 366,
+   "won": [
+    0,
+    5,
+    39,
+    237,
+    625,
+    940,
+    1128,
+    1231,
+    1274,
+    1293,
+    1304,
+    1307
+   ]
+  },
+  "runs": [
+   "free_answers_bar_2_on_siskofinal:52586948326"
+  ],
+  "wins": 1321.3333333333333
+ },
  "49d6b6c92fa5d8481562": {
   "card": "God-Pharaoh's Statue",
   "deck": "NorinB3__GodPharaohsStatue__for__Pandemonium",
@@ -16562,6 +16603,47 @@
    "ranking_of_siskofinal_5:46041179229"
   ],
   "wins": 4441.833333333333
+ },
+ "4be613cadd4b33727f49": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 3803,
+  "pace": {
+   "games": 3803,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 257,
+   "won": [
+    0,
+    5,
+    41,
+    246,
+    637,
+    979,
+    1180,
+    1292,
+    1336,
+    1357,
+    1364,
+    1368
+   ]
+  },
+  "runs": [
+   "free_answers_bar_2_on_siskofinal:52586948326"
+  ],
+  "wins": 1383.9999999999998
  },
  "4ce45401016aa4da00e0": {
   "card": "Esoteric Duplicator",
@@ -25882,6 +25964,47 @@
    "ranking_of_siskofinal_12:51905789672"
   ],
   "wins": 2172.416666666666
+ },
+ "7a332825166ac0553349": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 3819,
+  "pace": {
+   "games": 3819,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 326,
+   "won": [
+    0,
+    5,
+    41,
+    241,
+    631,
+    967,
+    1153,
+    1262,
+    1302,
+    1325,
+    1334,
+    1339
+   ]
+  },
+  "runs": [
+   "free_answers_bar_2_on_siskofinal:52586948326"
+  ],
+  "wins": 1354.0833333333333
  },
  "7ad5f95706a09802c121": {
   "card": "Caesar, Legion's Emperor",
