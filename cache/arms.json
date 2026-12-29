@@ -13632,6 +13632,47 @@
   ],
   "wins": 1385
  },
+ "3e2f58cffce819cc7bf9": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 3904,
+  "pace": {
+   "games": 3904,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 169,
+   "won": [
+    0,
+    1,
+    31,
+    207,
+    567,
+    909,
+    1124,
+    1246,
+    1302,
+    1326,
+    1332,
+    1337
+   ]
+  },
+  "runs": [
+   "answer_rules_on_siskofinal:52469826757"
+  ],
+  "wins": 1360.9166666666667
+ },
  "3ecf38da385f933eea34": {
   "card": "@audit",
   "cards": {
@@ -16466,6 +16507,47 @@
    "par_games_new_attack_ai_the_bracket_3_pool_against_itself_played_to_the_end_2:46286701472"
   ],
   "wins": 421.08333333333326
+ },
+ "4dc801a3c8a8cc450432": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 3902,
+  "pace": {
+   "games": 3902,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 178,
+   "won": [
+    0,
+    2,
+    34,
+    228,
+    599,
+    917,
+    1157,
+    1256,
+    1317,
+    1340,
+    1351,
+    1356
+   ]
+  },
+  "runs": [
+   "answer_rules_on_siskofinal:52469826757"
+  ],
+  "wins": 1372.083333333333
  },
  "4e14e5b8c69d05a988f0": {
   "card": "Silent Arbiter",
