@@ -157,3 +157,6 @@ being tested on branch mana-first. Other ordering ideas, not built:
 - Corrected GIH: GIH minus a bias learned per kind of card (land, instant/sorcery, creature, mana value, seen rate) by comparing GIH with In Deck / seen rate; prototype in backend experiments/results/corrected_gih_siskofinal_14.json. Proposed default.
 - GIH: the current "when seen" number, kept for comparing with older rankings.
 - Preview shown Dec 28 (Sisko_14). Build when the user says go; fit the bias model across all decks with LIB data.
+
+## Smooth timing curves for In Deck (IDLE-TIME ITEM, user, Dec 28, 2026)
+- Fit each card's effect by starting library position as a smooth curve (decay or few-knot spline) instead of bands, shape pooled by card type (lands, ramp, answers, threats), optionally in expected draw turn rather than position. For best-early/late labels, mulligan values, AI timing gaps. Uses pooled ranking LIB data, no runs. Do when nothing else is queued.
