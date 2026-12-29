@@ -1,0 +1,38 @@
+{
+  "id": "2026-12-29-freeedge-w2",
+  "question": "Free answers at the edge of value and use (user: hold for value, but get them cast): the bar for a free counter/removal spell (Fierce Guardianship with the commander out...) at 3 points flat, 2 points flat, and the free-counter data curve (about 5 points through round 5, 3.6 at round 6, 1.5 from round 7: hold early, spend late) vs production's flat 5. Paid answers unchanged. Trace on in every arm: usage = share of games with a free answer and a target where one was cast free. Wave 2 of 2.",
+  "baseline": {
+    "label": "production (trace)",
+    "ref": "answers2-2026-12-29",
+    "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.trace=true -Dsisko.turnMark=true"
+  },
+  "variants": [
+    {
+      "label": "free bar 3",
+      "ref": "answers2-2026-12-29",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.trace=true -Dsisko.turnMark=true -Dsisko.stakes.freeTested=0.03"
+    },
+    {
+      "label": "free bar 2",
+      "ref": "answers2-2026-12-29",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.trace=true -Dsisko.turnMark=true -Dsisko.stakes.freeTested=0.02"
+    },
+    {
+      "label": "free counters on the data curve (5 early -> 1.5 from round 7)",
+      "ref": "answers2-2026-12-29",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.trace=true -Dsisko.turnMark=true -Dsisko.stakes.curves=true -Dsisko.stakes.curveMargin=0 -Dsisko.stakes.curveCounter=5 -Dsisko.stakes.curveRemoval=5"
+    }
+  ],
+  "decks": [
+    "Breya_B4",
+    "Kykar_B4",
+    "RafiqoftheMany_B4",
+    "Talrand_B4",
+    "Tatyova_B4",
+    "TuvasatheSunlit_B4",
+    "TD-Arnyn",
+    "TD-Jhoira2",
+    "TD-Crystal"
+  ],
+  "minutes": 30
+}
