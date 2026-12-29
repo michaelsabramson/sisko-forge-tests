@@ -7345,10 +7345,10 @@ index 06ff492c..47aa645a 100644
              final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
 diff --git a/forge-ai/src/main/java/forge/ai/Stakes.java b/forge-ai/src/main/java/forge/ai/Stakes.java
 new file mode 100644
-index 00000000..1e807900
+index 00000000..ee54c5f3
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/Stakes.java
-@@ -0,0 +1,385 @@
+@@ -0,0 +1,379 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -7389,13 +7389,7 @@ index 00000000..1e807900
 +    static final double T_REMOVE = Double.parseDouble(System.getProperty("sisko.stakes.remove", "0.05"));
 +    static final double T_COUNTER = Double.parseDouble(System.getProperty("sisko.stakes.counter", "0.05"));
 +    public static final double T_REMOVE_PUBLIC = T_REMOVE, T_COUNTER_PUBLIC = T_COUNTER;
-+    /** Permanents per opponent priced for removal: 0 = every nonland permanent (Dec 29, 2026, user: removal looks at function
-+     * value - production since then; it was the top 4 by board score). */
-+    static final int PER_OWNER = Integer.getInteger("sisko.stakes.perOwner", 0);
-+    /** Chain values posted once per turn (Dec 29, 2026): a permanent's value is worked out once per turn from its owner's view
-+     * and read by every seat and decision that turn; -Dsisko.stakes.perTurn=false restores re-pricing whenever the owner's
-+     * hand, board or life changes. */
-+    static final boolean PER_TURN = !"false".equals(System.getProperty("sisko.stakes.perTurn"));
++    static final int PER_OWNER = Integer.getInteger("sisko.stakes.perOwner", 4);
 +
 +    private static final Map<String, Double> CACHE = new HashMap<>();
 +    private static final java.util.Set<String> TRIED = new java.util.HashSet<>();
@@ -7474,7 +7468,7 @@ index 00000000..1e807900
 +    public static double stake(final Card c) {
 +        final Player owner = c.getController();
 +        final Game g = c.getGame();
-+        final String base = PER_TURN ? g.getId() + ":T" + g.getPhaseHandler().getTurn() + ":" + owner.getId() : stateKey(g, owner);
++        final String base = stateKey(g, owner);
 +        final String key = base + ":" + c.getId();
 +        synchronized (CACHE) {
 +            final Double v = CACHE.get(key);
@@ -7511,7 +7505,7 @@ index 00000000..1e807900
 +            if (!c.isLand()) l.add(c);
 +        }
 +        l.sort(Comparator.comparingDouble((Card c) -> ModelPlanner.boardValue(c)).reversed());
-+        return PER_OWNER > 0 && l.size() > PER_OWNER ? l.subList(0, PER_OWNER) : l;
++        return l.size() > PER_OWNER ? l.subList(0, PER_OWNER) : l;
 +    }
 +
 +    /** Our gain in win share if this permanent were gone. */
