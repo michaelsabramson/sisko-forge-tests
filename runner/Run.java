@@ -494,6 +494,9 @@ public class Run {
            .append(' ').append(focus).append(' ').append(gyNow).append(' ').append(attached).append(' ').append(ctrs).append(' ').append(tok).append(' ').append(tokP)
            .append(' ').append(p.isMonarch()?1:0).append(' ').append(p.hasInitiative()?1:0); }
         System.out.println(b); } });
+      // TM (Dec 28, 2026): a turn marker for trace analysis (-Dsisko.turnMark=true): "TM\t<turn>\t<round>"
+      if(Boolean.getBoolean("sisko.turnMark")) game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void tm(forge.game.event.GameEventTurnBegan e){
+        int t=game.getPhaseHandler().getTurn(); System.out.println("TM\t"+t+"\t"+String.format("%.2f", (double)t/Math.max(1,game.getRegisteredPlayers().size()))); } });
       if(Boolean.getBoolean("sisko.ctrDebug")) game.subscribeToEvents(new Object(){ int n=0;
         @com.google.common.eventbus.Subscribe public void castDbg(forge.game.event.GameEventSpellAbilityCast e){ if(n++<5) System.out.println("CASTDBG\t"+e.sa()); }
         @com.google.common.eventbus.Subscribe public void anyDbg(forge.game.event.GameEvent e){ if(n<5 && e.getClass().getSimpleName().contains("Cast")) System.out.println("ANYDBG\t"+e.getClass().getName()); } });
