@@ -1,0 +1,63 @@
+{
+  "id": "2026-12-29-counterbar4-w1",
+  "question": "Counter bar 4 (user): the tested deck counters an opponent's spell worth at least 4 points (and 3, for shape) instead of production's 5; removal unchanged (production: function value, bar 5). Third arm: the test branch with no switches, to confirm it plays exactly like production. 34 public decks, paired. Wave 1 of 2.",
+  "baseline": {
+    "label": "production",
+    "ref": "main",
+    "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true"
+  },
+  "variants": [
+    {
+      "label": "counter bar 4",
+      "ref": "answers2-2026-12-29",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.counterTested=0.04"
+    },
+    {
+      "label": "counter bar 3",
+      "ref": "answers2-2026-12-29",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.counterTested=0.03"
+    },
+    {
+      "label": "test branch, no switches (should equal production)",
+      "ref": "answers2-2026-12-29",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true"
+    }
+  ],
+  "decks": [
+    "TD-Rev",
+    "TD-Arnyn",
+    "TD-Kinnan-b",
+    "TD-Jhoira2",
+    "TD-Hakbal2",
+    "TD-Zurgo2-c",
+    "TD-Dyadrine-b",
+    "TD-Minsc",
+    "TD-Fynn-b",
+    "TD-Nelly",
+    "TD-Zell",
+    "EDH-Hearthhull-3",
+    "TD-Pia-c",
+    "TD-Jin",
+    "TD-Phelia2",
+    "TD-Sidisi",
+    "TD-Alania2",
+    "TD-Crystal",
+    "TD-Iron",
+    "TD-Hazel-c",
+    "TD-Shelob-b",
+    "TD-Dwalin",
+    "TD-Kestia",
+    "Atraxa_B4",
+    "Breya_B4",
+    "DB-Yshtola",
+    "Isshin_B3",
+    "Krenko_B4",
+    "Kykar_B4",
+    "Prossh_B4",
+    "RafiqoftheMany_B4",
+    "Talrand_B4",
+    "Tatyova_B4",
+    "TuvasatheSunlit_B4"
+  ],
+  "minutes": 30
+}

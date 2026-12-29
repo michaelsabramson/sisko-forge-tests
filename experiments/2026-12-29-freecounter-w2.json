@@ -1,0 +1,38 @@
+{
+  "id": "2026-12-29-freecounter-w2",
+  "question": "Free counters toward 100% use (user): when the tested deck can cast a counter or removal spell for free (Fierce Guardianship with the commander out...), it uses it on anything worth at least 1 point, 0.3 points, or anything positive, vs production's 5. Trace on in every arm to measure how often free answers get cast. Decks with a free counter or removal spell. Wave 2 of 2.",
+  "baseline": {
+    "label": "production (trace)",
+    "ref": "answers2-2026-12-29",
+    "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.trace=true -Dsisko.turnMark=true"
+  },
+  "variants": [
+    {
+      "label": "free bar 1",
+      "ref": "answers2-2026-12-29",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.trace=true -Dsisko.turnMark=true -Dsisko.stakes.freeTested=0.01"
+    },
+    {
+      "label": "free bar 0.3",
+      "ref": "answers2-2026-12-29",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.trace=true -Dsisko.turnMark=true -Dsisko.stakes.freeTested=0.003"
+    },
+    {
+      "label": "free bar 0 (anything that helps)",
+      "ref": "answers2-2026-12-29",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.trace=true -Dsisko.turnMark=true -Dsisko.stakes.freeTested=0.0001"
+    }
+  ],
+  "decks": [
+    "Breya_B4",
+    "Kykar_B4",
+    "RafiqoftheMany_B4",
+    "Talrand_B4",
+    "Tatyova_B4",
+    "TuvasatheSunlit_B4",
+    "TD-Arnyn",
+    "TD-Jhoira2",
+    "TD-Crystal"
+  ],
+  "minutes": 30
+}
