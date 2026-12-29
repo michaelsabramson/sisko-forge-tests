@@ -1446,7 +1446,7 @@ index b2bdc38f..f694da3d 100644
                  }
              }
 diff --git a/forge-ai/src/main/java/forge/ai/ability/CounterAi.java b/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
-index 0da82c2b..e674b328 100644
+index 0da82c2b..636ac05d 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
 +++ b/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
 @@ -86,6 +86,22 @@ public class CounterAi extends SpellAbilityAi {
@@ -1479,7 +1479,7 @@ index 0da82c2b..e674b328 100644
 +        // testing (user's design, Dec 23): the tested deck counters by the posted chain values (Stakes), nothing else
 +        if (forge.ai.Stakes.on(ai) && !"Pact".equals(sa.getParam("AILogic")) && tgtSA != null && tgtSA.isSpell()
 +                && tgtSA.getActivatingPlayer() != null && tgtSA.getActivatingPlayer().isOpponentOf(ai)) {
-+            return forge.ai.Stakes.worthCounter(ai, tgtSA) ? new AiAbilityDecision(100, AiPlayDecision.WillPlay)
++            return forge.ai.Stakes.worthCounter(ai, tgtSA, sa) ? new AiAbilityDecision(100, AiPlayDecision.WillPlay)
 +                    : new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
 +        }
 +        // general rule (CounterWorth): counter what is worth a card, always; let the rest resolve and keep the counter
@@ -3749,6 +3749,36 @@ index 247703ea..a641f04a 100644
      public Zone getLKICopy(Map<Integer, Card> cachedMap) {
          Zone result = new Zone(zoneType, game);
  
+diff --git a/forge-game/src/main/java/forge/trackable/TrackableObject.java b/forge-game/src/main/java/forge/trackable/TrackableObject.java
+index 40324e4f..343f5265 100644
+--- a/forge-game/src/main/java/forge/trackable/TrackableObject.java
++++ b/forge-game/src/main/java/forge/trackable/TrackableObject.java
+@@ -80,6 +80,9 @@ public abstract class TrackableObject implements IIdentifiable, Serializable {
+         return value;
+     }
+ 
++    /** Dec 28, 2026 (speed): how many times any tracked property of this object actually changed (Card.lkiStamp). */
++    public int changeCount;
++
+     public final <T> void set(final TrackableProperty key, final T value) {
+         if (tracker != null && tracker.isFrozen()) { //if trackable objects currently frozen, queue up delayed prop change
+             boolean respectsFreeze = false;
+@@ -95,6 +98,7 @@ public abstract class TrackableObject implements IIdentifiable, Serializable {
+         }
+         if (value == null || value.equals(key.getDefaultValue())) {
+             if (props.remove(key) != null) {
++                changeCount++;
+                 // TODO: A property changing A->B->A between consumer reads would still be marked dirty.
+                 // A checksum or version-per-property approach could skip this, but A->B->A is uncommon
+                 // in typical Magic game flow. Revisit if profiling shows excessive no-op deltas.
+@@ -103,6 +107,7 @@ public abstract class TrackableObject implements IIdentifiable, Serializable {
+             }
+         }
+         else if (!value.equals(props.put(key, value))) {
++            changeCount++;
+             markDirtyForConsumers(key);
+             key.updateObjLookup(tracker, value);
+         }
 diff --git a/forge-gui/res/cardsfolder/a/abundant_harvest.txt b/forge-gui/res/cardsfolder/a/abundant_harvest.txt
 index 7b248856..3109b991 100644
 --- a/forge-gui/res/cardsfolder/a/abundant_harvest.txt
