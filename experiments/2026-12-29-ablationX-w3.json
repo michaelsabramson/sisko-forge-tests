@@ -1,0 +1,63 @@
+{
+  "id": "2026-12-29-ablationX-w3",
+  "question": "Which piece of the combined answer rules works (user: test thoroughly tonight). Part X: curves alone; everything but the curves; function-value removal with per-turn posting alone. All arms on the same paired games vs production; tested deck only; 34 public decks. Wave 3 of 4.",
+  "baseline": {
+    "label": "production",
+    "ref": "main",
+    "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true"
+  },
+  "variants": [
+    {
+      "label": "data curves only (same bar on every turn)",
+      "ref": "stakescombo-2026-12-28",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.curves=true -Dsisko.stakes.curveMargin=0"
+    },
+    {
+      "label": "everything except the curves (open mana free at 2 points + function value + per-turn)",
+      "ref": "stakescombo-2026-12-28",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.openFree=true -Dsisko.stakes.freeTested=0.02 -Dsisko.stakes.perOwnerTested=0 -Dsisko.stakes.perTurn=true"
+    },
+    {
+      "label": "function-value removal + per-turn only",
+      "ref": "stakescombo-2026-12-28",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.perOwnerTested=0 -Dsisko.stakes.perTurn=true"
+    }
+  ],
+  "decks": [
+    "TD-Rev",
+    "TD-Arnyn",
+    "TD-Kinnan-b",
+    "TD-Jhoira2",
+    "TD-Hakbal2",
+    "TD-Zurgo2-c",
+    "TD-Dyadrine-b",
+    "TD-Minsc",
+    "TD-Fynn-b",
+    "TD-Nelly",
+    "TD-Zell",
+    "EDH-Hearthhull-3",
+    "TD-Pia-c",
+    "TD-Jin",
+    "TD-Phelia2",
+    "TD-Sidisi",
+    "TD-Alania2",
+    "TD-Crystal",
+    "TD-Iron",
+    "TD-Hazel-c",
+    "TD-Shelob-b",
+    "TD-Dwalin",
+    "TD-Kestia",
+    "Atraxa_B4",
+    "Breya_B4",
+    "DB-Yshtola",
+    "Isshin_B3",
+    "Krenko_B4",
+    "Kykar_B4",
+    "Prossh_B4",
+    "RafiqoftheMany_B4",
+    "Talrand_B4",
+    "Tatyova_B4",
+    "TuvasatheSunlit_B4"
+  ],
+  "minutes": 30
+}

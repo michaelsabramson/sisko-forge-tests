@@ -1,0 +1,63 @@
+{
+  "id": "2026-12-29-ablationY-w1",
+  "question": "Which piece of the combined answer rules works (user: test thoroughly tonight). Part Y: counter curves alone; removal curve alone; the full combination on the same games. All arms on the same paired games vs production; tested deck only; 34 public decks. Wave 1 of 4.",
+  "baseline": {
+    "label": "production",
+    "ref": "main",
+    "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true"
+  },
+  "variants": [
+    {
+      "label": "counter curves only (removal stays at 5)",
+      "ref": "stakescombo-2026-12-28",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.curves=true -Dsisko.stakes.curveMargin=0 -Dsisko.stakes.curveRemoval=5"
+    },
+    {
+      "label": "removal curve only (counters stay at 5)",
+      "ref": "stakescombo-2026-12-28",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.curves=true -Dsisko.stakes.curveMargin=0 -Dsisko.stakes.curveCounter=5 -Dsisko.stakes.curveFreeCounter=5"
+    },
+    {
+      "label": "full combination",
+      "ref": "stakescombo-2026-12-28",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.curves=true -Dsisko.stakes.perOwnerTested=0 -Dsisko.stakes.perTurn=true"
+    }
+  ],
+  "decks": [
+    "TD-Rev",
+    "TD-Arnyn",
+    "TD-Kinnan-b",
+    "TD-Jhoira2",
+    "TD-Hakbal2",
+    "TD-Zurgo2-c",
+    "TD-Dyadrine-b",
+    "TD-Minsc",
+    "TD-Fynn-b",
+    "TD-Nelly",
+    "TD-Zell",
+    "EDH-Hearthhull-3",
+    "TD-Pia-c",
+    "TD-Jin",
+    "TD-Phelia2",
+    "TD-Sidisi",
+    "TD-Alania2",
+    "TD-Crystal",
+    "TD-Iron",
+    "TD-Hazel-c",
+    "TD-Shelob-b",
+    "TD-Dwalin",
+    "TD-Kestia",
+    "Atraxa_B4",
+    "Breya_B4",
+    "DB-Yshtola",
+    "Isshin_B3",
+    "Krenko_B4",
+    "Kykar_B4",
+    "Prossh_B4",
+    "RafiqoftheMany_B4",
+    "Talrand_B4",
+    "Tatyova_B4",
+    "TuvasatheSunlit_B4"
+  ],
+  "minutes": 30
+}
