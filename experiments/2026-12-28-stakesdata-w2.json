@@ -1,16 +1,16 @@
 {
   "id": "2026-12-28-stakesdata-w2",
-  "question": "Data run, not a test (user: pick the answer bar from data first): production at every seat with the Stakes trace and turn marks on, so every counter and removal decision is logged with the gain the AI computed; scripts/stakes_analyze.py turns it into offer sizes by round and the value of holding an answer (the optimal bar curve). Both arms are production. Wave 2 of 2.",
+  "question": "Data run, not a test (user: pick the answer bar from data first): production at every seat with the Stakes trace and turn marks on, so every counter and removal decision is logged with the gain the AI computed; scripts/stakes_analyze.py turns it into offer sizes by round and the value of holding an answer (the optimal bar curve). Both arms are production behaviour (branch stakesfree-2026-12-28 only adds 'free'/'paid' to the trace; no test flags set; arm B carries a no-op flag so the arms differ on paper), so offers split into free and paid. Wave 2 of 2.",
   "baseline": {
     "label": "production A",
-    "ref": "main",
+    "ref": "stakesfree-2026-12-28",
     "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.trace=true -Dsisko.turnMark=true"
   },
   "variants": [
     {
       "label": "production B",
-      "ref": "main",
-      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.trace=true -Dsisko.turnMark=true"
+      "ref": "stakesfree-2026-12-28",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.trace=true -Dsisko.turnMark=true -Dsisko.aaCopy=B"
     }
   ],
   "decks": [

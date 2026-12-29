@@ -13,10 +13,11 @@ Usage: stakes_analyze.py DIR (searched for *.log)"""
 import collections, glob, os, re, statistics as st, sys
 
 files = sorted(glob.glob(os.path.join(sys.argv[1], "**", "*.log"), recursive=True))
-RX = re.compile(r"^STAKES (\S+) (counter|removal best) (.*?) gain=(-?[0-9.]+)")
-offers = {"counter": collections.defaultdict(list), "removal": collections.defaultdict(list)}   # round -> best gain per seat-round
+RX = re.compile(r"^STAKES (\S+) (counter|removal best) (.*?) gain=(-?[0-9.]+)(?: bar=[0-9.]+)?(?: (free|paid))?")
+KINDS = ("counter", "counter-free", "counter-paid", "removal", "removal-free", "removal-paid")
+offers = {k: collections.defaultdict(list) for k in KINDS}   # round -> best gain per seat-round
 lengths = []
-holding = {"counter": collections.Counter(), "removal": collections.Counter()}   # round -> seats that had shown an answer of that kind by then
+holding = {k: collections.Counter() for k in KINDS}   # round -> seats that had shown an answer of that kind by then
 nfiles = 0
 for f in files:
     rnd = 0.0; seen = {}; got = False
@@ -26,8 +27,9 @@ for f in files:
         m = RX.match(l)
         if m:
             kind = "counter" if m.group(2) == "counter" else "removal"
-            k = (kind, m.group(1), int(rnd))
-            seen[k] = max(seen.get(k, -1), 100 * float(m.group(4)))
+            for kk in ([kind] + ([kind + "-" + m.group(5)] if m.group(5) else [])):
+                k = (kk, m.group(1), int(rnd))
+                seen[k] = max(seen.get(k, -1), 100 * float(m.group(4)))
             continue
         g = re.match(r"^G\d+ winner=\S+ turn=\d+ \(round ([0-9.]+)\)", l)
         if g:
@@ -44,8 +46,9 @@ if not lengths: sys.exit()
 R = int(max(lengths)) + 1
 reach = [sum(1 for x in lengths if x >= r) / len(lengths) for r in range(R + 2)]
 def q(v, p): v = sorted(v); return v[min(len(v) - 1, int(p * len(v)))] if v else 0
-for kind in ("counter", "removal"):
+for kind in KINDS:
     O = offers[kind]
+    if not O: continue
     tot = sum(len(v) for v in O.values())
     print(f"\n== {kind}: {tot} seat-rounds with an offer (best offer per seat and round, points of win share)")
     print("round  offers  median  p75  p90  >=2  >=5")
