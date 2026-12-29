@@ -1,0 +1,53 @@
+{
+  "id": "2026-12-28-openfree-w2",
+  "question": "Open mana is free (user's rule): on another player's turn, a counter or removal spell paid with mana that untaps anyway counts as free - judged against a 2-point bar instead of 5 - unless the mana left after paying no longer covers our most expensive instant-speed activated ability (Sisko-style activations). Truly free spells (Fierce Guardianship with the commander out) also use the 2-point bar. On our own turn the paid bar stays at production's 5. Tested deck only; opponents on production. 34 public decks (archetypes + decks with free interaction). Wave 2 of 2.",
+  "baseline": {
+    "label": "production",
+    "ref": "main",
+    "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true"
+  },
+  "variants": [
+    {
+      "label": "open mana counts as free (bar 2)",
+      "ref": "stakesopen-2026-12-28",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.freeTested=0.02 -Dsisko.stakes.openFree=true"
+    }
+  ],
+  "decks": [
+    "TD-Rev",
+    "TD-Arnyn",
+    "TD-Kinnan-b",
+    "TD-Jhoira2",
+    "TD-Hakbal2",
+    "TD-Zurgo2-c",
+    "TD-Dyadrine-b",
+    "TD-Minsc",
+    "TD-Fynn-b",
+    "TD-Nelly",
+    "TD-Zell",
+    "EDH-Hearthhull-3",
+    "TD-Pia-c",
+    "TD-Jin",
+    "TD-Phelia2",
+    "TD-Sidisi",
+    "TD-Alania2",
+    "TD-Crystal",
+    "TD-Iron",
+    "TD-Hazel-c",
+    "TD-Shelob-b",
+    "TD-Dwalin",
+    "TD-Kestia",
+    "Atraxa_B4",
+    "Breya_B4",
+    "DB-Yshtola",
+    "Isshin_B3",
+    "Krenko_B4",
+    "Kykar_B4",
+    "Prossh_B4",
+    "RafiqoftheMany_B4",
+    "Talrand_B4",
+    "Tatyova_B4",
+    "TuvasatheSunlit_B4"
+  ],
+  "minutes": 15
+}
