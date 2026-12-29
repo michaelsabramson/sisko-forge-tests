@@ -1,0 +1,53 @@
+{
+  "id": "2026-12-28-removalfunc-w1",
+  "question": "Removal by function value (user): the tested deck prices every nonland permanent of each opponent by its chain value (what the owner's next 3 turns lose without it) instead of only the 4 with the highest board score, so quiet engines and combo pieces are considered. Bars unchanged (production). Also measures the time cost. Opponents on production. 34 public decks. Wave 1 of 2.",
+  "baseline": {
+    "label": "production (top 4 by board score)",
+    "ref": "main",
+    "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true"
+  },
+  "variants": [
+    {
+      "label": "every permanent by chain value",
+      "ref": "stakesfunc-2026-12-28",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.perOwnerTested=0"
+    }
+  ],
+  "decks": [
+    "TD-Rev",
+    "TD-Arnyn",
+    "TD-Kinnan-b",
+    "TD-Jhoira2",
+    "TD-Hakbal2",
+    "TD-Zurgo2-c",
+    "TD-Dyadrine-b",
+    "TD-Minsc",
+    "TD-Fynn-b",
+    "TD-Nelly",
+    "TD-Zell",
+    "EDH-Hearthhull-3",
+    "TD-Pia-c",
+    "TD-Jin",
+    "TD-Phelia2",
+    "TD-Sidisi",
+    "TD-Alania2",
+    "TD-Crystal",
+    "TD-Iron",
+    "TD-Hazel-c",
+    "TD-Shelob-b",
+    "TD-Dwalin",
+    "TD-Kestia",
+    "Atraxa_B4",
+    "Breya_B4",
+    "DB-Yshtola",
+    "Isshin_B3",
+    "Krenko_B4",
+    "Kykar_B4",
+    "Prossh_B4",
+    "RafiqoftheMany_B4",
+    "Talrand_B4",
+    "Tatyova_B4",
+    "TuvasatheSunlit_B4"
+  ],
+  "minutes": 15
+}
