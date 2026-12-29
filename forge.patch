@@ -7345,7 +7345,7 @@ index 06ff492c..47aa645a 100644
              final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
 diff --git a/forge-ai/src/main/java/forge/ai/Stakes.java b/forge-ai/src/main/java/forge/ai/Stakes.java
 new file mode 100644
-index 00000000..e2f0e30e
+index 00000000..f3ae82b1
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/Stakes.java
 @@ -0,0 +1,459 @@
@@ -7704,7 +7704,7 @@ index 00000000..e2f0e30e
 +                sa.resetTargets();
 +            }
 +            if (bestSa != null) {
-+                if (TRACE) System.out.println("STAKES " + ai.getName() + " removal best " + bestT.getName() + String.format(" gain=%.3f", best)
++                if (TRACE) System.out.println("STAKES " + ai.getName() + " removal best " + bestT.getName() + String.format(" gain=%.3f", best) + (isFree(bestSa) ? " free" : " paid")
 +                        + (best >= removeBar(ai) ? " -> " + bestSa.getHostCard().getName() : " (hold)"));
 +            }
 +            if (bestSa != null && best >= removeBar(ai)) {
@@ -7754,7 +7754,7 @@ index 00000000..e2f0e30e
 +        final double gain = counterGain(ai);
 +        final double bar = freeBar(ai, counter, counterBar(ai));
 +        if (TRACE) System.out.println("STAKES " + ai.getName() + " counter " + (top == null || top.getHostCard() == null ? "?" : top.getHostCard().getName())
-+                + String.format(" gain=%.3f bar=%.3f", gain, bar) + (gain >= bar ? " -> counter" : " (hold)"));
++                + String.format(" gain=%.3f bar=%.3f", gain, bar) + (isFree(counter) ? " free" : " paid") + (gain >= bar ? " -> counter" : " (hold)"));
 +        return gain >= bar;
 +    }
 +
