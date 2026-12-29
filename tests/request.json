@@ -1,13 +1,13 @@
 {
-  "name": "answer_rules_on_siskofinal",
-  "title": "Answer rules on SiskoFinal",
+  "name": "function_value_removal_on_siskofinal",
+  "title": "Function-value removal on SiskoFinal",
   "arms": [
     {
       "deck": "SiskoFinal",
       "card": "",
       "label": "Production",
       "flags": "-Dsisko.testTracked=true",
-      "key": "4dc801a3c8a8cc450432",
+      "key": "20008a237e4d5dbcdb30",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 3942,
@@ -16,9 +16,9 @@
     {
       "deck": "SiskoFinal",
       "card": "",
-      "label": "Answer curves + open mana + function value",
-      "flags": "-Dsisko.testTracked=true -Dsisko.stakes.curves=true -Dsisko.stakes.perOwnerTested=0 -Dsisko.stakes.perTurn=true",
-      "key": "3e2f58cffce819cc7bf9",
+      "label": "Function-value removal + per-turn",
+      "flags": "-Dsisko.testTracked=true -Dsisko.stakes.perOwnerTested=0 -Dsisko.stakes.perTurn=true",
+      "key": "164483f732d80daf15d9",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 3942,
@@ -35,8 +35,8 @@
   "minutes": 63,
   "shards": 96,
   "mode": "settings",
-  "queued_from": "20261229-0715-settings-sisko-answers.json",
-  "started": "2026-12-29T07:05:50Z",
+  "queued_from": "20261229-1105-settings-sisko-funcvalue.json",
+  "started": "2026-12-29T11:02:48Z",
   "paired": true,
   "natural": true,
   "engine_ref": "stakescombo-2026-12-28",
@@ -3822,8 +3822,8 @@
   ],
   "refill": false,
   "gpm": [
-    0.952,
-    0.952
+    0.949,
+    0.949
   ],
   "quota": [
     42,
@@ -3844,5 +3844,5 @@
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 195103000
+  "seedbase": 195150400
 }
