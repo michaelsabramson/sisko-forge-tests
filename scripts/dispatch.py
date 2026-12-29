@@ -271,6 +271,16 @@ def main():
             # "opponents_all": every arm draws pods from the whole of "decks" (one shared list in req["opponents"] instead
             # of a copy per arm, which for 1,300+ decks would make the request tens of MB); shard.sh drops the arm's own deck
             arms.append({"deck": d, "card": ""} if r.get("opponents_all") else {"deck": d, "card": "", "opponents": [o for o in r["decks"] if o != d]})
+    elif r.get("mode") == "settings":
+        # private AI-settings test (Dec 28, 2026, user: a Sisko-specific check of the answer rules): the same list on
+        # every arm, each arm with its own Java flags (arms[i].flags) on one engine (request "engine_ref": a test branch
+        # whose changes are all behind flags, so the arm without flags plays production). Paired games, logs encrypted
+        # like every private test. {"mode":"settings","base":"SiskoFinal","engine_ref":"<branch>",
+        #  "variants":[{"label":..,"flags":"-D..."}], "rank_games" or "minutes", "opponents":[..]}
+        arms.append({"deck": r["base"], "card": "", "label": r.get("base_label", "Production"), "flags": r.get("base_flags", "-Dsisko.testTracked=true")})
+        for v in r["variants"]:
+            arms.append({"deck": r["base"], "card": "", "label": v["label"], "flags": v["flags"]})
+            compare.append([0, len(arms) - 1])
     elif r.get("mode") == "pilot":
         # backend only (no app button): the same list piloted by different Forge AI profiles, opponents on Default,
         # nothing forced. Measures how much a profile's extra thinking is worth with this deck.
@@ -391,6 +401,9 @@ def main():
             if a.get("swap"):
                 a["play_as"] = r["base"]
                 a["slot_map"] = r["base"] + "|" + ";".join(f"{o}={i}" for o, i in zip(a["swap"]["out"], a["swap"]["in"]))
+    if req["mode"] == "settings":
+        req["paired"] = True; req["natural"] = True   # same deck on every arm: same seeds, same games until the settings matter
+        if r.get("engine_ref"): req["engine_ref"] = r["engine_ref"]
     if req["mode"] in ("swap", "package") and arms and all(a.get("card") == "" for a in arms):
         req["natural"] = True
     if r.get("opponents"):
@@ -453,6 +466,7 @@ def main():
         a["key"] = cache.full_key(a, opps, req["band"], eng, a.get("profile") or req.get("profile"), req.get("opp_profile"),
                                   a.get("mc") or req.get("mc"), req.get("opp_mc"), limits)
         if a.get("jvm"): a["key"] = cache._h((a["key"] + "|jvm=" + a["jvm"]).encode())[:20]   # speed experiments stay apart
+        if a.get("flags"): a["key"] = cache._h((a["key"] + "|flags=" + a["flags"] + "|" + str(req.get("engine_ref"))).encode())[:20]   # settings tests stay apart
         if a.get("card") == "@audit":   # Ranks score cards seen at any point (2026-12): their tallies don't mix with older ones
             a["key"] = cache._h((a["key"] + "|rank=any").encode())[:20]
         if r.get("tail_rank") or r.get("fresh") or req.get("paired"):   # a study that must play its own games: no reuse of (or from) the cache

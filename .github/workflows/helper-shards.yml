@@ -25,6 +25,11 @@ jobs:
         run: echo "shards=$(jq -c --argjson a ${{ inputs.first }} '[range($a; (.shards // 38))]' tests/request.json)" >> $GITHUB_OUTPUT
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
+      - name: Engine of a test branch (settings tests, request "engine_ref")
+        run: |
+          R=$(jq -r '.engine_ref // empty' tests/request.json); [ -n "$R" ] || exit 0
+          git fetch -q origin "$R" && git show FETCH_HEAD:forge.patch > forge.patch && git show FETCH_HEAD:forge.cards.patch > forge.cards.patch
+          echo "engine from $R: $(sha1sum forge.patch | cut -c1-12)"
       - name: Fetch Forge at pinned commit
         run: |
           git init forge && cd forge

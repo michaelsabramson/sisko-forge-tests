@@ -95,6 +95,7 @@ fi
 start_proc() {   # slot, arm, generation (0 = the run's first assignment; 1+ = a refill after the slot's own arm ran out)
   local p=$1 i=$2 gen=$3; k=$((S*4+p))
   D=$(jq -r ".arms[$i].deck" $REQ); C=$(jq -r ".arms[$i].card" $REQ)
+  XF=$(jq -r ".arms[$i].flags // \"\"" $REQ)   # settings tests: this arm's own Java flags (dispatch.py mode "settings")
   PROF=$(jq -r ".arms[$i].profile // .profile // \"Default\"" $REQ); OPROF=$(jq -r ".opp_profile // \"Default\"" $REQ); MC=$(jq -r ".arms[$i].mc // .mc // \"off\"" $REQ); OMC=$(jq -r ".opp_mc // \"off\"" $REQ)
   AO=$OPP; [ -n "$(jq -r ".arms[$i].opponents // empty | length" $REQ)" ] && AO=$(dk $(jq -r ".arms[$i].opponents[]" $REQ))   # per-deck opponents (ladder)
   # whole-pool ladder (opponents_all): every process draws its pods from every deck in the pool but this one, so every
@@ -172,7 +173,7 @@ start_proc() {   # slot, arm, generation (0 = the run's first assignment; 1+ = a
   elif [ "$Q" -gt 0 ] 2>/dev/null; then
     POOL="-Dpool=out/pool_$i -DpoolMax=$((Q*M))"
   fi
-  timeout $TO $JAVA -Xmx3g -XX:+UseParallelGC -XX:-DontCompileHugeMethods -Dsisko.breakLoops=true -Dsisko.loopLimit=200 -Dsisko.comboShortcut=true -Dsisko.combos=decks/combos.txt.gz -Dsisko.payoffs=decks/payoffs.txt -Dsisko.runawayWipe=true -Dsisko.valueSac=true -Dsisko.bareEngines=true -Dsisko.tutorValues=decks/values -Dsisko.tutorValuesLive=out/calib/values -Dsisko.adNauseam=true -Dsisko.adNauseamAnyTime=true -Dsisko.protectAll=true -Dsisko.channel=true -Dsisko.concedePower=2 -Dsisko.concedeRatio=3 -Dsisko.smartCombat=all -Dsisko.attackMode=hybPR -Dsisko.lifeAware=true -Dsisko.doomed=false -Dsisko.alone=voltron -Dsisko.voltron=true -Dsisko.modelPlanner=true $JX -Dsisko.profile=$PROF -Dsisko.oppProfile=$OPROF -Dsisko.mc=$MC -Dsisko.oppMc=$OMC -DroundCap=$RC $PLAN $FULL $AUD $POOL -Dstart=$STARTG -DforceBand=$BAND ${SWAP:+"-Dsisko.slotSwap=$SWAP"} ${SMAP:+"-Dsisko.slotBlank=$SMAP"} "-Dstrat=$D=$C" -cp "$CP" Run $RES $NG $SEED $GT nolog $(dk $D) $AO > out/$LOGN.log 2>out/$LOGN.err &
+  timeout $TO $JAVA -Xmx3g -XX:+UseParallelGC -XX:-DontCompileHugeMethods -Dsisko.breakLoops=true -Dsisko.loopLimit=200 -Dsisko.comboShortcut=true -Dsisko.combos=decks/combos.txt.gz -Dsisko.payoffs=decks/payoffs.txt -Dsisko.runawayWipe=true -Dsisko.valueSac=true -Dsisko.bareEngines=true -Dsisko.tutorValues=decks/values -Dsisko.tutorValuesLive=out/calib/values -Dsisko.adNauseam=true -Dsisko.adNauseamAnyTime=true -Dsisko.protectAll=true -Dsisko.channel=true -Dsisko.concedePower=2 -Dsisko.concedeRatio=3 -Dsisko.smartCombat=all -Dsisko.attackMode=hybPR -Dsisko.lifeAware=true -Dsisko.doomed=false -Dsisko.alone=voltron -Dsisko.voltron=true -Dsisko.modelPlanner=true $JX $XF -Dsisko.profile=$PROF -Dsisko.oppProfile=$OPROF -Dsisko.mc=$MC -Dsisko.oppMc=$OMC -DroundCap=$RC $PLAN $FULL $AUD $POOL -Dstart=$STARTG -DforceBand=$BAND ${SWAP:+"-Dsisko.slotSwap=$SWAP"} ${SMAP:+"-Dsisko.slotBlank=$SMAP"} "-Dstrat=$D=$C" -cp "$CP" Run $RES $NG $SEED $GT nolog $(dk $D) $AO > out/$LOGN.log 2>out/$LOGN.err &
   PID[$p]=$!
 }
 declare -a PID; END=$(( $(date +%s) + MIN*60 ))

@@ -32,6 +32,11 @@ jobs:
             -f "inputs[first]=$(jq -r .main_shards tests/request.json)" || echo "::warning::helper runners could not be started"
       # Dec 28, 2026 (user OK, plumbing): the packaged engine is cached by everything it is built from (Forge commit,
       # both patches, the runner), so a test on an unchanged engine skips the ~70 s fetch and build
+      - name: Engine of a test branch (settings tests, request "engine_ref")
+        run: |
+          R=$(jq -r '.engine_ref // empty' tests/request.json); [ -n "$R" ] || exit 0
+          git fetch -q origin "$R" && git show FETCH_HEAD:forge.patch > forge.patch && git show FETCH_HEAD:forge.cards.patch > forge.cards.patch
+          echo "engine from $R: $(sha1sum forge.patch | cut -c1-12)"
       - name: Reuse a packaged engine built from the same sources
         id: bcache
         uses: actions/cache@v4
