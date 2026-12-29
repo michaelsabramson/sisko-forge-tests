@@ -7345,10 +7345,10 @@ index 06ff492c..47aa645a 100644
              final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
 diff --git a/forge-ai/src/main/java/forge/ai/Stakes.java b/forge-ai/src/main/java/forge/ai/Stakes.java
 new file mode 100644
-index 00000000..ee54c5f3
+index 00000000..1e84b068
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/Stakes.java
-@@ -0,0 +1,379 @@
+@@ -0,0 +1,384 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -7389,6 +7389,11 @@ index 00000000..ee54c5f3
 +    static final double T_REMOVE = Double.parseDouble(System.getProperty("sisko.stakes.remove", "0.05"));
 +    static final double T_COUNTER = Double.parseDouble(System.getProperty("sisko.stakes.counter", "0.05"));
 +    public static final double T_REMOVE_PUBLIC = T_REMOVE, T_COUNTER_PUBLIC = T_COUNTER;
++    /** Dec 28, 2026 test: -Dsisko.stakes.counterTested=X gives the tested deck alone (TestScope) a different counter bar. */
++    static final String T_COUNTER_TESTED = System.getProperty("sisko.stakes.counterTested");
++    static double counterBar(final Player ai) {
++        return T_COUNTER_TESTED != null && TestScope.applies(ai) ? Double.parseDouble(T_COUNTER_TESTED) : T_COUNTER;
++    }
 +    static final int PER_OWNER = Integer.getInteger("sisko.stakes.perOwner", 4);
 +
 +    private static final Map<String, Double> CACHE = new HashMap<>();
@@ -7681,8 +7686,8 @@ index 00000000..ee54c5f3
 +    public static boolean worthCounter(final Player ai, final SpellAbility top) {
 +        final double gain = counterGain(ai);
 +        if (TRACE) System.out.println("STAKES " + ai.getName() + " counter " + (top == null || top.getHostCard() == null ? "?" : top.getHostCard().getName())
-+                + String.format(" gain=%.3f", gain) + (gain >= T_COUNTER ? " -> counter" : " (hold)"));
-+        return gain >= T_COUNTER;
++                + String.format(" gain=%.3f", gain) + (gain >= counterBar(ai) ? " -> counter" : " (hold)"));
++        return gain >= counterBar(ai);
 +    }
 +
 +    // ---------------------------------------------------------------- tutors
@@ -14233,36 +14238,6 @@ index 574dac41..247703ea 100644
      @Override
      public String toString() {
          return zoneType.toString();
-diff --git a/forge-game/src/main/java/forge/trackable/TrackableObject.java b/forge-game/src/main/java/forge/trackable/TrackableObject.java
-index 40324e4f..343f5265 100644
---- a/forge-game/src/main/java/forge/trackable/TrackableObject.java
-+++ b/forge-game/src/main/java/forge/trackable/TrackableObject.java
-@@ -80,6 +80,9 @@ public abstract class TrackableObject implements IIdentifiable, Serializable {
-         return value;
-     }
- 
-+    /** Dec 28, 2026 (speed): how many times any tracked property of this object actually changed (Card.lkiStamp). */
-+    public int changeCount;
-+
-     public final <T> void set(final TrackableProperty key, final T value) {
-         if (tracker != null && tracker.isFrozen()) { //if trackable objects currently frozen, queue up delayed prop change
-             boolean respectsFreeze = false;
-@@ -95,6 +98,7 @@ public abstract class TrackableObject implements IIdentifiable, Serializable {
-         }
-         if (value == null || value.equals(key.getDefaultValue())) {
-             if (props.remove(key) != null) {
-+                changeCount++;
-                 // TODO: A property changing A->B->A between consumer reads would still be marked dirty.
-                 // A checksum or version-per-property approach could skip this, but A->B->A is uncommon
-                 // in typical Magic game flow. Revisit if profiling shows excessive no-op deltas.
-@@ -103,6 +107,7 @@ public abstract class TrackableObject implements IIdentifiable, Serializable {
-             }
-         }
-         else if (!value.equals(props.put(key, value))) {
-+            changeCount++;
-             markDirtyForConsumers(key);
-             key.updateObjLookup(tracker, value);
-         }
 diff --git a/forge-gui/res/ai/Sisko.ai b/forge-gui/res/ai/Sisko.ai
 new file mode 100644
 index 00000000..1fb6f773
