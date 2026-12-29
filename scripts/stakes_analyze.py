@@ -70,3 +70,26 @@ for kind in KINDS:
         V[r] = p_offer * e_max + (1 - p_offer) * cont
     print("optimal bar by round (what keeping one answer is worth from the next offer on):")
     print("  " + "  ".join(f"r{r}:{(reach[r+1]/reach[r] if reach[r] else 0)*V[r+1]:.1f}" for r in range(1, min(R, 14) + 1)))
+
+# ---- free answer usage by arm (Dec 29, 2026; user: free counters should be used ~100%) ----
+# Experiment logs are out/<arm>_<deck>_<p>.log and the tested deck plays under its deck name, so its own STAKES lines can
+# be picked out. Per game: did it have a free answer with a target ("free" offer), and did it cast one free?
+use = collections.defaultdict(lambda: [0, 0, 0])   # arm -> [games with a free offer, of those with a free cast, free casts]
+for f in files:
+    b = os.path.basename(f)[:-4].split("_")
+    if len(b) < 3: continue
+    arm, deck = b[0], "_".join(b[1:-1])
+    offer = cast = 0
+    for l in open(f, errors="ignore"):
+        if l.startswith("STAKES " + deck + " ") and " free" in l:
+            offer = 1
+            if "-> " in l: cast += 1
+        elif re.match(r"^G\d+ winner=", l):
+            if offer:
+                u = use[arm]; u[0] += 1; u[1] += 1 if cast else 0; u[2] += cast
+            offer = cast = 0
+if use:
+    print("\n== free answers (tested deck): games with a free answer and a target -> share where one was cast free")
+    for arm in sorted(use):
+        g, c, n = use[arm]
+        print(f"  {arm:5s} {g:5d} games  cast in {100 * c / max(1, g):3.0f}%  ({n / max(1, g):.2f} free casts per such game)")
