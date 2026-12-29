@@ -1,0 +1,63 @@
+{
+  "id": "2026-12-29-ablationz-w1",
+  "question": "Confirmation after the overnight ablation (x, y): function-value removal + per-turn was the only piece that helped (+1.1), the removal curve hurt (-1.2), counter curves did nothing (+0.2). Part Z replicates function value alone, adds counter curves to it, and replicates open mana alone. Same paired games vs production; tested deck only; 34 public decks. Wave 1 of 4.",
+  "baseline": {
+    "label": "production",
+    "ref": "main",
+    "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true"
+  },
+  "variants": [
+    {
+      "label": "function-value removal + per-turn only (replicate)",
+      "ref": "stakescombo-2026-12-28",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.perOwnerTested=0 -Dsisko.stakes.perTurn=true"
+    },
+    {
+      "label": "function value + per-turn + counter curves (removal at 5)",
+      "ref": "stakescombo-2026-12-28",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.perOwnerTested=0 -Dsisko.stakes.perTurn=true -Dsisko.stakes.curves=true -Dsisko.stakes.curveMargin=0 -Dsisko.stakes.curveRemoval=5"
+    },
+    {
+      "label": "open mana counts as free, 2-point bar, alone (replicate)",
+      "ref": "stakescombo-2026-12-28",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.openFree=true -Dsisko.stakes.freeTested=0.02"
+    }
+  ],
+  "decks": [
+    "TD-Rev",
+    "TD-Arnyn",
+    "TD-Kinnan-b",
+    "TD-Jhoira2",
+    "TD-Hakbal2",
+    "TD-Zurgo2-c",
+    "TD-Dyadrine-b",
+    "TD-Minsc",
+    "TD-Fynn-b",
+    "TD-Nelly",
+    "TD-Zell",
+    "EDH-Hearthhull-3",
+    "TD-Pia-c",
+    "TD-Jin",
+    "TD-Phelia2",
+    "TD-Sidisi",
+    "TD-Alania2",
+    "TD-Crystal",
+    "TD-Iron",
+    "TD-Hazel-c",
+    "TD-Shelob-b",
+    "TD-Dwalin",
+    "TD-Kestia",
+    "Atraxa_B4",
+    "Breya_B4",
+    "DB-Yshtola",
+    "Isshin_B3",
+    "Krenko_B4",
+    "Kykar_B4",
+    "Prossh_B4",
+    "RafiqoftheMany_B4",
+    "Talrand_B4",
+    "Tatyova_B4",
+    "TuvasatheSunlit_B4"
+  ],
+  "minutes": 30
+}
