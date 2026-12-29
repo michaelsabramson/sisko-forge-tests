@@ -305,9 +305,11 @@ if req.get('mode') == 'audit':
     if rows:
         mean = sum(r["diff"] for r in rows) / len(rows)
         for r in rows: r["diff"] = round(r["diff"] - mean, 2)
+    import cardprior   # Dec 28, 2026: functional cards' database prior, behind a switch (config/rank.json), off by default
+    prior_note = cardprior.apply(rows)
     rows.sort(key=lambda r: r["diff"])
     for r in rows: r["wins"] = round(r["wins"], 3)
-    audit = {"cards": rows, "tallies": cards, "excl": excl, **({"adjusted": adj_info} if adj_info else {})}
+    audit = {"cards": rows, "tallies": cards, "excl": excl, **({"adjusted": adj_info} if adj_info else {}), **({"card_prior": prior_note} if prior_note else {})}
     # mid-run tutor calibration: an early read of a Rank hands the running games its card values so far
     # (calib/<deck>.json -> peek.yml -> refs/calib/<run>/<n> -> shard.sh -> -Dsisko.tutorValuesLive); a new deck's tutors
     # then pick by this deck's own values instead of the default choice. Cards need 30+ games seen either way (above).

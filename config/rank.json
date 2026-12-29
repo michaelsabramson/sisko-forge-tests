@@ -1,0 +1,5 @@
+{
+  "_what": "Rank settings. card_prior: combine functional cards' values (lands, rocks, ramp, counters, removal) with their database prior (scripts/cardprior.py); card_prior_draw: include card draw too. Both off until the user decides (Dec 28, 2026).",
+  "card_prior": false,
+  "card_prior_draw": false
+}
