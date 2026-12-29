@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-28-freeinteraction-w1",
+  "question": "Free interaction (user: 'should have near 100% cast rate'): when the tested deck can cast a counter or removal spell without mana (Fierce Guardianship, Deadly Rollick with the commander out...), it casts it on anything worth more than half a point of win share instead of production's 5-point bar. Paid interaction unchanged. Sisko's logs: in 721 of 1,788 games Fierce Guardianship sat in hand free with legal targets (median 5 chances) and was never cast. Public decks that run free interaction. Opponents on production. Wave 1 of 2.",
+  "baseline": {
+    "label": "production",
+    "ref": "main",
+    "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true"
+  },
+  "variants": [
+    {
+      "label": "free interaction bar 0.5",
+      "ref": "stakesfree-2026-12-28",
+      "flags": "-Dsisko.mc=off -Dsisko.testTracked=true -Dsisko.modelPlanner=true -Dsisko.stakes.freeTested=0.005"
+    }
+  ],
+  "decks": [
+    "Atraxa_B4",
+    "Breya_B4",
+    "DB-Yshtola",
+    "Isshin_B3",
+    "Krenko_B4",
+    "Kykar_B4",
+    "Prossh_B4",
+    "RafiqoftheMany_B4",
+    "Talrand_B4",
+    "Tatyova_B4",
+    "TuvasatheSunlit_B4"
+  ],
+  "minutes": 15
+}
