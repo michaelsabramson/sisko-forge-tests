@@ -7345,10 +7345,10 @@ index 06ff492c..47aa645a 100644
              final boolean alwaysOnDiscard = "AlwaysOnDiscard".equals(logic) && ai.getGame().getPhaseHandler().is(PhaseType.END_OF_TURN, ai)
 diff --git a/forge-ai/src/main/java/forge/ai/Stakes.java b/forge-ai/src/main/java/forge/ai/Stakes.java
 new file mode 100644
-index 00000000..ee54c5f3
+index 00000000..a7e93216
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/Stakes.java
-@@ -0,0 +1,379 @@
+@@ -0,0 +1,484 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -7389,6 +7389,101 @@ index 00000000..ee54c5f3
 +    static final double T_REMOVE = Double.parseDouble(System.getProperty("sisko.stakes.remove", "0.05"));
 +    static final double T_COUNTER = Double.parseDouble(System.getProperty("sisko.stakes.counter", "0.05"));
 +    public static final double T_REMOVE_PUBLIC = T_REMOVE, T_COUNTER_PUBLIC = T_COUNTER;
++    /** Dec 28, 2026 test: -Dsisko.stakes.counterTested=X gives the tested deck alone (TestScope) a different counter bar. */
++    static final String T_COUNTER_TESTED = System.getProperty("sisko.stakes.counterTested");
++    /**
++     * "slide" (user's idea, Dec 28): a counter is a one-shot, so spend it when the spell beats what holding it is likely
++     * to win later. Early, many spells are still to come: keep the high bar. Late, the counter may never be cast: lower
++     * it. -Dsisko.stakes.counterSlide=hi,from,to,lo: the bar is hi up to round "from", falls in a straight line to lo
++     * at round "to", then stays at lo (default 0.05,4,9,0.015). With a second counter in hand the bar is multiplied
++     * by -Dsisko.stakes.counterSecond (default 0.6): spending one still leaves an answer.
++     */
++    static final double[] SLIDE = parse4(System.getProperty("sisko.stakes.counterSlide", "0.05,4,9,0.015"));
++    static final double SECOND = Double.parseDouble(System.getProperty("sisko.stakes.counterSecond", "0.6"));
++    static double[] parse4(final String s) {
++        final String[] a = s.split(",");
++        return new double[] {Double.parseDouble(a[0]), Double.parseDouble(a[1]), Double.parseDouble(a[2]), Double.parseDouble(a[3])};
++    }
++    /**
++     * Removal (Dec 28 test): -Dsisko.stakes.removeTested=X (a flat bar) or "slide" gives the tested deck alone its own
++     * removal bar. A threat stays targetable, so waiting costs less than with a counter: the slide is gentler
++     * (-Dsisko.stakes.removeSlide, default 0.05,4,9,0.02) and a second removal spell in hand multiplies the bar by
++     * -Dsisko.stakes.removeSecond (default 0.7).
++     */
++    static final String T_REMOVE_TESTED = System.getProperty("sisko.stakes.removeTested");
++    static final double[] RSLIDE = parse4(System.getProperty("sisko.stakes.removeSlide", "0.05,4,9,0.02"));
++    static final double RSECOND = Double.parseDouble(System.getProperty("sisko.stakes.removeSecond", "0.7"));
++    static double removeBar(final Player ai) {
++        if (T_REMOVE_TESTED == null || !TestScope.applies(ai)) return T_REMOVE;
++        if (!"slide".equals(T_REMOVE_TESTED)) return Double.parseDouble(T_REMOVE_TESTED);
++        final Game g = ai.getGame();
++        final double round = (double) g.getPhaseHandler().getTurn() / Math.max(1, g.getRegisteredPlayers().size());
++        final double hi = RSLIDE[0], from = RSLIDE[1], to = RSLIDE[2], lo = RSLIDE[3];
++        double bar = round <= from ? hi : round >= to ? lo : hi + (lo - hi) * (round - from) / (to - from);
++        int n = 0;
++        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
++            for (final SpellAbility x : c.getSpellAbilities()) {
++                if (x.isSpell() && isRemoval(x)) { n++; break; }
++            }
++        }
++        if (n >= 2) bar *= RSECOND;
++        return bar;
++    }
++
++    /**
++     * Free interaction (user, Dec 28: "free interaction should have near 100% cast rate"): a counter or removal spell cast
++     * without mana (Fierce Guardianship or Deadly Rollick with our commander out) costs only the card, so for the tested
++     * deck it goes on anything worth more than -Dsisko.stakes.freeTested (e.g. 0.005 = half a point). Unset: production.
++     */
++    static final String T_FREE_TESTED = System.getProperty("sisko.stakes.freeTested");
++    public static boolean isFree(final SpellAbility sa) {
++        return sa != null && sa.getPayCosts() != null && sa.getPayCosts().isFree();
++    }
++    static double freeBar(final Player ai, final SpellAbility sa, final double bar) {
++        return T_FREE_TESTED != null && TestScope.applies(ai) && (isFree(sa) || openFree(ai, sa)) ? Math.min(bar, Double.parseDouble(T_FREE_TESTED)) : bar;
++    }
++
++    /**
++     * Open mana on another player's turn (user, Dec 28): it untaps on our turn anyway, so an answer paid with it costs
++     * only the card - unless we wanted that mana for something else before our untap. -Dsisko.stakes.openFree=true:
++     * on another player's turn, an answer counts as free when the mana left after paying it still covers our most
++     * expensive instant-speed activated ability on the battlefield (a commander's activation such as Sisko's, a
++     * "{X}: do something" engine). Instants and flash cards in hand are not reserved for: they compete for the same mana.
++     */
++    static final boolean OPEN_FREE = Boolean.getBoolean("sisko.stakes.openFree");
++    static boolean openFree(final Player ai, final SpellAbility sa) {
++        if (!OPEN_FREE || sa == null || sa.getPayCosts() == null || !sa.getPayCosts().isOnlyManaCost()) return false;
++        final Game g = ai.getGame();
++        if (g.getPhaseHandler().isPlayerTurn(ai)) return false;
++        final int cost = sa.getPayCosts().getTotalMana() == null ? 0 : sa.getPayCosts().getTotalMana().getCMC();
++        int reserve = 0;
++        for (final Card c : ai.getCardsIn(ZoneType.Battlefield)) {
++            for (final SpellAbility x : c.getSpellAbilities()) {
++                if (!x.isActivatedAbility() || x.isManaAbility() || x.getPayCosts() == null || x.getPayCosts().getTotalMana() == null) continue;
++                if (x.getRestrictions() != null && x.getRestrictions().isSorcerySpeed()) continue;
++                reserve = Math.max(reserve, x.getPayCosts().getTotalMana().getCMC());
++            }
++        }
++        final int avail = ComputerUtilMana.getAvailableManaEstimate(ai);
++        return avail - cost >= reserve;
++    }
++
++    static double counterBar(final Player ai) {
++        if (T_COUNTER_TESTED == null || !TestScope.applies(ai)) return T_COUNTER;
++        if (!"slide".equals(T_COUNTER_TESTED)) return Double.parseDouble(T_COUNTER_TESTED);
++        final Game g = ai.getGame();
++        final double round = (double) g.getPhaseHandler().getTurn() / Math.max(1, g.getRegisteredPlayers().size());
++        final double hi = SLIDE[0], from = SLIDE[1], to = SLIDE[2], lo = SLIDE[3];
++        double bar = round <= from ? hi : round >= to ? lo : hi + (lo - hi) * (round - from) / (to - from);
++        int counters = 0;
++        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
++            for (final SpellAbility x : c.getSpellAbilities()) {
++                if (x.isSpell() && x.getApi() == ApiType.Counter) { counters++; break; }
++            }
++        }
++        if (counters >= 2) bar *= SECOND;
++        return bar;
++    }
 +    static final int PER_OWNER = Integer.getInteger("sisko.stakes.perOwner", 4);
 +
 +    private static final Map<String, Double> CACHE = new HashMap<>();
@@ -7621,7 +7716,9 @@ index 00000000..ee54c5f3
 +                    for (final Card t : candidates(o)) {
 +                        sa.resetTargets();
 +                        if (!sa.canTarget(t)) continue;
-+                        final double gain = gains.computeIfAbsent(t.getId(), k -> removalGain(ai, t));
++                        final double gain0 = gains.computeIfAbsent(t.getId(), k -> removalGain(ai, t));
++                        // a free way to cast it (tested deck, freeTested): judged against its own lower bar
++                        final double gain = gain0 - freeBar(ai, sa, removeBar(ai)) + removeBar(ai);
 +                        if (gain > best) {
 +                            best = gain;
 +                            bestSa = sa;
@@ -7632,10 +7729,10 @@ index 00000000..ee54c5f3
 +                sa.resetTargets();
 +            }
 +            if (bestSa != null) {
-+                if (TRACE) System.out.println("STAKES " + ai.getName() + " removal best " + bestT.getName() + String.format(" gain=%.3f", best)
-+                        + (best >= T_REMOVE ? " -> " + bestSa.getHostCard().getName() : " (hold)"));
++                if (TRACE) System.out.println("STAKES " + ai.getName() + " removal best " + bestT.getName() + String.format(" gain=%.3f", best) + (isFree(bestSa) ? " free" : " paid")
++                        + (best >= removeBar(ai) ? " -> " + bestSa.getHostCard().getName() : " (hold)"));
 +            }
-+            if (bestSa != null && best >= T_REMOVE) {
++            if (bestSa != null && best >= removeBar(ai)) {
 +                bestSa.resetTargets();
 +                bestSa.getTargets().add((GameObject) bestT);
 +                if (ComputerUtilCost.canPayCost(bestSa, ai, false)) {
@@ -7678,11 +7775,19 @@ index 00000000..ee54c5f3
 +    }
 +
 +    /** For the counter AI: is countering the opponent spell on the stack worth it to the tested deck? */
++    public static boolean worthCounter(final Player ai, final SpellAbility top, final SpellAbility counter) {
++        final double gain = counterGain(ai);
++        final double bar = freeBar(ai, counter, counterBar(ai));
++        if (TRACE) System.out.println("STAKES " + ai.getName() + " counter " + (top == null || top.getHostCard() == null ? "?" : top.getHostCard().getName())
++                + String.format(" gain=%.3f bar=%.3f", gain, bar) + (isFree(counter) ? " free" : " paid") + (gain >= bar ? " -> counter" : " (hold)"));
++        return gain >= bar;
++    }
++
 +    public static boolean worthCounter(final Player ai, final SpellAbility top) {
 +        final double gain = counterGain(ai);
 +        if (TRACE) System.out.println("STAKES " + ai.getName() + " counter " + (top == null || top.getHostCard() == null ? "?" : top.getHostCard().getName())
-+                + String.format(" gain=%.3f", gain) + (gain >= T_COUNTER ? " -> counter" : " (hold)"));
-+        return gain >= T_COUNTER;
++                + String.format(" gain=%.3f", gain) + (gain >= counterBar(ai) ? " -> counter" : " (hold)"));
++        return gain >= counterBar(ai);
 +    }
 +
 +    // ---------------------------------------------------------------- tutors
@@ -14233,36 +14338,6 @@ index 574dac41..247703ea 100644
      @Override
      public String toString() {
          return zoneType.toString();
-diff --git a/forge-game/src/main/java/forge/trackable/TrackableObject.java b/forge-game/src/main/java/forge/trackable/TrackableObject.java
-index 40324e4f..343f5265 100644
---- a/forge-game/src/main/java/forge/trackable/TrackableObject.java
-+++ b/forge-game/src/main/java/forge/trackable/TrackableObject.java
-@@ -80,6 +80,9 @@ public abstract class TrackableObject implements IIdentifiable, Serializable {
-         return value;
-     }
- 
-+    /** Dec 28, 2026 (speed): how many times any tracked property of this object actually changed (Card.lkiStamp). */
-+    public int changeCount;
-+
-     public final <T> void set(final TrackableProperty key, final T value) {
-         if (tracker != null && tracker.isFrozen()) { //if trackable objects currently frozen, queue up delayed prop change
-             boolean respectsFreeze = false;
-@@ -95,6 +98,7 @@ public abstract class TrackableObject implements IIdentifiable, Serializable {
-         }
-         if (value == null || value.equals(key.getDefaultValue())) {
-             if (props.remove(key) != null) {
-+                changeCount++;
-                 // TODO: A property changing A->B->A between consumer reads would still be marked dirty.
-                 // A checksum or version-per-property approach could skip this, but A->B->A is uncommon
-                 // in typical Magic game flow. Revisit if profiling shows excessive no-op deltas.
-@@ -103,6 +107,7 @@ public abstract class TrackableObject implements IIdentifiable, Serializable {
-             }
-         }
-         else if (!value.equals(props.put(key, value))) {
-+            changeCount++;
-             markDirtyForConsumers(key);
-             key.updateObjLookup(tracker, value);
-         }
 diff --git a/forge-gui/res/ai/Sisko.ai b/forge-gui/res/ai/Sisko.ai
 new file mode 100644
 index 00000000..1fb6f773
