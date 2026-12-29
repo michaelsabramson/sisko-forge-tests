@@ -1,6 +1,6 @@
 {
   "id": "2026-12-28-freeinteraction-w1",
-  "question": "Free interaction (user: 'should have near 100% cast rate'): when the tested deck can cast a counter or removal spell without mana (Fierce Guardianship, Deadly Rollick with the commander out...), it casts it on anything worth at least 2 points of win share (the median opponent spell in the traced replay; with ~5 chances a game that still means a cast almost every game) instead of production's 5-point bar. Paid interaction unchanged. Sisko's logs: in 721 of 1,788 games Fierce Guardianship sat in hand free with legal targets (median 5 chances) and was never cast. Public decks that run free interaction. Opponents on production. Wave 1 of 2.",
+  "question": "Free interaction (user: 'should have near 100% cast rate'): when the tested deck can cast a counter or removal spell without mana (Fierce Guardianship, Deadly Rollick with the commander out...), it casts it on anything worth at least 2 points of win share (the median opponent spell in the traced replay; with ~5 chances a game that still means a cast almost every game) instead of production's 5-point bar. Paid interaction unchanged. Sisko's logs: in 721 of 1,788 games Fierce Guardianship sat in hand free with legal targets (median 5 chances) and was never cast. Only decks with a free counter or removal spell the bar governs (Fierce Guardianship; Mindbreak Trap; Mogg Salvage, Submerge), so the effect isn't diluted; the earlier flat-2 and sliding tests were on archetypes, where 4 of 23 decks have any free interaction, so those measured paid interaction. Opponents on production. Wave 1 of 2.",
   "baseline": {
     "label": "production",
     "ref": "main",
@@ -14,17 +14,15 @@
     }
   ],
   "decks": [
-    "Atraxa_B4",
     "Breya_B4",
-    "DB-Yshtola",
-    "Isshin_B3",
-    "Krenko_B4",
     "Kykar_B4",
-    "Prossh_B4",
     "RafiqoftheMany_B4",
     "Talrand_B4",
     "Tatyova_B4",
-    "TuvasatheSunlit_B4"
+    "TuvasatheSunlit_B4",
+    "TD-Arnyn",
+    "TD-Jhoira2",
+    "TD-Crystal"
   ],
   "minutes": 15
 }
