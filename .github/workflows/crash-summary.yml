@@ -1,0 +1,46 @@
+name: crash-summary
+# Why games crash (Dec 29, 2026): open a run's encrypted runner logs and print crashed games by exception type and
+# where in the engine it happened (class.method:line), plus the round. Exception messages are not printed (they can
+# name cards of a private list). Prints only; changes nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { description: 'swap-test run id', required: true }
+permissions:
+  contents: read
+  actions: read
+jobs:
+  crashes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: out-*, path: out, run-id: '${{ inputs.run_id }}', github-token: '${{ github.token }}' }
+      - name: Open the encrypted runner logs
+        env:
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: scripts/unpackout.sh
+      - name: Summarize
+        run: |
+          python3 - <<'PY'
+          import collections, glob, re
+          kinds = collections.Counter(); where = collections.Counter(); turns = collections.defaultdict(list); games = 0; prev = {}
+          after = collections.Counter()
+          for f in glob.glob('out/**/*.log', recursive=True):
+              last = None
+              for l in open(f, errors='ignore'):
+                  if re.match(r'G\d+ winner=', l):
+                      games += 1
+                      if last is not None: after[last] += 1
+                      last = None
+                      continue
+                  if l.startswith('CRASH\t'):
+                      p = l.rstrip('\n').split('\t'); t = int(p[1].split('=')[1]); exc = p[2].split(':')[0].split(' ')[0]
+                      kinds[exc] += 1; turns[exc].append(t)
+                      where[(exc, ' > '.join(p[3:6]))] += 1
+          print(games, "games;", sum(kinds.values()), "crashes")
+          for k, n in kinds.most_common():
+              ts = sorted(turns[k]); print(f"{n:5d}  {k}   turn median {ts[len(ts)//2]}, at turn 0: {sum(1 for x in ts if x == 0)}")
+          print("\nwhere (exception, top 3 frames):")
+          for (k, w), n in where.most_common(25): print(f"{n:5d}  {k.split('.')[-1]}  {w}")
+          PY
