@@ -1,12 +1,12 @@
 {
-  "name": "ranking_of_chatterfang_11",
-  "title": "Ranking of Chatterfang",
+  "name": "ranking_of_kess_16",
+  "title": "Ranking of Kess",
   "arms": [
     {
-      "deck": "Chatterfang",
+      "deck": "Kess",
       "card": "@audit",
-      "label": "Audit of Chatterfang",
-      "key": "a11b483b404d31f79902",
+      "label": "Audit of Kess",
+      "key": "16a9a750a9157bb53161",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 5000,
@@ -18,8 +18,8 @@
   "minutes": 170,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261230-0812-zz-ranking-chatterfang.json",
-  "started": "2026-12-30T11:00:55Z",
+  "queued_from": "20261230-0813-zz-ranking-kess.json",
+  "started": "2026-12-30T14:28:43Z",
   "opponents": [
     "ARC-Aang-2",
     "ARC-Aang-7",
@@ -3416,7 +3416,7 @@
     -1
   ],
   "gpm": [
-    0.907
+    0.973
   ],
   "quota": [
     27
@@ -3426,12 +3426,12 @@
     7
   ],
   "batch": [
-    19
+    20
   ],
   "batches": [
-    193
+    183
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 195438000
+  "seedbase": 195479600
 }
