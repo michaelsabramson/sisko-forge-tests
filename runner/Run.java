@@ -846,7 +846,7 @@ public class Run {
       if(Boolean.getBoolean("sisko.memDiag")){ try { System.gc(); Runtime rt=Runtime.getRuntime(); long used=(rt.totalMemory()-rt.freeMemory())>>20;
         System.out.println("MEM\tgame="+g+"\tusedAfterGC="+used+"MB\tthreads="+Thread.activeCount());
         if(used>Integer.getInteger("sisko.memDiagMB",800)){ Process pr=new ProcessBuilder("jcmd",String.valueOf(ProcessHandle.current().pid()),"GC.class_histogram").redirectErrorStream(true).start();
-          try(var br=new java.io.BufferedReader(new java.io.InputStreamReader(pr.getInputStream()))){ String ln; int k=0; while((ln=br.readLine())!=null && k++<45) System.out.println("HISTO\t"+ln.trim()); }
+          try(var br=new java.io.BufferedReader(new java.io.InputStreamReader(pr.getInputStream()))){ String ln; int hk=0; while((ln=br.readLine())!=null && hk++<45) System.out.println("HISTO\t"+ln.trim()); }
           for(Thread t:Thread.getAllStackTraces().keySet()) if(t.isAlive() && t!=Thread.currentThread() && !t.isDaemon()) System.out.println("THREAD\t"+t.getName()+"\t"+t.getState()); }
       } catch(Throwable x){ System.out.println("MEM\terror\t"+x); } }
       if(PASSES==2 && pass==0){ LAST_SEEN.clear(); LAST_SEEN.addAll(seenA.keySet()); }
