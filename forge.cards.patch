@@ -1315,7 +1315,7 @@ index ee54c5f3..360ce0ce 100644
          return best;
      }
 diff --git a/forge-ai/src/main/java/forge/ai/TableThreat.java b/forge-ai/src/main/java/forge/ai/TableThreat.java
-index a0724c2b..9f234a05 100644
+index a0724c2b..ab1221a8 100644
 --- a/forge-ai/src/main/java/forge/ai/TableThreat.java
 +++ b/forge-ai/src/main/java/forge/ai/TableThreat.java
 @@ -24,6 +24,17 @@ public final class TableThreat {
@@ -1336,10 +1336,11 @@ index a0724c2b..9f234a05 100644
      public static boolean on(final Player ai) {
          return ON && ai != null && RuleScope.applies(ai);
      }
-@@ -32,6 +43,13 @@ public final class TableThreat {
+@@ -32,7 +43,15 @@ public final class TableThreat {
  
      /** Every live player's share of the table's win chance (cached while the position is unchanged). */
      public static Map<Player, Double> shares(final Game g) {
+-        long key = g.getPhaseHandler().getTurn() * 31L + g.getPhaseHandler().getPhase().ordinal();
 +        return shares(g, false);
 +    }
 +
@@ -1347,10 +1348,12 @@ index a0724c2b..9f234a05 100644
 +
 +    public static Map<Player, Double> shares(final Game g, final boolean voltron) {
 +        final ThreadLocal<Object[]> CACHE = voltron ? CACHE_V : TableThreat.CACHE;
-         long key = g.getPhaseHandler().getTurn() * 31L + g.getPhaseHandler().getPhase().ordinal();
++        final forge.game.phase.PhaseType ph = g.getPhaseHandler().getPhase();   // null before the first turn (crash fix, Dec 29, 2026)
++        long key = g.getPhaseHandler().getTurn() * 31L + (ph == null ? -1 : ph.ordinal());
          key = key * 31 + g.getStack().size();
          for (final Player p : g.getPlayers()) {
-@@ -49,10 +67,13 @@ public final class TableThreat {
+             key = key * 31 + p.getLife();
+@@ -49,10 +68,13 @@ public final class TableThreat {
          for (final Player p : g.getPlayers()) {
              if (p.hasLost()) continue;
              double w;
@@ -1364,7 +1367,7 @@ index a0724c2b..9f234a05 100644
              }
              m.put(p, w);
              sum += w;
-@@ -68,6 +89,21 @@ public final class TableThreat {
+@@ -68,6 +90,21 @@ public final class TableThreat {
          return shares(p.getGame()).getOrDefault(p, 0.0);
      }
  
@@ -1386,7 +1389,7 @@ index a0724c2b..9f234a05 100644
      /** Lethal on some opponent next turn, or a combo in play one piece (or none) from assembled. */
      public static boolean aboutToWin(final Player p) {
          if (p.hasLost()) return false;
-@@ -92,8 +128,12 @@ public final class TableThreat {
+@@ -92,8 +129,12 @@ public final class TableThreat {
  
      /** At least RUNAWAY times the next player's share, or about to win. */
      public static boolean runaway(final Player q) {
@@ -1401,7 +1404,7 @@ index a0724c2b..9f234a05 100644
          final double mine = m.getOrDefault(q, 0.0);
          double next = 0;
          for (final Map.Entry<Player, Double> e : m.entrySet()) {
-@@ -104,11 +144,12 @@ public final class TableThreat {
+@@ -104,11 +145,12 @@ public final class TableThreat {
  
      /** The opponent of ai who leads: one about to win first, then the largest share. */
      public static Player leader(final Player ai) {
@@ -1415,7 +1418,7 @@ index a0724c2b..9f234a05 100644
              if (v > bestV) {
                  bestV = v;
                  best = o;
-@@ -120,16 +161,18 @@ public final class TableThreat {
+@@ -120,16 +162,18 @@ public final class TableThreat {
      /** How much more a card of this player is worth removing: 0.5 for a trailing player, 1 for the leader, 2 if about to win. */
      public static double ownerWeight(final Player ai, final Player owner) {
          if (owner == null || owner == ai || !owner.isOpponentOf(ai)) return 1.0;
@@ -3760,7 +3763,7 @@ index a2ff5b01..a2d7966f 100644
                      continue;
                  }
 diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityPanharmonicon.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityPanharmonicon.java
-index 9bf083ac..5971f85c 100644
+index e5f47a65..6f99542b 100644
 --- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityPanharmonicon.java
 +++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityPanharmonicon.java
 @@ -69,7 +69,7 @@ public class StaticAbilityPanharmonicon {

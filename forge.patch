@@ -174,6 +174,31 @@ index 4dfcdd59..638a9f3d 100644
          // Determines if the AI would like to randomly trade its blocker for the attacker in given combat
          boolean enableRandomTrades = false;
          boolean randomTradeIfBehindOnBoard = false;
+diff --git a/forge-ai/src/main/java/forge/ai/AiCache.java b/forge-ai/src/main/java/forge/ai/AiCache.java
+index b98f7def..39aaf470 100644
+--- a/forge-ai/src/main/java/forge/ai/AiCache.java
++++ b/forge-ai/src/main/java/forge/ai/AiCache.java
+@@ -13,6 +13,7 @@ import java.util.function.Supplier;
+ public class AiCache {
+ 
+     // stores result + args as vector
++    private static final int MAX = Integer.getInteger("sisko.aiCacheMax", 2000);
+     private final static Multimap<String, List<Object>> dataMap = Multimaps.synchronizedMultimap(ArrayListMultimap.create());
+ 
+     public static boolean identity(Object a, Object b) {
+@@ -38,6 +39,12 @@ public class AiCache {
+             }
+         }
+         T result = func.get();
++        // Dec 29, 2026: bounded. It was only emptied when an AI started a main decision, while the planner's and Stakes'
++        // simulated games kept adding entries that hold their players (and so whole game copies); a long game filled the
++        // heap (41k cards held, an out-of-memory crash, and every later game in that process crashing at the start).
++        if (dataMap.size() > MAX) {
++            dataMap.clear();
++        }
+         List<Object> cached = Lists.newArrayList(result);
+         cached.addAll(Arrays.asList(args));
+         dataMap.put(key, cached);
 diff --git a/forge-ai/src/main/java/forge/ai/AiCardMemory.java b/forge-ai/src/main/java/forge/ai/AiCardMemory.java
 index ea08de6a..a5ee8044 100644
 --- a/forge-ai/src/main/java/forge/ai/AiCardMemory.java
@@ -9314,6 +9339,20 @@ index 265d1549..635e4fb4 100644
          if (sa.usesTargeting()) {
              sa.resetTargets();
              if (!sa.canTarget(opp)) {
+diff --git a/forge-ai/src/main/java/forge/ai/ability/DiscoverAi.java b/forge-ai/src/main/java/forge/ai/ability/DiscoverAi.java
+index 4455f9c0..9f622433 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/DiscoverAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/DiscoverAi.java
+@@ -72,6 +72,9 @@ public class DiscoverAi extends SpellAbilityAi {
+     @Override
+     public boolean confirmAction(Player ai, SpellAbility sa, PlayerActionConfirmMode mode, String message, Map<String, Object> params) {
+         Card c = (Card)params.get("Card");
++        if (c == null) {
++            return false;   // no card to cast (crash fix, Dec 29, 2026)
++        }
+         for (SpellAbility s : AbilityUtils.getBasicSpellsFromPlayEffect(c, ai)) {
+             if (s.isLandAbility()) {
+                 // return false or we get a ClassCastException later if the AI encounters MDFC with land backside
 diff --git a/forge-ai/src/main/java/forge/ai/ability/EndTurnAi.java b/forge-ai/src/main/java/forge/ai/ability/EndTurnAi.java
 index c9b595b9..16940733 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/EndTurnAi.java
@@ -14037,6 +14076,26 @@ index f0554b1e..eb03e2a3 100644
              }
          }
          return false;
+diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityPanharmonicon.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityPanharmonicon.java
+index 9bf083ac..e5f47a65 100644
+--- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityPanharmonicon.java
++++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityPanharmonicon.java
+@@ -100,7 +100,14 @@ public class StaticAbilityPanharmonicon {
+         }
+ 
+         final List<ZoneType> validZones = ZoneType.listValueOf(stAb.getParamOrDefault("ValidZone", "Battlefield"));
+-        if (!validZones.contains(trigger.getHostCard().getZone().getZoneType())) {
++        // Dec 29, 2026: the trigger's host can be a last-known copy with no zone (crashed ~1% of SiskoFinal games, which run
++        // Panharmonicon); look up the card's current state, and a card in no zone is in none of the valid zones.
++        forge.game.zone.Zone hz = trigger.getHostCard().getZone();
++        if (hz == null) {
++            final Card cur = host.getGame().getCardState(trigger.getHostCard());
++            hz = cur == null ? null : cur.getZone();
++        }
++        if (hz == null || !validZones.contains(hz.getZoneType())) {
+             return false;
+         }
+ 
 diff --git a/forge-game/src/main/java/forge/game/trigger/Trigger.java b/forge-game/src/main/java/forge/game/trigger/Trigger.java
 index 7f5a1939..eb5893da 100644
 --- a/forge-game/src/main/java/forge/game/trigger/Trigger.java
