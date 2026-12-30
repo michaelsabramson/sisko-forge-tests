@@ -26,6 +26,7 @@ allrecs = []                   # record_all: every game with every seat (pod, wi
 usep = {}                      # record_all: this game's USEP lines (cards cast/played, ability activations)
 handp, seenp = {}, {}          # record_all: this game's HANDP / SEENP lines, by player
 dealp = {}                     # record_all: DEALP lines (deck order before the deal, Dec 30, 2026)
+ansuse = {}                    # per arm: counterspell use by the tested deck (CTR/CTRO lines), Dec 30, 2026
 gamerecs = []                  # audit: [seed, game number, won, cards seen] per game (cache/games/, for slot-test replays)
 boards = {}                    # largest-board bucket -> [games, wall ms] (GSTAT lines)
 adjrec = []                    # audit: (seat, opponents, result, arm, cards tallied) per game, for the seat/opponents adjustment
@@ -170,6 +171,15 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
             if arms[i]['card'] == '@audit' and i == 0 and anyset is not None and gseed is not None:
                 gm = re.match(r'G(\d+) ', l)
                 if gm: gamerecs.append([gseed, int(gm.group(1)) - 1, round(won, 4), sorted(anyset), handl or []] + ([libl or [], ctrl] + ([deall] if deall else []) if (libl or ctrl or deall) else []))   # the log counts games from 1; [5] = library order (Dec 28, 2026)
+            if ctrl and re.match(r'G\d+ winner=', l):   # answer use (user, Dec 30: "counter usage will increase ... stuck with the paid")
+                au = ansuse.setdefault(i, {"games": 0, "free": 0, "paid": 0, "free_games": 0, "stuck": 0})
+                au["games"] += 1
+                casts = [x for x in ctrl if x[0] == 'CTR' and len(x) > 7]; offs = [x for x in ctrl if x[0] == 'CTRO']
+                fr = [int(x[1]) for x in casts if x[7] == 'free']; pd = [int(x[1]) for x in casts if x[7] == 'paid']
+                au["free"] += len(fr); au["paid"] += len(pd)
+                if fr:
+                    au["free_games"] += 1; t0 = min(fr)
+                    if any(int(x[1]) > t0 for x in offs) and not any(t > t0 for t in pd): au["stuck"] += 1
             handl = None; libl = None; ctrl = []; deall = None
             if top is not None:
                 for c in (anyset if anyset is not None and arms[i]['card'] == '@audit' else top): e = seen.setdefault(c, [0, 0]); e[0] += 1; e[1] += won
@@ -566,7 +576,8 @@ if audit and audit.get("cards") and req.get('mode') == 'audit' and gamerecs:
         print(f"In Deck: {indeck.attach(audit['cards'], gamerecs)} cards")
     except Exception as e_:
         print("In Deck: skipped:", e_)
-data = {**({"crashes": crashes} if any(crashes) else {}), "name": req['name'], "title": req.get('title'), "mode": req.get('mode', 'swap'), "run_id": os.environ.get('GITHUB_RUN_ID'), "swap_run": SWAP_RUN, "settled_read": bool(settled) if req.get('mode') != 'audit' else None, **({"stop_read": stop_read} if stop_read else {}),
+if ansuse: print("answer use by arm:", json.dumps(ansuse))
+data = {**({"answer_use": {str(k): v for k, v in ansuse.items()}} if ansuse else {}),**({"crashes": crashes} if any(crashes) else {}), "name": req['name'], "title": req.get('title'), "mode": req.get('mode', 'swap'), "run_id": os.environ.get('GITHUB_RUN_ID'), "swap_run": SWAP_RUN, "settled_read": bool(settled) if req.get('mode') != 'audit' else None, **({"stop_read": stop_read} if stop_read else {}),
         "finished": time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
         "arms": [{**({"pace": armpace_sum[i]} if armpace_sum[i] else {}), "deck": a['deck'], "card": a['card'], "games": res[i][1], "wins": res[i][0],
                   **({"run_games": new[i][1], "run_stalls": stl[i][0], "run_clean_wins": stl[i][1]} if new[i][1] else {}),
