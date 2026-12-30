@@ -1,13 +1,13 @@
 {
-  "name": "open_mana_counts_as_free_with_paid_first_on_siskofinal",
-  "title": "Open mana counts as free with paid first on SiskoFinal",
+  "name": "open_mana_counts_as_free_with_paid_first_on_siskofinal_2",
+  "title": "Open mana counts as free with paid first on SiskoFinal 2",
   "arms": [
     {
       "deck": "SiskoFinal",
       "card": "",
       "label": "Production",
       "flags": "-Dsisko.testTracked=true",
-      "key": "b4f8e3f36caf166373cd",
+      "key": "464b05f2faa8ef707c68",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 3942,
@@ -17,8 +17,8 @@
       "deck": "SiskoFinal",
       "card": "",
       "label": "Open mana counts as free (paid answers cast first)",
-      "flags": "-Dsisko.testTracked=true -Dsisko.stakes.openFree=true",
-      "key": "776523674ce3a93387b2",
+      "flags": "-Dsisko.testTracked=true -Dsisko.stakes.openFree=true -Dsisko.stakes.freeTested=0.02",
+      "key": "557e5f1bd824e970668f",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 3942,
@@ -32,11 +32,11 @@
     ]
   ],
   "band": 0,
-  "minutes": 97,
+  "minutes": 98,
   "shards": 96,
   "mode": "settings",
-  "queued_from": "20261230-1909-settings-sisko-openfree-paidfirst.json",
-  "started": "2026-12-30T20:08:37Z",
+  "queued_from": "20261230-2049-settings-sisko-openfree-paidfirst-2.json",
+  "started": "2026-12-30T20:52:41Z",
   "paired": true,
   "natural": true,
   "opponents": [
@@ -3821,8 +3821,8 @@
   ],
   "refill": false,
   "gpm": [
-    0.608,
-    0.608
+    0.6,
+    0.6
   ],
   "quota": [
     42,
@@ -3843,5 +3843,5 @@
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 195547600
+  "seedbase": 195556400
 }
