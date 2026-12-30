@@ -569,6 +569,15 @@ public class Run {
       // usage (-Dallseats): first turn each card was cast or put onto the battlefield, and how many times its (non-mana)
       // abilities were activated ("USEP\t<player>\t<card>~<turn used or ->~<activations>"): drawn-but-never-used flags AI gaps
       final Map<String,Map<String,Integer>> usedP=new LinkedHashMap<>(); final Map<String,Map<String,Integer>> actsP=new LinkedHashMap<>(); final Map<String,int[]> cmdrP=new LinkedHashMap<>(); final Map<String,Integer> burnP=new LinkedHashMap<>();
+      // every seat (-Dallseats), Dec 30, 2026 (user: "use deck values for the prior"): each player's library order before the
+      // opening hand is dealt ("DEALP\t<player>\t<card>..." top first, '-' = token/commander/unnamed), so database runs give
+      // every pool deck reach-curve In Deck values, free of mulligan bias. Logging only.
+      final Map<String,List<String>> dealP=new LinkedHashMap<>();
+      if(System.getProperty("allseats")!=null) game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void dealP(forge.game.event.GameEventGameStarted e){
+        if(!dealP.isEmpty()) return;
+        for(Player p:game.getRegisteredPlayers()){ var dl=new ArrayList<String>();
+          for(var c:p.getCardsIn(forge.game.zone.ZoneType.Library)) dl.add(c!=null && !c.isToken() && !c.isCommander() && c.getName()!=null && !c.getName().isEmpty() ? c.getName() : "-");
+          dealP.put(p.getName(),dl); } } });
       if(System.getProperty("allseats")!=null) game.subscribeToEvents(new Object(){
         String owner(forge.game.card.Card c){ return (c!=null && !c.isToken() && !c.isCommander() && !c.isFaceDown() && c.getName()!=null && !c.getName().isEmpty() && c.getOwner()!=null) ? c.getOwner().getName() : null; }
         @com.google.common.eventbus.Subscribe public void pTurn(forge.game.event.GameEventTurnBegan e){
@@ -864,6 +873,7 @@ public class Run {
       if(PASSES==2 && pass==0){ LAST_SEEN.clear(); LAST_SEEN.addAll(seenA.keySet()); }
       if(!seenA.isEmpty()){ StringBuilder sb=new StringBuilder("SEEN"); for(var en:seenA.entrySet()) sb.append("\t").append(en.getKey()).append("~").append(en.getValue()); System.out.println(sb); }
       for(var pe2:handP.entrySet()) System.out.println("HANDP\t"+pe2.getKey()+(pe2.getValue().isEmpty()?"":"\t"+String.join("\t",pe2.getValue())));
+      for(var pe2:dealP.entrySet()) if(!pe2.getValue().isEmpty()) System.out.println("DEALP\t"+pe2.getKey()+"\t"+String.join("\t",pe2.getValue()));
       for(var pe2:seenP.entrySet()){ StringBuilder sb=new StringBuilder("SEENP\t").append(pe2.getKey()); for(var en:pe2.getValue().entrySet()) sb.append("\t").append(en.getKey()).append("~").append(en.getValue()); System.out.println(sb); }
       for(var be:burnP.entrySet()) System.out.println("BURN\t"+be.getKey()+"\t"+be.getValue());
       if(Boolean.getBoolean("sisko.debugInstants") && auditDeck!=null) for(Player p:game.getRegisteredPlayers()) if(p.getName().equals(auditDeck)){

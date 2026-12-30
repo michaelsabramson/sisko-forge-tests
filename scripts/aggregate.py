@@ -25,6 +25,7 @@ cutoffs = {"opp": {}, "alive": {}, "me_alive": 0, "n": 0, "life": [], "why": {},
 allrecs = []                   # record_all: every game with every seat (pod, winner, round, each seat's shares, kept hand, cards seen)
 usep = {}                      # record_all: this game's USEP lines (cards cast/played, ability activations)
 handp, seenp = {}, {}          # record_all: this game's HANDP / SEENP lines, by player
+dealp = {}                     # record_all: DEALP lines (deck order before the deal, Dec 30, 2026)
 gamerecs = []                  # audit: [seed, game number, won, cards seen] per game (cache/games/, for slot-test replays)
 boards = {}                    # largest-board bucket -> [games, wall ms] (GSTAT lines)
 adjrec = []                    # audit: (seat, opponents, result, arm, cards tallied) per game, for the seat/opponents adjustment
@@ -41,7 +42,7 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
     # is the request's seedbase + its shard number (+100000 per relaunch), as scripts/shard.sh sets it
     _sm = re.match(r'arm\d+_(\d+)(?:r(\d+))?\.log$', os.path.basename(f))
     gseed = (int(req.get('seedbase', 7000)) + int(_sm.group(1)) + 100000 * int(_sm.group(2) or 0)) if _sm else None
-    pod = []; handp, seenp, usep = {}, {}, {}
+    pod = []; handp, seenp, usep, dealp = {}, {}, {}, {}
     for l in open(f, errors='ignore'):
         if l.startswith('POD '): pod = [x.strip() for x in l[4:].strip().strip('[]').split(',')]
         if l.startswith('FORCE '): fc = l[6:].rstrip('\n'); continue
@@ -49,6 +50,7 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
         if l.startswith('TOP '): topl = l[4:].rstrip('\n').split('|'); top = set(topl); continue
         # Rank: every card of the deck seen at any point in the game (kept hand, drawn, tutored, cast or put into play)
         if l.startswith('HANDP\t'): x_ = l.rstrip('\n').split('\t'); handp[x_[1]] = x_[2:]; continue
+        if l.startswith('DEALP\t'): x_ = l.rstrip('\n').split('\t'); dealp[x_[1]] = x_[2:]; continue
         if l.startswith('USEP\t'):
             x_ = l.rstrip('\n').split('\t'); u_ = {}
             for e_ in x_[2:]:
@@ -86,7 +88,7 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
             # a game the engine crashed in has no result (Dec 30, 2026, user OK): it used to count as a loss for the tested
             # deck, which pulled win rates down and penalized cards whose own bugs crashed games (Panharmonicon)
             crashes[i] += 1
-            top = None; fc = None; ec = None; anyset = None; handp, seenp, usep = {}, {}, {}; handl = None; libl = None; ctrl = []; deall = None
+            top = None; fc = None; ec = None; anyset = None; handp, seenp, usep, dealp = {}, {}, {}, {}; handl = None; libl = None; ctrl = []; deall = None
             continue
         if m:
             so_ = adjust.seat_and_opps(l, me) if arms[i]['card'] == '@audit' else None
@@ -149,8 +151,9 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
                 allrecs.append({"_f": f, "seed": gseed, "g": int(gm_.group(1)) - 1 if gm_ else None, "arm": i, "pod": pod,
                                 "winner": w_, "round": float(rd_.group(1)) if rd_ else None, "shares": shares_,
                                 "hand": {d_: handp.get(d_, []) for d_ in pod}, "seen": {d_: seenp.get(d_, []) for d_ in pod},
+                                **({"deal": {d_: dealp[d_] for d_ in pod if d_ in dealp}} if dealp else {}),
                                 **({"use": {d_: usep.get(d_, {}) for d_ in pod}} if usep else {})})
-            handp, seenp, usep = {}, {}, {}
+            handp, seenp, usep, dealp = {}, {}, {}, {}
             if arms[i]['card'] == '@audit':
                 pg = pace.game(l, me)
                 if pg: paced.append(pg)
@@ -642,6 +645,7 @@ if not PEEK:
         for r_ in recs_:
             r_['seen'] = {d_: [_ix2(c_) for c_ in cs_] for d_, cs_ in r_['seen'].items()}
             r_['hand'] = {d_: [_ix2(c_) for c_ in cs_] for d_, cs_ in r_['hand'].items()}
+            if 'deal' in r_: r_['deal'] = {d_: [(-1 if c_ == '-' else _ix2(c_)) for c_ in cs_] for d_, cs_ in r_['deal'].items()}
             if 'use' in r_: r_['use'] = {d_: {str(_ix2(c_)): v_ for c_, v_ in u_.items()} for d_, u_ in r_['use'].items()}
         gp_ = f"{root_}/games/ladder/{_pr.safe(req['name'] + ':' + os.environ.get('GITHUB_RUN_ID', 'local'))}.json.gz"
         with gzip.open(gp_, 'wt') as fh: json.dump({"name": req['name'], "engine": cache.engine_sig(), "recorded": time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), "round_cap": req.get('round_cap', 0),
