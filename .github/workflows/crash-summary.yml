@@ -38,6 +38,21 @@ jobs:
                       p = l.rstrip('\n').split('\t'); t = int(p[1].split('=')[1]); exc = p[2].split(':')[0].split(' ')[0]
                       kinds[exc] += 1; turns[exc].append(t)
                       where[(exc, ' > '.join(p[3:6]))] += 1
+          # which opponent decks are at the table when a game dies while loading cards (turn 0, card-script errors)
+          podc = collections.Counter(); npods = 0
+          for f in glob.glob('out/**/*.log', recursive=True):
+              pend = None
+              for l in open(f, errors='ignore'):
+                  if l.startswith('CRASH\t'):
+                      p = l.split('\t'); pend = p[2].split(':')[0] if p[1] == 'turn=0' and 'OutOfMemory' not in p[2] else None
+                  elif re.match(r'G\d+ winner=Crash', l) and pend:
+                      npods += 1
+                      for d in re.findall(r' ([A-Za-z0-9_+-]+)=-?\d+x?', l.split('ms', 1)[-1]): podc[d] += 1
+                      pend = None
+                  elif re.match(r'G\d+ winner=', l): pend = None
+          print(f"\nopponent decks in games that crashed while loading cards ({npods} games; decks at every such table left out):")
+          for d, n in podc.most_common(30):
+              if n < npods: print(f"{n:5d}  {d}")
           print(games, "games;", sum(kinds.values()), "crashes")
           for k, n in kinds.most_common():
               ts = sorted(turns[k]); print(f"{n:5d}  {k}   turn median {ts[len(ts)//2]}, at turn 0: {sum(1 for x in ts if x == 0)}")
