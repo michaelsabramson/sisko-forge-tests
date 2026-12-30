@@ -41,6 +41,16 @@ jobs:
           print(games, "games;", sum(kinds.values()), "crashes")
           for k, n in kinds.most_common():
               ts = sorted(turns[k]); print(f"{n:5d}  {k}   turn median {ts[len(ts)//2]}, at turn 0: {sum(1 for x in ts if x == 0)}")
+          # stored logs before Dec 29 kept no CRASH lines: the .err tails still show exceptions thrown in game threads
+          errk = collections.Counter(); errf = 0
+          for f in glob.glob('out/**/*.err', recursive=True):
+              errf += 1; seen = set()
+              for l in open(f, errors='ignore'):
+                  m = re.search(r'(java\.lang\.\w*(Error|Exception)|forge\.\S*Exception|java\.util\.\w*Exception)', l)
+                  if m: seen.add(m.group(1))
+              for k in seen: errk[k] += 1
+          print(f"\n.err tails ({errf} files): files mentioning each exception")
+          for k, n in errk.most_common(15): print(f"{n:5d}  {k}")
           print("\nwhere (exception, top 3 frames):")
           for (k, w), n in where.most_common(25): print(f"{n:5d}  {k.split('.')[-1]}  {w}")
           PY
