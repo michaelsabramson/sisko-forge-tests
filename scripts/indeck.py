@@ -64,9 +64,91 @@ def attach(audit_cards, gamerecs):
         return ix[n]
     games = [[r[0], r[1], r[2], [i_(n) for n in r[3]], [i_(n) for n in r[4]], [(-1 if n == '-' else i_(n)) for n in r[5]]]
              for r in gamerecs if len(r) > 5 and r[5]]
+    for r, g in zip([r for r in gamerecs if len(r) > 5 and r[5]], games):
+        if len(r) > 7 and r[7]: g += [[], [(-1 if n == '-' else i_(n)) for n in r[7]]]
+    return attach_games(audit_cards, games, names)
+
+
+def attach_games(audit_cards, games, names):
+    """Add both In Deck versions to a ranking's card rows (games in the games-file format, names = its card table)."""
     vals = compute(games, names)
+    rv, src = compute_reach(games, names)
     for c in audit_cards:
         v = vals.get(c['card'])
         if v:
             c['indeck'] = v['indeck']; c['indeck_ci'] = v['indeck_ci']
+        r = rv.get(c['card'])
+        if r and not r['low']:
+            c['reach'] = r['reach']; c['reach_ci'] = r['reach_ci']; c['reach_src'] = src
     return len(vals)
+
+
+# ---- Reach-curve In Deck (Dec 30, 2026, user: "Test it and show me a preview" / "push this to the app") ----------------
+# The plain In Deck above is diluted: below the top 10 cards, how deep a card starts barely changes whether it is seen
+# (Sisko: kept hand 100%, top 5 73%, 6-10 30%, 11-20 18%, deeper 14%: tutors, search, fetchland shuffles). So each card
+# is valued by how much the win rate rises per extra chance of seeing it, across starting depths, using that card's own
+# reach by depth (an instrumental-variable slope: cov(win, reach(depth)) / cov(seen, reach(depth))). It is on GIH's scale
+# (points of win rate per game you have the card) and still comes only from the shuffle; a card's own reach handles tutor
+# targets (a fetchable dual is seen ~30% from the bottom). Agreement of card order between two Sisko rankings: 0.80,
+# against 0.22 for the plain In Deck (experiments/reach/ in the backend).
+# Depth comes from the order before the opening hand was dealt ([7], "DEAL", since Dec 30) where recorded - a pure coin
+# flip, no mulligan selection - else from the kept hand and the library at the first turn ([4], [5]).
+DEAL_B = [0, 7, 12, 17, 27, 42]          # first 7 dealt, then the next 5, 5, 10, 15, rest
+KEPT_B = [5, 10, 20, 35]                 # library index cut points after the kept hand (bucket 0)
+
+
+def _bucket_deal(pos):
+    b = 0
+    for i, lo in enumerate(DEAL_B):
+        if pos >= lo: b = i
+    return b
+
+
+def compute_reach(games, names, min_games=500):
+    deal = [g for g in games if len(g) > 7 and g[7]]
+    kept = [g for g in games if len(g) > 5 and g[5]]
+    use_deal = len(deal) >= max(min_games, 0.8 * len(kept))
+    G = deal if use_deal else kept
+    if len(G) < min_games:
+        return {}, None
+    first = G[0]
+    copies = defaultdict(int)
+    for c in (first[7] if use_deal else first[4] + first[5]):
+        if c >= 0: copies[c] += 1
+    out = {}
+    for c in (c for c in range(len(names)) if copies.get(c) == 1):
+        B, W, S = [], [], []
+        for g in G:
+            if use_deal:
+                order = g[7]
+                if order.count(c) != 1: continue
+                b = _bucket_deal(order.index(c))
+            else:
+                if c in g[4]: b = 0
+                else:
+                    lib = g[5]
+                    if lib.count(c) != 1: continue
+                    k = lib.index(c); b = 1 + sum(k >= x for x in KEPT_B)
+            B.append(b); W.append(g[2]); S.append(1.0 if c in g[3] else 0.0)
+        n = len(B)
+        if n < min_games: continue
+        nb = max(B) + 1
+        cnt = [0] * nb; hit = [0.0] * nb
+        for b, s_ in zip(B, S): cnt[b] += 1; hit[b] += s_
+        reach = [hit[i] / cnt[i] if cnt[i] else 0.0 for i in range(nb)]
+        z = [reach[b] for b in B]
+        mz = sum(z) / n; ms = sum(S) / n; mw = sum(W) / n
+        czs = sum((zi - mz) * (si - ms) for zi, si in zip(z, S))
+        if czs <= 1e-9: continue
+        beta = sum((zi - mz) * (wi - mw) for zi, wi in zip(z, W)) / czs
+        a = mw - beta * ms
+        se = math.sqrt(sum(((wi - a - beta * si) * (zi - mz)) ** 2 for zi, wi, si in zip(z, W, S))) / abs(czs)
+        floor = hit[-1] / cnt[-1] if cnt[-1] else None
+        top = (hit[1] / cnt[1]) if nb > 1 and cnt[1] else None
+        out[names[c]] = {"reach": 100 * beta, "reach_ci": 196 * se, "low": top is not None and floor is not None and top - floor < 0.1}
+    if not out:
+        return {}, None
+    mean = sum(v["reach"] for v in out.values()) / len(out)
+    for v in out.values():
+        v["reach"] = round(v["reach"] - mean, 1); v["reach_ci"] = round(v["reach_ci"], 1)
+    return out, ("deal" if use_deal else "kept")

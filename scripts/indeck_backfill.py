@@ -13,9 +13,6 @@ for f in gz:
     if names is None: names = d['cards']
     elif d['cards'] != names: sys.exit("different card tables; pass one ranking's file")
     games += d['games']
-vals = indeck.compute(games, names); n = 0
-for c in cards:
-    v = vals.get(c['card'])
-    if v: c['indeck'] = v['indeck']; c['indeck_ci'] = v['indeck_ci']; n += 1
+indeck.attach_games(cards, games, names); n = sum(1 for c in cards if 'reach' in c)
 open(md, 'w').write(txt[:m.start(1)] + json.dumps(data) + txt[m.end(1):])
-print(f"{md}: In Deck for {n} of {len(cards)} cards ({len(games)} games)")
+print(f"{md}: reach In Deck for {n} of {len(cards)} cards ({len(games)} games)")
