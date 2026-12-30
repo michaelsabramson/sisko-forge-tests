@@ -1,13 +1,13 @@
 {
-  "name": "open_mana_counts_as_free_with_paid_first_on_siskofinal_2",
-  "title": "Open mana counts as free with paid first on SiskoFinal 2",
+  "name": "free_answers_dont_hold_mana_on_siskofinal",
+  "title": "Free answers dont hold mana on SiskoFinal",
   "arms": [
     {
       "deck": "SiskoFinal",
       "card": "",
       "label": "Production",
-      "flags": "-Dsisko.testTracked=true",
-      "key": "464b05f2faa8ef707c68",
+      "flags": "-Dsisko.testTracked=true -Dsisko.stateLog=true",
+      "key": "09c3ee10f315b24e5c1c",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 3942,
@@ -16,9 +16,9 @@
     {
       "deck": "SiskoFinal",
       "card": "",
-      "label": "Open mana counts as free (paid answers cast first)",
-      "flags": "-Dsisko.testTracked=true -Dsisko.stakes.openFree=true -Dsisko.stakes.freeTested=0.02",
-      "key": "557e5f1bd824e970668f",
+      "label": "Free answers don't count toward holding mana",
+      "flags": "-Dsisko.testTracked=true -Dsisko.stateLog=true -Dsisko.holdFreeTested=true",
+      "key": "b5d7d873de90b9cd6111",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 3942,
@@ -35,10 +35,11 @@
   "minutes": 98,
   "shards": 96,
   "mode": "settings",
-  "queued_from": "20261230-2049-settings-sisko-openfree-paidfirst-2.json",
-  "started": "2026-12-30T20:52:41Z",
+  "queued_from": "20261230-2222-settings-sisko-holdfree.json",
+  "started": "2026-12-30T22:35:42Z",
   "paired": true,
   "natural": true,
+  "engine_ref": "holdfree-2026-12-30",
   "opponents": [
     "ARC-Aang-2",
     "ARC-Aang-7",
@@ -3821,8 +3822,8 @@
   ],
   "refill": false,
   "gpm": [
-    0.6,
-    0.6
+    0.604,
+    0.604
   ],
   "quota": [
     42,
@@ -3843,5 +3844,5 @@
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 195556400
+  "seedbase": 195577000
 }
