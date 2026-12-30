@@ -26,6 +26,7 @@ allrecs = []                   # record_all: every game with every seat (pod, wi
 usep = {}                      # record_all: this game's USEP lines (cards cast/played, ability activations)
 handp, seenp = {}, {}          # record_all: this game's HANDP / SEENP lines, by player
 dealp = {}                     # record_all: DEALP lines (deck order before the deal, Dec 30, 2026)
+openm = {}                     # per arm: untapped mana sources at the end of the tested deck's own turns (HOLD lines, -Dsisko.stateLog), Dec 30, 2026
 ansuse = {}                    # per arm: counterspell use by the tested deck (CTR/CTRO lines), Dec 30, 2026
 gamerecs = []                  # audit: [seed, game number, won, cards seen] per game (cache/games/, for slot-test replays)
 boards = {}                    # largest-board bucket -> [games, wall ms] (GSTAT lines)
@@ -63,7 +64,15 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
             allrecs[-1]['place'] = l[6:].split(); continue
         if l.startswith('HAND\t'): handl = l.rstrip('\n').split('\t')[1:]; continue   # Rank: the kept opening hand
         if l.startswith('LIB\t'): libl = l.rstrip('\n').split('\t')[1:]; continue   # Rank: the library order then, top first ('-' = not ranked)
-        if l.startswith('DEAL\t'): deall = l.rstrip('\n').split('\t')[1:]; continue   # Rank: the library order before the opening hand was dealt (Dec 30, 2026)
+        if l.startswith('DEAL\t'): deall = l.rstrip('\n').split('\t')[1:]; continue
+        if l.startswith('HOLD\t'):
+            x_ = l.rstrip('\n').split('\t')
+            if len(x_) > 3 and x_[2] == me:
+                for f_ in x_[3:]:
+                    p_ = f_.split(' ')
+                    if p_[0] == me and len(p_) > 1 and p_[1].isdigit():
+                        om = openm.setdefault(i, [0, 0, 0]); om[0] += 1; om[1] += int(p_[1]); om[2] += int(p_[1]) >= 3
+            continue   # Rank: the library order before the opening hand was dealt (Dec 30, 2026)
         if l.startswith('CTR'): ctrl.append(l.rstrip('\n').split('\t')); continue   # Rank: counterspell casts (CTR) and chances (CTRO), Dec 28, 2026
         if l.startswith('SEEN\t'): anyset = {e.rsplit('~', 1)[0] for e in l.rstrip('\n').split('\t')[1:]} - {''}; continue   # '' = a face-down card
         if l.startswith('USE\t'):
@@ -580,7 +589,8 @@ if audit and audit.get("cards") and req.get('mode') == 'audit' and gamerecs:
     except Exception as e_:
         print("In Deck: skipped:", e_)
 if ansuse: print("answer use by arm:", json.dumps(ansuse))
-data = {**({"answer_use": {str(k): v for k, v in ansuse.items()}} if ansuse else {}),**({"crashes": crashes} if any(crashes) else {}), "name": req['name'], "title": req.get('title'), "mode": req.get('mode', 'swap'), "run_id": os.environ.get('GITHUB_RUN_ID'), "swap_run": SWAP_RUN, "settled_read": bool(settled) if req.get('mode') != 'audit' else None, **({"stop_read": stop_read} if stop_read else {}),
+if openm: print("mana left open at the end of own turns by arm [turns, untapped sum, turns with 3+]:", json.dumps(openm))
+data = {**({"open_mana": {str(k): {"turns": v[0], "avg_untapped": round(v[1] / max(1, v[0]), 2), "share_3plus": round(v[2] / max(1, v[0]), 3)} for k, v in openm.items()}} if openm else {}), **({"answer_use": {str(k): v for k, v in ansuse.items()}} if ansuse else {}),**({"crashes": crashes} if any(crashes) else {}), "name": req['name'], "title": req.get('title'), "mode": req.get('mode', 'swap'), "run_id": os.environ.get('GITHUB_RUN_ID'), "swap_run": SWAP_RUN, "settled_read": bool(settled) if req.get('mode') != 'audit' else None, **({"stop_read": stop_read} if stop_read else {}),
         "finished": time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
         "arms": [{**({"pace": armpace_sum[i]} if armpace_sum[i] else {}), "deck": a['deck'], "card": a['card'], "games": res[i][1], "wins": res[i][0],
                   **({"run_games": new[i][1], "run_stalls": stl[i][0], "run_clean_wins": stl[i][1]} if new[i][1] else {}),
