@@ -841,6 +841,14 @@ public class Run {
       if(!use.isEmpty()){ StringBuilder ub=new StringBuilder("USE"); for(var en:use.entrySet()){ int[] r=en.getValue(); ub.append("\t").append(en.getKey()).append("~").append(r[0]).append("~").append(r[1]).append("~").append(r[2]).append("~").append(r[3]).append("~").append(r[4]); } System.out.println(ub); }
       if(!keptHand.isEmpty()){ System.out.println("HAND\t"+String.join("\t",keptHand)); }
       if(!libOrder.isEmpty()){ System.out.println("LIB\t"+String.join("\t",libOrder)); }
+      // MEM (Dec 29, 2026): memory left after a full GC once the game is over (-Dsisko.memDiag=true), and the top classes
+      // on the heap when it stays high: finds what keeps old games alive after one runs out of memory.
+      if(Boolean.getBoolean("sisko.memDiag")){ try { System.gc(); Runtime rt=Runtime.getRuntime(); long used=(rt.totalMemory()-rt.freeMemory())>>20;
+        System.out.println("MEM\tgame="+g+"\tusedAfterGC="+used+"MB\tthreads="+Thread.activeCount());
+        if(used>Integer.getInteger("sisko.memDiagMB",800)){ Process pr=new ProcessBuilder("jcmd",String.valueOf(ProcessHandle.current().pid()),"GC.class_histogram").redirectErrorStream(true).start();
+          try(var br=new java.io.BufferedReader(new java.io.InputStreamReader(pr.getInputStream()))){ String ln; int k=0; while((ln=br.readLine())!=null && k++<45) System.out.println("HISTO\t"+ln.trim()); }
+          for(Thread t:Thread.getAllStackTraces().keySet()) if(t.isAlive() && t!=Thread.currentThread() && !t.isDaemon()) System.out.println("THREAD\t"+t.getName()+"\t"+t.getState()); }
+      } catch(Throwable x){ System.out.println("MEM\terror\t"+x); } }
       if(PASSES==2 && pass==0){ LAST_SEEN.clear(); LAST_SEEN.addAll(seenA.keySet()); }
       if(!seenA.isEmpty()){ StringBuilder sb=new StringBuilder("SEEN"); for(var en:seenA.entrySet()) sb.append("\t").append(en.getKey()).append("~").append(en.getValue()); System.out.println(sb); }
       for(var pe2:handP.entrySet()) System.out.println("HANDP\t"+pe2.getKey()+(pe2.getValue().isEmpty()?"":"\t"+String.join("\t",pe2.getValue())));
