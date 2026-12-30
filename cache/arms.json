@@ -17066,6 +17066,47 @@
   ],
   "wins": 1045
  },
+ "464b05f2faa8ef707c68": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 3897,
+  "pace": {
+   "games": 3897,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 101,
+   "won": [
+    0,
+    4,
+    46,
+    224,
+    609,
+    971,
+    1202,
+    1319,
+    1379,
+    1397,
+    1413,
+    1416
+   ]
+  },
+  "runs": [
+   "open_mana_counts_as_free_with_paid_first_on_siskofinal_2:52837762008"
+  ],
+  "wins": 1448.25
+ },
  "465bd7ffc7b60a7295a8": {
   "card": "",
   "deck": "TuvasatheSunlit_B3",
@@ -20646,6 +20687,47 @@
    "ranking_of_kess_7:45953391649"
   ],
   "wins": 4804.333333333335
+ },
+ "557e5f1bd824e970668f": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 3914,
+  "pace": {
+   "games": 3914,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 96,
+   "won": [
+    0,
+    4,
+    43,
+    219,
+    585,
+    962,
+    1197,
+    1323,
+    1371,
+    1393,
+    1405,
+    1409
+   ]
+  },
+  "runs": [
+   "open_mana_counts_as_free_with_paid_first_on_siskofinal_2:52837762008"
+  ],
+  "wins": 1441.083333333333
  },
  "569624bb693d80e399db": {
   "card": "",
