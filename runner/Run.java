@@ -841,6 +841,7 @@ public class Run {
       if(!use.isEmpty()){ StringBuilder ub=new StringBuilder("USE"); for(var en:use.entrySet()){ int[] r=en.getValue(); ub.append("\t").append(en.getKey()).append("~").append(r[0]).append("~").append(r[1]).append("~").append(r[2]).append("~").append(r[3]).append("~").append(r[4]); } System.out.println(ub); }
       if(!keptHand.isEmpty()){ System.out.println("HAND\t"+String.join("\t",keptHand)); }
       if(!libOrder.isEmpty()){ System.out.println("LIB\t"+String.join("\t",libOrder)); }
+      try { forge.ai.AiCache.clear(); } catch(Throwable x){ }   // Dec 29, 2026: a shared AI cache kept the last game's copies alive into the next game
       // MEM (Dec 29, 2026): memory left after a full GC once the game is over (-Dsisko.memDiag=true), and the top classes
       // on the heap when it stays high: finds what keeps old games alive after one runs out of memory.
       if(Boolean.getBoolean("sisko.memDiag")){ try { System.gc(); Runtime rt=Runtime.getRuntime(); long used=(rt.totalMemory()-rt.freeMemory())>>20;
