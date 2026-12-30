@@ -1,15 +1,15 @@
 {
-  "name": "ranking_of_ironman_12",
-  "title": "Ranking of Ironman",
+  "name": "ranking_of_siskofinal_20",
+  "title": "Ranking of SiskoFinal",
   "arms": [
     {
-      "deck": "Ironman",
+      "deck": "SiskoFinal",
       "card": "@audit",
-      "label": "Audit of Ironman",
-      "key": "00a9097864af2f35bac2",
+      "label": "Audit of SiskoFinal",
+      "key": "fa2c8a697c5a1d8b86a5",
       "prior_games": 0,
       "prior_wins": 0,
-      "target_new": 5000,
+      "target_new": 10000,
       "cached": false
     }
   ],
@@ -18,8 +18,8 @@
   "minutes": 170,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261230-0815-zz-ranking-ironman.json",
-  "started": "2026-12-30T17:11:54Z",
+  "queued_from": "20261230-1736-ranking-siskofinal.json",
+  "started": "2026-12-30T18:05:59Z",
   "opponents": [
     "ARC-Aang-2",
     "ARC-Aang-7",
@@ -3028,7 +3028,7 @@
   "main_shards": 38,
   "helper": "magic-the-science/sisko-forge-helper",
   "ppr": 2,
-  "rank_games": 5000,
+  "rank_games": 10000,
   "procs": [
     0,
     0,
@@ -3416,22 +3416,22 @@
     -1
   ],
   "gpm": [
-    0.848
+    0.646
   ],
   "quota": [
-    27
+    53
   ],
   "earlystop": false,
   "first": [
-    7
+    15
   ],
   "batch": [
-    17
+    13
   ],
   "batches": [
-    216
+    548
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 195512200
+  "seedbase": 195523200
 }
