@@ -175,21 +175,31 @@ index 4dfcdd59..638a9f3d 100644
          boolean enableRandomTrades = false;
          boolean randomTradeIfBehindOnBoard = false;
 diff --git a/forge-ai/src/main/java/forge/ai/AiCache.java b/forge-ai/src/main/java/forge/ai/AiCache.java
-index b98f7def..39aaf470 100644
+index b98f7def..840961ef 100644
 --- a/forge-ai/src/main/java/forge/ai/AiCache.java
 +++ b/forge-ai/src/main/java/forge/ai/AiCache.java
 @@ -13,6 +13,7 @@ import java.util.function.Supplier;
  public class AiCache {
  
      // stores result + args as vector
-+    private static final int MAX = Integer.getInteger("sisko.aiCacheMax", 2000);
++    private static final int MAX = Integer.getInteger("sisko.aiCacheMax", 500);
      private final static Multimap<String, List<Object>> dataMap = Multimaps.synchronizedMultimap(ArrayListMultimap.create());
  
      public static boolean identity(Object a, Object b) {
-@@ -38,6 +39,12 @@ public class AiCache {
+@@ -38,6 +39,22 @@ public class AiCache {
              }
          }
          T result = func.get();
++        // Dec 30, 2026: answers about a simulated game copy are not kept - nothing asks about that copy again, and each entry
++        // held the whole copy (one long game still ran out of memory with the bound below alone)
++        for (final Object a : args) {
++            if (a instanceof forge.game.player.Player pl && pl.getGame() != null && pl.getGame().isSimulationCopy()) {
++                return result;
++            }
++            if (a instanceof forge.game.card.Card cd && cd.getGame() != null && cd.getGame().isSimulationCopy()) {
++                return result;
++            }
++        }
 +        // Dec 29, 2026: bounded. It was only emptied when an AI started a main decision, while the planner's and Stakes'
 +        // simulated games kept adding entries that hold their players (and so whole game copies); a long game filled the
 +        // heap (41k cards held, an out-of-memory crash, and every later game in that process crashing at the start).
