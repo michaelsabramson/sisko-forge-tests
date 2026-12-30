@@ -50,6 +50,15 @@ jobs:
                       for d in re.findall(r' ([A-Za-z0-9_+-]+)=-?\d+x?', l.split('ms', 1)[-1]): podc[d] += 1
                       pend = None
                   elif re.match(r'G\d+ winner=', l): pend = None
+          # the card that failed to load: games that die at turn 0 while reading a card script name it. Every tested deck
+          # loads fine in all its other games, so the card named here is an opponent's (public database decks).
+          msgs = collections.Counter()
+          for f in glob.glob('out/**/*.log', recursive=True):
+              for l in open(f, errors='ignore'):
+                  if l.startswith('CRASH\tturn=0\t') and 'OutOfMemory' not in l:
+                      msgs[l.split('\t')[2][:220]] += 1
+          print("\ncard-loading crash messages:")
+          for k, n in msgs.most_common(30): print(f"{n:5d}  {k}")
           print(f"\nopponent decks in games that crashed while loading cards ({npods} games; decks at every such table left out):")
           for d, n in podc.most_common(30):
               if n < npods: print(f"{n:5d}  {d}")
