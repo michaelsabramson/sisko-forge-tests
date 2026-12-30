@@ -39338,6 +39338,47 @@
   ],
   "wins": 378.8333333333333
  },
+ "a951eb60ed61d8ce7b4a": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 3518,
+  "pace": {
+   "games": 3518,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 84,
+   "won": [
+    0,
+    4,
+    47,
+    235,
+    557,
+    878,
+    1102,
+    1214,
+    1262,
+    1279,
+    1288,
+    1295
+   ]
+  },
+  "runs": [
+   "open_mana_counts_as_free_on_siskofinal:52701804711"
+  ],
+  "wins": 1327.833333333333
+ },
  "a9ea762e42ea79e4e97b": {
   "card": "Caesar, Legion's Emperor",
   "deck": "SiskoCaesarM",
@@ -45812,6 +45853,47 @@
    "seven_of_nine_for_sylvan_library_2:45655997411:side"
   ],
   "wins": 183
+ },
+ "bfb520ebdb1fc382e7ab": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 3578,
+  "pace": {
+   "games": 3578,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 88,
+   "won": [
+    0,
+    2,
+    49,
+    214,
+    555,
+    885,
+    1122,
+    1230,
+    1278,
+    1303,
+    1310,
+    1314
+   ]
+  },
+  "runs": [
+   "open_mana_counts_as_free_on_siskofinal:52701804711"
+  ],
+  "wins": 1345.9166666666658
  },
  "c05333954eb60e29bab1": {
   "card": "@audit",
