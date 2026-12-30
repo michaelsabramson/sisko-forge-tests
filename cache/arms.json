@@ -26506,6 +26506,47 @@
   ],
   "wins": 4564.333333333334
  },
+ "776523674ce3a93387b2": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 2211,
+  "pace": {
+   "games": 2211,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 44,
+   "won": [
+    0,
+    2,
+    18,
+    126,
+    336,
+    532,
+    651,
+    731,
+    766,
+    780,
+    784,
+    790
+   ]
+  },
+  "runs": [
+   "open_mana_counts_as_free_with_paid_first_on_siskofinal:52830395160"
+  ],
+  "wins": 807.916666666667
+ },
  "785b5b2d3472edfbb38e": {
   "card": "@audit",
   "cards": {
@@ -44512,6 +44553,47 @@
    "ranking_of_norinb3_bundle_test:46810212685"
   ],
   "wins": 8115.916666666651
+ },
+ "b4f8e3f36caf166373cd": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 2213,
+  "pace": {
+   "games": 2213,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 44,
+   "won": [
+    0,
+    2,
+    18,
+    129,
+    341,
+    537,
+    653,
+    733,
+    768,
+    782,
+    786,
+    792
+   ]
+  },
+  "runs": [
+   "open_mana_counts_as_free_with_paid_first_on_siskofinal:52830395160"
+  ],
+  "wins": 809.7500000000002
  },
  "b59fd9268b4447947e5a": {
   "card": "",
