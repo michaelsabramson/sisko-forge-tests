@@ -68,6 +68,15 @@ jobs:
           echo "=== warning counts"; grep -a "^Warning: default" game.err | sort | uniq -c | sort -rn | head -5 | cut -c1-200
           echo "=== games"; grep -a "^G[0-9]* winner=" game.log | cut -c1-120
           grep -a "^CTR\|^STAKES.* counter \|^MEM\|^HISTO\|^THREAD" game.log | head -200 | cut -c1-200 || true   # counterspell casts and chances of the -Daudit deck
+          if [ -f /tmp/heap.hprof ]; then   # Dec 29, 2026: leak analysis (Eclipse MAT, leak suspects), text summary only
+            ls -la /tmp/heap.hprof
+            curl -fsSL -o /tmp/mat.zip https://ftp.nl.freebsd.org/os/Linux/distr/eclipse/mat/1.16.1/rcp/MemoryAnalyzer-1.16.1.20250109-linux.gtk.x86_64.zip || curl -fsSL -o /tmp/mat.zip "https://download.eclipse.org/mat/1.16.1/rcp/MemoryAnalyzer-1.16.1.20250109-linux.gtk.x86_64.zip" || true
+            if [ -s /tmp/mat.zip ]; then (cd /tmp && unzip -q mat.zip) && sed -i 's/^-Xmx.*/-Xmx10g/' /tmp/mat/MemoryAnalyzer.ini
+              JAVA_HOME="$JAVA_HOME_25_X64" PATH="$JAVA_HOME_25_X64/bin:$PATH" /tmp/mat/ParseHeapDump.sh /tmp/heap.hprof org.eclipse.mat.api:suspects org.eclipse.mat.api:top_components > /tmp/mat.out 2>&1 || tail -20 /tmp/mat.out
+              for z in /tmp/heap_Leak_Suspects.zip /tmp/heap_Top_Components.zip; do [ -f $z ] || continue; mkdir -p /tmp/rep && unzip -oq $z -d /tmp/rep/$(basename $z .zip)
+                python3 -c "import re,glob,html,sys; [print('MATREP',f.split('/')[-2],re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',open(f,errors='ignore').read())))[:6000]) for f in sorted(glob.glob('/tmp/rep/$(basename $z .zip)/*.html'))[:3]]"; done
+            fi
+          fi
           grep -a "^MPDEC" game.log | cut -c1-3000 || true   # planner decisions (-Dsisko.modelPlanner.logDecisions)
           fp() { grep -a "^G[0-9]* winner=" "$1" | sed -E 's/ [0-9]+ms / /' ; grep -a "^MPDECK" "$1" | sed -E 's#=([0-9]+)/[0-9]+/[0-9]+/[0-9]+#=\1#g'; grep -a "^MPSTATS" "$1" | grep -oE "(calls|single|follow|plan|cand|copies|pays)=[0-9]+" | tr '\n' ' '; }
           echo "=== game fingerprint (times removed; same seed + same decisions = same text)"; fp game.log | md5sum

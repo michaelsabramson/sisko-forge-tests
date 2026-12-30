@@ -847,7 +847,9 @@ public class Run {
         System.out.println("MEM\tgame="+g+"\tusedAfterGC="+used+"MB\tthreads="+Thread.activeCount());
         if(used>Integer.getInteger("sisko.memDiagMB",800)){ Process pr=new ProcessBuilder("jcmd",String.valueOf(ProcessHandle.current().pid()),"GC.class_histogram").redirectErrorStream(true).start();
           try(var br=new java.io.BufferedReader(new java.io.InputStreamReader(pr.getInputStream()))){ String ln; int hk=0; while((ln=br.readLine())!=null && hk++<45) System.out.println("HISTO\t"+ln.trim()); }
-          for(Thread t:Thread.getAllStackTraces().keySet()) if(t.isAlive() && t!=Thread.currentThread() && !t.isDaemon()) System.out.println("THREAD\t"+t.getName()+"\t"+t.getState()); }
+          for(Thread t:Thread.getAllStackTraces().keySet()) if(t.isAlive() && t!=Thread.currentThread()) System.out.println("THREAD\t"+t.getName()+"\t"+t.getState()+"\tdaemon="+t.isDaemon());
+          String dp=System.getProperty("sisko.memDump"); if(dp!=null && !new java.io.File(dp).exists()){   // one heap dump for leak analysis (replay.yml runs Eclipse MAT on it)
+            Process pd=new ProcessBuilder("jcmd",String.valueOf(ProcessHandle.current().pid()),"GC.heap_dump",dp).redirectErrorStream(true).start(); pd.waitFor(); System.out.println("MEM\theap dump written to "+dp); } }
       } catch(Throwable x){ System.out.println("MEM\terror\t"+x); } }
       if(PASSES==2 && pass==0){ LAST_SEEN.clear(); LAST_SEEN.addAll(seenA.keySet()); }
       if(!seenA.isEmpty()){ StringBuilder sb=new StringBuilder("SEEN"); for(var en:seenA.entrySet()) sb.append("\t").append(en.getKey()).append("~").append(en.getValue()); System.out.println(sb); }
