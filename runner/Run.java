@@ -539,6 +539,10 @@ public class Run {
           boolean w=false; try { w=forge.ai.CounterWorth.worth(ai,t); } catch(Throwable x){ }
           if(h.isCreature()) return w?"creature-threat":"creature-small";
           return h.isPermanent() ? (w?"permanent-3+":"permanent-minor") : (w?"spell-4+":"spell-small"); }
+        // Dec 30, 2026 (counter diagnostic): board size as the total mana value of nonland permanents, ours and the
+        // living opponents' average, appended to CTRO lines ([9], [10]) to judge wipes let through.
+        int boardMV(Player p){ int t=0; for(var c:p.getCardsIn(forge.game.zone.ZoneType.Battlefield)) if(!c.isLand()) t+=c.getCMC(); return t; }
+        int oppBoardMV(Player me2){ int t=0, n=0; for(Player o:game.getRegisteredPlayers()){ if(o==me2 || o.hasLost()) continue; t+=boardMV(o); n++; } return n==0?0:Math.round((float)t/n); }
         boolean isCtr(forge.game.card.Card c){ if(c==null) return false; for(var x:c.getSpellAbilities()) if(x.isSpell() && x.getApi()==forge.game.ability.ApiType.Counter) return true; return false; }
         int ctrErr=0, ctrDbg=0;
         @com.google.common.eventbus.Subscribe public void sCtr(forge.game.event.GameEventSpellAbilityCast e){
@@ -561,7 +565,7 @@ public class Run {
             int unt=0; for(var c:me.getCardsIn(forge.game.zone.ZoneType.Battlefield)) if(c.isUntapped() && !c.getManaAbilities().isEmpty()) unt++;
             boolean cmdr=false; for(var c:me.getCardsIn(forge.game.zone.ZoneType.Battlefield)) if(c.isCommander()) cmdr=true;
             var h=sa.getHostCard();
-            System.out.println("CTRO\t"+turn+"\t"+String.join("|",held)+"\t"+h.getName()+"\t"+h.getCMC()+"\t"+ctrKind(h)+"\t"+ctrWhy(me,sa)+"\t"+unt+"\t"+(cmdr?1:0)); } } });
+            System.out.println("CTRO\t"+turn+"\t"+String.join("|",held)+"\t"+h.getName()+"\t"+h.getCMC()+"\t"+ctrKind(h)+"\t"+ctrWhy(me,sa)+"\t"+unt+"\t"+(cmdr?1:0)+"\t"+boardMV(me)+"\t"+oppBoardMV(me)); } } });
       // every seat (-Dallseats): the same kept hand + cards seen as above, for each player, so one game feeds every deck's
       // Rank and par can come from the same games ("HANDP\t<player>\t..." and "SEENP\t<player>\t<card>~<own turn>..." lines)
       final Map<String,Map<String,Integer>> seenP=new LinkedHashMap<>(); final Map<String,List<String>> handP=new LinkedHashMap<>();
