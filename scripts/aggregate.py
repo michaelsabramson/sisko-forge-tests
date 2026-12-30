@@ -8,6 +8,7 @@ req = json.load(open('tests/request.json')); arms = req['arms']
 # private runs (the priors database): full results only in the private backend repo; the public repo gets a stub
 PRIV = bool(req.get('private') or req.get('record_all') or any(str(a.get('deck', '')).startswith(('DB-', 'EDH-', 'TD-', 'SYN-', 'ARC-')) for a in arms))
 new = [[0, 0] for _ in arms]   # wins, games played in this run
+crashes = [0 for _ in arms]   # games the engine crashed in: left out (no result)
 adjwin = [0.0 for _ in arms]   # seat/opponents adjustment to each arm's wins (Rank card comparisons only)
 armpace = [[] for _ in arms]   # natural lists (nothing dealt early): (won, round, stall) per game, for each list's win curve
 stl = [[0, 0] for _ in arms]   # this run: games cut off at the time limit (stalls), clean wins (won with nobody else alive)
@@ -80,6 +81,12 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
                 pass
             continue
         m = re.match(r'G\d+ winner=(\S+)', l)
+        if m and m.group(1) == 'Crash' and not req.get('count_crashes'):
+            # a game the engine crashed in has no result (Dec 30, 2026, user OK): it used to count as a loss for the tested
+            # deck, which pulled win rates down and penalized cards whose own bugs crashed games (Panharmonicon)
+            crashes[i] += 1
+            top = None; fc = None; ec = None; anyset = None; handp, seenp, usep = {}, {}, {}; handl = None; libl = None; ctrl = []
+            continue
         if m:
             so_ = adjust.seat_and_opps(l, me) if arms[i]['card'] == '@audit' else None
             t = re.search(r' (\d+)ms', l)
@@ -547,7 +554,8 @@ if req.get('record_all') and allrecs and not req.get('no_ranks'):
         t.append("\nDrawn but rarely used (seen in 200+ games, cast/played or activated in under 25% of them):\n")
         t.append("| Deck | Card | Seen | Used | Activations |"); t.append("|---|---|---|---|---|")
         for d_, r_ in flags_[:40]: t.append(f"| {d_} | {r_['card']} | {r_['seen']} | {r_['used']} | {r_['acts']} |")
-data = {"name": req['name'], "title": req.get('title'), "mode": req.get('mode', 'swap'), "run_id": os.environ.get('GITHUB_RUN_ID'), "swap_run": SWAP_RUN, "settled_read": bool(settled) if req.get('mode') != 'audit' else None, **({"stop_read": stop_read} if stop_read else {}),
+if any(crashes): print(f"crashed games left out (no result): {crashes}")
+data = {**({"crashes": crashes} if any(crashes) else {}), "name": req['name'], "title": req.get('title'), "mode": req.get('mode', 'swap'), "run_id": os.environ.get('GITHUB_RUN_ID'), "swap_run": SWAP_RUN, "settled_read": bool(settled) if req.get('mode') != 'audit' else None, **({"stop_read": stop_read} if stop_read else {}),
         "finished": time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
         "arms": [{**({"pace": armpace_sum[i]} if armpace_sum[i] else {}), "deck": a['deck'], "card": a['card'], "games": res[i][1], "wins": res[i][0],
                   **({"run_games": new[i][1], "run_stalls": stl[i][0], "run_clean_wins": stl[i][1]} if new[i][1] else {}),
