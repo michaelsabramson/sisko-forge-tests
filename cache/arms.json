@@ -43605,6 +43605,47 @@
   ],
   "wins": 568.3333333333334
  },
+ "b75b6bb64ead689b621d": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 3684,
+  "pace": {
+   "games": 3684,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 93,
+   "won": [
+    0,
+    0,
+    37,
+    219,
+    551,
+    878,
+    1099,
+    1212,
+    1275,
+    1302,
+    1312,
+    1317
+   ]
+  },
+  "runs": [
+   "paid_answers_before_free_ones_on_siskofinal:52713355779"
+  ],
+  "wins": 1348.0833333333333
+ },
  "b7b746192c23519963df": {
   "card": "Counterspell",
   "deck": "SiskoFinal",
@@ -55648,6 +55689,47 @@
    "par_games_toxic_deluge_battle_cry_the_bracket_3_pool_against_itself_played_to_th:47004095051"
   ],
   "wins": 477.83333333333326
+ },
+ "ec9c69fda823d87c7294": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 3682,
+  "pace": {
+   "games": 3682,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 93,
+   "won": [
+    0,
+    0,
+    36,
+    218,
+    550,
+    874,
+    1094,
+    1210,
+    1272,
+    1297,
+    1304,
+    1309
+   ]
+  },
+  "runs": [
+   "paid_answers_before_free_ones_on_siskofinal:52713355779"
+  ],
+  "wins": 1340.1666666666665
  },
  "ece1c838acb1ca805b9a": {
   "card": "",
