@@ -573,7 +573,10 @@ if any(crashes): print(f"crashed games left out (no result): {crashes}")
 if audit and audit.get("cards") and req.get('mode') == 'audit' and gamerecs:
     try:
         import indeck
-        print(f"In Deck: {indeck.attach(audit['cards'], gamerecs)} cards")
+        _L = None
+        try: _L = L
+        except NameError: pass
+        print(f"In Deck: {indeck.attach(audit['cards'], gamerecs, _L, audit)} cards")
     except Exception as e_:
         print("In Deck: skipped:", e_)
 if ansuse: print("answer use by arm:", json.dumps(ansuse))

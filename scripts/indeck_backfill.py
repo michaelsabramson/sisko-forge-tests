@@ -13,6 +13,16 @@ for f in gz:
     if names is None: names = d['cards']
     elif d['cards'] != names: sys.exit("different card tables; pass one ranking's file")
     games += d['games']
-indeck.attach_games(cards, games, names); n = sum(1 for c in cards if 'reach' in c)
+def forge_lands(ns, root='/tmp/prodwt/forge-gui/res/cardsfolder'):
+    # lands by Forge's card scripts (the workspace can't reach Scryfall); None if the scripts aren't there
+    import glob as g_, os as o_
+    if not o_.path.isdir(root): return None
+    out = set()
+    for n in ns:
+        fn = re.sub(r"[^a-z0-9 ]", "", n.lower().split(' // ')[0]).replace(' ', '_')
+        f = g_.glob(f'{root}/{fn[:1]}/{fn}.txt')
+        if f and re.search(r'^Types:.*\bLand\b', open(f[0]).read(), re.M): out.add(n)
+    return out
+indeck.attach_games(cards, games, names, forge_lands(names), data['audit']); n = sum(1 for c in cards if 'reach' in c)
 open(md, 'w').write(txt[:m.start(1)] + json.dumps(data) + txt[m.end(1):])
-print(f"{md}: reach In Deck for {n} of {len(cards)} cards ({len(games)} games)")
+print(f"{md}: one more land {data['audit'].get('lands_reach')}; reach In Deck for {n} of {len(cards)} cards ({len(games)} games)")

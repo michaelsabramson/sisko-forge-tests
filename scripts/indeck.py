@@ -56,7 +56,7 @@ def compute(games, names, min_deep=100):
     return {n: {"indeck": round(e - mean, 2), "indeck_ci": round(ci, 2), "bands": b} for n, e, ci, b in rows}
 
 
-def attach(audit_cards, gamerecs):
+def attach(audit_cards, gamerecs, lands=None, audit=None):
     """aggregate.py: add In Deck to the ranking's card rows from this run's raw game records (names, not indexes)."""
     names, ix = [], {}
     def i_(n):
@@ -66,13 +66,26 @@ def attach(audit_cards, gamerecs):
              for r in gamerecs if len(r) > 5 and r[5]]
     for r, g in zip([r for r in gamerecs if len(r) > 5 and r[5]], games):
         if len(r) > 7 and r[7]: g += [[], [(-1 if n == '-' else i_(n)) for n in r[7]]]
-    return attach_games(audit_cards, games, names)
+    return attach_games(audit_cards, games, names, lands, audit)
 
 
-def attach_games(audit_cards, games, names):
-    """Add both In Deck versions to a ranking's card rows (games in the games-file format, names = its card table)."""
+def attach_games(audit_cards, games, names, lands=None, audit=None):
+    """Add both In Deck versions to a ranking's card rows (games in the games-file format, names = its card table);
+    with audit (the ranking's audit dict), also "lands_reach": the value of one more land, on the same scale."""
     vals = compute(games, names)
-    rv, src = compute_reach(games, names)
+    # Dec 30, 2026 (user: "Make the change"): card values from the kept hand + library (half the noise of the first-deal
+    # version, whose first 7 cards are reshuffled away in ~40% of games; the mulligan bias measured on SiskoFinal_20 is
+    # small: card order 0.80 alike), but one more land from the first deal where recorded (mulligans select directly on
+    # the land count, and pooling every land copy keeps its range tight: +2.4 ±1.3 vs kept +3.1 ±1.0).
+    rv, src = compute_reach([g[:7] for g in games], names, lands=lands)
+    if not rv:
+        rv, src = compute_reach(games, names, lands=lands)
+    lr, lsrc = (rv.get("_lands"), src)
+    if any(len(g) > 7 and g[7] for g in games):
+        rd, dsrc = compute_reach(games, names, lands=lands)
+        if dsrc == "deal" and rd.get("_lands"): lr, lsrc = rd["_lands"], "deal"
+    if audit is not None and lr:
+        audit["lands_reach"] = {"value": lr["reach"], "ci": lr["reach_ci"], "src": lsrc}
     for c in audit_cards:
         v = vals.get(c['card'])
         if v:
@@ -80,6 +93,7 @@ def attach_games(audit_cards, games, names):
         r = rv.get(c['card'])
         if r and not r['low']:
             c['reach'] = r['reach']; c['reach_ci'] = r['reach_ci']; c['reach_src'] = src
+            if r.get('copies'): c['reach_copies'] = r['copies']
     return len(vals)
 
 
@@ -104,7 +118,28 @@ def _bucket_deal(pos):
     return b
 
 
-def compute_reach(games, names, min_games=500):
+def _buckets_of(g, c, use_deal):
+    """Buckets of every copy of card c in game g."""
+    if use_deal:
+        return [_bucket_deal(k) for k, x in enumerate(g[7]) if x == c]
+    return [0] * g[4].count(c) + [1 + sum(k >= x for x in KEPT_B) for k, x in enumerate(g[5]) if x == c]
+
+
+def _slope(z, W, S=None):
+    """IV slope of win on seen with instrument z (or, S=None, the reduced form: win per unit of z), and its 95% half-width."""
+    n = len(z); mz = sum(z) / n; mw = sum(W) / n
+    if S is None:
+        czs = sum((zi - mz) ** 2 for zi in z); ms = mz; S = z
+    else:
+        ms = sum(S) / n; czs = sum((zi - mz) * (si - ms) for zi, si in zip(z, S))
+    if czs <= 1e-9: return None
+    beta = sum((zi - mz) * (wi - mw) for zi, wi in zip(z, W)) / czs
+    a = mw - beta * ms
+    se = math.sqrt(sum(((wi - a - beta * si) * (zi - mz)) ** 2 for zi, wi, si in zip(z, W, S))) / abs(czs)
+    return 100 * beta, 196 * se
+
+
+def compute_reach(games, names, min_games=500, lands=None):
     deal = [g for g in games if len(g) > 7 and g[7]]
     kept = [g for g in games if len(g) > 5 and g[5]]
     use_deal = len(deal) >= max(min_games, 0.8 * len(kept))
@@ -115,7 +150,7 @@ def compute_reach(games, names, min_games=500):
     copies = defaultdict(int)
     for c in (first[7] if use_deal else first[4] + first[5]):
         if c >= 0: copies[c] += 1
-    out = {}
+    out = {}; curves = {}
     for c in (c for c in range(len(names)) if copies.get(c) == 1):
         B, W, S = [], [], []
         for g in G:
@@ -146,9 +181,41 @@ def compute_reach(games, names, min_games=500):
         floor = hit[-1] / cnt[-1] if cnt[-1] else None
         top = (hit[1] / cnt[1]) if nb > 1 and cnt[1] else None
         out[names[c]] = {"reach": 100 * beta, "reach_ci": 196 * se, "low": top is not None and floor is not None and top - floor < 0.1}
+        curves[c] = reach
     if not out:
         return {}, None
     mean = sum(v["reach"] for v in out.values()) / len(out)
+    # Cards with more than one copy (basic lands), Dec 30, 2026 (user: "Build both"): the shuffle still decides how many
+    # copies start near the top. The games record only whether any copy was seen, so each copy's chance of being seen
+    # comes from the reach curve of this deck's single-copy lands (or of all its single-copy cards if it has few lands),
+    # and the value is the win-rate change per extra copy you can expect to see (the reduced-form slope on that expected
+    # count) - the same scale as the single cards. "_lands": the same for one more land of any kind (every land copy
+    # counted, single-copy lands with their own reach), for the overview's land-vs-spell balance.
+    nbmax = max((len(r) for r in curves.values()), default=0)
+    def avg_curve(cs):
+        cs = [curves[c] for c in cs if c in curves and len(curves[c]) == nbmax]
+        return [sum(r[i] for r in cs) / len(cs) for i in range(nbmax)] if len(cs) >= 3 else None
+    land_ix = {i for i, n in enumerate(names) if lands is not None and n in lands}
+    lcurve = avg_curve([c for c in curves if c in land_ix]) or avg_curve(list(curves))
+    if lcurve:
+        for c in (c for c in copies if copies[c] > 1):
+            z, W = [], []
+            for g in G:
+                bs = _buckets_of(g, c, use_deal)
+                z.append(sum(lcurve[min(b, nbmax - 1)] for b in bs)); W.append(g[2])
+            r = _slope(z, W)
+            if r: out[names[c]] = {"reach": r[0], "reach_ci": r[1], "low": False, "copies": copies[c]}
+        if land_ix:
+            z, W = [], []
+            for g in G:
+                t = 0.0
+                for c in land_ix:
+                    if copies.get(c, 0) < 1: continue
+                    cv = curves.get(c) if copies[c] == 1 and c in curves else lcurve
+                    t += sum(cv[min(b, len(cv) - 1)] for b in _buckets_of(g, c, use_deal))
+                z.append(t); W.append(g[2])
+            r = _slope(z, W)
+            if r: out["_lands"] = {"reach": r[0], "reach_ci": r[1], "low": False}
     for v in out.values():
         v["reach"] = round(v["reach"] - mean, 1); v["reach_ci"] = round(v["reach_ci"], 1)
     return out, ("deal" if use_deal else "kept")
