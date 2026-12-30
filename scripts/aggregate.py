@@ -555,6 +555,13 @@ if req.get('record_all') and allrecs and not req.get('no_ranks'):
         t.append("| Deck | Card | Seen | Used | Activations |"); t.append("|---|---|---|---|---|")
         for d_, r_ in flags_[:40]: t.append(f"| {d_} | {r_['card']} | {r_['seen']} | {r_['used']} | {r_['acts']} |")
 if any(crashes): print(f"crashed games left out (no result): {crashes}")
+# In Deck (Dec 30, 2026, user: "add the in deck results to the app"): the shuffle-based value next to each card's score
+if audit and audit.get("cards") and req.get('mode') == 'audit' and gamerecs:
+    try:
+        import indeck
+        print(f"In Deck: {indeck.attach(audit['cards'], gamerecs)} cards")
+    except Exception as e_:
+        print("In Deck: skipped:", e_)
 data = {**({"crashes": crashes} if any(crashes) else {}), "name": req['name'], "title": req.get('title'), "mode": req.get('mode', 'swap'), "run_id": os.environ.get('GITHUB_RUN_ID'), "swap_run": SWAP_RUN, "settled_read": bool(settled) if req.get('mode') != 'audit' else None, **({"stop_read": stop_read} if stop_read else {}),
         "finished": time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
         "arms": [{**({"pace": armpace_sum[i]} if armpace_sum[i] else {}), "deck": a['deck'], "card": a['card'], "games": res[i][1], "wins": res[i][0],

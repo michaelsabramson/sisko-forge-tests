@@ -1051,9 +1051,15 @@ async function drawAudit(body, name) {
   const inList = new Set([...S.deck.d.main.map(r => r.name)]);
   await sfLoad(a.audit.cards.map(c => c.card));
   const isLand = c => (S.sf[c]?.type || '').includes('Land');
-  const rows = a.audit.cards.filter(c => inList.has(c.card));
+  // Measure (Dec 30, 2026, user): GIH = the score below (games where you got the card vs games you didn't); In Deck = the
+  // shuffle-based value (card started within reach vs 50+ cards down), fair to answers and lands but on a smaller scale.
+  const hasID = a.audit.cards.some(c => c.indeck != null);
+  let meas = 'gih'; try { meas = localStorage.getItem('rankMeasure') || 'gih'; } catch { }
+  if (!hasID) meas = 'gih';
+  const allCards = meas === 'indeck' ? a.audit.cards.filter(c => c.indeck != null).map(c => ({ ...c, diff: c.indeck, ci: c.indeck_ci })) : a.audit.cards;
+  const rows = allCards.filter(c => inList.has(c.card));
   const spells = rows.filter(c => !isLand(c.card)).sort((x, y) => y.diff - x.diff), lands = rows.filter(c => isLand(c.card)).sort((x, y) => y.diff - x.diff);
-  const tier = rankTiers(a.audit.cards);
+  const tier = rankTiers(allCards);
   const byDiff = [...spells].sort((x, y) => x.diff - y.diff);
   const outliers = byDiff.filter(c => tier.get(c.card) === 'outlier'), weakest = byDiff.filter(c => tier.get(c.card) !== 'outlier').slice(0, Math.max(3, 8 - outliers.length));
   const toGap = c => ({ label: c.card, diff: c.diff, ci: c.ci, cls: tierCls(tier.get(c.card)) || (c.diff - c.ci > 0 ? 'good' : '') });
@@ -1062,7 +1068,8 @@ async function drawAudit(body, name) {
   const N = a.arms[0]?.games || 0;
   h += `<div class="card"><div class="res-head"><div><div class="res-title">Card rank</div>
       <div class="small muted"><span class="pill">vs ${esc(poolName(a.auditPool))}</span> ${N.toLocaleString()} games${a.date ? ' · ' + esc(ago(a.date)) : ''}${(() => { const ed = Object.values(S.hints || {}).map(h => h.since).sort().pop() || ''; return ed && (a.date || '') < ed && !a.peek ? ' · <span class="pill" title="Measured before the latest AI fixes; a fresh ranking will replace it">older engine</span>' : ''; })()}${a.peek ? ' · <span class="pill gold">still running · early read, refreshes every ~20 min</span>' : a.audit.partial ? ' · <span class="pill gold">more games coming</span>' : ''}</div></div></div>
-<details class="info"><summary>ⓘ How to read this</summary><p class="small muted">Each card's change in win rate in games where you got it at any point (kept opening hand, drawn, tutored, cast or put into play), compared with games where you never did, shown against the deck's average card (0 = a typical card). A card that only shows up once the game is decided gets little credit either way, and with this many cards a few will look bad by chance. Confirm a weak slot with a swap test before cutting it.</p></details>
+${hasID ? `<div class="row" style="gap:6px;margin:8px 0 4px">${[['gih', 'GIH'], ['indeck', 'In Deck']].map(([k, l]) => `<button class="sm${meas === k ? ' primary' : ''}" aria-pressed="${meas === k}" onclick="try{localStorage.setItem('rankMeasure','${k}')}catch{};drawAudit(document.getElementById('dbody'),${esc(JSON.stringify(name))})">${l}</button>`).join('')}</div>` : ''}
+${meas === 'indeck' ? `<details class="info"><summary>ⓘ How to read this</summary><p class="small muted">In Deck uses the shuffle: each game puts every card at a random depth, so it compares games where the card started within reach (opening hand or the top 50 cards) with games where it started 50 or more cards down and was almost never seen. That is a fair test of having the card in the deck: unlike GIH it doesn't flatter cards that show up in long games, or punish answers and lands. It runs on a smaller scale than GIH (a typical card's range is about ±1), shown against the deck's average card (0 = typical). Basic lands and other cards with more than one copy have no In Deck value, and tutor targets are understated. Confirm a weak slot with a swap test before cutting it.</p></details>` : ''}${meas === 'indeck' ? '' : `<details class="info"><summary>ⓘ How to read this</summary><p class="small muted">Each card's change in win rate in games where you got it at any point (kept opening hand, drawn, tutored, cast or put into play), compared with games where you never did, shown against the deck's average card (0 = a typical card). A card that only shows up once the game is decided gets little credit either way, and with this many cards a few will look bad by chance. Confirm a weak slot with a swap test before cutting it.</p></details>`}
     ${outliers.length ? `<div class="sect">Outliers <span style="text-transform:none;font-weight:500;letter-spacing:0">· test a replacement first</span></div>
     <p class="small muted" style="margin:4px 0 6px">Far below the rest of this deck, beyond its normal spread and noise.</p>
     <table class="weak"><tbody>${outliers.map(weakRow).join('')}</tbody></table>` : ''}
