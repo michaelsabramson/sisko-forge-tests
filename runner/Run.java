@@ -334,6 +334,14 @@ public class Run {
       // gives every card's starting depth, which the shuffle randomizes: rankings can compare games by where a card
       // started (opening hand, top 10, 10-20 ... deep = not reached), a causal estimate next to "when seen". Logging only.
       final List<String> libOrder=new ArrayList<>();
+      // Dec 30, 2026 (user): the audited deck's library order as the game begins, before the opening hand is dealt (top first;
+      // the first 7 are the first hand dealt, before any mulligan): "DEAL" line. Unlike HAND (the kept hand) it is a pure coin
+      // flip, so the reach-curve In Deck can use it without keep/mulligan bias. Logging only.
+      final List<String> dealOrder=new ArrayList<>();
+      if(auditDeck!=null) game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void deal(forge.game.event.GameEventGameStarted e){
+        if(!dealOrder.isEmpty()) return;
+        for(Player p:game.getRegisteredPlayers()) if(p.getName().equals(auditDeck))
+          for(var c:p.getCardsIn(forge.game.zone.ZoneType.Library)) dealOrder.add(c!=null && !c.isToken() && !c.isCommander() && c.getName()!=null && !c.getName().isEmpty() ? c.getName() : "-"); } });
       // -Dsisko.stateLog (Dec 18, 2026): every seat's state at the end of every turn, for fitting what life, cards, lands and
       // board are worth in win chance. STATE turn active | seat life hand lands creatures power otherNonland lost untappedManaSources castable evasivePower engines(repeating triggers only) commanderCasts maxCommanderDamageTaken
         // triggers by kind: enters, cast, phase, leaves-battlefield, attack, other ... ;
@@ -841,6 +849,7 @@ public class Run {
       if(!use.isEmpty()){ StringBuilder ub=new StringBuilder("USE"); for(var en:use.entrySet()){ int[] r=en.getValue(); ub.append("\t").append(en.getKey()).append("~").append(r[0]).append("~").append(r[1]).append("~").append(r[2]).append("~").append(r[3]).append("~").append(r[4]); } System.out.println(ub); }
       if(!keptHand.isEmpty()){ System.out.println("HAND\t"+String.join("\t",keptHand)); }
       if(!libOrder.isEmpty()){ System.out.println("LIB\t"+String.join("\t",libOrder)); }
+      if(!dealOrder.isEmpty()){ System.out.println("DEAL\t"+String.join("\t",dealOrder)); }
       try { forge.ai.AiCache.clear(); } catch(Throwable x){ }   // Dec 29, 2026: a shared AI cache kept the last game's copies alive into the next game
       // MEM (Dec 29, 2026): memory left after a full GC once the game is over (-Dsisko.memDiag=true), and the top classes
       // on the heap when it stays high: finds what keeps old games alive after one runs out of memory.
