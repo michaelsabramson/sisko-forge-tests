@@ -1,3 +1,38 @@
+diff --git a/forge-ai/src/main/java/forge/ai/AiCache.java b/forge-ai/src/main/java/forge/ai/AiCache.java
+index b98f7def..840961ef 100644
+--- a/forge-ai/src/main/java/forge/ai/AiCache.java
++++ b/forge-ai/src/main/java/forge/ai/AiCache.java
+@@ -13,6 +13,7 @@ import java.util.function.Supplier;
+ public class AiCache {
+ 
+     // stores result + args as vector
++    private static final int MAX = Integer.getInteger("sisko.aiCacheMax", 500);
+     private final static Multimap<String, List<Object>> dataMap = Multimaps.synchronizedMultimap(ArrayListMultimap.create());
+ 
+     public static boolean identity(Object a, Object b) {
+@@ -38,6 +39,22 @@ public class AiCache {
+             }
+         }
+         T result = func.get();
++        // Dec 30, 2026: answers about a simulated game copy are not kept - nothing asks about that copy again, and each entry
++        // held the whole copy (one long game still ran out of memory with the bound below alone)
++        for (final Object a : args) {
++            if (a instanceof forge.game.player.Player pl && pl.getGame() != null && pl.getGame().isSimulationCopy()) {
++                return result;
++            }
++            if (a instanceof forge.game.card.Card cd && cd.getGame() != null && cd.getGame().isSimulationCopy()) {
++                return result;
++            }
++        }
++        // Dec 29, 2026: bounded. It was only emptied when an AI started a main decision, while the planner's and Stakes'
++        // simulated games kept adding entries that hold their players (and so whole game copies); a long game filled the
++        // heap (41k cards held, an out-of-memory crash, and every later game in that process crashing at the start).
++        if (dataMap.size() > MAX) {
++            dataMap.clear();
++        }
+         List<Object> cached = Lists.newArrayList(result);
+         cached.addAll(Arrays.asList(args));
+         dataMap.put(key, cached);
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
 index befe46f9..d7bf405f 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
@@ -288,7 +323,7 @@ index befe46f9..d7bf405f 100644
                          // (with REMDECK_HEURISTICS a play the heuristics approve goes through like any other)
                          if (extrasOut != null && isLegalDiscovery(sa, opinion)) {
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
-index 2a4dbdb1..cb8d5b7d 100644
+index 2a4dbdb1..d63facb9 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
 @@ -84,6 +84,8 @@ public class ComputerUtilAbility {
@@ -397,7 +432,25 @@ index 2a4dbdb1..cb8d5b7d 100644
          return false;
      }
  
-@@ -310,7 +388,7 @@ public class ComputerUtilAbility {
+@@ -291,7 +369,7 @@ public class ComputerUtilAbility {
+      * (e.g. "FreeSpellAI" returned -1 in both directions) and so could contradict itself.
+      */
+     public static final class SortKey implements Comparable<SortKey> {
+-        private final int activateLast, lowPriorityDie, energyPump, zeroCmcFirst, freeSpellFirst, enablerFirst, score;
++        private final int activateLast, lowPriorityDie, energyPump, saveFree, zeroCmcFirst, freeSpellFirst, enablerFirst, score;
+ 
+         private SortKey(SpellAbility sa, boolean safeToEvaluateCreatures) {
+             // we want the highest costs first
+@@ -305,12 +383,16 @@ public class ComputerUtilAbility {
+             // deprioritize pump spells with pure energy cost (can be activated last,
+             // since energy is generally scarce, plus can benefit e.g. Electrostatic Pummeler)
+             energyPump = pureEnergyPumpAmount(sa) > 0 ? 1 : 0;
++            // -Dsisko.stakes.paidFirst=true (user, Dec 29): on another player's turn, try paid answers before answers that
++            // cost no mana (Fierce Guardianship, Deadly Rollick, Force of Will's pitch), so the free one is kept for when we
++            // are tapped out. The free one is still tried next if no paid answer is affordable or worth it.
++            saveFree = Stakes.saveFreeForLater(sa) ? 1 : 0;
+             // use 0 cmc abilities first (might be a Mox)
+             zeroCmcFirst = cmc == 0 && ApiType.Mana != sa.getApi() ? 0 : 1;
              final Card host = sa.getHostCard();
              freeSpellFirst = host != null && host.hasSVar("FreeSpellAI") ? 0 : 1;
              // a cheap permanent that rewards casting big spells (Up the Beanstalk) goes before the big spell it pays off on (#4278)
@@ -406,7 +459,16 @@ index 2a4dbdb1..cb8d5b7d 100644
  
              int s = cmc + getSpellAbilityPriority(sa);
              // if both are creature spells sort them after
-@@ -521,7 +599,9 @@ public class ComputerUtilAbility {
+@@ -329,6 +411,8 @@ public class ComputerUtilAbility {
+             if (r != 0) return r;
+             r = Integer.compare(energyPump, o.energyPump);
+             if (r != 0) return r;
++            r = Integer.compare(saveFree, o.saveFree);
++            if (r != 0) return r;
+             r = Integer.compare(zeroCmcFirst, o.zeroCmcFirst);
+             if (r != 0) return r;
+             r = Integer.compare(freeSpellFirst, o.freeSpellFirst);
+@@ -521,7 +605,9 @@ public class ComputerUtilAbility {
       */
      public static boolean sortSpellAbilities(final List<SpellAbility> all) {
          final boolean fellBack = ComparatorUtil.safeSort(all, cachedEvaluator(false));
@@ -1042,10 +1104,10 @@ index 47aa645a..72ecb355 100644
  
      /**
 diff --git a/forge-ai/src/main/java/forge/ai/Stakes.java b/forge-ai/src/main/java/forge/ai/Stakes.java
-index ee54c5f3..360ce0ce 100644
+index ee54c5f3..c3cdfd0e 100644
 --- a/forge-ai/src/main/java/forge/ai/Stakes.java
 +++ b/forge-ai/src/main/java/forge/ai/Stakes.java
-@@ -38,7 +38,144 @@ public final class Stakes {
+@@ -38,7 +38,157 @@ public final class Stakes {
      static final double T_REMOVE = Double.parseDouble(System.getProperty("sisko.stakes.remove", "0.05"));
      static final double T_COUNTER = Double.parseDouble(System.getProperty("sisko.stakes.counter", "0.05"));
      public static final double T_REMOVE_PUBLIC = T_REMOVE, T_COUNTER_PUBLIC = T_COUNTER;
@@ -1117,6 +1179,19 @@ index ee54c5f3..360ce0ce 100644
 +     * expensive instant-speed activated ability on the battlefield (a commander's activation such as Sisko's, a
 +     * "{X}: do something" engine). Instants and flash cards in hand are not reserved for: they compete for the same mana.
 +     */
++    /** -Dsisko.stakes.paidFirst=true: see ComputerUtilAbility.SortKey. An answer spell with no mana in its cost, on another player's turn, for the tested seat. */
++    static final boolean PAID_FIRST = Boolean.getBoolean("sisko.stakes.paidFirst");
++    public static boolean saveFreeForLater(final SpellAbility sa) {
++        if (!PAID_FIRST || sa == null || !sa.isSpell() || sa.getPayCosts() == null) return false;
++        if (sa.getPayCosts().getTotalMana() == null || !sa.getPayCosts().getTotalMana().isZero()) return false;
++        if (!(isCounter(sa) || isRemoval(sa))) return false;
++        final Card host = sa.getHostCard();
++        final Player ai = host == null ? null : host.getController();
++        if (ai == null || !TestScope.applies(ai)) return false;
++        final Game g = ai.getGame();
++        return g != null && g.getPhaseHandler() != null && !g.getPhaseHandler().isPlayerTurn(ai);
++    }
++
 +    static final boolean OPEN_FREE = Boolean.getBoolean("sisko.stakes.openFree");
 +    static boolean openFree(final Player ai, final SpellAbility sa) {
 +        return OPEN_FREE && openFree0(ai, sa);
@@ -1191,7 +1266,7 @@ index ee54c5f3..360ce0ce 100644
  
      private static final Map<String, Double> CACHE = new HashMap<>();
      private static final java.util.Set<String> TRIED = new java.util.HashSet<>();
-@@ -114,10 +251,19 @@ public final class Stakes {
+@@ -114,10 +264,19 @@ public final class Stakes {
      }
  
      /** What the owner's chain loses without this permanent (log-odds of its share); cached per state. */
@@ -1212,7 +1287,7 @@ index ee54c5f3..360ce0ce 100644
          final String key = base + ":" + c.getId();
          synchronized (CACHE) {
              final Double v = CACHE.get(key);
-@@ -149,18 +295,30 @@ public final class Stakes {
+@@ -149,18 +308,30 @@ public final class Stakes {
  
      /** The cards worth asking about: an opponent's nonland permanents, the most valuable on the board first. */
      static List<Card> candidates(final Player owner) {
@@ -1245,7 +1320,7 @@ index ee54c5f3..360ce0ce 100644
      }
  
      /** Our gain in win share if the topmost opponent spell on the stack were countered (0 when there is none). */
-@@ -267,10 +425,12 @@ public final class Stakes {
+@@ -267,10 +438,12 @@ public final class Stakes {
                  if (!ready(ai, sa)) continue;
                  for (final Player o : g.getPlayers()) {
                      if (o.hasLost() || !o.isOpponentOf(ai)) continue;
@@ -1260,7 +1335,7 @@ index ee54c5f3..360ce0ce 100644
                          if (gain > best) {
                              best = gain;
                              bestSa = sa;
-@@ -281,10 +441,10 @@ public final class Stakes {
+@@ -281,10 +454,10 @@ public final class Stakes {
                  sa.resetTargets();
              }
              if (bestSa != null) {
@@ -1274,7 +1349,7 @@ index ee54c5f3..360ce0ce 100644
                  bestSa.resetTargets();
                  bestSa.getTargets().add((GameObject) bestT);
                  if (ComputerUtilCost.canPayCost(bestSa, ai, false)) {
-@@ -327,11 +487,19 @@ public final class Stakes {
+@@ -327,11 +500,19 @@ public final class Stakes {
      }
  
      /** For the counter AI: is countering the opponent spell on the stack worth it to the tested deck? */
@@ -1296,7 +1371,7 @@ index ee54c5f3..360ce0ce 100644
      }
  
      // ---------------------------------------------------------------- tutors
-@@ -352,7 +520,7 @@ public final class Stakes {
+@@ -352,7 +533,7 @@ public final class Stakes {
                  } else if (isRemoval(sa)) {
                      for (final Player o : ai.getGame().getPlayers()) {
                          if (o.hasLost() || !o.isOpponentOf(ai)) continue;
@@ -1305,7 +1380,7 @@ index ee54c5f3..360ce0ce 100644
                              sa.resetTargets();
                              if (sa.canTarget(t)) best = Math.max(best, removalGain(ai, t));
                          }
-@@ -372,7 +540,7 @@ public final class Stakes {
+@@ -372,7 +553,7 @@ public final class Stakes {
          double best = counterGain(ai);
          for (final Player o : ai.getGame().getPlayers()) {
              if (o.hasLost() || !o.isOpponentOf(ai)) continue;
@@ -1819,6 +1894,20 @@ index 635e4fb4..0ce3b51c 100644
              int minOff = Integer.parseInt(System.getProperty("sisko.minOff", "2"));
              if (myMain && officers >= minOff && ai.getCardsIn(ZoneType.Library).size() > 7) {
                  return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
+diff --git a/forge-ai/src/main/java/forge/ai/ability/DiscoverAi.java b/forge-ai/src/main/java/forge/ai/ability/DiscoverAi.java
+index 4455f9c0..9f622433 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/DiscoverAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/DiscoverAi.java
+@@ -72,6 +72,9 @@ public class DiscoverAi extends SpellAbilityAi {
+     @Override
+     public boolean confirmAction(Player ai, SpellAbility sa, PlayerActionConfirmMode mode, String message, Map<String, Object> params) {
+         Card c = (Card)params.get("Card");
++        if (c == null) {
++            return false;   // no card to cast (crash fix, Dec 29, 2026)
++        }
+         for (SpellAbility s : AbilityUtils.getBasicSpellsFromPlayEffect(c, ai)) {
+             if (s.isLandAbility()) {
+                 // return false or we get a ClassCastException later if the AI encounters MDFC with land backside
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
 index f15dc655..3aa7b8da 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
@@ -3763,7 +3852,7 @@ index a2ff5b01..a2d7966f 100644
                      continue;
                  }
 diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityPanharmonicon.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityPanharmonicon.java
-index e5f47a65..6f99542b 100644
+index 9bf083ac..6f99542b 100644
 --- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityPanharmonicon.java
 +++ b/forge-game/src/main/java/forge/game/staticability/StaticAbilityPanharmonicon.java
 @@ -69,7 +69,7 @@ public class StaticAbilityPanharmonicon {
@@ -3775,6 +3864,22 @@ index e5f47a65..6f99542b 100644
                  if (!stAb.checkConditions(StaticAbilityMode.Panharmonicon)) {
                      continue;
                  }
+@@ -100,7 +100,14 @@ public class StaticAbilityPanharmonicon {
+         }
+ 
+         final List<ZoneType> validZones = ZoneType.listValueOf(stAb.getParamOrDefault("ValidZone", "Battlefield"));
+-        if (!validZones.contains(trigger.getHostCard().getZone().getZoneType())) {
++        // Dec 29, 2026: the trigger's host can be a last-known copy with no zone (crashed ~1% of SiskoFinal games, which run
++        // Panharmonicon); look up the card's current state, and a card in no zone is in none of the valid zones.
++        forge.game.zone.Zone hz = trigger.getHostCard().getZone();
++        if (hz == null) {
++            final Card cur = host.getGame().getCardState(trigger.getHostCard());
++            hz = cur == null ? null : cur.getZone();
++        }
++        if (hz == null || !validZones.contains(hz.getZoneType())) {
+             return false;
+         }
+ 
 diff --git a/forge-game/src/main/java/forge/game/staticability/StaticAbilityPlotZone.java b/forge-game/src/main/java/forge/game/staticability/StaticAbilityPlotZone.java
 index 5cd6d676..a69d8a52 100644
 --- a/forge-game/src/main/java/forge/game/staticability/StaticAbilityPlotZone.java
