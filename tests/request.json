@@ -1,12 +1,12 @@
 {
-  "name": "ranking_of_necrobloom_12",
-  "title": "Ranking of Necrobloom",
+  "name": "ranking_of_ironman_12",
+  "title": "Ranking of Ironman",
   "arms": [
     {
-      "deck": "Necrobloom",
+      "deck": "Ironman",
       "card": "@audit",
-      "label": "Audit of Necrobloom",
-      "key": "3e12cdfe750d5876ae6e",
+      "label": "Audit of Ironman",
+      "key": "00a9097864af2f35bac2",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 5000,
@@ -18,8 +18,8 @@
   "minutes": 170,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20261230-0814-zz-ranking-necrobloom.json",
-  "started": "2026-12-30T15:35:25Z",
+  "queued_from": "20261230-0815-zz-ranking-ironman.json",
+  "started": "2026-12-30T17:11:54Z",
   "opponents": [
     "ARC-Aang-2",
     "ARC-Aang-7",
@@ -3416,7 +3416,7 @@
     -1
   ],
   "gpm": [
-    0.516
+    0.848
   ],
   "quota": [
     27
@@ -3426,12 +3426,12 @@
     7
   ],
   "batch": [
-    11
+    17
   ],
   "batches": [
-    333
+    216
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 195493000
+  "seedbase": 195512200
 }
