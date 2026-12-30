@@ -325,7 +325,7 @@ def main():
     elif r.get("mode") == "audit":
         # one unforced arm; the runner logs each game's kept hand + next 3 draws and every card is scored from those
         read_deck(r["base"])
-        arms.append({"deck": r["base"], "card": "@audit", "label": f"Audit of {r['base']}"})
+        arms.append({"deck": r["base"], "card": "@audit", "label": f"Audit of {r['base']}", **({"flags": r["flags"]} if r.get("flags") else {})})   # flags: diagnostics (Dec 30, 2026)
     elif r.get("mode") == "cardcheck":
         # quick check of newly added cards: each one forced into the opening hand, with the usage log on
         base = r["base"]; d = read_deck(base); have = {c for _, c in d["Main"] + d["Commander"]}

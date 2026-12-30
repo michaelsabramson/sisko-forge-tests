@@ -73,7 +73,8 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
                     if p_[0] == me and len(p_) > 1 and p_[1].isdigit():
                         om = openm.setdefault(i, [0, 0, 0]); om[0] += 1; om[1] += int(p_[1]); om[2] += int(p_[1]) >= 3
             continue   # Rank: the library order before the opening hand was dealt (Dec 30, 2026)
-        if l.startswith('CTR'): ctrl.append(l.rstrip('\n').split('\t')); continue   # Rank: counterspell casts (CTR) and chances (CTRO), Dec 28, 2026
+        if l.startswith('CTR'): ctrl.append(l.rstrip('\n').split('\t')); continue
+        if l.startswith('STAKES ' + me + ' ') and req.get('keep_stakes'): ctrl.append(['STAKES', l.rstrip('\n')[7 + len(me) + 1:]]); continue   # counter diagnostic (Dec 30, 2026): the tested deck's answer decisions, with -Dsisko.stakes.trace   # Rank: counterspell casts (CTR) and chances (CTRO), Dec 28, 2026
         if l.startswith('SEEN\t'): anyset = {e.rsplit('~', 1)[0] for e in l.rstrip('\n').split('\t')[1:]} - {''}; continue   # '' = a face-down card
         if l.startswith('USE\t'):
             for ent in l.rstrip('\n').split('\t')[1:]:
