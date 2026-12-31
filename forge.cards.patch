@@ -34,7 +34,7 @@ index b98f7def..840961ef 100644
          cached.addAll(Arrays.asList(args));
          dataMap.put(key, cached);
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index befe46f9..d7bf405f 100644
+index befe46f9..e2e5ff4e 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -208,7 +208,30 @@ public class AiController {
@@ -159,7 +159,7 @@ index befe46f9..d7bf405f 100644
              } catch (AITimeoutTracker.Expired e) {
                  // out of time: keep the blocks decided so far (each block is added atomically, so combat stays consistent)
                  AITimeoutTracker.disarm(limit); // the fallback below must not be cut short again
-@@ -1977,11 +2035,36 @@ public class AiController {
+@@ -1977,11 +2035,41 @@ public class AiController {
              return singleSpellAbilityList(comboAnswer);
          }
  
@@ -177,6 +177,11 @@ index befe46f9..d7bf405f 100644
 +        final SpellAbility endStep = EndStepUse.choose(player);
 +        if (endStep != null) {
 +            return singleSpellAbilityList(endStep);
++        }
++        // pump as a finisher (user, Dec 31): after blocks, a pump that turns this combat into a kill (Finisher)
++        final SpellAbility finish = Finisher.choose(player);
++        if (finish != null) {
++            return singleSpellAbilityList(finish);
 +        }
 +        // testing (user's design, Dec 23): removal and counters by the owners' posted chain values, tested deck only (Stakes)
 +        final SpellAbility staked = Stakes.choose(player);
@@ -196,7 +201,7 @@ index befe46f9..d7bf405f 100644
  
          if (waitsForMainPhase()) {
              return null; // nothing to do before the first main phase
-@@ -2010,6 +2093,15 @@ public class AiController {
+@@ -2010,6 +2098,15 @@ public class AiController {
          if (combo != null) {
              return singleSpellAbilityList(combo);
          }
@@ -212,7 +217,7 @@ index befe46f9..d7bf405f 100644
  
          if (usesFullSimulation()) {
              return singleSpellAbilityList(simPicker.chooseSpellAbilityToPlay(null));
-@@ -2287,6 +2379,60 @@ public class AiController {
+@@ -2287,6 +2384,60 @@ public class AiController {
  
          // Monte Carlo on the opponent's turn (or in response to their spell): then the heuristic counter is only one of
          // the candidates, to be compared with passing and with what else the AI could do with the mana.
@@ -273,7 +278,7 @@ index befe46f9..d7bf405f 100644
          final FlatMonteCarloPicker.Mode reactiveMode = reactiveMonteCarloMode(mustRespond);
          SpellAbility heuristicCounter = null;
          if (!game.getStack().isEmpty()) {
-@@ -2438,6 +2584,26 @@ public class AiController {
+@@ -2438,6 +2589,26 @@ public class AiController {
                  FlatMonteCarloStats.noteFailure("controller: " + e);
                  chosenSa = approved.isEmpty() ? null : approved.get(0);
              }
@@ -300,7 +305,7 @@ index befe46f9..d7bf405f 100644
          } else {
              chosenSa = chooseSpellAbilityToPlayFromList(saList, true);
          }
-@@ -3130,6 +3296,9 @@ public class AiController {
+@@ -3130,6 +3301,9 @@ public class AiController {
      }
  
      /** Like {@link #chooseSpellAbilityToPlayFromList} but keeps looking until {@code maxResults} plays are approved. */
@@ -310,7 +315,7 @@ index befe46f9..d7bf405f 100644
      private List<SpellAbility> chooseSpellAbilitiesToPlayFromList(final List<SpellAbility> all, boolean skipCounter, final int maxResults) {
          return chooseSpellAbilitiesToPlayFromList(all, skipCounter, maxResults, null);
      }
-@@ -3251,7 +3420,11 @@ public class AiController {
+@@ -3251,7 +3425,11 @@ public class AiController {
                                  + "\toffered=" + (extrasOut != null) + "\t" + game.getPhaseHandler().getPhase());
                      }
  
@@ -322,6 +327,322 @@ index befe46f9..d7bf405f 100644
                          // never approved by the heuristics: only a play for the rollouts to weigh, and only with discovery
                          // (with REMDECK_HEURISTICS a play the heuristics approve goes through like any other)
                          if (extrasOut != null && isLegalDiscovery(sa, opinion)) {
+diff --git a/forge-ai/src/main/java/forge/ai/ChainCredit.java b/forge-ai/src/main/java/forge/ai/ChainCredit.java
+new file mode 100644
+index 00000000..91c03597
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/ChainCredit.java
+@@ -0,0 +1,310 @@
++package forge.ai;
++
++import java.util.HashMap;
++import java.util.HashSet;
++import java.util.LinkedHashSet;
++import java.util.Map;
++import java.util.Set;
++
++import forge.ai.simulation.GameSimulator;
++import forge.game.Game;
++import forge.game.ability.AbilityKey;
++import forge.game.card.Card;
++import forge.game.event.Event;
++import forge.game.event.GameEventCardChangeZone;
++import forge.game.event.GameEventPlayerDamaged;
++import forge.game.event.GameEventPlayerLivesChanged;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.zone.ZoneType;
++import forge.util.AITimeoutTracker;
++
++/**
++ * Chain credit (Dec 31, 2026, the user's design): instead of replaying a player's chain once without each permanent
++ * (one simulated line per permanent), play the chain once and credit what happens in it to the cards involved:
++ *  - damage to an opponent goes to its source, and if a trigger dealt it, also to the card that set the trigger off
++ *    (a creature entering + Impact Tremors: both); infect damage counts as poison;
++ *  - the owner's life gained, cards drawn and tokens created go to the resolving spell or ability's card (and its cause);
++ *  - presence: the cards on the board at the end of the chain.
++ * A card's credit = the board model's score where the chain ended, minus that score with the card (and its tokens)
++ * gone and its life, poison and draw changes undone: a quick rescore, no new simulation. "full" gives every card
++ * involved in a shared event the whole amount, "split" divides it among them.
++ * Diagnostics first: -Dsisko.credit.log=true prints, next to each production chain value (Stakes.stake), the two
++ * credits and the time each took (CREDIT / CREDITT lines). Play is unchanged.
++ */
++public final class ChainCredit {
++    private ChainCredit() { }
++
++    static final boolean LOG = Boolean.getBoolean("sisko.credit.log");
++
++    static final class Rec implements java.util.function.BiConsumer<Game, Event> {
++        final int owner;
++        final Map<Integer, Map<Integer, double[]>> dmg = new HashMap<>();      // card -> opponent -> {full, split}
++        final Map<Integer, Map<Integer, double[]>> poison = new HashMap<>();
++        final Map<Integer, double[]> life = new HashMap<>(), draws = new HashMap<>();
++        final Map<Integer, Set<Integer>> tokens = new HashMap<>();
++        final Map<Integer, Map<Integer, Integer>> paid = new HashMap<>();   // spell's card -> mana source -> mana it gave
++
++        Rec(final int owner) { this.owner = owner; }
++
++        private static Set<Integer> involved(final Game g, final int source) {
++            final Set<Integer> s = new LinkedHashSet<>();
++            if (source > 0) s.add(source);
++            final SpellAbility r = g.getStack().getResolvingAbility();
++            if (r != null) {
++                if (r.getHostCard() != null) s.add(r.getHostCard().getId());
++                if (r.isTrigger()) {
++                    final Object o = r.getTriggeringObject(AbilityKey.Card);
++                    if (o instanceof Card tc) s.add(tc.getId());
++                }
++            }
++            return s;
++        }
++
++        private static void add(final Map<Integer, double[]> m, final Set<Integer> who, final double amt) {
++            for (final int c : who) {
++                final double[] v = m.computeIfAbsent(c, k -> new double[2]);
++                v[0] += amt;
++                v[1] += amt / who.size();
++            }
++        }
++
++        @Override
++        public void accept(final Game g, final Event ev) {
++            final Player me = g.getPlayer(owner);
++            if (me == null) return;
++            if (ev instanceof forge.game.event.GameEventSpellAbilityCast) {
++                final SpellAbility top = g.getStack().peekAbility();
++                if (top == null || !top.isSpell() || top.getActivatingPlayer() != me || top.getHostCard() == null) return;
++                final Map<Integer, Integer> m = paid.computeIfAbsent(top.getHostCard().getId(), k -> new HashMap<>());
++                for (final forge.game.mana.Mana mana : top.getPayingMana()) {
++                    if (mana.getSourceCard() != null) m.merge(mana.getSourceCard().getId(), 1, Integer::sum);
++                }
++                return;
++            }
++            if (ev instanceof GameEventPlayerDamaged d) {
++                if (d.source() == null || d.target() == null || d.amount() <= 0) return;
++                final Player t = g.getPlayer(d.target().getId());
++                final Card src = g.findById(d.source().getId());
++                if (t == null || src == null || !t.isOpponentOf(me) || src.getController() != me) return;
++                final Set<Integer> who = involved(g, src.getId());
++                for (final int c : who) {
++                    final double[] v = (d.infect() ? poison : dmg).computeIfAbsent(c, k -> new HashMap<>()).computeIfAbsent(t.getId(), k -> new double[2]);
++                    v[0] += d.amount();
++                    v[1] += (double) d.amount() / who.size();
++                }
++            } else if (ev instanceof GameEventPlayerLivesChanged l) {
++                if (l.player() == null || l.player().getId() != owner || l.newLives() <= l.oldLives()) return;
++                final Set<Integer> who = involved(g, 0);
++                if (!who.isEmpty()) add(life, who, l.newLives() - l.oldLives());
++            } else if (ev instanceof GameEventCardChangeZone z) {
++                if (z.card() == null || z.to() == null) return;
++                final Card c = g.findById(z.card().getId());
++                if (c == null) return;
++                if (z.to().zoneType() == ZoneType.Hand && z.from() != null && z.from().zoneType() == ZoneType.Library && c.getOwner() == me) {
++                    final Set<Integer> who = involved(g, 0);
++                    if (!who.isEmpty()) add(draws, who, 1);
++                } else if (z.to().zoneType() == ZoneType.Battlefield && c.isToken() && c.getController() == me) {
++                    for (final int k : involved(g, 0)) tokens.computeIfAbsent(k, x -> new HashSet<>()).add(c.getId());
++                }
++            }
++        }
++    }
++
++    /**
++     * Use the credit in the answer rules: -Dsisko.credit.use=true every seat, -Dsisko.credit.useTested=true the tested
++     * seat only (the deciding player). Removal: a permanent's credit in its owner's chain this turn (one chain per owner
++     * and turn for all its permanents). Counters: the spell's credit in the caster's chain with it resolved (our own
++     * side - what the spell does to us - still comes from our two lines).
++     */
++    static boolean use(final Player decider) {
++        return Boolean.getBoolean("sisko.credit.use") || Boolean.getBoolean("sisko.credit.useTested") && TestScope.applies(decider);
++    }
++
++    private static final Map<String, Map<Integer, double[]>> TURN = new HashMap<>();
++
++    /** A permanent's credit (full) in its controller's chain, computed once per controller and turn for all its permanents. */
++    static double value(final Card c) {
++        final Player owner = c.getController();
++        final Game g = c.getGame();
++        final String key = g.getId() + ":" + g.getPhaseHandler().getTurn() + ":" + owner.getId();
++        Map<Integer, double[]> m;
++        synchronized (TURN) {
++            if (TURN.size() > 5000) TURN.clear();
++            m = TURN.get(key);
++        }
++        if (m == null || !m.containsKey(c.getId())) {
++            final Set<Integer> ids = new LinkedHashSet<>();
++            for (final Card x : owner.getCardsIn(ZoneType.Battlefield)) if (!x.isLand()) ids.add(x.getId());
++            ids.add(c.getId());
++            m = compute(g, owner, ids, false, null);
++            synchronized (TURN) { TURN.put(key, m); }
++        }
++        final double[] v = m.get(c.getId());
++        return v == null || Double.isNaN(v[0]) ? 0 : Math.max(0, v[0]);
++    }
++
++    /**
++     * An opponent's single-target removal aimed at one of our permanents (destroy, exile, bounce, or damage at least the
++     * creature's toughness), with nothing else attached: the value of countering it is that permanent's credit in our
++     * chain, as our win chance (bounce counts half: we get the card back). NaN when the spell isn't such removal
++     * (other targets, modal or extra effects, control-stealing, indestructible targets...), so the caller simulates.
++     */
++    static double targetedRemoval(final Player me, final SpellAbility sa) {
++        try {
++            if (sa == null || sa.getSubAbility() != null || !sa.usesTargeting() || sa.getTargets() == null || sa.getTargets().size() != 1) return Double.NaN;
++            final Object t = sa.getTargets().getFirstTargetedCard();
++            if (!(t instanceof Card c) || c.getController() != me || !c.isInPlay()) return Double.NaN;
++            double part = 1;
++            if (sa.getApi() == forge.game.ability.ApiType.Destroy) {
++                if (c.hasKeyword(forge.game.keyword.Keyword.INDESTRUCTIBLE)) return Double.NaN;
++            } else if (sa.getApi() == forge.game.ability.ApiType.ChangeZone) {
++                final String o = sa.getParamOrDefault("Origin", ""), d = sa.getParamOrDefault("Destination", "");
++                if (!o.contains("Battlefield") || d.equals("Battlefield")) return Double.NaN;
++                if (d.equals("Hand")) part = 0.5;
++            } else if (sa.getApi() == forge.game.ability.ApiType.DealDamage) {
++                if (!c.isCreature() || !sa.hasParam("NumDmg")) return Double.NaN;
++                final int dmg = forge.game.ability.AbilityUtils.calculateAmount(sa.getHostCard(), sa.getParam("NumDmg"), sa);
++                if (dmg < c.getNetToughness() - c.getDamage() || c.hasKeyword(forge.game.keyword.Keyword.INDESTRUCTIBLE)) return Double.NaN;
++            } else {
++                return Double.NaN;
++            }
++            final double v = value(c) * part;
++            final double e = ModelPlanner.eval(me.getGame(), me);
++            return Stakes.sig(e) - Stakes.sig(e - v);
++        } catch (final AITimeoutTracker.Expired x) {
++            throw x;
++        } catch (final RuntimeException x) {
++            return Double.NaN;
++        }
++    }
++
++    /** The credit of the spell from card sourceId in caster's chain, the stack resolved up to it first. */
++    static double spellCredit(final Game g, final Player caster, final int sourceId, final java.util.function.Consumer<Game> resolve) {
++        if (sourceId < 0) return Double.NaN;
++        final Map<Integer, double[]> m = compute(g, caster, java.util.Collections.singleton(sourceId), true, resolve);
++        final double[] v = m.get(sourceId);
++        return v == null ? Double.NaN : v[0];
++    }
++
++    static Map<Integer, double[]> compute(final Game orig, final Player owner, final Set<Integer> cards) {
++        return compute(orig, owner, cards, false, null);
++    }
++
++    /** Credits {full, split} for the given card ids of owner's, from one play of owner's chain on a copy of orig. */
++    static Map<Integer, double[]> compute(final Game orig, final Player owner, final Set<Integer> cards, final boolean copyStack,
++                                          final java.util.function.Consumer<Game> edit) {
++        final Map<Integer, double[]> out = new HashMap<>();
++        final Rec rec = new Rec(owner.getId());
++        final Object[] fin;
++        Stakes.depth(1);
++        try {
++            final GameSimulator sim = new GameSimulator(orig, owner, copyStack);
++            final Game g = sim.getSimulatedGameState();
++            final Player o = sim.getSimulatedAiPlayer();
++            Game.EVENT_TAP.set(rec);
++            if (edit != null) edit.accept(g);
++            if (o.hasLost()) return out;
++            ModelPlanner.NO_CACHE.set(true);
++            ModelPlanner.LAST_FINAL.set(null);
++            ModelPlanner.lineScore(g, o);
++            fin = ModelPlanner.LAST_FINAL.get();
++        } catch (final AITimeoutTracker.Expired e) {
++            throw e;
++        } catch (final RuntimeException e) {
++            return out;
++        } finally {
++            Game.EVENT_TAP.remove();
++            ModelPlanner.NO_CACHE.set(false);
++            Stakes.depth(-1);
++        }
++        if (fin == null) return out;
++        final Game g = (Game) fin[0];
++        final Player p = (Player) fin[1];
++        final double base = ModelPlanner.eval(g, p);
++        // mana credit (Dec 31, 2026, user): a mana source's mana counts only through the spells it paid for in the chain
++        final boolean mana = MANA;
++        final Map<Integer, double[]> spellV = new HashMap<>();
++        if (mana) {
++            for (final int sp : rec.paid.keySet()) spellV.put(sp, credit(rec, g, p, base, sp, false));
++        }
++        for (final int id : cards) {
++            final double[] v = credit(rec, g, p, base, id, mana);
++            if (mana) {
++                for (final Map.Entry<Integer, Map<Integer, Integer>> e : rec.paid.entrySet()) {
++                    final Integer mine = e.getValue().get(id);
++                    if (mine == null || e.getKey() == id) continue;
++                    int tot = 0;
++                    for (final int x : e.getValue().values()) tot += x;
++                    final double[] sv = spellV.get(e.getKey());
++                    if (sv == null || tot == 0) continue;
++                    for (int k = 0; k < 2; k++) if (!Double.isNaN(sv[k])) v[k] += Math.max(0, sv[k]) * mine / tot;
++                }
++            }
++            out.put(id, v);
++        }
++        return out;
++    }
++
++    /** -Dsisko.credit.mana=true: mana sources credited by what their mana paid for (with the presence rescore keeping their mana). */
++    static final boolean MANA = Boolean.getBoolean("sisko.credit.mana");
++
++    private static double[] credit(final Rec rec, final Game g, final Player p, final double base, final int id, final boolean keepMana) {
++        {
++            final double[] v = new double[2];
++            for (int k = 0; k < 2; k++) {
++                final V6Model.Adj a = new V6Model.Adj();
++                a.keepMana = keepMana;
++                a.excl.add(id);
++                final Set<Integer> tk = rec.tokens.get(id);
++                if (tk != null) a.excl.addAll(tk);
++                final Map<Integer, double[]> dm = rec.dmg.get(id);
++                if (dm != null) for (final Map.Entry<Integer, double[]> e : dm.entrySet()) a.life.merge(e.getKey(), e.getValue()[k], Double::sum);
++                final Map<Integer, double[]> pm = rec.poison.get(id);
++                if (pm != null) for (final Map.Entry<Integer, double[]> e : pm.entrySet()) a.poison.merge(e.getKey(), -e.getValue()[k], Double::sum);
++                final double[] lf = rec.life.get(id);
++                if (lf != null) a.life.merge(p.getId(), -lf[k], Double::sum);
++                final double[] dr = rec.draws.get(id);
++                if (dr != null) a.hand.merge(p.getId(), -dr[k], Double::sum);
++                V6Model.ADJ.set(a);
++                try {
++                    v[k] = base - ModelPlanner.eval(g, p);
++                } catch (final RuntimeException e) {
++                    v[k] = Double.NaN;
++                } finally {
++                    V6Model.ADJ.remove();
++                }
++            }
++            return v;
++        }
++    }
++
++    private static final Map<String, Map<Integer, double[]>> CACHE = new HashMap<>();
++
++    /** Logging next to Stakes.stake: the credit of card c in its owner's chain this turn (computed once per owner and turn). */
++    static void log(final Card c, final double cf, final long cfNanos) {
++        if (!LOG || c == null) return;
++        final Player owner = c.getController();
++        final Game g = c.getGame();
++        if (g.isSimulationCopy() || Stakes.simulating()) return;
++        final String key = g.getId() + ":" + g.getPhaseHandler().getTurn() + ":" + owner.getId();
++        Map<Integer, double[]> m;
++        synchronized (CACHE) {
++            if (CACHE.size() > 2000) CACHE.clear();
++            m = CACHE.get(key);
++        }
++        if (m == null) {
++            final Set<Integer> ids = new LinkedHashSet<>();
++            for (final Card x : owner.getCardsIn(ZoneType.Battlefield)) if (!x.isLand()) ids.add(x.getId());
++            final long t0 = System.nanoTime();
++            m = compute(g, owner, ids);
++            System.out.println("CREDITT " + owner.getName() + " turn=" + g.getPhaseHandler().getTurn() + " cards=" + ids.size()
++                    + " ms=" + (System.nanoTime() - t0) / 1000000);
++            synchronized (CACHE) { CACHE.put(key, m); }
++        }
++        final double[] v = m.get(c.getId());
++        System.out.println("CREDIT " + owner.getName() + " turn=" + g.getPhaseHandler().getTurn() + " " + c.getName().replace(' ', '_')
++                + String.format(" cf=%.4f full=%s split=%s cfms=%d", cf, v == null ? "NaN" : String.format("%.4f", v[0]),
++                        v == null ? "NaN" : String.format("%.4f", v[1]), cfNanos / 1000000));
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
 index 2a4dbdb1..d63facb9 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
@@ -753,6 +1074,173 @@ index 00000000..a8661dc8
 +        }
 +    }
 +}
+diff --git a/forge-ai/src/main/java/forge/ai/Finisher.java b/forge-ai/src/main/java/forge/ai/Finisher.java
+new file mode 100644
+index 00000000..633c23ba
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/Finisher.java
+@@ -0,0 +1,129 @@
++package forge.ai;
++
++import java.util.ArrayList;
++import java.util.Comparator;
++import java.util.List;
++
++import forge.game.Game;
++import forge.game.GameObject;
++import forge.game.ability.AbilityUtils;
++import forge.game.ability.ApiType;
++import forge.game.card.Card;
++import forge.game.combat.Combat;
++import forge.game.keyword.Keyword;
++import forge.game.phase.PhaseHandler;
++import forge.game.phase.PhaseType;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.zone.ZoneType;
++
++/**
++ * Pump as a finisher (Dec 31, 2026, user: "isn't this how players typically use pumps?"). After blockers are declared on
++ * our turn, look at each unblocked attacker: if a pump in hand (an instant or other instant-speed cast that targets a
++ * creature) turns this combat into a kill, cast it. A kill is any of:
++ *  - infect: the defending player reaches 10 poison (Tainted Strike on a big attacker: 13 poison where 12 damage left 28 life);
++ *  - more power: the unblocked damage to that player covers their life;
++ *  - commander damage: our commander's damage to that player reaches 21.
++ * Only when the combat was not already lethal without the pump. The scenario infect-pump-finisher showed the stock AI
++ * attacking for 12, unblocked, with Tainted Strike in hand and black open, and casting nothing.
++ * -Dsisko.finisher=true: every seat; -Dsisko.finisherTested=true: the tested seat only.
++ */
++public final class Finisher {
++    private Finisher() { }
++
++    private static final java.util.Set<String> TRIED = new java.util.HashSet<>();
++
++    static boolean on(final Player ai) {
++        return Boolean.getBoolean("sisko.finisher") || Boolean.getBoolean("sisko.finisherTested") && TestScope.applies(ai);
++    }
++
++    private static int hits(final Card a, final boolean grantDs) {
++        return (grantDs || a.hasDoubleStrike()) ? 2 : 1;
++    }
++
++    private static int dealt(final Card a, final int bonus, final boolean grantDs) {
++        return Math.max(0, a.getNetCombatDamage() + bonus) * hits(a, grantDs);
++    }
++
++    private static boolean infect(final Card a) {
++        return a.hasKeyword(Keyword.INFECT);
++    }
++
++    /** Is this combat lethal to def with the given bonus on attacker 'pumped' (null = no pump)? */
++    private static boolean lethal(final Combat combat, final Player def, final Card pumped, final int bonus,
++                                  final boolean grantInfect, final boolean grantDs) {
++        int dmg = 0, poison = 0, cmdr = 0;
++        for (final Card a : combat.getAttackersOf(def)) {
++            if (combat.isBlocked(a)) continue;
++            final boolean p = a == pumped;
++            final int d = dealt(a, p ? bonus : 0, p && grantDs);
++            if (infect(a) || p && grantInfect) poison += d; else dmg += d;
++            if (a.isCommander() && def.getCommanderDamage(a) + d >= 21) cmdr = 1;
++        }
++        return def.getPoisonCounters() + poison >= 10 || dmg >= def.getLife() && def.canLoseLife() || cmdr > 0;
++    }
++
++    public static SpellAbility choose(final Player ai) {
++        if (ai == null || !on(ai)) return null;
++        final Game g = ai.getGame();
++        final PhaseHandler ph = g.getPhaseHandler();
++        if (!ph.isPlayerTurn(ai) || !ph.is(PhaseType.COMBAT_DECLARE_BLOCKERS) || !g.getStack().isEmpty()) return null;
++        final Combat combat = ph.getCombat();
++        if (combat == null || combat.getAttackers().isEmpty()) return null;
++        // pumps we could cast now, alternative costs included, cheapest first
++        final List<SpellAbility> pumps = new ArrayList<>();
++        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
++            for (final SpellAbility b : c.getSpells()) {
++                if (b.getApi() != ApiType.Pump || !b.usesTargeting()) continue;
++                b.setActivatingPlayer(ai);
++                pumps.add(b);
++                try {
++                    for (final SpellAbility alt : forge.game.GameActionUtil.getAlternativeCosts(b, ai, true)) {
++                        if (alt.getApi() == ApiType.Pump) pumps.add(alt);
++                    }
++                } catch (final RuntimeException e) {
++                    // the normal cast only
++                }
++            }
++        }
++        if (pumps.isEmpty()) return null;
++        pumps.sort(Comparator.comparingInt(sa -> sa.getPayCosts() == null || sa.getPayCosts().getTotalMana() == null
++                ? sa.getHostCard().getCMC() : sa.getPayCosts().getTotalMana().getCMC()));
++        for (final Player def : g.getPlayers()) {
++            if (def.hasLost() || !def.isOpponentOf(ai) || combat.getAttackersOf(def).isEmpty()) continue;
++            if (lethal(combat, def, null, 0, false, false)) continue; // already a kill
++            for (final SpellAbility sa : pumps) {
++                if (!Stakes.ready(ai, sa)) continue;
++                final Card host = sa.getHostCard();
++                int bonus = 0;
++                try {
++                    if (sa.hasParam("NumAtt")) bonus = AbilityUtils.calculateAmount(host, sa.getParam("NumAtt"), sa);
++                } catch (final RuntimeException e) {
++                    continue;
++                }
++                final String kw = sa.hasParam("KW") ? sa.getParam("KW") : "";
++                final boolean gInf = kw.contains("Infect"), gDs = kw.contains("Double Strike");
++                if (bonus <= 0 && !gInf && !gDs) continue;
++                for (final Card a : combat.getAttackersOf(def)) {
++                    if (combat.isBlocked(a) || a.getController() != ai) continue;
++                    sa.resetTargets();
++                    if (!sa.canTarget(a)) continue;
++                    if (!lethal(combat, def, a, bonus, gInf, gDs)) continue;
++                    sa.getTargets().add((GameObject) a);
++                    if (!ComputerUtilCost.canPayCost(sa, ai, false)) { sa.resetTargets(); continue; }
++                    final String k = g.getId() + ":" + ph.getTurn() + ":" + host.getId() + ":" + a.getId();
++                    synchronized (TRIED) {
++                        if (TRIED.size() > 5000) TRIED.clear();
++                        if (!TRIED.add(k)) { sa.resetTargets(); continue; }
++                    }
++                    if (Boolean.getBoolean("sisko.stakes.trace")) {
++                        System.out.println("FINISHER " + ai.getName() + " " + host.getName() + " on " + a.getName() + " vs " + def.getName());
++                    }
++                    return sa;
++                }
++                sa.resetTargets();
++            }
++        }
++        return null;
++    }
++}
+diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
+index 99e8baac..ca6742bc 100644
+--- a/forge-ai/src/main/java/forge/ai/ModelPlanner.java
++++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
+@@ -65,6 +65,10 @@ public final class ModelPlanner {
+      * no combat, opponents frozen, upkeep triggers not fired. Score: the learned value of where that leaves us.
+      */
+     /** The planner's line score from this position (for code outside this package, e.g. tutor choices). */
++    /** Chain credit (Dec 31, 2026): play the line without the line cache, and keep where it ended (ChainCredit). */
++    static final ThreadLocal<Boolean> NO_CACHE = ThreadLocal.withInitial(() -> Boolean.FALSE);
++    static final ThreadLocal<Object[]> LAST_FINAL = new ThreadLocal<>();
++
+     public static double lineScore(final Game g, final Player p) {
+         return engineLine(g, p, null, TURNS);
+     }
+@@ -128,7 +132,7 @@ public final class ModelPlanner {
+         }
+         final double e0 = eval(g, p);
+         if (DEBUG) System.out.println("MLINE t0 " + lineDbg(g, p));
+-        final boolean fast = fast();
++        final boolean fast = fast() && !NO_CACHE.get();
+         final List<Double> evs = new ArrayList<>();
+         final long[] keys = new long[turns];
+         double[] hit = null;
+@@ -203,6 +207,7 @@ public final class ModelPlanner {
+                 }
+             }
+         }
++        if (NO_CACHE.get()) LAST_FINAL.set(new Object[] {g, p});
+         if (!PER_TURN) {
+             return all[all.length - 1];
+         }
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 index de60776b..d7c7eba4 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
@@ -1104,7 +1592,7 @@ index 47aa645a..72ecb355 100644
  
      /**
 diff --git a/forge-ai/src/main/java/forge/ai/Stakes.java b/forge-ai/src/main/java/forge/ai/Stakes.java
-index ee54c5f3..89a48e02 100644
+index ee54c5f3..cc626c87 100644
 --- a/forge-ai/src/main/java/forge/ai/Stakes.java
 +++ b/forge-ai/src/main/java/forge/ai/Stakes.java
 @@ -38,7 +38,160 @@ public final class Stakes {
@@ -1269,7 +1757,16 @@ index ee54c5f3..89a48e02 100644
  
      private static final Map<String, Double> CACHE = new HashMap<>();
      private static final java.util.Set<String> TRIED = new java.util.HashSet<>();
-@@ -114,10 +267,19 @@ public final class Stakes {
+@@ -103,6 +256,8 @@ public final class Stakes {
+         }
+     }
+ 
++    static void depth(final int d) { DEPTH.get()[0] += d; }
++
+     /** True while a line of ours is being played on a copy (for the tutor rules). */
+     public static boolean simulating() {
+         return DEPTH.get()[0] > 0;
+@@ -114,15 +269,25 @@ public final class Stakes {
      }
  
      /** What the owner's chain loses without this permanent (log-odds of its share); cached per state. */
@@ -1290,7 +1787,21 @@ index ee54c5f3..89a48e02 100644
          final String key = base + ":" + c.getId();
          synchronized (CACHE) {
              final Double v = CACHE.get(key);
-@@ -149,18 +311,30 @@ public final class Stakes {
+             if (v != null) return v;
+         }
++        final long tCf = System.nanoTime();
+         final double with;
+         synchronized (CACHE) {
+             final Double w = CACHE.get(base);
+@@ -139,6 +304,7 @@ public final class Stakes {
+             cc.getOwner().getZone(ZoneType.Exile).add(cc, null);
+         });
+         final double v = Double.isNaN(w0) || Double.isNaN(without) ? 0 : Math.max(0, w0 - without);
++        if (ChainCredit.LOG) ChainCredit.log(c, v, System.nanoTime() - tCf);
+         synchronized (CACHE) {
+             if (CACHE.size() > 20000) CACHE.clear();
+             if (!Double.isNaN(w0)) CACHE.put(base, w0);
+@@ -149,18 +315,31 @@ public final class Stakes {
  
      /** The cards worth asking about: an opponent's nonland permanents, the most valuable on the board first. */
      static List<Card> candidates(final Player owner) {
@@ -1319,11 +1830,41 @@ index ee54c5f3..89a48e02 100644
      public static double removalGain(final Player me, final Card c) {
          if (c == null || c.getController() == null || !c.getController().isOpponentOf(me)) return 0;
 -        return gainFromLoss(me, c.getController(), stake(c));
++        if (ChainCredit.use(me)) return gainFromLoss(me, c.getController(), ChainCredit.value(c));
 +        return gainFromLoss(me, c.getController(), stake(c, PER_TURN));
      }
  
      /** Our gain in win share if the topmost opponent spell on the stack were countered (0 when there is none). */
-@@ -247,6 +421,27 @@ public final class Stakes {
+@@ -205,9 +384,26 @@ public final class Stakes {
+                 }
+             }
+         };
++        // targeted removal at our permanent (Dec 31, 2026, user): countering it is worth what that permanent is worth in our
++        // chain - its credit, usually already computed this turn - instead of four simulated lines
++        if (ChainCredit.use(me)) {
++            final double tr = ChainCredit.targetedRemoval(me, si.getSpellAbility());
++            if (!Double.isNaN(tr)) {
++                synchronized (CACHE) { CACHE.put(key, tr); }
++                return tr;
++            }
++        }
+         double gain = 0;
+-        final double ca = line(g, caster, true, resolve), cb = line(g, caster, true, counter);
+-        if (!Double.isNaN(ca) && !Double.isNaN(cb)) gain += gainFromLoss(me, caster, ca - cb);
++        if (ChainCredit.use(me) && si.getSourceCard() != null && si.getSourceCard().isPermanent()) {
++            // chain credit (Dec 31, 2026): the caster's loss is the spell's credit in their chain with it resolved (one line).
++            // Permanent spells only: an instant or sorcery's effect (removal, tutors, extra turns, combos) isn't credited
++            // by chain events, so those keep the two-line comparison (diagnostic: removal at our commander 11.5 -> 2.4 pts).
++            final double cr = ChainCredit.spellCredit(g, caster, sourceId, resolve);
++            if (!Double.isNaN(cr)) gain += gainFromLoss(me, caster, Math.max(0, cr));
++        } else {
++            final double ca = line(g, caster, true, resolve), cb = line(g, caster, true, counter);
++            if (!Double.isNaN(ca) && !Double.isNaN(cb)) gain += gainFromLoss(me, caster, ca - cb);
++        }
+         final double ma = line(g, me, true, resolve), mb = line(g, me, true, counter);
+         if (!Double.isNaN(ma) && !Double.isNaN(mb)) gain += sig(mb) - sig(ma);
+         synchronized (CACHE) {
+@@ -247,6 +443,27 @@ public final class Stakes {
              if (isCounter(sa)) counters.add(sa);
              else if (isRemoval(sa)) removal.add(sa);
          }
@@ -1351,7 +1892,7 @@ index ee54c5f3..89a48e02 100644
          if (removal.isEmpty()) return null;
          // when to look (speed, Dec 24): our main phases with an empty stack, and the end step before our turn
          final forge.game.phase.PhaseHandler ph = g.getPhaseHandler();
-@@ -267,10 +462,12 @@ public final class Stakes {
+@@ -267,10 +484,12 @@ public final class Stakes {
                  if (!ready(ai, sa)) continue;
                  for (final Player o : g.getPlayers()) {
                      if (o.hasLost() || !o.isOpponentOf(ai)) continue;
@@ -1366,7 +1907,7 @@ index ee54c5f3..89a48e02 100644
                          if (gain > best) {
                              best = gain;
                              bestSa = sa;
-@@ -281,10 +478,10 @@ public final class Stakes {
+@@ -281,10 +500,10 @@ public final class Stakes {
                  sa.resetTargets();
              }
              if (bestSa != null) {
@@ -1380,7 +1921,7 @@ index ee54c5f3..89a48e02 100644
                  bestSa.resetTargets();
                  bestSa.getTargets().add((GameObject) bestT);
                  if (ComputerUtilCost.canPayCost(bestSa, ai, false)) {
-@@ -327,11 +524,19 @@ public final class Stakes {
+@@ -327,11 +546,19 @@ public final class Stakes {
      }
  
      /** For the counter AI: is countering the opponent spell on the stack worth it to the tested deck? */
@@ -1402,7 +1943,7 @@ index ee54c5f3..89a48e02 100644
      }
  
      // ---------------------------------------------------------------- tutors
-@@ -352,7 +557,7 @@ public final class Stakes {
+@@ -352,7 +579,7 @@ public final class Stakes {
                  } else if (isRemoval(sa)) {
                      for (final Player o : ai.getGame().getPlayers()) {
                          if (o.hasLost() || !o.isOpponentOf(ai)) continue;
@@ -1411,7 +1952,7 @@ index ee54c5f3..89a48e02 100644
                              sa.resetTargets();
                              if (sa.canTarget(t)) best = Math.max(best, removalGain(ai, t));
                          }
-@@ -372,7 +577,7 @@ public final class Stakes {
+@@ -372,7 +599,7 @@ public final class Stakes {
          double best = counterGain(ai);
          for (final Player o : ai.getGame().getPlayers()) {
              if (o.hasLost() || !o.isOpponentOf(ai)) continue;
@@ -1548,10 +2089,10 @@ index a0724c2b..ab1221a8 100644
      }
  }
 diff --git a/forge-ai/src/main/java/forge/ai/V6Model.java b/forge-ai/src/main/java/forge/ai/V6Model.java
-index c6a65a13..b070d5c2 100644
+index c6a65a13..7dab62b6 100644
 --- a/forge-ai/src/main/java/forge/ai/V6Model.java
 +++ b/forge-ai/src/main/java/forge/ai/V6Model.java
-@@ -189,6 +189,28 @@ public final class V6Model {
+@@ -189,13 +189,55 @@ public final class V6Model {
          return Math.max(0, Math.min(v, m));
      }
  
@@ -1578,9 +2119,36 @@ index c6a65a13..b070d5c2 100644
 +    }
 +
      /** Per-seat raw values, as the v6 state log records them (indices as in the STATE seat fields). */
++    /** Chain credit (Dec 31, 2026): score a seat as if some cards were gone and some life, hand or poison changes undone. */
++    static final class Adj {
++        final java.util.Set<Integer> excl = new java.util.HashSet<>();
++        final java.util.Map<Integer, Double> life = new java.util.HashMap<>(), hand = new java.util.HashMap<>(), poison = new java.util.HashMap<>();
++        boolean keepMana;   // a gone card's mana still counts (mana credit: its mana is credited by what it paid for instead)
++    }
++    static boolean keepMana(final Card c) {
++        final Adj a = ADJ.get();
++        return a != null && a.keepMana && a.excl.contains(c.getId()) && !c.getManaAbilities().isEmpty();
++    }
++    static final ThreadLocal<Adj> ADJ = new ThreadLocal<>();
++    static boolean gone(final Card c) {
++        final Adj a = ADJ.get();
++        return a != null && a.excl.contains(c.getId());
++    }
++
      static double[] seat(final Player p) {
          final double[] s = new double[78];
-@@ -203,7 +225,8 @@ public final class V6Model {
+         int pw = 0, srcs = 0, unt = 0, eng = 0, cre = 0, tou = 0, ub = 0, ubT = 0, ua = 0, uaT = 0, flyP = 0, unbP = 0;
+         final int[] kw = new int[10], kwP = new int[10];
+         int mvSum = 0, cmdBf = 0, stat = 0, act = 0, loy = 0, dtTr = 0, flDt = 0, llEv = 0, dsP = 0, infP = 0;
+         for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
++            if (gone(c)) {
++                if (keepMana(c)) { srcs++; if (c.isUntapped()) unt++; }
++                continue;
++            }
+             if (!c.getManaAbilities().isEmpty()) {
+                 srcs++;
+                 if (c.isUntapped()) unt++;
+@@ -203,7 +245,8 @@ public final class V6Model {
              if (ModelPlanner.repeatingTrigger(c)) eng++;
              if (c.isCreature()) {
                  cre++;
@@ -1590,7 +2158,7 @@ index c6a65a13..b070d5c2 100644
                  pw += pw0;
                  tou += t;
                  final boolean fly = c.hasKeyword(Keyword.FLYING), air = fly || c.hasKeyword(Keyword.REACH);
-@@ -219,7 +242,7 @@ public final class V6Model {
+@@ -219,7 +262,7 @@ public final class V6Model {
                  }
                  for (int k = 0; k < 10; k++) {
                      if (c.hasKeyword(KW[k]) || k == 8 && c.hasKeyword(Keyword.WARD)) {
@@ -1599,6 +2167,37 @@ index c6a65a13..b070d5c2 100644
                          kwP[k] += pw0;
                      }
                  }
+@@ -283,7 +326,13 @@ public final class V6Model {
+         s[8] = cast; s[10] = eng; s[12] = cd; s[19] = tou; s[20] = ub; s[21] = ubT; s[22] = ua; s[23] = uaT; s[24] = flyP; s[25] = unbP;
+         for (int k = 0; k < 10; k++) s[26 + k] = kw[k];
+         s[36] = lih;
+-        s[39] = p.getPoisonCounters(); s[40] = mvSum; s[41] = cmdBf; s[42] = stat; s[43] = act; s[44] = loy;
++        s[39] = p.getPoisonCounters(); s[40] = mvSum;
++        final Adj adj = ADJ.get();
++        if (adj != null) {
++            s[0] += adj.life.getOrDefault(p.getId(), 0.0);
++            s[1] = Math.max(0, s[1] + adj.hand.getOrDefault(p.getId(), 0.0));
++            s[39] = Math.max(0, s[39] + adj.poison.getOrDefault(p.getId(), 0.0));
++        } s[41] = cmdBf; s[42] = stat; s[43] = act; s[44] = loy;
+         for (int k = 0; k < 10; k++) s[45 + k] = kwP[k];
+         s[55] = dtTr; s[56] = flDt; s[57] = llEv; s[58] = dsP; s[59] = infP;
+         s[60] = hc; s[61] = hr; s[62] = hp; s[63] = hf;
+@@ -296,6 +345,7 @@ public final class V6Model {
+     static int manaProduction(final Player p) {
+         int manaProd = 0;
+         for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
++            if (gone(c) && !keepMana(c)) continue;
+             int best = 0;
+             for (final SpellAbility ma : c.getManaAbilities()) {
+                 int amt;
+@@ -318,6 +368,7 @@ public final class V6Model {
+         s[64] = ComboShortcut.closestComboMissing(p);
+         int manaProd = 0;
+         for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
++            if (gone(c) && !keepMana(c)) continue;
+             int best = 0;
+             for (final SpellAbility ma : c.getManaAbilities()) {
+                 int amt;
 diff --git a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java b/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
 index 340ff459..8fcb9b6a 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/AttachAi.java
@@ -2188,7 +2787,7 @@ index 75ba1135..a2e8de3f 100644
      }
  
 diff --git a/forge-game/src/main/java/forge/game/Game.java b/forge-game/src/main/java/forge/game/Game.java
-index 87e32aa7..6407a6f0 100644
+index 87e32aa7..eee905b7 100644
 --- a/forge-game/src/main/java/forge/game/Game.java
 +++ b/forge-game/src/main/java/forge/game/Game.java
 @@ -248,8 +248,9 @@ public class Game {
@@ -2258,6 +2857,21 @@ index 87e32aa7..6407a6f0 100644
          lostPlayers.add(p);
  
          // free any mindslaves
+@@ -1148,8 +1183,14 @@ public class Game {
+      * Fire only the events after they became real for gamestate and won't get replaced.<br>
+      * The events are sent to UI, log and sound system. Network listeners are under development.
+      */
++    /** Dec 31, 2026 (chain credit, user's design): a per-thread listener for events on simulation copies (forge.ai.ChainCredit). */
++    public static final ThreadLocal<java.util.function.BiConsumer<Game, Event>> EVENT_TAP = new ThreadLocal<>();
+     public void fireEvent(final Event event) {
+         events.post(event);
++        final java.util.function.BiConsumer<Game, Event> tap = EVENT_TAP.get();
++        if (tap != null && isSimulationCopy()) {
++            try { tap.accept(this, event); } catch (final RuntimeException e) { /* diagnostics only */ }
++        }
+     }
+     public void subscribeToEvents(final Object subscriber) {
+         events.register(subscriber);
 diff --git a/forge-game/src/main/java/forge/game/GameAction.java b/forge-game/src/main/java/forge/game/GameAction.java
 index b418df26..ced38fab 100644
 --- a/forge-game/src/main/java/forge/game/GameAction.java
