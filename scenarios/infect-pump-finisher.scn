@@ -1,0 +1,18 @@
+# Pump as a finisher (Dec 31, user: Tainted Strike on Wilson): a 12/12 trampler attacks an empty board; Tainted Strike
+# (+1/+0 and infect) with black open makes the hit 13 poison: a kill, where 12 damage leaves the defender at 28
+[expect]
+players=2
+turns=1
+cast=Tainted Strike
+lost=p1
+known=gap
+[state]
+turn=9
+activeplayer=p0
+activephase=MAIN1
+p0hand=Tainted Strike
+p0battlefield=Ghalta, Primal Hunger;Swamp;Forest
+p0library=Forest;Forest;Forest
+p1life=40
+p1battlefield=Plains;Plains;Plains
+p1library=Plains;Plains;Plains
