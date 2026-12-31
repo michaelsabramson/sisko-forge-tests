@@ -329,10 +329,10 @@ index befe46f9..e2e5ff4e 100644
                          if (extrasOut != null && isLegalDiscovery(sa, opinion)) {
 diff --git a/forge-ai/src/main/java/forge/ai/ChainCredit.java b/forge-ai/src/main/java/forge/ai/ChainCredit.java
 new file mode 100644
-index 00000000..3267f9e6
+index 00000000..15611af1
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ChainCredit.java
-@@ -0,0 +1,187 @@
+@@ -0,0 +1,237 @@
 +package forge.ai;
 +
 +import java.util.HashMap;
@@ -436,16 +436,65 @@ index 00000000..3267f9e6
 +        }
 +    }
 +
-+    /** Credits {full, split} for the given card ids of owner's, from one play of owner's chain on a copy of orig. */
++    /**
++     * Use the credit in the answer rules: -Dsisko.credit.use=true every seat, -Dsisko.credit.useTested=true the tested
++     * seat only (the deciding player). Removal: a permanent's credit in its owner's chain this turn (one chain per owner
++     * and turn for all its permanents). Counters: the spell's credit in the caster's chain with it resolved (our own
++     * side - what the spell does to us - still comes from our two lines).
++     */
++    static boolean use(final Player decider) {
++        return Boolean.getBoolean("sisko.credit.use") || Boolean.getBoolean("sisko.credit.useTested") && TestScope.applies(decider);
++    }
++
++    private static final Map<String, Map<Integer, double[]>> TURN = new HashMap<>();
++
++    /** A permanent's credit (full) in its controller's chain, computed once per controller and turn for all its permanents. */
++    static double value(final Card c) {
++        final Player owner = c.getController();
++        final Game g = c.getGame();
++        final String key = g.getId() + ":" + g.getPhaseHandler().getTurn() + ":" + owner.getId();
++        Map<Integer, double[]> m;
++        synchronized (TURN) {
++            if (TURN.size() > 5000) TURN.clear();
++            m = TURN.get(key);
++        }
++        if (m == null || !m.containsKey(c.getId())) {
++            final Set<Integer> ids = new LinkedHashSet<>();
++            for (final Card x : owner.getCardsIn(ZoneType.Battlefield)) if (!x.isLand()) ids.add(x.getId());
++            ids.add(c.getId());
++            m = compute(g, owner, ids, false, null);
++            synchronized (TURN) { TURN.put(key, m); }
++        }
++        final double[] v = m.get(c.getId());
++        return v == null || Double.isNaN(v[0]) ? 0 : Math.max(0, v[0]);
++    }
++
++    /** The credit of the spell from card sourceId in caster's chain, the stack resolved up to it first. */
++    static double spellCredit(final Game g, final Player caster, final int sourceId, final java.util.function.Consumer<Game> resolve) {
++        if (sourceId < 0) return Double.NaN;
++        final Map<Integer, double[]> m = compute(g, caster, java.util.Collections.singleton(sourceId), true, resolve);
++        final double[] v = m.get(sourceId);
++        return v == null ? Double.NaN : v[0];
++    }
++
 +    static Map<Integer, double[]> compute(final Game orig, final Player owner, final Set<Integer> cards) {
++        return compute(orig, owner, cards, false, null);
++    }
++
++    /** Credits {full, split} for the given card ids of owner's, from one play of owner's chain on a copy of orig. */
++    static Map<Integer, double[]> compute(final Game orig, final Player owner, final Set<Integer> cards, final boolean copyStack,
++                                          final java.util.function.Consumer<Game> edit) {
 +        final Map<Integer, double[]> out = new HashMap<>();
 +        final Rec rec = new Rec(owner.getId());
 +        final Object[] fin;
++        Stakes.depth(1);
 +        try {
-+            final GameSimulator sim = new GameSimulator(orig, owner, false);
++            final GameSimulator sim = new GameSimulator(orig, owner, copyStack);
 +            final Game g = sim.getSimulatedGameState();
 +            final Player o = sim.getSimulatedAiPlayer();
 +            Game.EVENT_TAP.set(rec);
++            if (edit != null) edit.accept(g);
++            if (o.hasLost()) return out;
 +            ModelPlanner.NO_CACHE.set(true);
 +            ModelPlanner.LAST_FINAL.set(null);
 +            ModelPlanner.lineScore(g, o);
@@ -457,6 +506,7 @@ index 00000000..3267f9e6
 +        } finally {
 +            Game.EVENT_TAP.remove();
 +            ModelPlanner.NO_CACHE.set(false);
++            Stakes.depth(-1);
 +        }
 +        if (fin == null) return out;
 +        final Game g = (Game) fin[0];
@@ -1469,7 +1519,7 @@ index 47aa645a..72ecb355 100644
  
      /**
 diff --git a/forge-ai/src/main/java/forge/ai/Stakes.java b/forge-ai/src/main/java/forge/ai/Stakes.java
-index ee54c5f3..74e1459a 100644
+index ee54c5f3..7ff77f16 100644
 --- a/forge-ai/src/main/java/forge/ai/Stakes.java
 +++ b/forge-ai/src/main/java/forge/ai/Stakes.java
 @@ -38,7 +38,160 @@ public final class Stakes {
@@ -1634,7 +1684,16 @@ index ee54c5f3..74e1459a 100644
  
      private static final Map<String, Double> CACHE = new HashMap<>();
      private static final java.util.Set<String> TRIED = new java.util.HashSet<>();
-@@ -114,15 +267,25 @@ public final class Stakes {
+@@ -103,6 +256,8 @@ public final class Stakes {
+         }
+     }
+ 
++    static void depth(final int d) { DEPTH.get()[0] += d; }
++
+     /** True while a line of ours is being played on a copy (for the tutor rules). */
+     public static boolean simulating() {
+         return DEPTH.get()[0] > 0;
+@@ -114,15 +269,25 @@ public final class Stakes {
      }
  
      /** What the owner's chain loses without this permanent (log-odds of its share); cached per state. */
@@ -1661,7 +1720,7 @@ index ee54c5f3..74e1459a 100644
          final double with;
          synchronized (CACHE) {
              final Double w = CACHE.get(base);
-@@ -139,6 +302,7 @@ public final class Stakes {
+@@ -139,6 +304,7 @@ public final class Stakes {
              cc.getOwner().getZone(ZoneType.Exile).add(cc, null);
          });
          final double v = Double.isNaN(w0) || Double.isNaN(without) ? 0 : Math.max(0, w0 - without);
@@ -1669,7 +1728,7 @@ index ee54c5f3..74e1459a 100644
          synchronized (CACHE) {
              if (CACHE.size() > 20000) CACHE.clear();
              if (!Double.isNaN(w0)) CACHE.put(base, w0);
-@@ -149,18 +313,30 @@ public final class Stakes {
+@@ -149,18 +315,31 @@ public final class Stakes {
  
      /** The cards worth asking about: an opponent's nonland permanents, the most valuable on the board first. */
      static List<Card> candidates(final Player owner) {
@@ -1698,11 +1757,29 @@ index ee54c5f3..74e1459a 100644
      public static double removalGain(final Player me, final Card c) {
          if (c == null || c.getController() == null || !c.getController().isOpponentOf(me)) return 0;
 -        return gainFromLoss(me, c.getController(), stake(c));
++        if (ChainCredit.use(me)) return gainFromLoss(me, c.getController(), ChainCredit.value(c));
 +        return gainFromLoss(me, c.getController(), stake(c, PER_TURN));
      }
  
      /** Our gain in win share if the topmost opponent spell on the stack were countered (0 when there is none). */
-@@ -247,6 +423,27 @@ public final class Stakes {
+@@ -206,8 +385,14 @@ public final class Stakes {
+             }
+         };
+         double gain = 0;
+-        final double ca = line(g, caster, true, resolve), cb = line(g, caster, true, counter);
+-        if (!Double.isNaN(ca) && !Double.isNaN(cb)) gain += gainFromLoss(me, caster, ca - cb);
++        if (ChainCredit.use(me)) {
++            // chain credit (Dec 31, 2026): the caster's loss is the spell's credit in their chain with it resolved (one line)
++            final double cr = ChainCredit.spellCredit(g, caster, sourceId, resolve);
++            if (!Double.isNaN(cr)) gain += gainFromLoss(me, caster, Math.max(0, cr));
++        } else {
++            final double ca = line(g, caster, true, resolve), cb = line(g, caster, true, counter);
++            if (!Double.isNaN(ca) && !Double.isNaN(cb)) gain += gainFromLoss(me, caster, ca - cb);
++        }
+         final double ma = line(g, me, true, resolve), mb = line(g, me, true, counter);
+         if (!Double.isNaN(ma) && !Double.isNaN(mb)) gain += sig(mb) - sig(ma);
+         synchronized (CACHE) {
+@@ -247,6 +432,27 @@ public final class Stakes {
              if (isCounter(sa)) counters.add(sa);
              else if (isRemoval(sa)) removal.add(sa);
          }
@@ -1730,7 +1807,7 @@ index ee54c5f3..74e1459a 100644
          if (removal.isEmpty()) return null;
          // when to look (speed, Dec 24): our main phases with an empty stack, and the end step before our turn
          final forge.game.phase.PhaseHandler ph = g.getPhaseHandler();
-@@ -267,10 +464,12 @@ public final class Stakes {
+@@ -267,10 +473,12 @@ public final class Stakes {
                  if (!ready(ai, sa)) continue;
                  for (final Player o : g.getPlayers()) {
                      if (o.hasLost() || !o.isOpponentOf(ai)) continue;
@@ -1745,7 +1822,7 @@ index ee54c5f3..74e1459a 100644
                          if (gain > best) {
                              best = gain;
                              bestSa = sa;
-@@ -281,10 +480,10 @@ public final class Stakes {
+@@ -281,10 +489,10 @@ public final class Stakes {
                  sa.resetTargets();
              }
              if (bestSa != null) {
@@ -1759,7 +1836,7 @@ index ee54c5f3..74e1459a 100644
                  bestSa.resetTargets();
                  bestSa.getTargets().add((GameObject) bestT);
                  if (ComputerUtilCost.canPayCost(bestSa, ai, false)) {
-@@ -327,11 +526,19 @@ public final class Stakes {
+@@ -327,11 +535,19 @@ public final class Stakes {
      }
  
      /** For the counter AI: is countering the opponent spell on the stack worth it to the tested deck? */
@@ -1781,7 +1858,7 @@ index ee54c5f3..74e1459a 100644
      }
  
      // ---------------------------------------------------------------- tutors
-@@ -352,7 +559,7 @@ public final class Stakes {
+@@ -352,7 +568,7 @@ public final class Stakes {
                  } else if (isRemoval(sa)) {
                      for (final Player o : ai.getGame().getPlayers()) {
                          if (o.hasLost() || !o.isOpponentOf(ai)) continue;
@@ -1790,7 +1867,7 @@ index ee54c5f3..74e1459a 100644
                              sa.resetTargets();
                              if (sa.canTarget(t)) best = Math.max(best, removalGain(ai, t));
                          }
-@@ -372,7 +579,7 @@ public final class Stakes {
+@@ -372,7 +588,7 @@ public final class Stakes {
          double best = counterGain(ai);
          for (final Player o : ai.getGame().getPlayers()) {
              if (o.hasLost() || !o.isOpponentOf(ai)) continue;
