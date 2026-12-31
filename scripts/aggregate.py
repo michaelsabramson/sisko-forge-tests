@@ -78,6 +78,7 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
         if l.startswith('SEEN\t'): anyset = {e.rsplit('~', 1)[0] for e in l.rstrip('\n').split('\t')[1:]} - {''}; continue   # '' = a face-down card
         if l.startswith('USE\t'):
             for ent in l.rstrip('\n').split('\t')[1:]:
+                if ent.count('~') < 5: break   # -Dsisko.stateLog prints its own USE lines (turn, player, spell): not usage (Dec 30, 2026)
                 nm, first, held, cast, cturn, inhand = ent.rsplit('~', 5)
                 u = usage.setdefault(nm, {"games": 0, "cast": 0, "held": [], "stuck": 0, "inhand": 0})
                 u["games"] += 1; u["cast"] += int(cast); u["inhand"] += int(inhand)
