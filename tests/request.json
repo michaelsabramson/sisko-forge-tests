@@ -1,24 +1,24 @@
 {
-  "name": "infect_only_as_a_lethal_finisher_on_willy",
-  "title": "Infect only as a lethal finisher on Willy",
+  "name": "free_removal_casts_on_siskofinal",
+  "title": "Free removal casts on SiskoFinal",
   "arms": [
     {
-      "deck": "Willy",
+      "deck": "SiskoFinal",
       "card": "",
       "label": "Production",
       "flags": "-Dsisko.testTracked=true",
-      "key": "fa84538ab63a8d5d1dfb",
+      "key": "8cf54eb27aa06be76b11",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 3942,
       "cached": false
     },
     {
-      "deck": "Willy",
+      "deck": "SiskoFinal",
       "card": "",
-      "label": "Infect only after blocks when it kills",
-      "flags": "-Dsisko.testTracked=true -Dsisko.infectLethalTested=true",
-      "key": "8aaa1612cc638500bc65",
+      "label": "Removal rule sees free casts (Deadly Rollick)",
+      "flags": "-Dsisko.testTracked=true -Dsisko.stakes.altRemovalTested=true",
+      "key": "eee0999c550f6c37801a",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 3942,
@@ -32,14 +32,14 @@
     ]
   ],
   "band": 0,
-  "minutes": 51,
+  "minutes": 95,
   "shards": 96,
   "mode": "settings",
-  "queued_from": "20261230-2233-settings-willy-infectlethal.json",
-  "started": "2026-12-31T01:27:35Z",
+  "queued_from": "20261231-0244-settings-sisko-altremoval.json",
+  "started": "2026-12-31T02:45:05Z",
   "paired": true,
   "natural": true,
-  "engine_ref": "infectlethal-2026-12-30",
+  "engine_ref": "altremoval-2026-12-31",
   "opponents": [
     "ARC-Aang-2",
     "ARC-Aang-7",
@@ -3822,8 +3822,8 @@
   ],
   "refill": false,
   "gpm": [
-    1.198,
-    1.198
+    0.621,
+    0.621
   ],
   "quota": [
     42,
@@ -3844,5 +3844,5 @@
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 195611400
+  "seedbase": 195627000
 }
