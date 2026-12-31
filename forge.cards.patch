@@ -34,7 +34,7 @@ index b98f7def..840961ef 100644
          cached.addAll(Arrays.asList(args));
          dataMap.put(key, cached);
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index befe46f9..d7bf405f 100644
+index befe46f9..e2e5ff4e 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -208,7 +208,30 @@ public class AiController {
@@ -159,7 +159,7 @@ index befe46f9..d7bf405f 100644
              } catch (AITimeoutTracker.Expired e) {
                  // out of time: keep the blocks decided so far (each block is added atomically, so combat stays consistent)
                  AITimeoutTracker.disarm(limit); // the fallback below must not be cut short again
-@@ -1977,11 +2035,36 @@ public class AiController {
+@@ -1977,11 +2035,41 @@ public class AiController {
              return singleSpellAbilityList(comboAnswer);
          }
  
@@ -177,6 +177,11 @@ index befe46f9..d7bf405f 100644
 +        final SpellAbility endStep = EndStepUse.choose(player);
 +        if (endStep != null) {
 +            return singleSpellAbilityList(endStep);
++        }
++        // pump as a finisher (user, Dec 31): after blocks, a pump that turns this combat into a kill (Finisher)
++        final SpellAbility finish = Finisher.choose(player);
++        if (finish != null) {
++            return singleSpellAbilityList(finish);
 +        }
 +        // testing (user's design, Dec 23): removal and counters by the owners' posted chain values, tested deck only (Stakes)
 +        final SpellAbility staked = Stakes.choose(player);
@@ -196,7 +201,7 @@ index befe46f9..d7bf405f 100644
  
          if (waitsForMainPhase()) {
              return null; // nothing to do before the first main phase
-@@ -2010,6 +2093,15 @@ public class AiController {
+@@ -2010,6 +2098,15 @@ public class AiController {
          if (combo != null) {
              return singleSpellAbilityList(combo);
          }
@@ -212,7 +217,7 @@ index befe46f9..d7bf405f 100644
  
          if (usesFullSimulation()) {
              return singleSpellAbilityList(simPicker.chooseSpellAbilityToPlay(null));
-@@ -2287,6 +2379,60 @@ public class AiController {
+@@ -2287,6 +2384,60 @@ public class AiController {
  
          // Monte Carlo on the opponent's turn (or in response to their spell): then the heuristic counter is only one of
          // the candidates, to be compared with passing and with what else the AI could do with the mana.
@@ -273,7 +278,7 @@ index befe46f9..d7bf405f 100644
          final FlatMonteCarloPicker.Mode reactiveMode = reactiveMonteCarloMode(mustRespond);
          SpellAbility heuristicCounter = null;
          if (!game.getStack().isEmpty()) {
-@@ -2438,6 +2584,26 @@ public class AiController {
+@@ -2438,6 +2589,26 @@ public class AiController {
                  FlatMonteCarloStats.noteFailure("controller: " + e);
                  chosenSa = approved.isEmpty() ? null : approved.get(0);
              }
@@ -300,7 +305,7 @@ index befe46f9..d7bf405f 100644
          } else {
              chosenSa = chooseSpellAbilityToPlayFromList(saList, true);
          }
-@@ -3130,6 +3296,9 @@ public class AiController {
+@@ -3130,6 +3301,9 @@ public class AiController {
      }
  
      /** Like {@link #chooseSpellAbilityToPlayFromList} but keeps looking until {@code maxResults} plays are approved. */
@@ -310,7 +315,7 @@ index befe46f9..d7bf405f 100644
      private List<SpellAbility> chooseSpellAbilitiesToPlayFromList(final List<SpellAbility> all, boolean skipCounter, final int maxResults) {
          return chooseSpellAbilitiesToPlayFromList(all, skipCounter, maxResults, null);
      }
-@@ -3251,7 +3420,11 @@ public class AiController {
+@@ -3251,7 +3425,11 @@ public class AiController {
                                  + "\toffered=" + (extrasOut != null) + "\t" + game.getPhaseHandler().getPhase());
                      }
  
@@ -753,6 +758,141 @@ index 00000000..a8661dc8
 +        }
 +    }
 +}
+diff --git a/forge-ai/src/main/java/forge/ai/Finisher.java b/forge-ai/src/main/java/forge/ai/Finisher.java
+new file mode 100644
+index 00000000..633c23ba
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/Finisher.java
+@@ -0,0 +1,129 @@
++package forge.ai;
++
++import java.util.ArrayList;
++import java.util.Comparator;
++import java.util.List;
++
++import forge.game.Game;
++import forge.game.GameObject;
++import forge.game.ability.AbilityUtils;
++import forge.game.ability.ApiType;
++import forge.game.card.Card;
++import forge.game.combat.Combat;
++import forge.game.keyword.Keyword;
++import forge.game.phase.PhaseHandler;
++import forge.game.phase.PhaseType;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.zone.ZoneType;
++
++/**
++ * Pump as a finisher (Dec 31, 2026, user: "isn't this how players typically use pumps?"). After blockers are declared on
++ * our turn, look at each unblocked attacker: if a pump in hand (an instant or other instant-speed cast that targets a
++ * creature) turns this combat into a kill, cast it. A kill is any of:
++ *  - infect: the defending player reaches 10 poison (Tainted Strike on a big attacker: 13 poison where 12 damage left 28 life);
++ *  - more power: the unblocked damage to that player covers their life;
++ *  - commander damage: our commander's damage to that player reaches 21.
++ * Only when the combat was not already lethal without the pump. The scenario infect-pump-finisher showed the stock AI
++ * attacking for 12, unblocked, with Tainted Strike in hand and black open, and casting nothing.
++ * -Dsisko.finisher=true: every seat; -Dsisko.finisherTested=true: the tested seat only.
++ */
++public final class Finisher {
++    private Finisher() { }
++
++    private static final java.util.Set<String> TRIED = new java.util.HashSet<>();
++
++    static boolean on(final Player ai) {
++        return Boolean.getBoolean("sisko.finisher") || Boolean.getBoolean("sisko.finisherTested") && TestScope.applies(ai);
++    }
++
++    private static int hits(final Card a, final boolean grantDs) {
++        return (grantDs || a.hasDoubleStrike()) ? 2 : 1;
++    }
++
++    private static int dealt(final Card a, final int bonus, final boolean grantDs) {
++        return Math.max(0, a.getNetCombatDamage() + bonus) * hits(a, grantDs);
++    }
++
++    private static boolean infect(final Card a) {
++        return a.hasKeyword(Keyword.INFECT);
++    }
++
++    /** Is this combat lethal to def with the given bonus on attacker 'pumped' (null = no pump)? */
++    private static boolean lethal(final Combat combat, final Player def, final Card pumped, final int bonus,
++                                  final boolean grantInfect, final boolean grantDs) {
++        int dmg = 0, poison = 0, cmdr = 0;
++        for (final Card a : combat.getAttackersOf(def)) {
++            if (combat.isBlocked(a)) continue;
++            final boolean p = a == pumped;
++            final int d = dealt(a, p ? bonus : 0, p && grantDs);
++            if (infect(a) || p && grantInfect) poison += d; else dmg += d;
++            if (a.isCommander() && def.getCommanderDamage(a) + d >= 21) cmdr = 1;
++        }
++        return def.getPoisonCounters() + poison >= 10 || dmg >= def.getLife() && def.canLoseLife() || cmdr > 0;
++    }
++
++    public static SpellAbility choose(final Player ai) {
++        if (ai == null || !on(ai)) return null;
++        final Game g = ai.getGame();
++        final PhaseHandler ph = g.getPhaseHandler();
++        if (!ph.isPlayerTurn(ai) || !ph.is(PhaseType.COMBAT_DECLARE_BLOCKERS) || !g.getStack().isEmpty()) return null;
++        final Combat combat = ph.getCombat();
++        if (combat == null || combat.getAttackers().isEmpty()) return null;
++        // pumps we could cast now, alternative costs included, cheapest first
++        final List<SpellAbility> pumps = new ArrayList<>();
++        for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
++            for (final SpellAbility b : c.getSpells()) {
++                if (b.getApi() != ApiType.Pump || !b.usesTargeting()) continue;
++                b.setActivatingPlayer(ai);
++                pumps.add(b);
++                try {
++                    for (final SpellAbility alt : forge.game.GameActionUtil.getAlternativeCosts(b, ai, true)) {
++                        if (alt.getApi() == ApiType.Pump) pumps.add(alt);
++                    }
++                } catch (final RuntimeException e) {
++                    // the normal cast only
++                }
++            }
++        }
++        if (pumps.isEmpty()) return null;
++        pumps.sort(Comparator.comparingInt(sa -> sa.getPayCosts() == null || sa.getPayCosts().getTotalMana() == null
++                ? sa.getHostCard().getCMC() : sa.getPayCosts().getTotalMana().getCMC()));
++        for (final Player def : g.getPlayers()) {
++            if (def.hasLost() || !def.isOpponentOf(ai) || combat.getAttackersOf(def).isEmpty()) continue;
++            if (lethal(combat, def, null, 0, false, false)) continue; // already a kill
++            for (final SpellAbility sa : pumps) {
++                if (!Stakes.ready(ai, sa)) continue;
++                final Card host = sa.getHostCard();
++                int bonus = 0;
++                try {
++                    if (sa.hasParam("NumAtt")) bonus = AbilityUtils.calculateAmount(host, sa.getParam("NumAtt"), sa);
++                } catch (final RuntimeException e) {
++                    continue;
++                }
++                final String kw = sa.hasParam("KW") ? sa.getParam("KW") : "";
++                final boolean gInf = kw.contains("Infect"), gDs = kw.contains("Double Strike");
++                if (bonus <= 0 && !gInf && !gDs) continue;
++                for (final Card a : combat.getAttackersOf(def)) {
++                    if (combat.isBlocked(a) || a.getController() != ai) continue;
++                    sa.resetTargets();
++                    if (!sa.canTarget(a)) continue;
++                    if (!lethal(combat, def, a, bonus, gInf, gDs)) continue;
++                    sa.getTargets().add((GameObject) a);
++                    if (!ComputerUtilCost.canPayCost(sa, ai, false)) { sa.resetTargets(); continue; }
++                    final String k = g.getId() + ":" + ph.getTurn() + ":" + host.getId() + ":" + a.getId();
++                    synchronized (TRIED) {
++                        if (TRIED.size() > 5000) TRIED.clear();
++                        if (!TRIED.add(k)) { sa.resetTargets(); continue; }
++                    }
++                    if (Boolean.getBoolean("sisko.stakes.trace")) {
++                        System.out.println("FINISHER " + ai.getName() + " " + host.getName() + " on " + a.getName() + " vs " + def.getName());
++                    }
++                    return sa;
++                }
++                sa.resetTargets();
++            }
++        }
++        return null;
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 index de60776b..d7c7eba4 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
@@ -1104,7 +1244,7 @@ index 47aa645a..72ecb355 100644
  
      /**
 diff --git a/forge-ai/src/main/java/forge/ai/Stakes.java b/forge-ai/src/main/java/forge/ai/Stakes.java
-index ee54c5f3..c2f035bc 100644
+index ee54c5f3..89a48e02 100644
 --- a/forge-ai/src/main/java/forge/ai/Stakes.java
 +++ b/forge-ai/src/main/java/forge/ai/Stakes.java
 @@ -38,7 +38,160 @@ public final class Stakes {
@@ -1323,7 +1463,35 @@ index ee54c5f3..c2f035bc 100644
      }
  
      /** Our gain in win share if the topmost opponent spell on the stack were countered (0 when there is none). */
-@@ -267,10 +441,12 @@ public final class Stakes {
+@@ -247,6 +421,27 @@ public final class Stakes {
+             if (isCounter(sa)) counters.add(sa);
+             else if (isRemoval(sa)) removal.add(sa);
+         }
++        // Dec 31, 2026 (user: "Need to iron out interaction"): Forge's list drops a spell's alternative cost whenever the
++        // normal cast is possible (its own rules pick the cheaper way later, when paying), so this rule only ever saw
++        // Deadly Rollick at 4 mana: it paid 4 with our commander out (all 27,165 removal decisions in the Sisko
++        // diagnostic were paid) and cast nothing when tapped out. Add the alternative costs that work now.
++        // Production default; -Dsisko.stakes.altRemovalTested=true: the tested seat only (when turned off).
++        // production since Dec 31, 2026 (SiskoFinal +0.9 ± 0.7; user: "Put that into prod"); -Dsisko.stakes.altRemoval=false restores
++        if (!"false".equals(System.getProperty("sisko.stakes.altRemoval", "true")) || Boolean.getBoolean("sisko.stakes.altRemovalTested") && TestScope.applies(ai)) {
++            for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
++                try {
++                    for (final SpellAbility b : c.getSpells()) {
++                        if (!isRemoval(b)) continue;
++                        b.setActivatingPlayer(ai);
++                        for (final SpellAbility alt : forge.game.GameActionUtil.getAlternativeCosts(b, ai, true)) {
++                            if (alt.isSpell() && isRemoval(alt) && !removal.contains(alt)) removal.add(alt);
++                        }
++                    }
++                } catch (final RuntimeException e) {
++                    // keep what the stock list offered
++                }
++            }
++        }
+         if (removal.isEmpty()) return null;
+         // when to look (speed, Dec 24): our main phases with an empty stack, and the end step before our turn
+         final forge.game.phase.PhaseHandler ph = g.getPhaseHandler();
+@@ -267,10 +462,12 @@ public final class Stakes {
                  if (!ready(ai, sa)) continue;
                  for (final Player o : g.getPlayers()) {
                      if (o.hasLost() || !o.isOpponentOf(ai)) continue;
@@ -1338,7 +1506,7 @@ index ee54c5f3..c2f035bc 100644
                          if (gain > best) {
                              best = gain;
                              bestSa = sa;
-@@ -281,10 +457,10 @@ public final class Stakes {
+@@ -281,10 +478,10 @@ public final class Stakes {
                  sa.resetTargets();
              }
              if (bestSa != null) {
@@ -1352,7 +1520,7 @@ index ee54c5f3..c2f035bc 100644
                  bestSa.resetTargets();
                  bestSa.getTargets().add((GameObject) bestT);
                  if (ComputerUtilCost.canPayCost(bestSa, ai, false)) {
-@@ -327,11 +503,19 @@ public final class Stakes {
+@@ -327,11 +524,19 @@ public final class Stakes {
      }
  
      /** For the counter AI: is countering the opponent spell on the stack worth it to the tested deck? */
@@ -1374,7 +1542,7 @@ index ee54c5f3..c2f035bc 100644
      }
  
      // ---------------------------------------------------------------- tutors
-@@ -352,7 +536,7 @@ public final class Stakes {
+@@ -352,7 +557,7 @@ public final class Stakes {
                  } else if (isRemoval(sa)) {
                      for (final Player o : ai.getGame().getPlayers()) {
                          if (o.hasLost() || !o.isOpponentOf(ai)) continue;
@@ -1383,7 +1551,7 @@ index ee54c5f3..c2f035bc 100644
                              sa.resetTargets();
                              if (sa.canTarget(t)) best = Math.max(best, removalGain(ai, t));
                          }
-@@ -372,7 +556,7 @@ public final class Stakes {
+@@ -372,7 +577,7 @@ public final class Stakes {
          double best = counterGain(ai);
          for (final Player o : ai.getGame().getPlayers()) {
              if (o.hasLost() || !o.isOpponentOf(ai)) continue;
