@@ -329,10 +329,10 @@ index befe46f9..e2e5ff4e 100644
                          if (extrasOut != null && isLegalDiscovery(sa, opinion)) {
 diff --git a/forge-ai/src/main/java/forge/ai/ChainCredit.java b/forge-ai/src/main/java/forge/ai/ChainCredit.java
 new file mode 100644
-index 00000000..9ead901d
+index 00000000..3267f9e6
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ChainCredit.java
-@@ -0,0 +1,186 @@
+@@ -0,0 +1,187 @@
 +package forge.ai;
 +
 +import java.util.HashMap;
@@ -352,6 +352,7 @@ index 00000000..9ead901d
 +import forge.game.player.Player;
 +import forge.game.spellability.SpellAbility;
 +import forge.game.zone.ZoneType;
++import forge.util.AITimeoutTracker;
 +
 +/**
 + * Chain credit (Dec 31, 2026, the user's design): instead of replaying a player's chain once without each permanent
