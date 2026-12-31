@@ -1,24 +1,24 @@
 {
-  "name": "free_removal_casts_on_siskofinal",
-  "title": "Free removal casts on SiskoFinal",
+  "name": "pump_as_a_finisher_on_willy",
+  "title": "Pump as a finisher on Willy",
   "arms": [
     {
-      "deck": "SiskoFinal",
+      "deck": "Willy",
       "card": "",
       "label": "Production",
       "flags": "-Dsisko.testTracked=true",
-      "key": "8cf54eb27aa06be76b11",
+      "key": "5bac6628a87d44f44396",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 3942,
       "cached": false
     },
     {
-      "deck": "SiskoFinal",
+      "deck": "Willy",
       "card": "",
-      "label": "Removal rule sees free casts (Deadly Rollick)",
-      "flags": "-Dsisko.testTracked=true -Dsisko.stakes.altRemovalTested=true",
-      "key": "eee0999c550f6c37801a",
+      "label": "After blocks, cast a pump that makes combat lethal",
+      "flags": "-Dsisko.testTracked=true -Dsisko.finisherTested=true",
+      "key": "84e45f2e0f9ea1512c2f",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 3942,
@@ -32,14 +32,14 @@
     ]
   ],
   "band": 0,
-  "minutes": 95,
+  "minutes": 51,
   "shards": 96,
   "mode": "settings",
-  "queued_from": "20261231-0244-settings-sisko-altremoval.json",
-  "started": "2026-12-31T02:45:05Z",
+  "queued_from": "20261231-0510-settings-willy-finisher.json",
+  "started": "2026-12-31T05:11:10Z",
   "paired": true,
   "natural": true,
-  "engine_ref": "altremoval-2026-12-31",
+  "engine_ref": "finisher-2026-12-31",
   "opponents": [
     "ARC-Aang-2",
     "ARC-Aang-7",
@@ -3822,8 +3822,8 @@
   ],
   "refill": false,
   "gpm": [
-    0.621,
-    0.621
+    1.2,
+    1.2
   ],
   "quota": [
     42,
@@ -3844,5 +3844,5 @@
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 195627000
+  "seedbase": 195656200
 }
