@@ -14632,6 +14632,47 @@
   ],
   "wins": 2086.499999999999
  },
+ "3cb3e8e4ff3c1538deed": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 3971,
+  "pace": {
+   "games": 3971,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 56,
+   "won": [
+    0,
+    1,
+    38,
+    242,
+    678,
+    1076,
+    1309,
+    1426,
+    1472,
+    1496,
+    1505,
+    1510
+   ]
+  },
+  "runs": [
+   "chain_credit_for_answers_on_siskofinal:52915522567"
+  ],
+  "wins": 1532.9999999999995
+ },
  "3cd43ed406019992540c": {
   "card": "Chimil, the Inner Sun",
   "deck": "Ironman",
@@ -36847,6 +36888,47 @@
    "tail_rank_of_siskofinal_study_fresh_games:46362214747"
   ],
   "wins": 838.0
+ },
+ "9a43adec84ee19e24ac2": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 3940,
+  "pace": {
+   "games": 3940,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 73,
+   "won": [
+    0,
+    1,
+    41,
+    260,
+    673,
+    1033,
+    1227,
+    1332,
+    1399,
+    1422,
+    1433,
+    1442
+   ]
+  },
+  "runs": [
+   "chain_credit_for_answers_on_siskofinal:52915522567"
+  ],
+  "wins": 1471.333333333333
  },
  "9a4a4ca0650cf4d137f5": {
   "card": "Shattering Spree",
