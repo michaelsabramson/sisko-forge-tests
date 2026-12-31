@@ -20829,6 +20829,47 @@
   ],
   "wins": 712.6666666666667
  },
+ "58571b073d1aaeddc0c5": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 3963,
+  "pace": {
+   "games": 3963,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 67,
+   "won": [
+    0,
+    0,
+    47,
+    283,
+    691,
+    1095,
+    1315,
+    1449,
+    1493,
+    1526,
+    1538,
+    1543
+   ]
+  },
+  "runs": [
+   "chain_credit_with_mana_credit_on_siskofinal:52928821590"
+  ],
+  "wins": 1567.3333333333326
+ },
  "58d2fe212789d79932a0": {
   "card": "",
   "deck": "Prossh",
@@ -53592,6 +53633,47 @@
    "ranking_of_necrobloom_10:47711138873"
   ],
   "wins": 752.5833333333338
+ },
+ "da7a2d0fb2beaa40a5da": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 3901,
+  "pace": {
+   "games": 3901,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 71,
+   "won": [
+    0,
+    1,
+    43,
+    272,
+    652,
+    1007,
+    1254,
+    1375,
+    1417,
+    1445,
+    1457,
+    1463
+   ]
+  },
+  "runs": [
+   "chain_credit_with_mana_credit_on_siskofinal:52928821590"
+  ],
+  "wins": 1493.416666666667
  },
  "dc888e30f662cbd55eb1": {
   "card": "@audit",
