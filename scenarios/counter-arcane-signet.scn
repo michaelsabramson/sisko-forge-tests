@@ -1,0 +1,19 @@
+# Counter diagnostic (Dec 30): an opponent casts Arcane Signet; keep the free Fierce Guardianship and the Counterspell
+[expect]
+players=4
+turns=1
+notcast=Fierce Guardianship
+notcast=Counterspell
+known=gap
+[state]
+turn=9
+activeplayer=p1
+activephase=MAIN1
+p0hand=Fierce Guardianship;Counterspell
+p0battlefield=Kozilek, the Great Distortion|IsCommander;Serra Angel;Island;Island;Island;Island
+p0library=Island;Island;Island
+p1hand=Arcane Signet
+p1battlefield=Plains;Plains;Grizzly Bears
+p1library=Plains;Plains;Plains
+p2battlefield=Grizzly Bears
+p3battlefield=Grizzly Bears

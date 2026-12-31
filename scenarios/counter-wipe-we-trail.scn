@@ -1,0 +1,19 @@
+# Counter diagnostic (Dec 30): the opponents have the big boards, we have one creature; let their Damnation resolve
+[expect]
+players=4
+turns=1
+notcast=Fierce Guardianship
+notcast=Counterspell
+known=gap
+[state]
+turn=9
+activeplayer=p1
+activephase=MAIN1
+p0hand=Fierce Guardianship;Counterspell
+p0battlefield=Kozilek, the Great Distortion|IsCommander;Island;Island;Island;Island
+p0library=Island;Island;Island
+p1hand=Damnation
+p1battlefield=Swamp;Swamp;Swamp;Swamp;Swamp;Grizzly Bears
+p1library=Swamp;Swamp;Swamp
+p2battlefield=Serra Angel;Serra Angel;Baneslayer Angel
+p3battlefield=Serra Angel;Baneslayer Angel;Craterhoof Behemoth

@@ -1,0 +1,18 @@
+# Counter diagnostic (Dec 30): we have the big board (commander out, free Fierce Guardianship); an opponent casts Damnation
+[expect]
+players=4
+turns=1
+cast=Fierce Guardianship
+known=gap
+[state]
+turn=9
+activeplayer=p1
+activephase=MAIN1
+p0hand=Fierce Guardianship;Counterspell
+p0battlefield=Kozilek, the Great Distortion|IsCommander;Serra Angel;Serra Angel;Baneslayer Angel;Island;Island;Island;Island
+p0library=Island;Island;Island
+p1hand=Damnation
+p1battlefield=Swamp;Swamp;Swamp;Swamp;Swamp;Grizzly Bears
+p1library=Swamp;Swamp;Swamp
+p2battlefield=Grizzly Bears
+p3battlefield=Grizzly Bears

@@ -1,0 +1,17 @@
+# Counter diagnostic (Dec 30): turn 2, an opponent casts Sol Ring; keep the free Fierce Guardianship and the Counterspell
+[expect]
+players=4
+turns=1
+notcast=Fierce Guardianship
+notcast=Counterspell
+known=gap
+[state]
+turn=5
+activeplayer=p1
+activephase=MAIN1
+p0hand=Fierce Guardianship;Counterspell;Island
+p0battlefield=Kozilek, the Great Distortion|IsCommander;Island;Island
+p0library=Island;Island;Island
+p1hand=Sol Ring;Grizzly Bears
+p1battlefield=Mountain;Mountain
+p1library=Mountain;Mountain;Mountain
