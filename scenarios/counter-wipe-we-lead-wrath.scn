@@ -1,4 +1,4 @@
-# Counter diagnostic (Dec 30): we have the big board (commander out, free Fierce Guardianship); an opponent casts Austere Command
+# Counter diagnostic (Dec 30): we have the big board (commander out, free Fierce Guardianship); an opponent's Wrath of God is on the stack
 [expect]
 players=4
 turns=1
@@ -11,7 +11,7 @@ activephase=MAIN1
 p0hand=Fierce Guardianship;Counterspell
 p0battlefield=Kozilek, the Great Distortion|IsCommander;Serra Angel;Serra Angel;Baneslayer Angel;Island;Island;Island;Island
 p0library=Island;Island;Island
-p1hand=Austere Command
+p1putonstack=Wrath of God
 p1battlefield=Plains;Plains;Plains;Plains;Plains;Plains;Grizzly Bears
 p1library=Plains;Plains;Plains
 p2battlefield=Grizzly Bears
