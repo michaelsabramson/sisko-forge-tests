@@ -1,13 +1,13 @@
 {
-  "name": "chain_credit_for_answers_on_siskofinal",
-  "title": "Chain credit for answers on SiskoFinal",
+  "name": "chain_credit_with_mana_credit_on_siskofinal",
+  "title": "Chain credit with mana credit on SiskoFinal",
   "arms": [
     {
       "deck": "SiskoFinal",
       "card": "",
       "label": "Production",
       "flags": "-Dsisko.testTracked=true",
-      "key": "9a43adec84ee19e24ac2",
+      "key": "da7a2d0fb2beaa40a5da",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 3942,
@@ -16,9 +16,9 @@
     {
       "deck": "SiskoFinal",
       "card": "",
-      "label": "Answers priced by chain credit",
-      "flags": "-Dsisko.testTracked=true -Dsisko.credit.useTested=true",
-      "key": "3cb3e8e4ff3c1538deed",
+      "label": "Chain credit, mana credited by what it pays for",
+      "flags": "-Dsisko.testTracked=true -Dsisko.credit.useTested=true -Dsisko.credit.mana=true",
+      "key": "58571b073d1aaeddc0c5",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 3942,
@@ -32,14 +32,14 @@
     ]
   ],
   "band": 0,
-  "minutes": 96,
+  "minutes": 89,
   "shards": 96,
   "mode": "settings",
-  "queued_from": "20261231-0623-settings-sisko-chaincredit.json",
-  "started": "2026-12-31T06:24:17Z",
+  "queued_from": "20261231-0807-settings-sisko-chaincredit-mana.json",
+  "started": "2026-12-31T08:08:41Z",
   "paired": true,
   "natural": true,
-  "engine_ref": "chaincredit-2026-12-31",
+  "engine_ref": "chaincredit-mana-2026-12-31",
   "opponents": [
     "ARC-Aang-2",
     "ARC-Aang-7",
@@ -3822,8 +3822,8 @@
   ],
   "refill": false,
   "gpm": [
-    0.618,
-    0.618
+    0.666,
+    0.666
   ],
   "quota": [
     42,
@@ -3844,5 +3844,5 @@
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 195670800
+  "seedbase": 195691600
 }
