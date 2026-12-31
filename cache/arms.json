@@ -3947,6 +3947,47 @@
   ],
   "wins": 811.4166666666666
  },
+ "0d9e37a101fff2f9f3a5": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 3924,
+  "pace": {
+   "games": 3924,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 52,
+   "won": [
+    1,
+    5,
+    56,
+    263,
+    667,
+    1021,
+    1240,
+    1366,
+    1424,
+    1447,
+    1467,
+    1470
+   ]
+  },
+  "runs": [
+   "chain_credit_for_permanents_and_targeted_removal_on_siskofinal:53008871314"
+  ],
+  "wins": 1488.8333333333328
+ },
  "0ddee389f1cb28017d68": {
   "card": "Deep Space 9|Seedborn Muse|Aura Shards",
   "deck": "SiskoFinal",
@@ -23919,6 +23960,47 @@
    "power_ladder_calibration:45290614068"
   ],
   "wins": 25
+ },
+ "69d56c77cd7454bccf12": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 3798,
+  "pace": {
+   "games": 3798,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 86,
+   "won": [
+    0,
+    2,
+    37,
+    216,
+    576,
+    920,
+    1147,
+    1267,
+    1316,
+    1342,
+    1354,
+    1357
+   ]
+  },
+  "runs": [
+   "chain_credit_for_permanents_and_targeted_removal_on_siskofinal:53008871314"
+  ],
+  "wins": 1387.249999999999
  },
  "6b3ddf62cf46940d740a": {
   "card": "",
