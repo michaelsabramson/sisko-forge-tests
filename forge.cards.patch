@@ -1104,7 +1104,7 @@ index 47aa645a..72ecb355 100644
  
      /**
 diff --git a/forge-ai/src/main/java/forge/ai/Stakes.java b/forge-ai/src/main/java/forge/ai/Stakes.java
-index ee54c5f3..c2f035bc 100644
+index ee54c5f3..369c153b 100644
 --- a/forge-ai/src/main/java/forge/ai/Stakes.java
 +++ b/forge-ai/src/main/java/forge/ai/Stakes.java
 @@ -38,7 +38,160 @@ public final class Stakes {
@@ -1323,7 +1323,34 @@ index ee54c5f3..c2f035bc 100644
      }
  
      /** Our gain in win share if the topmost opponent spell on the stack were countered (0 when there is none). */
-@@ -267,10 +441,12 @@ public final class Stakes {
+@@ -247,6 +421,26 @@ public final class Stakes {
+             if (isCounter(sa)) counters.add(sa);
+             else if (isRemoval(sa)) removal.add(sa);
+         }
++        // Dec 31, 2026 (user: "Need to iron out interaction"): Forge's list drops a spell's alternative cost whenever the
++        // normal cast is possible (its own rules pick the cheaper way later, when paying), so this rule only ever saw
++        // Deadly Rollick at 4 mana: it paid 4 with our commander out (all 27,165 removal decisions in the Sisko
++        // diagnostic were paid) and cast nothing when tapped out. Add the alternative costs that work now.
++        // -Dsisko.stakes.altRemoval=true: every seat; -Dsisko.stakes.altRemovalTested=true: the tested seat only.
++        if (Boolean.getBoolean("sisko.stakes.altRemoval") || Boolean.getBoolean("sisko.stakes.altRemovalTested") && TestScope.applies(ai)) {
++            for (final Card c : ai.getCardsIn(ZoneType.Hand)) {
++                try {
++                    for (final SpellAbility b : c.getSpells()) {
++                        if (!isRemoval(b)) continue;
++                        b.setActivatingPlayer(ai);
++                        for (final SpellAbility alt : forge.game.GameActionUtil.getAlternativeCosts(b, ai, true)) {
++                            if (alt.isSpell() && isRemoval(alt) && !removal.contains(alt)) removal.add(alt);
++                        }
++                    }
++                } catch (final RuntimeException e) {
++                    // keep what the stock list offered
++                }
++            }
++        }
+         if (removal.isEmpty()) return null;
+         // when to look (speed, Dec 24): our main phases with an empty stack, and the end step before our turn
+         final forge.game.phase.PhaseHandler ph = g.getPhaseHandler();
+@@ -267,10 +461,12 @@ public final class Stakes {
                  if (!ready(ai, sa)) continue;
                  for (final Player o : g.getPlayers()) {
                      if (o.hasLost() || !o.isOpponentOf(ai)) continue;
@@ -1338,7 +1365,7 @@ index ee54c5f3..c2f035bc 100644
                          if (gain > best) {
                              best = gain;
                              bestSa = sa;
-@@ -281,10 +457,10 @@ public final class Stakes {
+@@ -281,10 +477,10 @@ public final class Stakes {
                  sa.resetTargets();
              }
              if (bestSa != null) {
@@ -1352,7 +1379,7 @@ index ee54c5f3..c2f035bc 100644
                  bestSa.resetTargets();
                  bestSa.getTargets().add((GameObject) bestT);
                  if (ComputerUtilCost.canPayCost(bestSa, ai, false)) {
-@@ -327,11 +503,19 @@ public final class Stakes {
+@@ -327,11 +523,19 @@ public final class Stakes {
      }
  
      /** For the counter AI: is countering the opponent spell on the stack worth it to the tested deck? */
@@ -1374,7 +1401,7 @@ index ee54c5f3..c2f035bc 100644
      }
  
      // ---------------------------------------------------------------- tutors
-@@ -352,7 +536,7 @@ public final class Stakes {
+@@ -352,7 +556,7 @@ public final class Stakes {
                  } else if (isRemoval(sa)) {
                      for (final Player o : ai.getGame().getPlayers()) {
                          if (o.hasLost() || !o.isOpponentOf(ai)) continue;
@@ -1383,7 +1410,7 @@ index ee54c5f3..c2f035bc 100644
                              sa.resetTargets();
                              if (sa.canTarget(t)) best = Math.max(best, removalGain(ai, t));
                          }
-@@ -372,7 +556,7 @@ public final class Stakes {
+@@ -372,7 +576,7 @@ public final class Stakes {
          double best = counterGain(ai);
          for (final Player o : ai.getGame().getPlayers()) {
              if (o.hasLost() || !o.isOpponentOf(ai)) continue;
