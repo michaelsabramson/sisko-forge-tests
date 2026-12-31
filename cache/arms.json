@@ -31052,6 +31052,47 @@
   ],
   "wins": 2670.3333333333335
  },
+ "87cd56ab25f19c5e3172": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 2,
+  "pace": {
+   "games": 2,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 0,
+   "won": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "runs": [
+   "chain_credit_for_permanents_on_siskofinal:53008163084"
+  ],
+  "wins": 0
+ },
  "87e6ee7d6a561bf769d0": {
   "card": "@usage",
   "deck": "SiskoFinal",
