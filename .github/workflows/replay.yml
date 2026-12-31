@@ -67,7 +67,7 @@ jobs:
           echo "=== last game lines"; grep -av "^Warning: default" game.log | grep -av "^MPSTATS\|^SLOW" | tail -25 | cut -c1-200; grep -a "^SLOW" game.log | tail -3 | fold -w 250; grep -a "^MPSTATS" game.log | fold -w 250; grep -a "^FASTPROPS\|^FASTSTATICS\|^FASTPAPER\|^FASTRMI\|^REINDEX\|^TRIGINDEX\|^STATINDEX\|^TRIGCACHE\|^ZONEMEMO\|^LASTSTATE\|^LKIREUSE\|^MPTRANSPOS\|^LKISTATS\|^VIEWSTATS\|^SHARESTATS\|^ENDSTEPUSE\|^RESPONSEUSE" game.log | head -45
           echo "=== warning counts"; grep -a "^Warning: default" game.err | sort | uniq -c | sort -rn | head -5 | cut -c1-200
           echo "=== games"; grep -a "^G[0-9]* winner=" game.log | cut -c1-120
-          grep -a "^CTR\|^STAKES.* counter \|^MEM\|^HISTO\|^THREAD\|^CRASH" game.log | head -200 | cut -c1-200 || true   # counterspell casts and chances of the -Daudit deck
+          grep -a "^CTR\|^STAKES.* counter \|^MEM\|^HISTO\|^THREAD\|^CRASH\|^CREDIT" game.log | head -400 | cut -c1-200 || true   # counterspell casts and chances of the -Daudit deck
           if [ -f /tmp/heap.hprof ]; then   # Dec 29, 2026: leak analysis (Eclipse MAT, leak suspects), text summary only
             ls -la /tmp/heap.hprof
             curl -fsSL -o /tmp/mat.zip https://ftp.nl.freebsd.org/os/Linux/distr/eclipse/mat/1.16.1/rcp/MemoryAnalyzer-1.16.1.20250109-linux.gtk.x86_64.zip || curl -fsSL -o /tmp/mat.zip "https://download.eclipse.org/mat/1.16.1/rcp/MemoryAnalyzer-1.16.1.20250109-linux.gtk.x86_64.zip" || true
