@@ -403,7 +403,7 @@ def main():
                 a["slot_map"] = r["base"] + "|" + ";".join(f"{o}={i}" for o, i in zip(a["swap"]["out"], a["swap"]["in"]))
     if req["mode"] == "settings":
         req["paired"] = True; req["natural"] = True   # same deck on every arm: same seeds, same games until the settings matter
-        if r.get("engine_ref"): req["engine_ref"] = r["engine_ref"]
+    if r.get("engine_ref"): req["engine_ref"] = r["engine_ref"]   # any mode (Jan 2026: diagnostics on a test engine)
     if req["mode"] in ("swap", "package") and arms and all(a.get("card") == "" for a in arms):
         req["natural"] = True
     if r.get("opponents"):
