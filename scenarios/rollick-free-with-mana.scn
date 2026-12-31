@@ -1,0 +1,15 @@
+# Removal diagnostic (Dec 31): our commander is out and 4 Swamps untapped: Deadly Rollick should still be cast for free (mana kept)
+[expect]
+players=2
+turns=1
+cast=Deadly Rollick
+known=gap
+[state]
+turn=9
+activeplayer=p0
+activephase=MAIN1
+p0hand=Deadly Rollick
+p0battlefield=Kozilek, the Great Distortion|IsCommander;Swamp;Swamp;Swamp;Swamp
+p0library=Swamp;Swamp;Swamp
+p1battlefield=Craterhoof Behemoth;Forest;Forest;Forest;Forest;Forest;Forest;Forest;Forest
+p1library=Forest;Forest;Forest
