@@ -442,6 +442,8 @@ def main():
         if r.get("random_seats"): req["random_seats"] = True; req["no_ranks"] = True   # values come from combine_db.py   # per-deck Ranks for the focus decks only (big pools)
     if r.get("hidden"):
         req["hidden"] = True   # backend experiment: the app ignores its result (e.g. a Rank on another AI profile)
+    if r.get("keep_stakes"):
+        req["keep_stakes"] = True   # counter diagnostic (Dec 30, 2026): keep the tested deck's STAKES lines in the game records
     mc = r.get("mc", DEFAULT_MC)
     if mc != "off" and r.get("mode") not in ("pilot", "ladder"):
         for a in arms: a["mc"] = mc   # Forge's lookahead search for the tested lists (on | max); opponents keep opp_mc
