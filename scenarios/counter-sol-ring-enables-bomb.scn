@@ -1,0 +1,19 @@
+# Mana credit (Dec 31): an opponent on 6 Forests with Craterhoof in hand plays Sol Ring (8 mana: Craterhoof now); counter it
+[expect]
+players=4
+turns=1
+cast=Counterspell
+known=gap
+[state]
+turn=9
+activeplayer=p1
+activephase=MAIN1
+p0hand=Counterspell
+p0battlefield=Serra Angel;Island;Island;Island
+p0library=Island;Island;Island
+p1putonstack=Sol Ring
+p1hand=Craterhoof Behemoth
+p1battlefield=Forest;Forest;Forest;Forest;Forest;Forest;Llanowar Elves;Llanowar Elves;Llanowar Elves
+p1library=Forest;Forest;Forest
+p2battlefield=Grizzly Bears
+p3battlefield=Grizzly Bears
