@@ -34,7 +34,7 @@ index b98f7def..840961ef 100644
          cached.addAll(Arrays.asList(args));
          dataMap.put(key, cached);
 diff --git a/forge-ai/src/main/java/forge/ai/AiController.java b/forge-ai/src/main/java/forge/ai/AiController.java
-index befe46f9..e2e5ff4e 100644
+index befe46f9..16109ca6 100644
 --- a/forge-ai/src/main/java/forge/ai/AiController.java
 +++ b/forge-ai/src/main/java/forge/ai/AiController.java
 @@ -208,7 +208,30 @@ public class AiController {
@@ -103,7 +103,20 @@ index befe46f9..e2e5ff4e 100644
              return dd;
          } finally {
              // in addition to engine some AI api can also switch host
-@@ -1148,8 +1181,12 @@ public class AiController {
+@@ -1077,7 +1110,11 @@ public class AiController {
+ 
+         // local testing patches: board protection (Teferi's Protection, Dawn's Truce) is never cast by the API's own logic;
+         // instant tutors/draw wait for the end step before our turn (EotHold). The cost is still checked below.
+-        AiPlayDecision canPlay = ProtectAll.decide(player, sa);
++        // chain credit (Dec 31, 2026; -Dsisko.credit.wipe / protect, ...Tested): board wipes and protection by credit
++        AiPlayDecision canPlay = CreditUses.decide(player, sa);
++        if (canPlay == null) {
++            canPlay = ProtectAll.decide(player, sa);
++        }
+         if (canPlay == null) {
+             canPlay = EotHold.timing(player, sa);
+             if (canPlay != null && canPlay != AiPlayDecision.WillPlay) {
+@@ -1148,8 +1185,12 @@ public class AiController {
          return false;
      }
  
@@ -116,7 +129,7 @@ index befe46f9..e2e5ff4e 100644
              return AiPlayDecision.CantPlayAi; // it could not be put on the stack earlier this turn
          }
          if (deckPlan(player).combos.outletMustWait(player, sa)) {
-@@ -1162,6 +1199,7 @@ public class AiController {
+@@ -1162,6 +1203,7 @@ public class AiController {
              return AiPlayDecision.AnotherTime; // Breakthrough without the Diamond and a dredger only empties the hand
          }
          if (!checkAiSpecificRestrictions(sa)) {
@@ -124,7 +137,7 @@ index befe46f9..e2e5ff4e 100644
              return AiPlayDecision.CantPlayAi;
          }
          if (ComputerUtil.cannotPayPact(player, sa)) {
-@@ -1205,7 +1243,23 @@ public class AiController {
+@@ -1205,7 +1247,23 @@ public class AiController {
              Sentry.removeExtra("Card");
              Sentry.removeExtra("SA");
  
@@ -148,7 +161,7 @@ index befe46f9..e2e5ff4e 100644
                  return AiPlayDecision.CantPlayAi;
              }
              if (sa.isActivatedAbility() && !sa.isSpell() && !sa.isManaAbility() && sa.costHasManaX()) {
-@@ -1657,6 +1711,10 @@ public class AiController {
+@@ -1657,6 +1715,10 @@ public class AiController {
              try {
                  // When player != defender, AI should declare blockers for its benefit.
                  block.assignBlockersForCombat(combat);
@@ -159,7 +172,7 @@ index befe46f9..e2e5ff4e 100644
              } catch (AITimeoutTracker.Expired e) {
                  // out of time: keep the blocks decided so far (each block is added atomically, so combat stays consistent)
                  AITimeoutTracker.disarm(limit); // the fallback below must not be cut short again
-@@ -1977,11 +2035,41 @@ public class AiController {
+@@ -1977,11 +2039,41 @@ public class AiController {
              return singleSpellAbilityList(comboAnswer);
          }
  
@@ -201,7 +214,7 @@ index befe46f9..e2e5ff4e 100644
  
          if (waitsForMainPhase()) {
              return null; // nothing to do before the first main phase
-@@ -2010,6 +2098,15 @@ public class AiController {
+@@ -2010,6 +2102,15 @@ public class AiController {
          if (combo != null) {
              return singleSpellAbilityList(combo);
          }
@@ -217,7 +230,7 @@ index befe46f9..e2e5ff4e 100644
  
          if (usesFullSimulation()) {
              return singleSpellAbilityList(simPicker.chooseSpellAbilityToPlay(null));
-@@ -2287,6 +2384,60 @@ public class AiController {
+@@ -2287,6 +2388,60 @@ public class AiController {
  
          // Monte Carlo on the opponent's turn (or in response to their spell): then the heuristic counter is only one of
          // the candidates, to be compared with passing and with what else the AI could do with the mana.
@@ -278,7 +291,7 @@ index befe46f9..e2e5ff4e 100644
          final FlatMonteCarloPicker.Mode reactiveMode = reactiveMonteCarloMode(mustRespond);
          SpellAbility heuristicCounter = null;
          if (!game.getStack().isEmpty()) {
-@@ -2438,6 +2589,26 @@ public class AiController {
+@@ -2438,6 +2593,26 @@ public class AiController {
                  FlatMonteCarloStats.noteFailure("controller: " + e);
                  chosenSa = approved.isEmpty() ? null : approved.get(0);
              }
@@ -305,7 +318,7 @@ index befe46f9..e2e5ff4e 100644
          } else {
              chosenSa = chooseSpellAbilityToPlayFromList(saList, true);
          }
-@@ -3130,6 +3301,9 @@ public class AiController {
+@@ -3130,6 +3305,9 @@ public class AiController {
      }
  
      /** Like {@link #chooseSpellAbilityToPlayFromList} but keeps looking until {@code maxResults} plays are approved. */
@@ -315,7 +328,7 @@ index befe46f9..e2e5ff4e 100644
      private List<SpellAbility> chooseSpellAbilitiesToPlayFromList(final List<SpellAbility> all, boolean skipCounter, final int maxResults) {
          return chooseSpellAbilitiesToPlayFromList(all, skipCounter, maxResults, null);
      }
-@@ -3251,7 +3425,11 @@ public class AiController {
+@@ -3251,7 +3429,11 @@ public class AiController {
                                  + "\toffered=" + (extrasOut != null) + "\t" + game.getPhaseHandler().getPhase());
                      }
  
@@ -643,6 +656,19 @@ index 00000000..4d1f7617
 +                        v == null ? "NaN" : String.format("%.4f", v[1]), cfNanos / 1000000));
 +    }
 +}
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtil.java b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
+index 3f77fffa..11ce3fa8 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtil.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtil.java
+@@ -1107,6 +1107,8 @@ public class ComputerUtil {
+             // don't sac when cost wouldn't be reduced
+             remaining = CardLists.filter(remaining, CardPredicates.greaterCMC(1));
+         }
++        // chain credit (Dec 31, 2026; -Dsisko.credit.sac / sacTested): the least-credited permanents go first
++        remaining = CreditUses.leastCredit(ai, remaining);
+ 
+         Card c = null;
+         if (CardLists.getNotType(remaining, "Creature").isEmpty()) {
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java b/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
 index 2a4dbdb1..d63facb9 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilAbility.java
@@ -800,6 +826,335 @@ index 2a4dbdb1..d63facb9 100644
      }
  
      private static boolean sortCreatureSpells(final List<SpellAbility> all) {
+diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
+index 327e9ab5..6dacc039 100644
+--- a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
++++ b/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
+@@ -625,6 +625,11 @@ public class ComputerUtilCard {
+         if (Iterables.isEmpty(list)) {
+             return null;
+         }
++        // chain credit (Dec 31, 2026; -Dsisko.credit.target / targetTested): the permanent whose loss gains us the most
++        final Card credited = CreditUses.bestTarget(ai, list);
++        if (credited != null) {
++            return credited;
++        }
+         if (TableThreat.on(ai)) {
+             // cards of the player who leads the table (or is about to win) count for more
+             return Aggregates.itemWithMax(list, c -> (int) Math.round(evaluateRemovalTargetPriority(ai, c) * TableThreat.ownerWeight(ai, c.getController())));
+diff --git a/forge-ai/src/main/java/forge/ai/CreditUses.java b/forge-ai/src/main/java/forge/ai/CreditUses.java
+new file mode 100644
+index 00000000..a632d354
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/CreditUses.java
+@@ -0,0 +1,307 @@
++package forge.ai;
++
++import forge.game.Game;
++import forge.game.GameObject;
++import forge.game.ability.AbilityUtils;
++import forge.game.ability.ApiType;
++import forge.game.card.Card;
++import forge.game.card.CardCollection;
++import forge.game.card.CardCollectionView;
++import forge.game.card.CardLists;
++import forge.game.card.CounterEnumType;
++import forge.game.combat.Combat;
++import forge.game.keyword.Keyword;
++import forge.game.phase.PhaseType;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.zone.ZoneType;
++import forge.util.AITimeoutTracker;
++
++import java.util.ArrayList;
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Map;
++
++/**
++ * More uses of chain credit (Dec 31, 2026, user: "Test all 4"). A permanent's credit is what it adds to its controller's
++ * chain this turn (ChainCredit.value); in win share, removing it gains us Stakes.gainFromLoss for an opponent's card and
++ * costs us sig(e) - sig(e - credit) for one of ours. Each use has its own switch: -Dsisko.credit.&lt;use&gt;=true at every
++ * seat, -Dsisko.credit.&lt;use&gt;Tested=true the tested seat only. Real game only (never inside a simulated line).
++ *  - target: which permanent removal from abilities, triggers, damage and bounce aims at (spells from hand that
++ *    destroy or exile are already aimed by Stakes.choose): the one whose loss gains us the most.
++ *  - wipe: a board wipe (destroy all, damage all, exile/bounce all from the battlefield; no targets, no X) is cast when
++ *    what it takes from the opponents minus what it takes from us clears the removal bar; countering one is worth the
++ *    negative of that. Forge's emergency rule (combat about to kill us) still stands.
++ *  - protect: board protection (Teferi's Protection, Heroic Intervention) answers a spell when the credit of our
++ *    permanents it saves clears the bar; single-target protection (hexproof, indestructible, protection, phasing,
++ *    regeneration) answers only when the best permanent of ours it could save clears the bar.
++ *  - sac: when we must sacrifice, the permanent with the least credit goes (Forge's own pick among equals); stealing
++ *    (gain control) takes the opponent's permanent with the most credit.
++ */
++public final class CreditUses {
++    private CreditUses() { }
++
++    static final boolean TRACE = Boolean.getBoolean("sisko.stakes.trace") || Boolean.getBoolean("sisko.credit.log");
++
++    public static boolean on(final String use, final Player p) {
++        if (p == null) return false;
++        return Boolean.getBoolean("sisko.credit." + use) || Boolean.getBoolean("sisko.credit." + use + "Tested") && TestScope.applies(p);
++    }
++
++    /** In the real game, not inside a line we are playing on a copy. */
++    static boolean real(final Player p) {
++        return p != null && !p.getGame().isSimulationCopy() && !Stakes.simulating() && ModelPlanner.on();
++    }
++
++    static boolean live(final String use, final Player p) {
++        return on(use, p) && real(p);
++    }
++
++    /** What losing this much credit costs us in win share. */
++    static double ourLoss(final Player me, final double v) {
++        if (v <= 0) return 0;
++        final double e = ModelPlanner.eval(me.getGame(), me);
++        return Stakes.sig(e) - Stakes.sig(e - v);
++    }
++
++    /** What gaining this much costs/gives us in win share. */
++    static double ourGain(final Player me, final double v) {
++        if (v <= 0) return 0;
++        final double e = ModelPlanner.eval(me.getGame(), me);
++        return Stakes.sig(e + v) - Stakes.sig(e);
++    }
++
++    /** Our gain in win share if c left the battlefield (negative for our own). */
++    static double goneGain(final Player me, final Card c) {
++        final Player o = c.getController();
++        final double v = ChainCredit.value(c);
++        if (o == me) return -ourLoss(me, v);
++        if (o.isOpponentOf(me)) return Stakes.gainFromLoss(me, o, v);
++        return 0;
++    }
++
++    static double bar(final Player ai, final SpellAbility sa) {
++        return Stakes.freeBar(ai, sa, Stakes.removeBar(ai));
++    }
++
++    static void log(final String s) {
++        if (TRACE) System.out.println("CREDITUSE " + s);
++    }
++
++    // ------------------------------------------------------------------------------------------------ 1. removal target
++
++    /** The opponent permanent in list whose loss gains us the most, or null (none credited: Forge's own pick). */
++    public static Card bestTarget(final Player ai, final Iterable<Card> list) {
++        if (!live("target", ai)) return null;
++        try {
++            Card best = null;
++            double bv = 1e-4;
++            for (final Card c : list) {
++                if (c.getController() == null || !c.getController().isOpponentOf(ai)) continue;
++                final double v = goneGain(ai, c);
++                if (v > bv) { bv = v; best = c; }
++            }
++            if (best != null) log(ai.getName() + " target " + best.getName() + String.format(" gain=%.3f", bv));
++            return best;
++        } catch (final AITimeoutTracker.Expired x) {
++            throw x;
++        } catch (final RuntimeException x) {
++            return null;
++        }
++    }
++
++    // ------------------------------------------------------------------------------------------------ 2. board wipes
++
++    /** The permanents a board wipe would take off the battlefield as things stand, or null if it isn't one we can read. */
++    public static List<Card> wipeHits(final SpellAbility sa) {
++        try {
++            if (sa == null || sa.usesTargeting()) return null;
++            for (SpellAbility s = sa.getSubAbility(); s != null; s = s.getSubAbility()) {
++                if (s.usesTargeting()) return null;
++            }
++            final ApiType api = sa.getApi();
++            if (api != ApiType.DestroyAll && api != ApiType.DamageAll && api != ApiType.ChangeZoneAll) return null;
++            final Card host = sa.getHostCard();
++            final Player act = sa.getActivatingPlayer() != null ? sa.getActivatingPlayer() : host.getController();
++            final Game g = host.getGame();
++            final CardCollectionView all = g.getCardsIn(ZoneType.Battlefield);
++            if (api == ApiType.ChangeZoneAll) {
++                final String o = sa.getParamOrDefault("Origin", ""), d = sa.getParamOrDefault("Destination", "");
++                final String type = sa.getParam("ChangeType");
++                if (!o.contains("Battlefield") || d.contains("Battlefield") || type == null || type.contains("X")) return null;
++                return new ArrayList<>(AbilityUtils.filterListByType(new CardCollection(all), type, sa));
++            }
++            final String valid = sa.getParamOrDefault("ValidCards", "");
++            if (valid.isEmpty() || valid.contains("X")) return null;
++            final CardCollection hit = CardLists.getValidCards(all, valid, act, host, sa);
++            if (api == ApiType.DestroyAll) {
++                return new ArrayList<>(CardLists.filter(hit, c -> !c.hasKeyword(Keyword.INDESTRUCTIBLE)
++                        && c.getCounters(CounterEnumType.SHIELD) == 0 && c.canBeDestroyed()));
++            }
++            final String num = sa.getParam("NumDmg");
++            if (num == null || num.contains("X")) return null;
++            final int dmg = AbilityUtils.calculateAmount(host, num, sa);
++            return new ArrayList<>(CardLists.filter(hit, c -> c.isCreature() && !c.hasKeyword(Keyword.INDESTRUCTIBLE)
++                    && c.getCounters(CounterEnumType.SHIELD) == 0 && c.getNetToughness() - c.getDamage() <= dmg));
++        } catch (final AITimeoutTracker.Expired x) {
++            throw x;
++        } catch (final RuntimeException x) {
++            return null;
++        }
++    }
++
++    /** Our gain in win share if these permanents went (opponents' losses, shared out, minus ours). */
++    public static double wipeNet(final Player me, final List<Card> hits) {
++        final Map<Player, Double> loss = new LinkedHashMap<>();
++        for (final Card c : hits) {
++            if (c.getController() == null) continue;
++            loss.merge(c.getController(), ChainCredit.value(c), Double::sum);
++        }
++        double net = 0;
++        for (final Map.Entry<Player, Double> e : loss.entrySet()) {
++            if (e.getKey() == me) net -= ourLoss(me, e.getValue());
++            else if (e.getKey().isOpponentOf(me) && !e.getKey().hasLost()) net += Stakes.gainFromLoss(me, e.getKey(), e.getValue());
++        }
++        return net;
++    }
++
++    /** Countering the opponent's wipe sa: the negative of what it would do for us. NaN if it isn't a readable wipe. */
++    public static double counterWipe(final Player me, final SpellAbility sa) {
++        if (!live("wipe", me)) return Double.NaN;
++        try {
++            final List<Card> hits = wipeHits(sa);
++            if (hits == null) return Double.NaN;
++            final double v = -wipeNet(me, hits);
++            log(me.getName() + " counter wipe " + sa.getHostCard().getName() + " hits=" + hits.size() + String.format(" gain=%.3f", v));
++            return v;
++        } catch (final AITimeoutTracker.Expired x) {
++            throw x;
++        } catch (final RuntimeException x) {
++            return Double.NaN;
++        }
++    }
++
++    // ------------------------------------------------------------------------------------------------ 3. protection
++
++    static boolean singleProtect(final SpellAbility sa) {
++        if (sa == null || !sa.usesTargeting() || sa.getSubAbility() != null && sa.getSubAbility().usesTargeting()) return false;
++        final ApiType api = sa.getApi();
++        if (api == ApiType.Protection || api == ApiType.Phases || api == ApiType.Regenerate) return true;
++        if (api == ApiType.Pump) {
++            final String kw = sa.getParamOrDefault("KW", "");
++            return kw.contains("Hexproof") || kw.contains("Indestructible") || kw.contains("Shroud") || kw.contains("Protection");
++        }
++        return false;
++    }
++
++    /** The credit of our permanents the top of the stack threatens, as our win share. */
++    static double[] threatenedOurs(final Player ai, final SpellAbility sa) {
++        double sum = 0, best = 0;
++        int n = 0;
++        for (final GameObject o : ComputerUtil.predictThreatenedObjects(ai, sa, true)) {
++            if (o instanceof Card c && c.getController() == ai && c.isInPlay()) {
++                final double v = ChainCredit.value(c);
++                sum += v;
++                best = Math.max(best, v);
++                n++;
++            }
++        }
++        return new double[] {ourLoss(ai, sum), ourLoss(ai, best), n};
++    }
++
++    // ------------------------------------------------------------------------------------------------ the gate
++
++    /**
++     * Before the stock rules (AiController.canPlayAndPayForFace): WillPlay / CantPlayAi for a wipe or a protection
++     * spell under a switch that's on, or null to leave it to the stock rules.
++     */
++    public static AiPlayDecision decide(final Player ai, final SpellAbility sa) {
++        if (sa == null || !sa.isSpell() || !real(ai)) return null;
++        try {
++            final Game g = ai.getGame();
++            if (on("wipe", ai)) {
++                final List<Card> hits = wipeHits(sa);
++                if (hits != null) {
++                    final Combat combat = g.getCombat();
++                    if (combat != null && g.getPhaseHandler().is(PhaseType.COMBAT_DECLARE_BLOCKERS) && ComputerUtilCombat.lifeInDanger(ai, combat)) {
++                        return null;   // Forge's emergency rule
++                    }
++                    final double net = wipeNet(ai, hits), bar = bar(ai, sa);
++                    log(ai.getName() + " wipe " + sa.getHostCard().getName() + " hits=" + hits.size() + String.format(" net=%.3f bar=%.3f", net, bar)
++                            + (net >= bar ? " -> cast" : " (hold)"));
++                    return net >= bar ? AiPlayDecision.WillPlay : AiPlayDecision.CantPlayAi;
++                }
++            }
++            if (on("protect", ai)) {
++                final boolean answer = !g.getStack().isEmpty() && g.getStack().peekAbility() != null
++                        && g.getStack().peekAbility().getActivatingPlayer() != null && g.getStack().peekAbility().getActivatingPlayer().isOpponentOf(ai);
++                if (ProtectAll.is(sa) && answer) {
++                    final double[] t = threatenedOurs(ai, sa);
++                    final double bar = bar(ai, sa);
++                    log(ai.getName() + " protect-all " + sa.getHostCard().getName() + " vs " + g.getStack().peekAbility().getHostCard().getName()
++                            + " ours=" + (int) t[2] + String.format(" saved=%.3f bar=%.3f", t[0], bar) + (t[0] >= bar ? " -> cast" : " (hold)"));
++                    if (t[0] >= bar) return AiPlayDecision.WillPlay;
++                    return ProtectAll.savesLife(sa) ? null : AiPlayDecision.CantPlayAi;
++                }
++                if (singleProtect(sa) && answer) {
++                    final double[] t = threatenedOurs(ai, sa);
++                    final double bar = bar(ai, sa);
++                    log(ai.getName() + " protect " + sa.getHostCard().getName() + " vs " + g.getStack().peekAbility().getHostCard().getName()
++                            + String.format(" best=%.3f bar=%.3f", t[1], bar) + (t[1] >= bar ? " -> stock" : " (hold)"));
++                    if (t[1] < bar) return AiPlayDecision.CantPlayAi;
++                }
++            }
++        } catch (final AITimeoutTracker.Expired x) {
++            throw x;
++        } catch (final RuntimeException x) {
++            return null;
++        }
++        return null;
++    }
++
++    // ------------------------------------------------------------------------------------------------ 4. sacrifice, steal
++
++    /** Of the permanents we may sacrifice, those with the least credit (Forge then picks among them), or remaining as is. */
++    public static CardCollection leastCredit(final Player ai, final CardCollection remaining) {
++        if (remaining == null || remaining.size() < 2 || !live("sac", ai)) return remaining;
++        try {
++            double min = Double.MAX_VALUE;
++            final double[] v = new double[remaining.size()];
++            for (int i = 0; i < remaining.size(); i++) {
++                final Card c = remaining.get(i);
++                if (c.getController() != ai || !c.isInPlay()) return remaining;
++                v[i] = ChainCredit.value(c);
++                min = Math.min(min, v[i]);
++            }
++            final CardCollection low = new CardCollection();
++            for (int i = 0; i < remaining.size(); i++) if (v[i] <= min + 1e-4) low.add(remaining.get(i));
++            if (low.size() < remaining.size()) log(ai.getName() + " sacrifice among " + low.size() + "/" + remaining.size() + String.format(" credit=%.3f", min));
++            return low.isEmpty() ? remaining : low;
++        } catch (final AITimeoutTracker.Expired x) {
++            throw x;
++        } catch (final RuntimeException x) {
++            return remaining;
++        }
++    }
++
++    /** The opponent permanent worth most to take: what they lose plus what we gain. */
++    public static Card bestSteal(final Player ai, final Iterable<Card> list) {
++        if (!live("sac", ai)) return null;
++        try {
++            Card best = null;
++            double bv = 1e-4;
++            for (final Card c : list) {
++                if (c.getController() == null || !c.getController().isOpponentOf(ai)) continue;
++                final double cr = ChainCredit.value(c);
++                final double v = Stakes.gainFromLoss(ai, c.getController(), cr) + ourGain(ai, cr);
++                if (v > bv) { bv = v; best = c; }
++            }
++            if (best != null) log(ai.getName() + " steal " + best.getName() + String.format(" gain=%.3f", bv));
++            return best;
++        } catch (final AITimeoutTracker.Expired x) {
++            throw x;
++        } catch (final RuntimeException x) {
++            return null;
++        }
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/EndStepUse.java b/forge-ai/src/main/java/forge/ai/EndStepUse.java
 new file mode 100644
 index 00000000..a8661dc8
@@ -1592,7 +1947,7 @@ index 47aa645a..72ecb355 100644
  
      /**
 diff --git a/forge-ai/src/main/java/forge/ai/Stakes.java b/forge-ai/src/main/java/forge/ai/Stakes.java
-index ee54c5f3..cc626c87 100644
+index ee54c5f3..336f4812 100644
 --- a/forge-ai/src/main/java/forge/ai/Stakes.java
 +++ b/forge-ai/src/main/java/forge/ai/Stakes.java
 @@ -38,7 +38,160 @@ public final class Stakes {
@@ -1835,7 +2190,7 @@ index ee54c5f3..cc626c87 100644
      }
  
      /** Our gain in win share if the topmost opponent spell on the stack were countered (0 when there is none). */
-@@ -205,9 +384,26 @@ public final class Stakes {
+@@ -205,9 +384,33 @@ public final class Stakes {
                  }
              }
          };
@@ -1847,6 +2202,13 @@ index ee54c5f3..cc626c87 100644
 +                synchronized (CACHE) { CACHE.put(key, tr); }
 +                return tr;
 +            }
++        }
++        // a board wipe (-Dsisko.credit.wipe / wipeTested): countering it is worth what it would take from us minus what it
++        // would take from the other opponents and the caster, by credit
++        final double cw = CreditUses.counterWipe(me, si.getSpellAbility());
++        if (!Double.isNaN(cw)) {
++            synchronized (CACHE) { CACHE.put(key, cw); }
++            return cw;
 +        }
          double gain = 0;
 -        final double ca = line(g, caster, true, resolve), cb = line(g, caster, true, counter);
@@ -1864,7 +2226,7 @@ index ee54c5f3..cc626c87 100644
          final double ma = line(g, me, true, resolve), mb = line(g, me, true, counter);
          if (!Double.isNaN(ma) && !Double.isNaN(mb)) gain += sig(mb) - sig(ma);
          synchronized (CACHE) {
-@@ -247,6 +443,27 @@ public final class Stakes {
+@@ -247,6 +450,27 @@ public final class Stakes {
              if (isCounter(sa)) counters.add(sa);
              else if (isRemoval(sa)) removal.add(sa);
          }
@@ -1892,7 +2254,7 @@ index ee54c5f3..cc626c87 100644
          if (removal.isEmpty()) return null;
          // when to look (speed, Dec 24): our main phases with an empty stack, and the end step before our turn
          final forge.game.phase.PhaseHandler ph = g.getPhaseHandler();
-@@ -267,10 +484,12 @@ public final class Stakes {
+@@ -267,10 +491,12 @@ public final class Stakes {
                  if (!ready(ai, sa)) continue;
                  for (final Player o : g.getPlayers()) {
                      if (o.hasLost() || !o.isOpponentOf(ai)) continue;
@@ -1907,7 +2269,7 @@ index ee54c5f3..cc626c87 100644
                          if (gain > best) {
                              best = gain;
                              bestSa = sa;
-@@ -281,10 +500,10 @@ public final class Stakes {
+@@ -281,10 +507,10 @@ public final class Stakes {
                  sa.resetTargets();
              }
              if (bestSa != null) {
@@ -1921,7 +2283,7 @@ index ee54c5f3..cc626c87 100644
                  bestSa.resetTargets();
                  bestSa.getTargets().add((GameObject) bestT);
                  if (ComputerUtilCost.canPayCost(bestSa, ai, false)) {
-@@ -327,11 +546,19 @@ public final class Stakes {
+@@ -327,11 +553,19 @@ public final class Stakes {
      }
  
      /** For the counter AI: is countering the opponent spell on the stack worth it to the tested deck? */
@@ -1943,7 +2305,7 @@ index ee54c5f3..cc626c87 100644
      }
  
      // ---------------------------------------------------------------- tutors
-@@ -352,7 +579,7 @@ public final class Stakes {
+@@ -352,7 +586,7 @@ public final class Stakes {
                  } else if (isRemoval(sa)) {
                      for (final Player o : ai.getGame().getPlayers()) {
                          if (o.hasLost() || !o.isOpponentOf(ai)) continue;
@@ -1952,7 +2314,7 @@ index ee54c5f3..cc626c87 100644
                              sa.resetTargets();
                              if (sa.canTarget(t)) best = Math.max(best, removalGain(ai, t));
                          }
-@@ -372,7 +599,7 @@ public final class Stakes {
+@@ -372,7 +606,7 @@ public final class Stakes {
          double best = counterGain(ai);
          for (final Player o : ai.getGame().getPlayers()) {
              if (o.hasLost() || !o.isOpponentOf(ai)) continue;
@@ -2426,6 +2788,23 @@ index b2bdc38f..f694da3d 100644
                      return sp;
                  }
              }
+diff --git a/forge-ai/src/main/java/forge/ai/ability/ControlGainAi.java b/forge-ai/src/main/java/forge/ai/ability/ControlGainAi.java
+index 63e5d476..eeb38306 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/ControlGainAi.java
++++ b/forge-ai/src/main/java/forge/ai/ability/ControlGainAi.java
+@@ -210,7 +210,11 @@ public class ControlGainAi extends SpellAbilityAi {
+ 
+                 boolean mustTargetFiltered = StaticAbilityMustTarget.filterMustTargetCards(ai, list, sa);
+ 
+-                if (planeswalkers > 0) {
++                // chain credit (Dec 31, 2026; -Dsisko.credit.sac / sacTested): the opponent permanent with the most credit
++                final Card credited = forge.ai.CreditUses.bestSteal(ai, list);
++                if (credited != null) {
++                    t = credited;
++                } else if (planeswalkers > 0) {
+                     t = ComputerUtilCard.getBestPlaneswalkerAI(list);
+                 } else if (creatures > 0) {
+                     t = ComputerUtilCard.getBestCreatureAI(list);
 diff --git a/forge-ai/src/main/java/forge/ai/ability/CounterAi.java b/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
 index 0da82c2b..636ac05d 100644
 --- a/forge-ai/src/main/java/forge/ai/ability/CounterAi.java
