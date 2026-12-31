@@ -1,13 +1,13 @@
 {
-  "name": "chain_credit_for_permanents_and_targeted_removal_on_siskofinal",
-  "title": "Chain credit for permanents and targeted removal on SiskoFinal",
+  "name": "chain_credit_at_every_seat_on_siskofinal",
+  "title": "Chain credit at every seat on SiskoFinal",
   "arms": [
     {
       "deck": "SiskoFinal",
       "card": "",
       "label": "Production",
       "flags": "-Dsisko.testTracked=true",
-      "key": "69d56c77cd7454bccf12",
+      "key": "1a777c1e4a67bfc34db1",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 3942,
@@ -16,9 +16,9 @@
     {
       "deck": "SiskoFinal",
       "card": "",
-      "label": "Chain credit (permanents; removal at our permanents by their credit), simulation for other instants and sorceries",
-      "flags": "-Dsisko.testTracked=true -Dsisko.credit.useTested=true",
-      "key": "0d9e37a101fff2f9f3a5",
+      "label": "Chain credit at every seat",
+      "flags": "-Dsisko.testTracked=true -Dsisko.credit.use=true",
+      "key": "063818e434ad012dca25",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 3942,
@@ -32,11 +32,11 @@
     ]
   ],
   "band": 0,
-  "minutes": 80,
+  "minutes": 76,
   "shards": 96,
   "mode": "settings",
-  "queued_from": "20261231-1729-settings-sisko-chaincredit3.json",
-  "started": "2026-12-31T17:30:55Z",
+  "queued_from": "20261231-1941-settings-sisko-chaincredit-allseats.json",
+  "started": "2026-12-31T19:42:31Z",
   "paired": true,
   "natural": true,
   "engine_ref": "chaincredit3-2026-12-31",
@@ -3822,8 +3822,8 @@
   ],
   "refill": false,
   "gpm": [
-    0.741,
-    0.741
+    0.782,
+    0.782
   ],
   "quota": [
     42,
@@ -3844,5 +3844,5 @@
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 195804000
+  "seedbase": 195830400
 }
