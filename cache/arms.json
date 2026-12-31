@@ -2636,6 +2636,47 @@
   ],
   "wins": 17
  },
+ "09c3ee10f315b24e5c1c": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 1541,
+  "pace": {
+   "games": 1541,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 31,
+   "won": [
+    0,
+    0,
+    17,
+    104,
+    273,
+    417,
+    504,
+    542,
+    565,
+    572,
+    575,
+    577
+   ]
+  },
+  "runs": [
+   "free_answers_dont_hold_mana_on_siskofinal:52871988018"
+  ],
+  "wins": 586.7499999999999
+ },
  "09dbef49acb52da5a942": {
   "card": "@audit",
   "cards": {
@@ -44701,6 +44742,47 @@
    "norin_crawlspace_for_silent_arbiter_lightning_greaves_for_city_on_fire_natural_d:46586532878"
   ],
   "wins": 1475.833333333333
+ },
+ "b5d7d873de90b9cd6111": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 1544,
+  "pace": {
+   "games": 1544,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 31,
+   "won": [
+    0,
+    0,
+    17,
+    106,
+    275,
+    419,
+    507,
+    546,
+    569,
+    577,
+    580,
+    582
+   ]
+  },
+  "runs": [
+   "free_answers_dont_hold_mana_on_siskofinal:52871988018"
+  ],
+  "wins": 591.5833333333333
  },
  "b693a6b594af5d0440fe": {
   "card": "@audit",
