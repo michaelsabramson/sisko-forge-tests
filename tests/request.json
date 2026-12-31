@@ -1,13 +1,13 @@
 {
-  "name": "chain_credit_for_permanents_on_siskofinal",
-  "title": "Chain credit for permanents on SiskoFinal",
+  "name": "chain_credit_for_permanents_and_targeted_removal_on_siskofinal",
+  "title": "Chain credit for permanents and targeted removal on SiskoFinal",
   "arms": [
     {
       "deck": "SiskoFinal",
       "card": "",
       "label": "Production",
       "flags": "-Dsisko.testTracked=true",
-      "key": "22d6582bf435651d075f",
+      "key": "69d56c77cd7454bccf12",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 3942,
@@ -16,9 +16,9 @@
     {
       "deck": "SiskoFinal",
       "card": "",
-      "label": "Chain credit for permanents, simulation for instants and sorceries",
+      "label": "Chain credit (permanents; removal at our permanents by their credit), simulation for other instants and sorceries",
       "flags": "-Dsisko.testTracked=true -Dsisko.credit.useTested=true",
-      "key": "87cd56ab25f19c5e3172",
+      "key": "0d9e37a101fff2f9f3a5",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 3942,
@@ -35,11 +35,11 @@
   "minutes": 80,
   "shards": 96,
   "mode": "settings",
-  "queued_from": "20261231-1725-settings-sisko-chaincredit2.json",
-  "started": "2026-12-31T17:26:03Z",
+  "queued_from": "20261231-1729-settings-sisko-chaincredit3.json",
+  "started": "2026-12-31T17:30:55Z",
   "paired": true,
   "natural": true,
-  "engine_ref": "chaincredit2-2026-12-31",
+  "engine_ref": "chaincredit3-2026-12-31",
   "opponents": [
     "ARC-Aang-2",
     "ARC-Aang-7",
@@ -3844,5 +3844,5 @@
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 195803200
+  "seedbase": 195804000
 }
