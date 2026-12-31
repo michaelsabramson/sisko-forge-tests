@@ -1645,6 +1645,47 @@
   ],
   "wins": 194
  },
+ "063818e434ad012dca25": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 3928,
+  "pace": {
+   "games": 3928,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 48,
+   "won": [
+    0,
+    7,
+    40,
+    264,
+    678,
+    1075,
+    1301,
+    1404,
+    1458,
+    1475,
+    1487,
+    1493
+   ]
+  },
+  "runs": [
+   "chain_credit_at_every_seat_on_siskofinal:53027329583"
+  ],
+  "wins": 1509.3333333333333
+ },
  "063d399e991ece64f158": {
   "card": "Riku of Many Paths",
   "deck": "SiskoFinal__RikuOfManyPaths__for__Manamorphose",
@@ -6281,6 +6322,47 @@
    "par_games_the_bracket_3_pool_against_itself_played_to_the_end:46077260987"
   ],
   "wins": 310.75000000000006
+ },
+ "1a777c1e4a67bfc34db1": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 3721,
+  "pace": {
+   "games": 3721,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 79,
+   "won": [
+    0,
+    7,
+    42,
+    229,
+    604,
+    951,
+    1164,
+    1276,
+    1332,
+    1354,
+    1363,
+    1370
+   ]
+  },
+  "runs": [
+   "chain_credit_at_every_seat_on_siskofinal:53027329583"
+  ],
+  "wins": 1401.9999999999998
  },
  "1b046df436ad86e3bcb6": {
   "card": "",
