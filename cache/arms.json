@@ -5506,6 +5506,47 @@
   ],
   "wins": 634.5
  },
+ "153faae631d672159807": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 2384,
+  "pace": {
+   "games": 2384,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 30,
+   "won": [
+    0,
+    1,
+    26,
+    155,
+    403,
+    631,
+    766,
+    838,
+    871,
+    888,
+    894,
+    897
+   ]
+  },
+  "runs": [
+   "chain_credit_for_targets_wipes_protection_and_sacrifice_on_siskofinal:53045821448"
+  ],
+  "wins": 909.2500000000003
+ },
  "154bd4be03dc5c078c5a": {
   "card": "Riku of Many Paths",
   "deck": "SiskoFinal__RikuOfManyPaths__for__PactOfNegation",
@@ -16904,6 +16945,47 @@
   ],
   "wins": 43
  },
+ "4236fe97ecc7f87a3014": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 2360,
+  "pace": {
+   "games": 2360,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 28,
+   "won": [
+    0,
+    1,
+    27,
+    152,
+    405,
+    613,
+    759,
+    852,
+    888,
+    900,
+    906,
+    907
+   ]
+  },
+  "runs": [
+   "chain_credit_for_targets_wipes_protection_and_sacrifice_on_siskofinal:53045821448"
+  ],
+  "wins": 919.9166666666667
+ },
  "44d2b8723593dae66563": {
   "card": "",
   "deck": "Kykar_B3",
@@ -26501,6 +26583,47 @@
    "smoke_and_meekstone_and_chalice_of_the_void_and_null_rod_and_war_s_toll_for_pand:46464379285"
   ],
   "wins": 165
+ },
+ "742259756af097713fd6": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 2372,
+  "pace": {
+   "games": 2372,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 29,
+   "won": [
+    0,
+    2,
+    27,
+    156,
+    404,
+    609,
+    758,
+    849,
+    884,
+    894,
+    901,
+    904
+   ]
+  },
+  "runs": [
+   "chain_credit_for_targets_wipes_protection_and_sacrifice_on_siskofinal:53045821448"
+  ],
+  "wins": 918.3333333333334
  },
  "7457eba8842a9ce2c131": {
   "card": "@usage",
@@ -58290,6 +58413,47 @@
   ],
   "wins": 1007.416666666667
  },
+ "e87a2eb3c2ac116dac48": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 1323,
+  "pace": {
+   "games": 1323,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 41,
+   "won": [
+    0,
+    0,
+    8,
+    75,
+    219,
+    331,
+    410,
+    439,
+    453,
+    462,
+    467,
+    469
+   ]
+  },
+  "runs": [
+   "chain_credit_for_targets_wipes_protection_and_sacrifice_on_siskofinal:53045821448"
+  ],
+  "wins": 484.9999999999998
+ },
  "e8ca3a42c3ff4e44a136": {
   "card": "@audit",
   "cards": {
@@ -60890,6 +61054,47 @@
    "pilot_test_lookahead_normal_vs_desktop_maximum_round_cap:45732117568"
   ],
   "wins": 702.5
+ },
+ "f1bf6f37703022aa32ba": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 2424,
+  "pace": {
+   "games": 2424,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 23,
+   "won": [
+    0,
+    2,
+    28,
+    163,
+    402,
+    622,
+    762,
+    852,
+    878,
+    898,
+    904,
+    908
+   ]
+  },
+  "runs": [
+   "chain_credit_for_targets_wipes_protection_and_sacrifice_on_siskofinal:53045821448"
+  ],
+  "wins": 917.9166666666669
  },
  "f2ca8142d8b15749c85b": {
   "card": "@audit",
