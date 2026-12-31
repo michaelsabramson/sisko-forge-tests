@@ -1,24 +1,24 @@
 {
-  "name": "pump_as_a_finisher_on_willy",
-  "title": "Pump as a finisher on Willy",
+  "name": "chain_credit_for_answers_on_siskofinal",
+  "title": "Chain credit for answers on SiskoFinal",
   "arms": [
     {
-      "deck": "Willy",
+      "deck": "SiskoFinal",
       "card": "",
       "label": "Production",
       "flags": "-Dsisko.testTracked=true",
-      "key": "5bac6628a87d44f44396",
+      "key": "9a43adec84ee19e24ac2",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 3942,
       "cached": false
     },
     {
-      "deck": "Willy",
+      "deck": "SiskoFinal",
       "card": "",
-      "label": "After blocks, cast a pump that makes combat lethal",
-      "flags": "-Dsisko.testTracked=true -Dsisko.finisherTested=true",
-      "key": "84e45f2e0f9ea1512c2f",
+      "label": "Answers priced by chain credit",
+      "flags": "-Dsisko.testTracked=true -Dsisko.credit.useTested=true",
+      "key": "3cb3e8e4ff3c1538deed",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 3942,
@@ -32,14 +32,14 @@
     ]
   ],
   "band": 0,
-  "minutes": 51,
+  "minutes": 96,
   "shards": 96,
   "mode": "settings",
-  "queued_from": "20261231-0510-settings-willy-finisher.json",
-  "started": "2026-12-31T05:11:10Z",
+  "queued_from": "20261231-0623-settings-sisko-chaincredit.json",
+  "started": "2026-12-31T06:24:17Z",
   "paired": true,
   "natural": true,
-  "engine_ref": "finisher-2026-12-31",
+  "engine_ref": "chaincredit-2026-12-31",
   "opponents": [
     "ARC-Aang-2",
     "ARC-Aang-7",
@@ -3822,8 +3822,8 @@
   ],
   "refill": false,
   "gpm": [
-    1.2,
-    1.2
+    0.618,
+    0.618
   ],
   "quota": [
     42,
@@ -3844,5 +3844,5 @@
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 195656200
+  "seedbase": 195670800
 }
