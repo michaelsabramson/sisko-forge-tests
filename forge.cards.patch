@@ -1911,6 +1911,81 @@ index 4455f9c0..9f622433 100644
          for (SpellAbility s : AbilityUtils.getBasicSpellsFromPlayEffect(c, ai)) {
              if (s.isLandAbility()) {
                  // return false or we get a ClassCastException later if the AI encounters MDFC with land backside
+diff --git a/forge-ai/src/main/java/forge/ai/ability/PumpAiBase.java b/forge-ai/src/main/java/forge/ai/ability/PumpAiBase.java
+index d5f1dae8..2ff85aa6 100644
+--- a/forge-ai/src/main/java/forge/ai/ability/PumpAiBase.java
++++ b/forge-ai/src/main/java/forge/ai/ability/PumpAiBase.java
+@@ -324,6 +324,19 @@ public abstract class PumpAiBase extends SpellAbilityAi {
+             if (combat != null && combat.isBlocking(card) && !card.hasKeyword(Keyword.WITHER)) {
+                 return true;
+             }
++            // Dec 30, 2026 (user, Tainted Strike): as a general rule, giving an attacker infect turns its damage into
++            // poison, which only pays when that poison kills. So only after blockers are declared, on an unblocked
++            // attacker whose damage (twice with double strike) brings the defending player to 10 poison.
++            // -Dsisko.infectLethal=true: every seat; -Dsisko.infectLethalTested=true: the tested seat only.
++            if (Boolean.getBoolean("sisko.infectLethal")
++                    || Boolean.getBoolean("sisko.infectLethalTested") && forge.ai.TestScope.applies(ai)) {
++                if (combat == null || !combat.isAttacking(card) || ph.getPhase() != PhaseType.COMBAT_DECLARE_BLOCKERS
++                        || combat.isBlocked(card)) {
++                    return false;
++                }
++                final Player def = combat.getDefenderPlayerByAttacker(card);
++                return def != null && def.getPoisonCounters() + newPower * (card.hasDoubleStrike() ? 2 : 1) >= 10;
++            }
+             return !ph.isPlayerTurn(opp) && ((combat != null && combat.isAttacking(card)) || CombatUtil.canAttack(card, opp))
+                     && !ph.getPhase().isAfter(PhaseType.COMBAT_DECLARE_BLOCKERS);
+         } else if (keyword.endsWith("Wither")) {
+diff --git a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
+index 0fab53ff..3301539a 100644
+--- a/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
++++ b/forge-ai/src/main/java/forge/ai/simulation/FlatMonteCarloPicker.java
+@@ -3243,6 +3243,36 @@ public final class FlatMonteCarloPicker {
+      * removal spell comparable to the small plays that would use the mana instead. Only the best single card counts
+      * (there is only so much mana) and it is capped well below the value of a real creature.
+      */
++    /**
++     * Dec 30, 2026 (user: "see if the AI is mistakenly holding mana for free interaction"): an instant that can be cast
++     * right now without mana (Fierce Guardianship or Deadly Rollick with our commander out) gave the same bonus for
++     * keeping its printed mana cost open as a paid one, so the AI could pass on a play to hold mana it never needs.
++     * Only alternative costs that are entirely free count (a pitch spell like Force of Will still saves a card by
++     * paying, so holding mana for it keeps its value). Production default (-Dsisko.holdFree=false: off); -Dsisko.holdFreeTested=true:
++     * the tested seat only.
++     */
++    static boolean holdFreeFix(final Player p) {
++        // production since Dec 31, 2026 (SiskoFinal +0.4 ± 0.3; user: "Put that into prod"); -Dsisko.holdFree=false restores
++        return !"false".equals(System.getProperty("sisko.holdFree", "true"))
++                || Boolean.getBoolean("sisko.holdFreeTested") && forge.ai.TestScope.applies(p);
++    }
++
++    static boolean castableFreeNow(final Card c, final Player p) {
++        try {
++            for (final SpellAbility sa : c.getSpells()) {
++                sa.setActivatingPlayer(p);
++                for (final SpellAbility alt : forge.game.GameActionUtil.getAlternativeCosts(sa, p, true)) {
++                    if (alt.getPayCosts() != null && alt.getPayCosts().isFree() && alt.canPlay()) {
++                        return true;
++                    }
++                }
++            }
++        } catch (final RuntimeException e) {
++            // unknown: treat as paid, as before
++        }
++        return false;
++    }
++
+     static int holdUpBonus(final Player simAi, final Config cfg) {
+         if (cfg.holdManaWeightPercent <= 0) {
+             return 0;
+@@ -3260,6 +3290,9 @@ public final class FlatMonteCarloPicker {
+             if (!isInstantSpeedSpell(c) || c.getCMC() > mana) {
+                 continue;
+             }
++            if (holdFreeFix(simAi) && castableFreeNow(c, simAi)) {
++                continue; // needs no open mana: it is there whether we tap out or not
++            }
+             final int value = heldCardValue(c, simAi, opponent, opponentCards, cfg.categoryHold);
+             if (value <= 0) {
+                 continue;
 diff --git a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java b/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
 index f15dc655..3aa7b8da 100644
 --- a/forge-ai/src/main/java/forge/ai/simulation/GameCopier.java
