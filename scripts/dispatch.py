@@ -270,7 +270,8 @@ def main():
         for d in ([r["decks"][0]] if r.get("random_seats") else (r.get("focus") or r["decks"])):
             # "opponents_all": every arm draws pods from the whole of "decks" (one shared list in req["opponents"] instead
             # of a copy per arm, which for 1,300+ decks would make the request tens of MB); shard.sh drops the arm's own deck
-            arms.append({"deck": d, "card": ""} if r.get("opponents_all") else {"deck": d, "card": "", "opponents": [o for o in r["decks"] if o != d]})
+            arms.append({**({"deck": d, "card": ""} if r.get("opponents_all") else {"deck": d, "card": "", "opponents": [o for o in r["decks"] if o != d]}),
+                         **({"flags": r["flags"]} if r.get("flags") else {})})   # Jan 1, 2027: e.g. -Dsisko.seatLog=true for the board-model refit
     elif r.get("mode") == "settings":
         # private AI-settings test (Dec 28, 2026, user: a Sisko-specific check of the answer rules): the same list on
         # every arm, each arm with its own Java flags (arms[i].flags) on one engine (request "engine_ref": a test branch

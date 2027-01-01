@@ -44,7 +44,7 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
     # is the request's seedbase + its shard number (+100000 per relaunch), as scripts/shard.sh sets it
     _sm = re.match(r'arm\d+_(\d+)(?:r(\d+))?\.log$', os.path.basename(f))
     gseed = (int(req.get('seedbase', 7000)) + int(_sm.group(1)) + 100000 * int(_sm.group(2) or 0)) if _sm else None
-    pod = []; handp, seenp, usep, dealp = {}, {}, {}, {}
+    pod = []; handp, seenp, usep, dealp = {}, {}, {}, {}; seat6 = []
     for l in open(f, errors='ignore'):
         if l.startswith('POD '): pod = [x.strip() for x in l[4:].strip().strip('[]').split(',')]
         if l.startswith('FORCE '): fc = l[6:].rstrip('\n'); continue
@@ -53,6 +53,12 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
         # Rank: every card of the deck seen at any point in the game (kept hand, drawn, tutored, cast or put into play)
         if l.startswith('HANDP\t'): x_ = l.rstrip('\n').split('\t'); handp[x_[1]] = x_[2:]; continue
         if l.startswith('DEALP\t'): x_ = l.rstrip('\n').split('\t'); dealp[x_[1]] = x_[2:]; continue
+        # board-model refit (Jan 1, 2027): every live seat's seat-model inputs at the end of each round
+        if l.startswith('SEAT6\t'):
+            x_ = l.rstrip('\n').split('\t')
+            try: seat6.append([int(x_[1]), x_[2], [float(v_) for v_ in x_[3].split(',')]])
+            except (ValueError, IndexError): pass
+            continue
         if l.startswith('USEP\t'):
             x_ = l.rstrip('\n').split('\t'); u_ = {}
             for e_ in x_[2:]:
@@ -164,8 +170,9 @@ for f in glob.glob('out/**/arm*_*.log', recursive=True):
                                 "winner": w_, "round": float(rd_.group(1)) if rd_ else None, "shares": shares_,
                                 "hand": {d_: handp.get(d_, []) for d_ in pod}, "seen": {d_: seenp.get(d_, []) for d_ in pod},
                                 **({"deal": {d_: dealp[d_] for d_ in pod if d_ in dealp}} if dealp else {}),
-                                **({"use": {d_: usep.get(d_, {}) for d_ in pod}} if usep else {})})
-            handp, seenp, usep, dealp = {}, {}, {}, {}
+                                **({"use": {d_: usep.get(d_, {}) for d_ in pod}} if usep else {}),
+                                **({"seat6": seat6} if seat6 else {})})
+            handp, seenp, usep, dealp = {}, {}, {}, {}; seat6 = []
             if arms[i]['card'] == '@audit':
                 pg = pace.game(l, me)
                 if pg: paced.append(pg)
