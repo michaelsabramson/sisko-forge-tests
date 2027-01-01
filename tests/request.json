@@ -1,12 +1,12 @@
 {
-  "name": "ranking_of_kw_najeela_1123_11",
-  "title": "Ranking of KW-Najeela-1123",
+  "name": "ranking_of_norinb3_15",
+  "title": "Ranking of NorinB3",
   "arms": [
     {
-      "deck": "KW-Najeela-1123",
+      "deck": "NorinB3",
       "card": "@audit",
-      "label": "Audit of KW-Najeela-1123",
-      "key": "738692589ec941e4a136",
+      "label": "Audit of NorinB3",
+      "key": "f03393bc2d7f7422c807",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 10000,
@@ -18,8 +18,8 @@
   "minutes": 170,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20270101-2359-c1-ranking-kw-najeela-1123.json",
-  "started": "2027-01-01T19:06:44Z",
+  "queued_from": "20270101-2359-c2-ranking-norinb3.json",
+  "started": "2027-01-01T20:32:34Z",
   "opponents": [
     "ARC-Aang-2",
     "ARC-Aang-7",
@@ -3416,7 +3416,7 @@
     -1
   ],
   "gpm": [
-    0.95
+    1.035
   ],
   "quota": [
     53
@@ -3426,12 +3426,12 @@
     15
   ],
   "batch": [
-    20
+    21
   ],
   "batches": [
-    356
+    340
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 196111200
+  "seedbase": 196128400
 }
