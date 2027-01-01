@@ -1,6 +1,6 @@
 name: aws-check
 # Checks the GitHub -> AWS connection and what spot capacity the account has.
-# Needs repository variable AWS_ROLE_ARN (set by the owner; not a secret).
+# Needs repository variables AWS_ROLE_ARN and AWS_REGION (set by the owner; not secrets).
 on:
   workflow_dispatch:
 
@@ -15,7 +15,7 @@ jobs:
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
-          aws-region: us-west-2
+          aws-region: ${{ vars.AWS_REGION || 'us-west-2' }}
           mask-aws-account-id: true
       - name: Connection
         run: aws sts get-caller-identity --query Arn --output text | sed -E 's/[0-9]{12}/<acct>/'

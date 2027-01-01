@@ -3,16 +3,13 @@ Description: >
   Deck Lab spot compute - one-time setup. Lets GitHub Actions workflows on the main
   branch of the named repo use this AWS account without stored keys (OIDC), and
   creates a private results bucket and a role for the worker machines.
-  Guards: only the named region, only small/medium instance sizes.
+  Guards: only the region this stack is created in, only small/medium instance sizes.
 
 Parameters:
   GitHubRepo:
     Type: String
     Default: michaelsabramson/sisko-forge-tests
     Description: owner/repo whose main-branch workflows may use this account
-  AllowedRegion:
-    Type: String
-    Default: us-west-2
   CreateOidcProvider:
     Type: String
     Default: "yes"
@@ -124,7 +121,7 @@ Resources:
                   - ec2:GetConsoleOutput
                 Resource: "*"
                 Condition:
-                  StringEquals: {aws:RequestedRegion: !Ref AllowedRegion}
+                  StringEquals: {aws:RequestedRegion: !Ref AWS::Region}
               - Sid: NoBigMachines
                 Effect: Deny
                 Action: [ec2:RunInstances, ec2:CreateFleet]
