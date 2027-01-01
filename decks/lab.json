@@ -44,11 +44,16 @@
    "name": "Irulan",
    "title": "Irulan",
    "bracket": 3
+  },
+  {
+   "name": "Dathon",
+   "title": "Dathon",
+   "bracket": 3
   }
  ],
  "pools": {
   "2": {
-   "label": "Bracket 2 · recent official precons",
+   "label": "Bracket 2 \u00b7 recent official precons",
    "decks": [
     "B2Ghalta",
     "B2Gisa",
@@ -58,7 +63,7 @@
    ]
   },
   "3": {
-   "label": "Bracket 3 · database pool (3,000 real lists sampled from the database, from Dec 25, 2026)",
+   "label": "Bracket 3 \u00b7 database pool (3,000 real lists sampled from the database, from Dec 25, 2026)",
    "decks": [
     "ARC-Aang-2",
     "ARC-Aang-7",
@@ -3063,7 +3068,7 @@
    ]
   },
   "4": {
-   "label": "Bracket 4 · EDHREC average decks of popular high-power commanders (5–10 Game Changers each)",
+   "label": "Bracket 4 \u00b7 EDHREC average decks of popular high-power commanders (5\u201310 Game Changers each)",
    "decks": [
     "B4Korvold",
     "B4Yuriko",
@@ -3073,7 +3078,7 @@
    ]
   },
   "3a": {
-   "label": "Bracket 3 · previous 5-deck pool (tests until Nov 25, 2026; kept only to show older results)",
+   "label": "Bracket 3 \u00b7 previous 5-deck pool (tests until Nov 25, 2026; kept only to show older results)",
    "decks": [
     "Atraxa",
     "Prossh",
@@ -3084,7 +3089,7 @@
    "retired": true
   },
   "3b": {
-   "label": "Bracket 3 · old 10-deck pool (tests Nov 25 – Dec 25, 2026; kept only to show older results)",
+   "label": "Bracket 3 \u00b7 old 10-deck pool (tests Nov 25 \u2013 Dec 25, 2026; kept only to show older results)",
    "decks": [
     "Edgar",
     "UrDragon",
