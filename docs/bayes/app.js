@@ -85,6 +85,30 @@ function posterior(p, own) {
   return { diff: v * (m0 / v0 + own.diff / v1), ci: 1.96 * Math.sqrt(v), src: 'both', k: p[2], prior: m0, own: own.diff };
 }
 const NODATA_SD = 6;
+/* ---------- Bayes on In Deck (Jan 1, 2027, user: "Definitely do #2") ----------
+   combined/indeck-priors.json: every card's general In Deck value from the database runs with deal order (0 = the pool's
+   average card; removal, counters, rocks and lands through their group's feature model), with how far a deck strays
+   from it (deck_spread: group cards / other cards, from the split-half check). A deck's prior for a card = that value +
+   the deck's own offset (its cards vs their general values, from its ranking), sd = sqrt(variance + deck spread^2).
+   Used whenever the ranking has In Deck (reach) values, or before any ranking (forecast); older GIH-only rankings keep
+   the commander-list priors below. The commander layer is left out: at today's database size a card's value within one
+   commander's lists is about ±28, pure noise. */
+async function loadIndeckPriors() {
+  if (S.idp !== undefined) return S.idp;
+  if (!lsGet(BKEY)) return (S.idp = null);
+  try { S.idp = await bget('combined/indeck-priors.json'); } catch (e) { S.idp = null; S.priorsErr = e.message; }
+  return S.idp;
+}
+function indeckCP(deckCards, audit) {
+  const T = S.idp; if (!T?.cards) return null;
+  const sp = k => (T.deck_spread?.[k ? 'group' : 'card'] ?? 3);
+  const own = new Map((audit?.cards || []).filter(c => c.reach != null && c.reach_ci).map(c => [c.card, c]));
+  let num = 0, den = 0;
+  for (const [c, o] of own) { const t = T.cards[c]; if (!t) continue; const w = 1 / ((o.reach_ci / 1.96) ** 2 + t[1] + sp(t[2]) ** 2); num += w * (o.reach - t[0]); den += w; }
+  const off = den ? num / den : 0, cards = {}; let n = 0;
+  for (const c of new Set(deckCards)) { const t = T.cards[c]; if (!t) continue; cards[c] = [t[0] + off, Math.sqrt(t[1] + sp(t[2]) ** 2), t[3]]; n++; }
+  return n ? { key: 'database', db: true, lists: n, cards, offset: off } : null;
+}
 
 /* ---------- utils ---------- */
 function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
@@ -1099,6 +1123,10 @@ async function drawAudit(body, name) {
   await loadPriors();
   let CP = null; try { CP = await commanderPriors(S.deck.d.commander, S.deck.d.main.map(r => r.name)); } catch (e) { S.priorsErr = e.message; }
   if (CP && !CP.lists) CP = null;
+  // In Deck priors replace the commander-list (GIH) ones whenever this deck's ranking has In Deck values, or has none yet
+  await loadIndeckPriors();
+  const hasReachA = !!a && a.audit?.cards?.some(c => c.reach != null);
+  if (S.idp && (!a || hasReachA)) { const IDP = indeckCP(S.deck.d.main.map(r => r.name), hasReachA ? a.audit : null); if (IDP) CP = IDP; }
   // Bayes: the prior already pins each card down, so a ranking only needs the deck's own games to close the rest of the
   // gap. For a target ±v and a card whose prior is ±P, its own games need ±D with 1/v² = 1/P² + 1/D², i.e. a fraction
   // 1 − v²/P² of the games a prior-free ranking needs. Sized for the median nonland card; cards without data count as 1.
@@ -1128,8 +1156,8 @@ async function drawAudit(body, name) {
     const missing = S.deck.d.main.filter(r => !isLandP(r.name) && !CP.cards[r.name]).length;
     const tl = gg => `#test/${encodeURIComponent(name)}?out=${encodeURIComponent(gg.label)}&pool=${deckBracket(name)}`;
     body.innerHTML = h + `<div class="card"><div class="res-head"><div><div class="res-title">Forecast <span class="pill accent">Bayes</span></div>
-      <div class="small muted">Before any games: what ${CP.lists} other measured list${CP.lists > 1 ? 's' : ''} of ${esc(CP.key)} found for these cards · ${g.length} cards with data${missing ? `, ${missing} without` : ''}</div></div></div>
-      <details class="info"><summary>ⓘ How to read this</summary><p class="small muted">Each card's expected change in win rate when drawn, compared with the deck's average card, pooled across the database's lists of this commander. The bar is the 95% range a new list's value is likely to fall in. Running a ranking of this deck updates every card toward its own numbers and narrows the ranges.</p></details>
+      <div class="small muted">Before any games: ${CP.db ? 'what the database found for these cards across every deck that plays them' : `what ${CP.lists} other measured list${CP.lists > 1 ? 's' : ''} of ${esc(CP.key)} found for these cards`} · ${g.length} cards with data${missing ? `, ${missing} without` : ''}</div></div></div>
+      <details class="info"><summary>ⓘ How to read this</summary><p class="small muted">${CP.db ? "<b>In Deck:</b> when this card reaches your hand, about how many more games out of 100 you'd expect to win than with an average card in that slot, from every deck in the database that plays it. Cards whose value depends on this commander's synergies can differ from that, which is what a ranking finds out." : "Each card's expected change in win rate when drawn, compared with the deck's average card, pooled across the database's lists of this commander."} The bar is the 95% range a new list's value is likely to fall in. Running a ranking of this deck updates every card toward its own numbers and narrows the ranges.</p></details>
       ${forestSVG(g, tl)}</div>
       <div class="card stack" style="margin-top:14px"><h2>Sharpen it with a ranking</h2><div>${runBtn}</div></div>`;
     bindAuditRun(name); return;
@@ -1140,7 +1168,8 @@ async function drawAudit(body, name) {
     bindAuditRun(name); return;
   }
   const inList = new Set([...S.deck.d.main.map(r => r.name)]);
-  if (CP) a = { ...a, audit: { ...a.audit, cards: a.audit.cards.map(c => { const q = posterior(CP.cards[c.card], c); return { ...c, diff: q.diff, ci: q.ci, freqDiff: c.diff, freqCi: c.ci }; }) } };
+  if (CP && CP.db) a = { ...a, audit: { ...a.audit, cards: a.audit.cards.filter(c => c.reach != null).map(c => { const own = { diff: c.reach, ci: c.reach_ci }; const q = posterior(CP.cards[c.card], own); return { ...c, diff: q.diff, ci: q.ci, freqDiff: c.reach, freqCi: c.reach_ci }; }) } };
+  else if (CP) a = { ...a, audit: { ...a.audit, cards: a.audit.cards.map(c => { const q = posterior(CP.cards[c.card], c); return { ...c, diff: q.diff, ci: q.ci, freqDiff: c.diff, freqCi: c.ci }; }) } };
   h += priorNote;
   await sfLoad(a.audit.cards.map(c => c.card));
   const isLand = c => (S.sf[c]?.type || '').includes('Land');
@@ -1153,9 +1182,9 @@ async function drawAudit(body, name) {
   const weakRow = c => { const tr = tier.get(c.card), cls = tierCls(tr); return `<tr class="clickrow" onclick="location.hash='${esc(testLink({ label: c.card }))}'"><td data-card="${esc(c.card)}">${esc(c.card.split(',')[0])} ${S.forge?.get(c.card) === 'A' ? '<span class="pill warn">AI weak</span>' : ''}</td><td class="r num"><span class="pill ${cls}">${c.diff > 0 ? '+' : ''}${c.diff.toFixed(1)}</span></td><td class="r"><a class="btn sm" href="#test/${encodeURIComponent(name)}?out=${encodeURIComponent(c.card)}&pool=${deckBracket(name)}">Replace</a></td></tr>`; };
   const testLink = g => `#test/${encodeURIComponent(name)}?out=${encodeURIComponent(g.label)}&pool=${deckBracket(name)}`;
   const N = a.arms[0]?.games || 0;
-  h += `<div class="card"><div class="res-head"><div><div class="res-title">Card rank${CP ? ' <span class="pill accent">Bayes</span>' : ''}</div>${CP ? `<div class="small muted">This deck's games combined with ${CP.lists} other measured list${CP.lists > 1 ? 's' : ''} of ${esc(CP.key)} from the database</div>` : ''}
+  h += `<div class="card"><div class="res-head"><div><div class="res-title">Card rank${CP ? ' <span class="pill accent">Bayes</span>' : ''}</div>${CP ? `<div class="small muted">${CP.db ? "In Deck: this deck's games combined with what the database found for each card across every deck that plays it" : `This deck's games combined with ${CP.lists} other measured list${CP.lists > 1 ? 's' : ''} of ${esc(CP.key)} from the database`}</div>` : ''}
       <div class="small muted"><span class="pill">vs ${esc(poolName(a.auditPool))}</span> ${N.toLocaleString()} games${a.date ? ' · ' + esc(ago(a.date)) : ''}${(() => { const ed = Object.values(S.hints || {}).map(h => h.since).sort().pop() || ''; return ed && (a.date || '') < ed && !a.peek ? ' · <span class="pill" title="Measured before the latest AI fixes; a fresh ranking will replace it">older engine</span>' : ''; })()}${a.peek ? ' · <span class="pill gold">still running · early read, refreshes every ~20 min</span>' : a.audit.partial ? ' · <span class="pill gold">more games coming</span>' : ''}</div></div></div>
-<details class="info"><summary>ⓘ How to read this</summary><p class="small muted">Each card's change in win rate in games where you got it at any point (kept opening hand, drawn, tutored, cast or put into play), compared with games where you never did, shown against the deck's average card (0 = a typical card). A card that only shows up once the game is decided gets little credit either way, and with this many cards a few will look bad by chance. Confirm a weak slot with a swap test before cutting it.</p></details>
+<details class="info"><summary>ⓘ How to read this</summary><p class="small muted">${CP?.db ? "<b>In Deck:</b> when this card reaches your hand (drawn, tutored, returned, or cast or played from anywhere, whether or not you cast it), you win about X more games out of 100 than with an average card from this deck in that slot. Each card's own games are blended with what the database found for it, weighted by how noisy each is: cards this deck plays differently from other decks keep more of their own number as games pile up." : "Each card's change in win rate in games where you got it at any point (kept opening hand, drawn, tutored, cast or put into play), compared with games where you never did, shown against the deck's average card (0 = a typical card)."} A card that only shows up once the game is decided gets little credit either way, and with this many cards a few will look bad by chance. Confirm a weak slot with a swap test before cutting it.</p></details>
     ${outliers.length ? `<div class="sect">Outliers <span style="text-transform:none;font-weight:500;letter-spacing:0">· test a replacement first</span></div>
     <p class="small muted" style="margin:4px 0 6px">Far below the rest of this deck, beyond its normal spread and noise.</p>
     <table class="weak"><tbody>${outliers.map(weakRow).join('')}</tbody></table>` : ''}
