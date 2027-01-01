@@ -590,6 +590,12 @@ if audit and audit.get("cards") and req.get('mode') == 'audit' and gamerecs:
         print(f"In Deck: {indeck.attach(audit['cards'], gamerecs, _L, audit)} cards")
     except Exception as e_:
         print("In Deck: skipped:", e_)
+    # group priors (Jan 1, 2027, user: "Go"): removal, counters, rocks and lands pulled toward the database's values
+    try:
+        import groupprior
+        print(f"Group priors: {groupprior.attach(audit['cards'])} cards")
+    except Exception as e_:
+        print("Group priors: skipped:", e_)
 if ansuse: print("answer use by arm:", json.dumps(ansuse))
 if openm: print("mana left open at the end of own turns by arm [turns, untapped sum, turns with 3+]:", json.dumps(openm))
 data = {**({"ms_per_game": [round(x[1] / x[0]) if x[0] else None for x in speed]} if any(x[0] for x in speed) else {}), **({"open_mana": {str(k): {"turns": v[0], "avg_untapped": round(v[1] / max(1, v[0]), 2), "share_3plus": round(v[2] / max(1, v[0]), 3)} for k, v in openm.items()}} if openm else {}), **({"answer_use": {str(k): v for k, v in ansuse.items()}} if ansuse else {}),**({"crashes": crashes} if any(crashes) else {}), "name": req['name'], "title": req.get('title'), "mode": req.get('mode', 'swap'), "run_id": os.environ.get('GITHUB_RUN_ID'), "swap_run": SWAP_RUN, "settled_read": bool(settled) if req.get('mode') != 'audit' else None, **({"stop_read": stop_read} if stop_read else {}),

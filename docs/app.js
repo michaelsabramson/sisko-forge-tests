@@ -1061,9 +1061,15 @@ async function drawAudit(body, name) {
   // since Dec 30: the reach-curve version (scripts/indeck.py compute_reach), on GIH's scale; the plain one where it's missing
   const hasReach = a.audit.cards.some(c => c.reach != null);
   const hasID = hasReach || a.audit.cards.some(c => c.indeck != null);
-  let meas = 'gih'; try { meas = localStorage.getItem('rankMeasure') || 'gih'; } catch { }
-  if (!hasID) meas = 'gih';
-  const allCards = meas !== 'indeck' ? a.audit.cards : hasReach ? a.audit.cards.filter(c => c.reach != null).map(c => ({ ...c, diff: c.reach, ci: c.reach_ci }))
+  // Jan 1, 2027 (user: "Do it"): In Deck is the only number where the ranking has shuffle data; GIH only (labelled) for
+  // older rankings until they're re-ranked. No toggle.
+  const meas = hasID ? 'indeck' : 'gih';
+  // Jan 1, 2027 (user: "Go"): group priors. Removal, counters, mana rocks and lands pulled toward what similar cards do
+  // across the database (experiments/groupprior; c.gp / c.gp_ci, written by aggregate.py). Switch, default on.
+  const hasGP = hasReach && a.audit.cards.some(c => c.gp != null);
+  let gpOn = true; try { gpOn = localStorage.getItem('rankGP') !== '0'; } catch { }
+  const useGP = hasGP && gpOn;
+  const allCards = meas !== 'indeck' ? a.audit.cards : hasReach ? a.audit.cards.filter(c => c.reach != null).map(c => ({ ...c, diff: useGP && c.gp != null ? c.gp : c.reach, ci: useGP && c.gp != null ? c.gp_ci : c.reach_ci }))
     : a.audit.cards.filter(c => c.indeck != null).map(c => ({ ...c, diff: c.indeck, ci: c.indeck_ci }));
   const rows = allCards.filter(c => inList.has(c.card));
   const spells = rows.filter(c => !isLand(c.card)).sort((x, y) => y.diff - x.diff), lands = rows.filter(c => isLand(c.card)).sort((x, y) => y.diff - x.diff);
@@ -1076,8 +1082,7 @@ async function drawAudit(body, name) {
   const N = a.arms[0]?.games || 0;
   h += `<div class="card"><div class="res-head"><div><div class="res-title">Card rank</div>
       <div class="small muted"><span class="pill">vs ${esc(poolName(a.auditPool))}</span> ${N.toLocaleString()} games${a.date ? ' · ' + esc(ago(a.date)) : ''}${(() => { const ed = Object.values(S.hints || {}).map(h => h.since).sort().pop() || ''; return ed && (a.date || '') < ed && !a.peek ? ' · <span class="pill" title="Measured before the latest AI fixes; a fresh ranking will replace it">older engine</span>' : ''; })()}${a.peek ? ' · <span class="pill gold">still running · early read, refreshes every ~20 min</span>' : a.audit.partial ? ' · <span class="pill gold">more games coming</span>' : ''}</div></div></div>
-${hasID ? `<div class="row" style="gap:6px;margin:8px 0 4px">${[['gih', 'GIH'], ['indeck', 'In Deck']].map(([k, l]) => `<button class="sm${meas === k ? ' primary' : ''}" aria-pressed="${meas === k}" onclick="try{localStorage.setItem('rankMeasure','${k}')}catch{};drawAudit(document.getElementById('dbody'),${esc(JSON.stringify(name))})">${l}</button>`).join('')}</div>` : ''}
-${meas === 'indeck' ? `<details class="info"><summary>ⓘ How to read this</summary><p class="small muted">In Deck uses the shuffle: each game puts every card at a random place in the deck, which decides how likely you are to see it (nearly always from the top few cards, rarely from deep down, where only tutors, search or a reshuffle find it). It measures how much the win rate rises per extra chance of seeing the card, using that card's own odds by depth, so tutor targets are scaled fairly. That is a fair coin-flip test of the card itself: unlike GIH it doesn't flatter cards that show up in long games, or punish answers and lands. Shown against the deck's average card (0 = typical), in points of win rate per game you have the card, like GIH. Depth is taken from the kept opening hand and the library after mulligans; mulligans shape the kept hand a little, but checked against the first hand dealt the effect is small (the same card order, 0.80 alike), and this way the ranges are half as wide. Cards with several copies, like basic lands, are valued per copy (the gain from one more copy you can expect to see). Cards whose odds of being seen barely depend on depth have no In Deck value. Confirm a weak slot with a swap test before cutting it.</p></details>` : ''}${meas === 'indeck' ? '' : `<details class="info"><summary>ⓘ How to read this</summary><p class="small muted">Each card's change in win rate in games where you got it at any point (kept opening hand, drawn, tutored, cast or put into play), compared with games where you never did, shown against the deck's average card (0 = a typical card). A card that only shows up once the game is decided gets little credit either way, and with this many cards a few will look bad by chance. Confirm a weak slot with a swap test before cutting it.</p></details>`}
+${meas === 'indeck' ? `<p class="small" style="margin:8px 0 4px"><b>In Deck:</b> when this card reaches your hand (drawn, tutored, returned, or cast or played from anywhere, including off an exile effect, whether or not you ever cast it), you win about X more games out of 100 than you would with an average card from this deck in that slot.</p>${hasGP ? `<div class="row" style="gap:8px;margin:4px 0 6px;align-items:center;flex-wrap:wrap"><button class="sm${gpOn ? ' primary' : ''}" id="gpSw" aria-pressed="${gpOn}">Group priors ${gpOn ? 'on' : 'off'}</button><span class="small muted">${gpOn ? 'Removal, counters, mana rocks and lands are pulled about halfway toward what similar cards do across the database, so noise moves them less. Other cards are unchanged.' : 'Showing each card\'s own value from this ranking only.'}</span></div>` : ''}` : `<p class="small" style="margin:8px 0 4px"><span class="pill warn">Older measure (GIH)</span> This ranking predates shuffle data, so it shows GIH: games where you drew the card vs games you didn't. It's biased (lands look worse, creatures better). Run a new ranking for In Deck.</p>`}
     ${outliers.length ? `<div class="sect">Outliers <span style="text-transform:none;font-weight:500;letter-spacing:0">· test a replacement first</span></div>
     <p class="small muted" style="margin:4px 0 6px">Far below the rest of this deck, beyond its normal spread and noise.</p>
     <table class="weak"><tbody>${outliers.map(weakRow).join('')}</tbody></table>` : ''}
@@ -1089,6 +1094,8 @@ ${meas === 'indeck' ? `<details class="info"><summary>ⓘ How to read this</summ
     <details class="info" style="margin-top:14px"><summary>${stacks ? 'Increase precision' : 'Run a new ranking'}</summary><div style="margin-top:8px">${runBtn}</div></details>
     ${audits.length > 1 ? `<p class="small muted">${audits.length - 1} earlier ranking${audits.length > 2 ? 's' : ''} of this deck kept in the history.</p>` : ''}</div>`;
   body.innerHTML = h; bindAuditRun(name);
+  const gpSw = document.getElementById('gpSw');
+  if (gpSw) gpSw.onclick = () => { try { localStorage.setItem('rankGP', gpOn ? '0' : '1'); } catch { } drawAudit(body, name); };
 }
 function bindAuditRun(name) {
   const b = $('#arun'); if (!b) return;
