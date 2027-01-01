@@ -1,0 +1,5 @@
+# database_build_2_of_4_random_pods_from_the_whole_17870_deck_pool_every_seat_reco_2
+
+Private database run: results are kept in the private backend.
+
+<!-- data {"name": "database_build_2_of_4_random_pods_from_the_whole_17870_deck_pool_every_seat_reco_2", "title": "Database build 2 of 4: random pods from the whole 17870-deck pool, every seat recorded, deal order logged", "mode": "ladder", "run_id": "53107784464", "finished": "2027-01-01T10:30:49Z", "private": true, "hidden": true, "arms": [{"deck": "ARC-Aang-1", "card": "", "games": 22430}]} -->
