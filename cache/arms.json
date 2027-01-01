@@ -41303,6 +41303,47 @@
   ],
   "wins": 170.25
  },
+ "a18e1c677eca9c6a415d": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 3825,
+  "pace": {
+   "games": 3825,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 69,
+   "won": [
+    0,
+    2,
+    46,
+    294,
+    678,
+    1046,
+    1277,
+    1399,
+    1448,
+    1467,
+    1475,
+    1482
+   ]
+  },
+  "runs": [
+   "chain_credit_from_planner_lines_on_siskofinal:53060249427"
+  ],
+  "wins": 1508.7499999999995
+ },
  "a1aaaaac2a01a82be295": {
   "card": "Chalice of the Void|Silent Arbiter|Smoke",
   "deck": "NorinB3__pkg_87f03ab6",
@@ -52469,6 +52510,47 @@
    "par_games_the_bracket_3_pool_against_itself_played_to_the_end:46077260987"
   ],
   "wins": 259.58333333333337
+ },
+ "c61a96517dd770d11c54": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 3887,
+  "pace": {
+   "games": 3887,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 64,
+   "won": [
+    0,
+    1,
+    48,
+    278,
+    652,
+    1050,
+    1290,
+    1416,
+    1471,
+    1493,
+    1508,
+    1513
+   ]
+  },
+  "runs": [
+   "chain_credit_from_planner_lines_on_siskofinal:53060249427"
+  ],
+  "wins": 1539.4999999999993
  },
  "ca1f669f27c3e1a8cab1": {
   "card": "Smoke",
