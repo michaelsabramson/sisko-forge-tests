@@ -2634,10 +2634,41 @@ index a0724c2b..ab1221a8 100644
      }
  }
 diff --git a/forge-ai/src/main/java/forge/ai/V6Model.java b/forge-ai/src/main/java/forge/ai/V6Model.java
-index c6a65a13..7dab62b6 100644
+index c6a65a13..86e048c5 100644
 --- a/forge-ai/src/main/java/forge/ai/V6Model.java
 +++ b/forge-ai/src/main/java/forge/ai/V6Model.java
-@@ -189,13 +189,55 @@ public final class V6Model {
+@@ -145,7 +145,7 @@ public final class V6Model {
+     }
+ 
+     /** A seat's own score (value_model_seat_fit.py sf()). */
+-    static double seatScore(final double[] v) {
++    static double[] sf(final double[] v) {
+         final double[] f = new double[25];
+         int i = 0;
+         f[i++] = Math.log(Math.max(1, c(v[0], 100)));
+@@ -158,11 +158,21 @@ public final class V6Model {
+         for (int k = 0; k < 10; k++) f[i++] = c(v[26 + k], 30);
+         f[i++] = Math.log1p(c(v[65], 50)); f[i++] = c(v[10], 30); f[i++] = c(v[21], 100);
+         f[i++] = Math.log1p(c(v[40], 200)); f[i++] = c(v[42], 20); f[i++] = c(v[44], 30);
++        return f;
++    }
++
++    static double seatScore(final double[] v) {
++        final double[] f = sf(v);
+         double sc = 0;
+         for (int k = 0; k < f.length; k++) sc += seatW[k] * f[k];
+         return sc;
+     }
+ 
++    /** The seat model's inputs for p, as seatScore uses them (refit log, Jan 1, 2027: runner -Dsisko.seatLog). */
++    public static double[] seatInputs(final Player p) {
++        return sf(seat(p));
++    }
++
+     /** Log-odds of p's share of the table's win chance (softmax of the seat scores over live players). */
+     static double seatEval(final Game game, final Player p) {
+         final double mine = seatScore(seat(p));
+@@ -189,13 +199,55 @@ public final class V6Model {
          return Math.max(0, Math.min(v, m));
      }
  
@@ -2693,7 +2724,7 @@ index c6a65a13..7dab62b6 100644
              if (!c.getManaAbilities().isEmpty()) {
                  srcs++;
                  if (c.isUntapped()) unt++;
-@@ -203,7 +245,8 @@ public final class V6Model {
+@@ -203,7 +255,8 @@ public final class V6Model {
              if (ModelPlanner.repeatingTrigger(c)) eng++;
              if (c.isCreature()) {
                  cre++;
@@ -2703,7 +2734,7 @@ index c6a65a13..7dab62b6 100644
                  pw += pw0;
                  tou += t;
                  final boolean fly = c.hasKeyword(Keyword.FLYING), air = fly || c.hasKeyword(Keyword.REACH);
-@@ -219,7 +262,7 @@ public final class V6Model {
+@@ -219,7 +272,7 @@ public final class V6Model {
                  }
                  for (int k = 0; k < 10; k++) {
                      if (c.hasKeyword(KW[k]) || k == 8 && c.hasKeyword(Keyword.WARD)) {
@@ -2712,7 +2743,7 @@ index c6a65a13..7dab62b6 100644
                          kwP[k] += pw0;
                      }
                  }
-@@ -283,7 +326,13 @@ public final class V6Model {
+@@ -283,7 +336,13 @@ public final class V6Model {
          s[8] = cast; s[10] = eng; s[12] = cd; s[19] = tou; s[20] = ub; s[21] = ubT; s[22] = ua; s[23] = uaT; s[24] = flyP; s[25] = unbP;
          for (int k = 0; k < 10; k++) s[26 + k] = kw[k];
          s[36] = lih;
@@ -2727,7 +2758,7 @@ index c6a65a13..7dab62b6 100644
          for (int k = 0; k < 10; k++) s[45 + k] = kwP[k];
          s[55] = dtTr; s[56] = flDt; s[57] = llEv; s[58] = dsP; s[59] = infP;
          s[60] = hc; s[61] = hr; s[62] = hp; s[63] = hf;
-@@ -296,6 +345,7 @@ public final class V6Model {
+@@ -296,6 +355,7 @@ public final class V6Model {
      static int manaProduction(final Player p) {
          int manaProd = 0;
          for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
@@ -2735,7 +2766,7 @@ index c6a65a13..7dab62b6 100644
              int best = 0;
              for (final SpellAbility ma : c.getManaAbilities()) {
                  int amt;
-@@ -318,6 +368,7 @@ public final class V6Model {
+@@ -318,6 +378,7 @@ public final class V6Model {
          s[64] = ComboShortcut.closestComboMissing(p);
          int manaProd = 0;
          for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
