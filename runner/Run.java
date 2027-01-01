@@ -407,6 +407,16 @@ public class Run {
         int mv=spell ? c.getCMC() : (sa.getPayCosts()==null || sa.getPayCosts().getTotalMana()==null ? 0 : sa.getPayCosts().getTotalMana().getCMC());
         System.out.println("USE\t"+ph.getTurn()+"\t"+ph.getPlayerTurn().getName()+"\t"+who.getName()+"\t"+(spell?"":"ability-")+holdType(sa,spell?c:null)+"\t"+mv+"\t"+ph.getPhase()+"\t"+c.getName()); }
     });
+    // -Dsisko.seatLog (Jan 1, 2027, board-model refit): at the end of each full round, every live seat's seat-model inputs
+    // (V6Model.seatInputs, exactly what the production model scores). SEAT6\tturn\tplayer\tx1,x2,...
+    if(Boolean.getBoolean("sisko.seatLog")) { final int np=game.getRegisteredPlayers().size(); game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void s6(forge.game.event.GameEventTurnPhase e){
+        if(e.phase()!=forge.game.phase.PhaseType.END_OF_TURN) return;
+        var ph=game.getPhaseHandler(); if(np<1 || ph.getTurn()%np!=0) return;
+        for(Player p:game.getRegisteredPlayers()){ if(p.hasLost()) continue;
+          try{ double[] x=(double[])Class.forName("forge.ai.V6Model").getMethod("seatInputs",Player.class).invoke(null,p); StringBuilder b=new StringBuilder("SEAT6\t"+ph.getTurn()+"\t"+p.getName()+"\t");
+            for(int k=0;k<x.length;k++){ if(k>0) b.append(','); b.append(String.format(java.util.Locale.ROOT,"%.4g",x[k])); }
+            System.out.println(b); }catch(Exception ex){} } }
+    }); }
     if(Boolean.getBoolean("sisko.stateLog")) game.subscribeToEvents(new Object(){ @com.google.common.eventbus.Subscribe public void sPhase(forge.game.event.GameEventTurnPhase e){
         if(e.phase()!=forge.game.phase.PhaseType.END_OF_TURN) return;
         var ph=game.getPhaseHandler(); StringBuilder b=new StringBuilder("STATE\t"+ph.getTurn()+"\t"+ph.getPlayerTurn().getName());
