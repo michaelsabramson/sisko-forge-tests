@@ -1,0 +1,35 @@
+name: aws-check
+# Checks the GitHub -> AWS connection and what spot capacity the account has.
+# Needs repository variable AWS_ROLE_ARN (set by the owner; not a secret).
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-west-2
+          mask-aws-account-id: true
+      - name: Connection
+        run: aws sts get-caller-identity --query Arn --output text | sed -E 's/[0-9]{12}/<acct>/'
+      - name: Account plan
+        run: aws freetier get-account-plan-state --region us-east-1 --query '[accountPlanType,accountPlanStatus]' --output text 2>&1 | head -3 || true
+      - name: Spot and on-demand vCPU limits
+        run: |
+          for q in L-34B43A08 L-1216C47A; do
+            aws service-quotas get-service-quota --service-code ec2 --quota-code $q \
+              --query '[Quota.QuotaName,Quota.Value]' --output text 2>&1 | head -2
+          done
+      - name: Spot prices now (per hour)
+        run: |
+          aws ec2 describe-spot-price-history --product-descriptions "Linux/UNIX" \
+            --instance-types m7a.large c7a.large m6a.large c6a.large m7i.large c7i.large \
+            --start-time "$(date -u +%Y-%m-%dT%H:%M:%S)" \
+            --query 'SpotPriceHistory[].[InstanceType,AvailabilityZone,SpotPrice]' --output text | sort -k3 -n | head -12

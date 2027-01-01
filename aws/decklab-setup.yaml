@@ -1,0 +1,170 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Deck Lab spot compute - one-time setup. Lets GitHub Actions workflows on the main
+  branch of the named repo use this AWS account without stored keys (OIDC), and
+  creates a private results bucket and a role for the worker machines.
+  Guards: only the named region, only small/medium instance sizes.
+
+Parameters:
+  GitHubRepo:
+    Type: String
+    Default: michaelsabramson/sisko-forge-tests
+    Description: owner/repo whose main-branch workflows may use this account
+  AllowedRegion:
+    Type: String
+    Default: us-west-2
+  CreateOidcProvider:
+    Type: String
+    Default: "yes"
+    AllowedValues: ["yes", "no"]
+    Description: Set to no only if the GitHub OIDC provider already exists in this account
+
+Conditions:
+  MakeProvider: !Equals [!Ref CreateOidcProvider, "yes"]
+
+Resources:
+  GitHubOidc:
+    Type: AWS::IAM::OIDCProvider
+    Condition: MakeProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+      ThumbprintList:
+        - 6938fd4d98bab03faadb97b34396831e3780aea1
+        - 1c58a3a8518e8759bf075b76b750d4f2df264fcd
+
+  ResultsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub decklab-results-${AWS::AccountId}-${AWS::Region}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-work-files
+            Status: Enabled
+            Prefix: work/
+            ExpirationInDays: 14
+
+  WorkerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: DeckLabWorker
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ec2.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: results-bucket
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [s3:GetObject, s3:PutObject, s3:ListBucket]
+                Resource:
+                  - !GetAtt ResultsBucket.Arn
+                  - !Sub "${ResultsBucket.Arn}/*"
+
+  WorkerProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      InstanceProfileName: DeckLabWorker
+      Roles: [!Ref WorkerRole]
+
+  GitHubRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: DeckLabGitHub
+      MaxSessionDuration: 21600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubRepo}:ref:refs/heads/main
+      Policies:
+        - PolicyName: decklab-compute
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Ec2InRegion
+                Effect: Allow
+                Action:
+                  - ec2:Describe*
+                  - ec2:RunInstances
+                  - ec2:CreateFleet
+                  - ec2:RequestSpotInstances
+                  - ec2:CancelSpotInstanceRequests
+                  - ec2:TerminateInstances
+                  - ec2:StopInstances
+                  - ec2:CreateTags
+                  - ec2:CreateImage
+                  - ec2:DeregisterImage
+                  - ec2:DeleteSnapshot
+                  - ec2:CreateLaunchTemplate
+                  - ec2:CreateLaunchTemplateVersion
+                  - ec2:ModifyLaunchTemplate
+                  - ec2:DeleteLaunchTemplate
+                  - ec2:CreateSecurityGroup
+                  - ec2:AuthorizeSecurityGroupEgress
+                  - ec2:RevokeSecurityGroupIngress
+                  - ec2:GetConsoleOutput
+                Resource: "*"
+                Condition:
+                  StringEquals: {aws:RequestedRegion: !Ref AllowedRegion}
+              - Sid: NoBigMachines
+                Effect: Deny
+                Action: [ec2:RunInstances, ec2:CreateFleet]
+                Resource: !Sub arn:aws:ec2:*:${AWS::AccountId}:instance/*
+                Condition:
+                  StringNotLike:
+                    ec2:InstanceType: ["*.medium", "*.large", "*.xlarge", "*.2xlarge"]
+              - Sid: PassWorkerRole
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: !GetAtt WorkerRole.Arn
+              - Sid: SpotServiceRoles
+                Effect: Allow
+                Action: iam:CreateServiceLinkedRole
+                Resource: "*"
+                Condition:
+                  StringLike:
+                    iam:AWSServiceName: [spot.amazonaws.com, ec2fleet.amazonaws.com]
+              - Sid: Bucket
+                Effect: Allow
+                Action: [s3:GetObject, s3:PutObject, s3:DeleteObject, s3:ListBucket]
+                Resource:
+                  - !GetAtt ResultsBucket.Arn
+                  - !Sub "${ResultsBucket.Arn}/*"
+              - Sid: ReadOnlyHelpers
+                Effect: Allow
+                Action:
+                  - ssm:GetParameter
+                  - ssm:GetParameters
+                  - servicequotas:GetServiceQuota
+                  - servicequotas:ListServiceQuotas
+                  - budgets:ViewBudget
+                  - ce:GetCostAndUsage
+                  - freetier:GetAccountPlanState
+                Resource: "*"
+
+Outputs:
+  GitHubRoleArn:
+    Value: !GetAtt GitHubRole.Arn
+  ResultsBucket:
+    Value: !Ref ResultsBucket
+  WorkerProfile:
+    Value: !Ref WorkerProfile
