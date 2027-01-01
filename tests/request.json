@@ -1,12 +1,12 @@
 {
-  "name": "ranking_of_irulan_4",
-  "title": "Ranking of Irulan",
+  "name": "ranking_of_kw_najeela_1123_11",
+  "title": "Ranking of KW-Najeela-1123",
   "arms": [
     {
-      "deck": "Irulan",
+      "deck": "KW-Najeela-1123",
       "card": "@audit",
-      "label": "Audit of Irulan",
-      "key": "932a052095ccc21dd1e3",
+      "label": "Audit of KW-Najeela-1123",
+      "key": "738692589ec941e4a136",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 10000,
@@ -18,8 +18,8 @@
   "minutes": 170,
   "shards": 96,
   "mode": "audit",
-  "queued_from": "20270101-2359-c0-ranking-irulan.json",
-  "started": "2027-01-01T17:25:19Z",
+  "queued_from": "20270101-2359-c1-ranking-kw-najeela-1123.json",
+  "started": "2027-01-01T19:06:44Z",
   "opponents": [
     "ARC-Aang-2",
     "ARC-Aang-7",
@@ -3416,7 +3416,7 @@
     -1
   ],
   "gpm": [
-    0.771
+    0.95
   ],
   "quota": [
     53
@@ -3426,12 +3426,12 @@
     15
   ],
   "batch": [
-    16
+    20
   ],
   "batches": [
-    445
+    356
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 196091000
+  "seedbase": 196111200
 }
