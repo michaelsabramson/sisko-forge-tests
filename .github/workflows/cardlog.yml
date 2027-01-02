@@ -11,6 +11,8 @@ on:
       opponents: { description: "public opponent decks", default: "Edgar UrDragon Prossh" }
       minutes: { description: "minutes of play per process", default: "25" }
       full: { description: "also save the full game logs (private backend)", default: "false" }
+      ref: { description: "engine branch (its patches)", default: "main" }
+      flags: { description: "extra JVM flags", default: "" }
 
 permissions:
   contents: read
@@ -20,6 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
       - uses: actions/cache@v4
@@ -33,7 +36,8 @@ jobs:
           git init -q forge && cd forge && git remote add origin https://github.com/Card-Forge/forge
           GIT_LFS_SKIP_SMUDGE=1 git fetch -q --depth 1 origin $(cat ../FORGE_COMMIT)
           git -c advice.detachedHead=false checkout -q FETCH_HEAD
-          git apply ../forge.patch; [ -s ../forge.cards.patch ] && git apply ../forge.cards.patch
+          git -C .. show origin/${{ inputs.ref }}:forge.patch > /tmp/f.patch; git -C .. show origin/${{ inputs.ref }}:forge.cards.patch > /tmp/c.patch
+          git apply /tmp/f.patch; [ -s /tmp/c.patch ] && git apply /tmp/c.patch
           mvn -B -q -Dmaven.wagon.http.retryHandler.count=3 -pl forge-ai -am package dependency:copy-dependencies -DoutputDirectory=$E/lib -DincludeScope=runtime -DskipTests -Dcheckstyle.skip=true -Dmaven.javadoc.skip=true
           rm -f $E/lib/forge-core-*.jar $E/lib/forge-game-*.jar $E/lib/forge-ai-*.jar
           cp forge-core/target/forge-core-*.jar forge-game/target/forge-game-*.jar forge-ai/target/forge-ai-*.jar $E/lib/
@@ -42,14 +46,14 @@ jobs:
         env: { CARDS: "${{ inputs.cards }}", D: "${{ inputs.deck }}" }
         run: |
           mkdir -p out/calib/values cl
-          FLAGS="-Xmx3g -XX:+UseParallelGC -XX:-DontCompileHugeMethods $(grep -v '^#' scripts/ai_flags.txt | tr '\n' ' ') -Dsisko.modelPlanner=true"
+          FLAGS="-Xmx3g -XX:+UseParallelGC -XX:-DontCompileHugeMethods $(grep -v '^#' scripts/ai_flags.txt | tr '\n' ' ') -Dsisko.modelPlanner=true ${{ inputs.flags }}"
           DK="decks/$D.dck"; for o in ${{ inputs.opponents }}; do DK="$DK decks/$o.dck"; done
           for p in 1 2; do
             timeout -k 30s ${{ inputs.minutes }}m java $FLAGS "-Dstrat=$D=$CARDS" -DforceBand=0 -cp "eng/runner:eng/lib/*" Run forge/forge-gui/res 100000 $((5100+p*977)) 900 log $DK > g$p.log 2> g$p.err &
           done; wait
           PAT="$(echo "$CARDS" | sed 's/|/\\|/g')"
           for p in 1 2; do
-            grep -a -e "$PAT" -e '^G[0-9]* winner=' -e '^POD ' -e 'FORCE\|EARLY' -e 'Turn [0-9]' -e '[Uu]pkeep' -e 'age counter' g$p.log > cl/p$p.txt || true
+            grep -a -e "$PAT" -e '^G[0-9]* winner=' -e '^POD ' -e 'FORCE\|EARLY' -e 'Turn [0-9]' -e '[Uu]pkeep' -e 'age counter' -e '^CUMUP' -e '^CUMTAX' -e '^SYLVAN' g$p.log > cl/p$p.txt || true
           done
           echo "games: $(cat g*.log | grep -ac '^G[0-9]* winner=')  kept lines: $(cat cl/*.txt | wc -l)  log size: $(du -ch g*.log | tail -1 | cut -f1)"
           if [ "${{ inputs.full }}" = true ]; then for p in 1 2; do cp g$p.log cl/full$p.txt; done; fi
