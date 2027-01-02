@@ -1743,7 +1743,7 @@ index 00000000..633c23ba
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/ModelPlanner.java b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
-index 99e8baac..bbcadb99 100644
+index 99e8baac..5d63cfe1 100644
 --- a/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 +++ b/forge-ai/src/main/java/forge/ai/ModelPlanner.java
 @@ -65,6 +65,12 @@ public final class ModelPlanner {
@@ -1777,7 +1777,19 @@ index 99e8baac..bbcadb99 100644
          if (!PER_TURN) {
              return all[all.length - 1];
          }
-@@ -1811,6 +1819,10 @@ public final class ModelPlanner {
+@@ -952,6 +960,11 @@ public final class ModelPlanner {
+     static final boolean FOLLOW = champ("sisko.modelPlanner.follow");
+     private static final java.util.Map<Player, Plan> PLANS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+ 
++    /** SylvanPlan (Jan 2, 2027): a main phase plan made earlier in the turn, followed like the planner's own. */
++    static void storeFollowPlan(final Player ai, final Game game, final int turn, final PhaseType phase, final List<int[]> steps) {
++        if (FOLLOW && ENGINE_TURNS && steps != null && !steps.isEmpty()) PLANS.put(ai, new Plan(game, turn, phase, steps));
++    }
++
+     private static final class Plan {
+         final java.lang.ref.WeakReference<Game> game;
+         final int turn;
+@@ -1811,6 +1824,10 @@ public final class ModelPlanner {
          final int turns = SHORT_WHEN_LOOSE && !tight(ai, approved) ? 1 : TURNS;
          if (STATS && turns == 1) N_LOOSE.incrementAndGet();
          List<int[]> bestRec = null;
@@ -1788,7 +1800,7 @@ index 99e8baac..bbcadb99 100644
          final long tPlan = STATS ? System.nanoTime() : 0;
          if (STATS) N_PLAN.incrementAndGet();
          SpellAbility best = approved.get(0);
-@@ -1843,6 +1855,13 @@ public final class ModelPlanner {
+@@ -1843,6 +1860,13 @@ public final class ModelPlanner {
              double score;
              long posFp = 0;
              List<int[]> rec = null;
@@ -1802,7 +1814,7 @@ index 99e8baac..bbcadb99 100644
              try {
                  final long ta = STATS ? System.nanoTime() : 0;
                  final GameSimulator sim = new GameSimulator(game, ai);
-@@ -1862,10 +1881,17 @@ public final class ModelPlanner {
+@@ -1862,10 +1886,17 @@ public final class ModelPlanner {
                  score = ENGINE_TURNS ? engineLine(sim.getSimulatedGameState(), p, rec, turns) : eval(sim.getSimulatedGameState(), p) + tail(p);
                  score -= WORTH_W * opp;
                  if (STATS) T_LINE.addAndGet(System.nanoTime() - tl);
@@ -1820,7 +1832,7 @@ index 99e8baac..bbcadb99 100644
              }
              if (dbg != null) {
                  dbg.append(" | ").append(sa.getHostCard() == null ? sa.toString() : sa.getHostCard().getName()).append(String.format("=%.4f", score));
-@@ -1886,6 +1912,8 @@ public final class ModelPlanner {
+@@ -1886,6 +1917,8 @@ public final class ModelPlanner {
                  bestScore = score;
                  best = sa;
                  bestRec = rec;
@@ -1829,7 +1841,7 @@ index 99e8baac..bbcadb99 100644
              }
          }
          if (capHit != null && capHit != best) N_CAP_CHANGED.incrementAndGet();
-@@ -1902,6 +1930,9 @@ public final class ModelPlanner {
+@@ -1902,6 +1935,9 @@ public final class ModelPlanner {
          if (FOLLOW && ENGINE_TURNS && bestRec != null && !bestRec.isEmpty()) {
              PLANS.put(ai, new Plan(game, turnNow, phaseNow, bestRec));
          }
@@ -1840,7 +1852,7 @@ index 99e8baac..bbcadb99 100644
              dbg.append(" -> ").append(best.getHostCard() == null ? best.toString() : best.getHostCard().getName())
                 .append(" (rules: ").append(approved.get(0).getHostCard() == null ? approved.get(0).toString() : approved.get(0).getHostCard().getName()).append(')');
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
-index de60776b..47ebc722 100644
+index de60776b..e669cea0 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 +++ b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 @@ -900,9 +900,26 @@ public class PlayerControllerAi extends PlayerController {
@@ -1895,7 +1907,7 @@ index de60776b..47ebc722 100644
          if (Boolean.getBoolean("sisko.cardLog") && "Sylvan Library".equals(sa.getHostCard().getName())) {
              System.out.println("SYLVAN\tpay 4 life to keep\t" + player.getName() + "\t" + paid + "\tlife " + player.getLife()
                      + "\tturn " + getGame().getPhaseHandler().getTurn());
-@@ -1495,8 +1523,31 @@ public class PlayerControllerAi extends PlayerController {
+@@ -1495,8 +1523,35 @@ public class PlayerControllerAi extends PlayerController {
      private static final java.util.Map<Player, Integer> KEPT_TURN = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
  
      private boolean payCostToPreventEffect0(Cost cost, SpellAbility sa, boolean alreadyPaid, FCollectionView<Player> allPayers) {
@@ -1907,7 +1919,7 @@ index de60776b..47ebc722 100644
          // Pay while life stays comfortable (24+ after paying), keeping the card.
 +        // Jan 2, 2027 (-Dsisko.lifeKeepModel, tested seat): the same choice by the seat model - pay when the card in hand is
 +        // worth more to this seat than the life (at most one card per payment; asked again for each card)
-+        if (Boolean.getBoolean("sisko.lifeKeepModel") && TestScope.applies(player) && sa.getApi() == forge.game.ability.ApiType.ChangeZone
++        if ((Boolean.getBoolean("sisko.lifeKeepModel") || Boolean.getBoolean("sisko.lifeKeepPlan")) && TestScope.applies(player) && sa.getApi() == forge.game.ability.ApiType.ChangeZone
 +                && "Hand".equals(sa.getParam("Origin")) && "Library".equals(sa.getParam("Destination"))
 +                && cost.getCostParts().size() == 1 && cost.getCostParts().get(0) instanceof forge.game.cost.CostPayLife) {
 +            final int n = cost.getCostParts().get(0).getAbilityAmount(sa);
@@ -1918,6 +1930,10 @@ index de60776b..47ebc722 100644
 +            if (at == null && sa.getHostCard().getChosenCards() != null && sa.getHostCard().getChosenCards().size() == 1) {
 +                for (final forge.game.card.Card x : sa.getHostCard().getChosenCards()) at = x;
 +            }
++            if (Boolean.getBoolean("sisko.lifeKeepPlan")) {
++                final Boolean k = SylvanPlan.decide(player, sa, at, n);
++                if (k != null) return k && player.canPayLife(n, true, sa) && new CostPayment(cost, sa).payComputerCosts(new AiCostDecision(player, sa, true));
++            }
 +            final double d = V6Model.lifeForCard(player, n, at);
 +            final boolean pay = !Double.isNaN(d) && d > 0 && player.canPayLife(n, true, sa) && player.getLife() - n > 0;
 +            if (Boolean.getBoolean("sisko.cardLog")) System.out.println("LIFEKEEP\t" + player.getName() + "\t" + sa.getHostCard().getName()
@@ -1927,7 +1943,7 @@ index de60776b..47ebc722 100644
          if (FixSeats.on("sisko.lifeKeep", player) && sa.getApi() == forge.game.ability.ApiType.ChangeZone
                  && "Hand".equals(sa.getParam("Origin")) && "Library".equals(sa.getParam("Destination"))
                  && cost.getCostParts().size() == 1 && cost.getCostParts().get(0) instanceof forge.game.cost.CostPayLife) {
-@@ -1663,6 +1714,13 @@ public class PlayerControllerAi extends PlayerController {
+@@ -1663,6 +1718,13 @@ public class PlayerControllerAi extends PlayerController {
  
      @Override
      public TargetChoices chooseNewTargetsFor(SpellAbility ability, Predicate<GameObject> filter, boolean optional) {

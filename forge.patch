@@ -7817,6 +7817,131 @@ index 00000000..ee54c5f3
 +        return best;
 +    }
 +}
+diff --git a/forge-ai/src/main/java/forge/ai/SylvanPlan.java b/forge-ai/src/main/java/forge/ai/SylvanPlan.java
+new file mode 100644
+index 00000000..3849bd9a
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/SylvanPlan.java
+@@ -0,0 +1,119 @@
++package forge.ai;
++
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.HashSet;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import java.util.WeakHashMap;
++
++import forge.ai.simulation.GameSimulator;
++import forge.game.Game;
++import forge.game.card.Card;
++import forge.game.keyword.Keyword;
++import forge.game.phase.PhaseType;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.zone.ZoneType;
++import forge.util.AITimeoutTracker;
++
++/**
++ * Sylvan Library (and any "pay N life or put this drawn card back" choice) decided by the turn's own plan, Jan 2, 2027
++ * (user: "push this sylvan decision to the main phase standard planning phase so we don't double plan"; "a kept card
++ * needs to be either casted or intentionally held with open mana"). The choice comes in the draw step, so at its first
++ * prompt the AI plays out this turn's main phase on a copy for each option (keep none, either card, both), paying the
++ * life in the copy. An option counts only if every kept card is cast or played in that line, or is an instant/flash
++ * card still in hand with enough untapped mana to cast it. The best line's position (seat model, life included) wins;
++ * its steps are stored as the main phase plan, which the planner then follows instead of planning the turn again.
++ * A put-back card is not lost (it is the next draw), so paying only buys the tempo of using it now.
++ * -Dsisko.lifeKeepPlan=true, the tested seat only (TestScope).
++ */
++final class SylvanPlan {
++    private SylvanPlan() { }
++
++    private static final Map<Player, Object[]> DECIDED = Collections.synchronizedMap(new WeakHashMap<>());   // {game, turn, keep ids}
++    static final boolean LOG = Boolean.getBoolean("sisko.cardLog");
++
++    /** null: no opinion (Forge's own choice); otherwise whether to pay for card at. */
++    static Boolean decide(final Player p, final SpellAbility sa, final Card at, final int n) {
++        final Game g = p.getGame();
++        if (at == null || g.isSimulationCopy() || Stakes.simulating()) return null;
++        final int turn = g.getPhaseHandler().getTurn();
++        Object[] d = DECIDED.get(p);
++        if (d == null || d[0] != g || (Integer) d[1] != turn) {
++            d = new Object[] {g, turn, plan(p, sa, n)};
++            DECIDED.put(p, d);
++        }
++        @SuppressWarnings("unchecked") final Set<Integer> keep = (Set<Integer>) d[2];
++        if (keep == null) return null;
++        return keep.contains(at.getId());
++    }
++
++    private static Set<Integer> plan(final Player p, final SpellAbility sa, final int n) {
++        final Game g = p.getGame();
++        final List<Card> stake = new ArrayList<>();
++        for (final Object o : sa.getHostCard().getRemembered()) if (o instanceof Card c && c.isInZone(ZoneType.Hand) && c.getOwner() == p) stake.add(c);
++        if (sa.getHostCard().getChosenCards() != null) for (final Card c : sa.getHostCard().getChosenCards()) if (c.isInZone(ZoneType.Hand) && !stake.contains(c)) stake.add(c);
++        if (stake.isEmpty() || stake.size() > 3) return null;
++        final List<Set<Integer>> opts = new ArrayList<>();
++        final int m = stake.size();
++        for (int mask = 0; mask < (1 << m); mask++) {
++            final Set<Integer> s = new HashSet<>();
++            for (int i = 0; i < m; i++) if ((mask & (1 << i)) != 0) s.add(stake.get(i).getId());
++            opts.add(s);
++        }
++        final int turn = g.getPhaseHandler().getTurn();
++        double best = Double.NEGATIVE_INFINITY;
++        Set<Integer> bestSet = null;
++        List<int[]> bestRec = null;
++        final StringBuilder dbg = LOG ? new StringBuilder() : null;
++        for (final Set<Integer> opt : opts) {
++            final int life = n * opt.size();
++            if (life > 0 && (p.getLife() - life <= 0 || !p.canPayLife(life, true, sa))) continue;
++            try {
++                final GameSimulator sim = new GameSimulator(g, p);
++                final Game cg = sim.getSimulatedGameState();
++                final Player cp = sim.getSimulatedAiPlayer();
++                for (final Card c : stake) {
++                    if (opt.contains(c.getId())) continue;
++                    final Card cc = cg.findById(c.getId());
++                    if (cc != null) cg.getAction().moveToLibrary(cc, 0, null);
++                }
++                if (life > 0) cp.setLife(cp.getLife() - life, null);
++                cg.getPhaseHandler().devModeSet(PhaseType.MAIN1, cp, false, turn);
++                cg.getTriggerHandler().resetActiveTriggers();
++                ModelPlanner.restOfTurnFrom(cg, cp);   // its land drop (and upkeep, already past in the real game, is a no-op here)
++                final List<int[]> rec = new ArrayList<>();
++                final Object[] r = ModelPlanner.bestOrder(cg, cp, rec);
++                final Game fg = (Game) r[0];
++                final Player fp = (Player) r[1];
++                boolean ok = true;
++                for (final int id : opt) {
++                    boolean cast = false;
++                    for (final int[] s : rec) if (s[0] == id) cast = true;
++                    final Card h = fg.findById(id);
++                    final boolean played = h != null && !h.isInZone(ZoneType.Hand) && !h.isInZone(ZoneType.Library);
++                    final boolean held = h != null && h.isInZone(ZoneType.Hand) && (h.isInstant() || h.hasKeyword(Keyword.FLASH))
++                            && ModelPlanner.untappedManaCeiling(fp) >= h.getCMC();
++                    if (!cast && !played && !held) ok = false;
++                }
++                final double v = ModelPlanner.eval(fg, fp);
++                if (dbg != null) dbg.append(" keep").append(opt.size()).append(ok ? "" : "(unused)").append('=').append(String.format("%.3f", v));
++                if (ok && v > best) {
++                    best = v;
++                    bestSet = opt;
++                    bestRec = rec;
++                }
++            } catch (final AITimeoutTracker.Expired e) {
++                throw e;
++            } catch (final RuntimeException e) {
++                if (dbg != null) dbg.append(" err:").append(e.getClass().getSimpleName());
++            }
++        }
++        if (bestSet == null) return null;
++        if (!bestSet.isEmpty() || bestRec != null) ModelPlanner.storeFollowPlan(p, g, turn, PhaseType.MAIN1, bestRec);
++        if (LOG) System.out.println("SYLVANPLAN\t" + p.getName() + "\tlife " + p.getLife() + "\tstake " + stake.size() + "\tkeep " + bestSet.size() + "\t" + dbg);
++        return bestSet;
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/TableThreat.java b/forge-ai/src/main/java/forge/ai/TableThreat.java
 new file mode 100644
 index 00000000..a0724c2b
