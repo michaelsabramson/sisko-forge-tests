@@ -44546,6 +44546,47 @@
   ],
   "wins": 574.8333333333334
  },
+ "a5d5434a161ff155c2b4": {
+  "card": "",
+  "deck": "Dathon",
+  "games": 3859,
+  "pace": {
+   "games": 3859,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 37,
+   "won": [
+    0,
+    2,
+    31,
+    190,
+    504,
+    798,
+    986,
+    1088,
+    1144,
+    1171,
+    1186,
+    1192
+   ]
+  },
+  "runs": [
+   "sylvan_library_decided_by_the_turn_s_own_plan_on_dathon:53263184089"
+  ],
+  "wins": 1209.5
+ },
  "a6485cb727404e6dd636": {
   "card": "",
   "deck": "Dathon",
@@ -54891,6 +54932,47 @@
    "card_usage_in_kw_najeela_1123:45272039105"
   ],
   "wins": 558
+ },
+ "ce064c82f3cf52067f1c": {
+  "card": "",
+  "deck": "Dathon",
+  "games": 3873,
+  "pace": {
+   "games": 3873,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 34,
+   "won": [
+    0,
+    2,
+    32,
+    181,
+    505,
+    799,
+    995,
+    1084,
+    1142,
+    1173,
+    1187,
+    1195
+   ]
+  },
+  "runs": [
+   "sylvan_library_decided_by_the_turn_s_own_plan_on_dathon:53263184089"
+  ],
+  "wins": 1214.0833333333335
  },
  "cea05b7502d79e02c5d8": {
   "card": "@audit",
