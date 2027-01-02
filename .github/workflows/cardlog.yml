@@ -1,0 +1,57 @@
+name: cardlog
+# Card-usage investigation (Jan 2, 2027): plays logged games with each listed card forced into the tested deck's opening
+# hand (rotating per game), production AI at every seat, public pool opponents. Only the log lines about those cards
+# (plus turn markers and results) are kept, and they go to the private backend (experiments/cardlog/), not to the
+# public log. The public log shows counts only.
+on:
+  workflow_dispatch:
+    inputs:
+      deck: { description: "tested deck (decks/<name>.dck)", default: "Dathon" }
+      cards: { description: "cards to force, separated by |", default: "Mystic Remora|Sylvan Library|Deflecting Swat|Fury" }
+      opponents: { description: "public opponent decks", default: "Edgar UrDragon Prossh" }
+      minutes: { description: "minutes of play per process", default: "25" }
+
+permissions:
+  contents: read
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ hashFiles('FORGE_COMMIT') }}
+          restore-keys: maven-
+      - name: Build the production engine
+        run: |
+          E=$GITHUB_WORKSPACE/eng; mkdir -p $E/lib $E/runner
+          git init -q forge && cd forge && git remote add origin https://github.com/Card-Forge/forge
+          GIT_LFS_SKIP_SMUDGE=1 git fetch -q --depth 1 origin $(cat ../FORGE_COMMIT)
+          git -c advice.detachedHead=false checkout -q FETCH_HEAD
+          git apply ../forge.patch; [ -s ../forge.cards.patch ] && git apply ../forge.cards.patch
+          mvn -B -q -Dmaven.wagon.http.retryHandler.count=3 -pl forge-ai -am package dependency:copy-dependencies -DoutputDirectory=$E/lib -DincludeScope=runtime -DskipTests -Dcheckstyle.skip=true -Dmaven.javadoc.skip=true
+          rm -f $E/lib/forge-core-*.jar $E/lib/forge-game-*.jar $E/lib/forge-ai-*.jar
+          cp forge-core/target/forge-core-*.jar forge-game/target/forge-game-*.jar forge-ai/target/forge-ai-*.jar $E/lib/
+          cd .. && javac -nowarn -cp "$E/lib/*" -d $E/runner runner/Run.java
+      - name: Logged games
+        env: { CARDS: "${{ inputs.cards }}", D: "${{ inputs.deck }}" }
+        run: |
+          mkdir -p out/calib/values cl
+          FLAGS="-Xmx3g -XX:+UseParallelGC -XX:-DontCompileHugeMethods $(grep -v '^#' scripts/ai_flags.txt | tr '\n' ' ') -Dsisko.modelPlanner=true"
+          DK="decks/$D.dck"; for o in ${{ inputs.opponents }}; do DK="$DK decks/$o.dck"; done
+          for p in 1 2; do
+            timeout -k 30s ${{ inputs.minutes }}m java $FLAGS "-Dstrat=$D=$CARDS" -DforceBand=0 -cp "eng/runner:eng/lib/*" Run forge/forge-gui/res 100000 $((5100+p*977)) 900 log $DK > g$p.log 2> g$p.err &
+          done; wait
+          PAT="$(echo "$CARDS" | sed 's/|/\\|/g')"
+          for p in 1 2; do
+            grep -a -e "$PAT" -e '^G[0-9]* winner=' -e '^POD ' -e 'FORCE\|EARLY' -e 'Turn [0-9]' -e '[Uu]pkeep' -e 'age counter' g$p.log > cl/p$p.txt || true
+          done
+          echo "games: $(cat g*.log | grep -ac '^G[0-9]* winner=')  kept lines: $(cat cl/*.txt | wc -l)  log size: $(du -ch g*.log | tail -1 | cut -f1)"
+          gzip -9 cl/*.txt
+      - name: Save the card lines to the private backend
+        env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
+        run: bash scripts/backend_push.sh cl "experiments/cardlog/${{ github.run_id }}" "cardlog ${{ github.run_id }}"
