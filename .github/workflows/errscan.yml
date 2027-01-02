@@ -1,0 +1,43 @@
+name: errscan
+# Find what floods stderr in a run's saved logs (Jan 2, 2027: one .err reached 65 GB). Opens the run's encrypted saves
+# (each .err capped at 40 MB while unpacking), and for every .err over 5 MB keeps its most repeated lines and the lines
+# around the first repeat. The findings go to the private backend (experiments/errscan/), since lines can name cards;
+# the public log shows only file sizes.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { description: "run whose saves to scan", required: true }
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost 2>/dev/null; df -h / | tail -1
+      - uses: actions/download-artifact@v4
+        with: { pattern: out-*, path: out, run-id: '${{ inputs.run_id }}', github-token: '${{ github.token }}' }
+      - name: Open the encrypted runner logs
+        env: { LOG_KEY: "${{ secrets.LOG_KEY }}" }
+        run: UNPACK_BIG=20000000 scripts/unpackout.sh | grep -v "^  " || true
+      - name: Scan big stderr files
+        run: |
+          mkdir -p es
+          find out -name '*.err' -size +5M | while read f; do
+            n=$(echo "$f" | tr '/' '_')
+            { echo "== $f $(stat -c %s "$f") bytes"
+              echo "-- most repeated lines (first 40 MB):"
+              cut -c1-400 "$f" | sort | uniq -c | sort -rn | head -8
+              echo "-- first 60 lines:"
+              head -60 "$f" | cut -c1-400
+            } > "es/$n.txt"
+            echo "big stderr: $f $(stat -c %s "$f")"
+          done
+          ls es | wc -l
+      - name: Save findings to the private backend
+        env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
+        run: bash scripts/backend_push.sh es "experiments/errscan/${{ inputs.run_id }}" "errscan ${{ inputs.run_id }}"
