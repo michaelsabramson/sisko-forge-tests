@@ -44496,6 +44496,15 @@
   ],
   "wins": 1764.8333333333326
  },
+ "a3d0173dff3e1beca8db": {
+  "card": "@usage",
+  "deck": "SliverSoup",
+  "games": 4724,
+  "runs": [
+   "setup_of_sliversoup:53275714187"
+  ],
+  "wins": 603.5000000000001
+ },
  "a531650da2348ce86491": {
   "card": "",
   "deck": "SiskoFinal__TrainingGrounds__for__BorosCharm",
