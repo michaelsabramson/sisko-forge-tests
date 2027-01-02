@@ -22456,6 +22456,47 @@
   ],
   "wins": 422.16666666666663
  },
+ "57329d7dcf7cabde6c4c": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 3849,
+  "pace": {
+   "games": 3849,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 51,
+   "won": [
+    0,
+    2,
+    41,
+    254,
+    661,
+    1033,
+    1248,
+    1381,
+    1435,
+    1457,
+    1467,
+    1473
+   ]
+  },
+  "runs": [
+   "seat_model_refit_weights_on_siskofinal:53250700147"
+  ],
+  "wins": 1495.6666666666665
+ },
  "577a50a6ff7fd38d693e": {
   "card": "",
   "deck": "SiskoFinal",
@@ -22530,6 +22571,47 @@
    "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
   ],
   "wins": 1040.6666666666667
+ },
+ "58f48be1d2ee0a3be1d2": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 3880,
+  "pace": {
+   "games": 3880,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 44,
+   "won": [
+    0,
+    0,
+    48,
+    259,
+    659,
+    1057,
+    1311,
+    1444,
+    1504,
+    1529,
+    1540,
+    1550
+   ]
+  },
+  "runs": [
+   "seat_model_refit_weights_on_siskofinal:53250700147"
+  ],
+  "wins": 1571.9999999999998
  },
  "5a32f90b892c782c8a44": {
   "card": "Riku of Many Paths",
