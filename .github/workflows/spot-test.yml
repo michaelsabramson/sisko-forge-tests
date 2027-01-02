@@ -1,0 +1,138 @@
+name: spot-test
+# Small AWS spot test: builds the production engine, ships it to S3, starts a few spot
+# machines that play public pool games for PLAYMIN minutes, and compares their speed with
+# a GitHub runner playing the same games. Machines always get terminated at the end.
+on:
+  workflow_dispatch:
+    inputs:
+      machines: { description: "spot machines (max 4)", default: "2" }
+      playmin: { description: "minutes of play per machine", default: "12" }
+      types: { description: "instance types to try, in order", default: "m7a.large m6a.large m7i.large m6i.large" }
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  REGION: ${{ vars.AWS_REGION }}
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    outputs:
+      key: ${{ steps.pack.outputs.key }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ hashFiles('FORGE_COMMIT') }}
+          restore-keys: maven-
+      - name: Build the production engine (main's patches and runner)
+        run: |
+          E=$GITHUB_WORKSPACE/pack/eng; mkdir -p $E/lib $E/runner
+          git init -q forge && cd forge && git remote add origin https://github.com/Card-Forge/forge
+          GIT_LFS_SKIP_SMUDGE=1 git fetch -q --depth 1 origin $(cat ../FORGE_COMMIT)
+          git -c advice.detachedHead=false checkout -q FETCH_HEAD
+          git apply ../forge.patch; [ -s ../forge.cards.patch ] && git apply ../forge.cards.patch
+          mvn -B -q -Dmaven.wagon.http.retryHandler.count=3 -pl forge-ai -am package dependency:copy-dependencies -DoutputDirectory=$E/lib -DincludeScope=runtime -DskipTests -Dcheckstyle.skip=true -Dmaven.javadoc.skip=true
+          rm -f $E/lib/forge-core-*.jar $E/lib/forge-game-*.jar $E/lib/forge-ai-*.jar
+          cp forge-core/target/forge-core-*.jar forge-game/target/forge-game-*.jar forge-ai/target/forge-ai-*.jar $E/lib/
+          cd .. && javac -nowarn -cp "$E/lib/*" -d $E/runner runner/Run.java
+      - name: Pack engine, card data, AI files and public test decks
+        id: pack
+        run: |
+          cd pack && cp -r ../forge/forge-gui/res res && mkdir -p decks
+          cp ../decks/combos.txt.gz ../decks/payoffs.txt decks/ && cp -r ../decks/values decks/
+          P=($(jq -r '.pools["3b"].decks[:4][]' ../decks/lab.json)); DK=""
+          for n in "${P[@]}"; do cp ../decks/$n.dck decks/; DK="$DK decks/$n.dck"; done
+          echo "$DK" > decks.txt
+          echo "-Xmx3g -XX:+UseParallelGC -XX:-DontCompileHugeMethods $(grep -v '^#' ../scripts/ai_flags.txt | tr '\n' ' ') -Dsisko.modelPlanner=true -Dsisko.nolog=true" > flags.txt
+          KEY=eng-$(git rev-parse --short HEAD)-$(date +%s); tar czf ../$KEY.tgz . && cd ..
+          echo "key=$KEY" >> $GITHUB_OUTPUT; echo "size: $(du -h $KEY.tgz | cut -f1)"
+      - uses: actions/upload-artifact@v4
+        with: { name: pack, path: pack/, retention-days: 1 }
+      - uses: aws-actions/configure-aws-credentials@v4
+        with: { role-to-assume: "${{ vars.AWS_ROLE_ARN }}", aws-region: "${{ env.REGION }}", mask-aws-account-id: true }
+      - name: Upload the pack to S3
+        run: |
+          B=decklab-results-$(aws sts get-caller-identity --query Account --output text)-$REGION
+          aws s3 cp --quiet ${{ steps.pack.outputs.key }}.tgz s3://$B/engines/${{ steps.pack.outputs.key }}.tgz && echo uploaded
+
+  github-baseline:
+    needs: engine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/download-artifact@v4
+        with: { name: pack, path: dl }
+      - name: Same games on a GitHub runner (2 processes, as in production)
+        run: |
+          cd dl && mkdir -p out/calib/values; FLAGS="$(cat flags.txt)"; DECKS="$(cat decks.txt)"
+          for p in 1 2; do timeout -k 30s ${{ inputs.playmin }}m java $FLAGS -cp "eng/runner:eng/lib/*" Run res 100000 $((7000+p*101)) 900 nolog $DECKS > g$p.log 2> g$p.err & done; wait
+          G=$(cat g*.log | grep -ac '^G[0-9]* winner='); MS=$(cat g*.log | grep -a '^GSTAT' | awk -F'\t' '{s+=$3} END{print s+0}')
+          echo "GITHUB runner: cores=$(nproc) processes=2 games=$G avg_game_s=$(( G>0 ? MS/G/1000 : 0 )) games_per_hour=$(( G*60/${{ inputs.playmin }} ))" | tee -a $GITHUB_STEP_SUMMARY
+
+  spot:
+    needs: engine
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with: { role-to-assume: "${{ vars.AWS_ROLE_ARN }}", aws-region: "${{ env.REGION }}", mask-aws-account-id: true, role-duration-seconds: 7200 }
+      - name: Launch spot machines
+        run: |
+          N=${{ inputs.machines }}; [ "$N" -gt 4 ] && N=4; PM=${{ inputs.playmin }}
+          B=decklab-results-$(aws sts get-caller-identity --query Account --output text)-$REGION
+          JOB=spottest-${{ github.run_id }}; echo "B=$B" >> $GITHUB_ENV; echo "JOB=$JOB" >> $GITHUB_ENV; echo "N=$N" >> $GITHUB_ENV
+          AMI=$(aws ssm get-parameter --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 --query Parameter.Value --output text)
+          sed -e "s/__MAXMIN__/$((PM+20))/; s/__REGION__/$REGION/; s/__BUCKET__/$B/; s/__JOB__/$JOB/; s/__KEY__/${{ needs.engine.outputs.key }}/; s/__PLAYMIN__/$PM/; s/__SEED__/9000/" aws/worker.sh > ud.sh
+          started=0
+          for T in ${{ inputs.types }}; do
+            while [ $started -lt $N ]; do
+              OUT=$(aws ec2 run-instances --image-id $AMI --instance-type $T --count 1 \
+                --instance-market-options 'MarketType=spot,SpotOptions={SpotInstanceType=one-time,InstanceInterruptionBehavior=terminate}' \
+                --iam-instance-profile Name=DeckLabWorker --instance-initiated-shutdown-behavior terminate \
+                --metadata-options HttpTokens=required \
+                --block-device-mappings 'DeviceName=/dev/xvda,Ebs={VolumeSize=12,VolumeType=gp3,DeleteOnTermination=true}' \
+                --tag-specifications "ResourceType=instance,Tags=[{Key=Project,Value=decklab},{Key=Job,Value=$JOB}]" \
+                --user-data file://ud.sh --query 'Instances[0].[InstanceId,Placement.AvailabilityZone]' --output text 2>&1) \
+                && { echo "started $T: $OUT"; started=$((started+1)); } \
+                || { echo "$T refused: $(echo "$OUT" | tail -1 | sed -E 's/[0-9]{12}/<acct>/g')"; break; }
+            done
+          done
+          echo "STARTED=$started" >> $GITHUB_ENV
+          [ $started -gt 0 ] || { echo "::error::no spot machine could start (see reasons above)"; exit 1; }
+      - name: Wait for results
+        run: |
+          DEADLINE=$(( $(date +%s) + (${{ inputs.playmin }}+25)*60 ))
+          while [ $(date +%s) -lt $DEADLINE ]; do
+            D=$(aws s3 ls s3://$B/work/$JOB/ 2>/dev/null | grep -c summary.json || true)
+            LIVE=$(aws ec2 describe-instances --filters Name=tag:Job,Values=$JOB Name=instance-state-name,Values=pending,running --query 'length(Reservations[].Instances[])' --output text)
+            echo "$(date -u +%T) done=$D/$STARTED running=$LIVE"
+            [ "$D" -ge "$STARTED" ] && break
+            [ "$LIVE" = 0 ] && [ "$D" -lt "$STARTED" ] && { echo "machines gone before reporting (interrupted?)"; break; }
+            sleep 60
+          done
+          mkdir -p res && aws s3 cp --quiet --recursive s3://$B/work/$JOB/ res/ --exclude '*' --include '*.summary.json'
+          PRICES=$(aws ec2 describe-spot-price-history --product-descriptions Linux/UNIX --start-time "$(date -u +%Y-%m-%dT%H:%M:%S)" --instance-types ${{ inputs.types }} --query 'SpotPriceHistory[].[InstanceType,AvailabilityZone,SpotPrice]' --output text)
+          for f in res/*.summary.json; do [ -f "$f" ] || continue
+            T=$(jq -r .type $f); AZ=$(jq -r .az $f); PR=$(echo "$PRICES" | awk -v t=$T -v z=$AZ '$1==t&&$2==z{print $3}' | head -1)
+            jq -r --arg pr "$PR" '"SPOT \(.type) \(.az) cores=\(.cores) mem=\(.mem_mb)MB boot=\(.boot_s)s play=\(.play_s)s games=\(.games) avg_game_s=\(if .games>0 then (.game_ms_sum/.games/1000|floor) else 0 end) games_per_hour=\(if .play_s>0 then (.games*3600/.play_s|floor) else 0 end) oom=\(.oom) price_per_h=$\($pr)"' $f | tee -a $GITHUB_STEP_SUMMARY
+          done
+      - name: Console output of a machine that did not report
+        if: failure()
+        run: |
+          for i in $(aws ec2 describe-instances --filters Name=tag:Job,Values=$JOB --query 'Reservations[].Instances[].InstanceId' --output text); do
+            aws ec2 get-console-output --instance-id $i --latest --output text 2>/dev/null | tail -25 | sed -E 's/[0-9]{12}/<acct>/g'
+          done
+      - name: Terminate every machine of this job
+        if: always()
+        run: |
+          [ -n "$JOB" ] || exit 0
+          IDS=$(aws ec2 describe-instances --filters Name=tag:Job,Values=$JOB Name=instance-state-name,Values=pending,running,stopping,stopped --query 'Reservations[].Instances[].InstanceId' --output text)
+          [ -n "$IDS" ] && aws ec2 terminate-instances --instance-ids $IDS --query 'TerminatingInstances[].[InstanceId,CurrentState.Name]' --output text || echo "none left running"
