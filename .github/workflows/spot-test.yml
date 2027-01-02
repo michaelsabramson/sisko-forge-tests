@@ -102,7 +102,7 @@ jobs:
                 --tag-specifications "ResourceType=instance,Tags=[{Key=Project,Value=decklab},{Key=Job,Value=$JOB}]" \
                 --user-data file://ud.sh --query 'Instances[0].[InstanceId,Placement.AvailabilityZone]' --output text 2>&1) \
                 && { echo "started $T: $OUT"; started=$((started+1)); } \
-                || { echo "$T refused: $(echo "$OUT" | tail -1 | sed -E 's/[0-9]{12}/<acct>/g')"; break; }
+                || { echo "$T refused: $(echo "$OUT" | tail -1 | sed -E 's/[0-9]{12}/<acct>/g; s/ Encoded authorization failure message.*//')"; break; }
             done
           done
           echo "STARTED=$started" >> $GITHUB_ENV
