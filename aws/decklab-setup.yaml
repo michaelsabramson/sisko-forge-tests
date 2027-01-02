@@ -20,8 +20,18 @@ Parameters:
     AllowedValues: ["yes", "no"]
     Description: Set to no only if the GitHub OIDC provider already exists in this account
 
+  SpendStopUSD:
+    Type: Number
+    Default: 40
+    Description: month-to-date AWS spend (USD) at which GitHub loses the right to start machines
+  AlertEmail:
+    Type: String
+    Default: ""
+    Description: email for the spend-stop notice (leave empty to skip the automatic spend stop)
+
 Conditions:
   MakeProvider: !Equals [!Ref CreateOidcProvider, "yes"]
+  SpendStop: !Not [!Equals [!Ref AlertEmail, ""]]
 
 Resources:
   GitHubOidc:
@@ -163,6 +173,69 @@ Resources:
                   - ce:GetCostAndUsage
                   - freetier:GetAccountPlanState
                 Resource: "*"
+
+  # Automatic spend stop: when actual month-to-date cost reaches SpendStopUSD, AWS Budgets attaches a deny policy to the
+  # GitHub role, so no workflow can start machines until the policy is detached (AWS Budgets console, or next month).
+  SpendStopPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Condition: SpendStop
+    Properties:
+      ManagedPolicyName: DeckLabSpendStop
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Deny
+            Action: [ec2:RunInstances, ec2:CreateFleet, ec2:RequestSpotInstances]
+            Resource: "*"
+
+  BudgetActionRole:
+    Type: AWS::IAM::Role
+    Condition: SpendStop
+    Properties:
+      RoleName: DeckLabBudgetAction
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: budgets.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: attach-spend-stop
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [iam:AttachRolePolicy, iam:DetachRolePolicy]
+                Resource: !GetAtt GitHubRole.Arn
+                Condition:
+                  ArnEquals: {iam:PolicyARN: !Ref SpendStopPolicy}
+
+  SpendBudget:
+    Type: AWS::Budgets::Budget
+    Condition: SpendStop
+    Properties:
+      Budget:
+        BudgetName: decklab-spend-stop
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: {Amount: !Ref SpendStopUSD, Unit: USD}
+
+  SpendStopAction:
+    Type: AWS::Budgets::BudgetsAction
+    Condition: SpendStop
+    Properties:
+      BudgetName: !Ref SpendBudget
+      ActionType: APPLY_IAM_POLICY
+      ActionThreshold: {Type: PERCENTAGE, Value: 100}
+      NotificationType: ACTUAL
+      ApprovalModel: AUTOMATIC
+      ExecutionRoleArn: !GetAtt BudgetActionRole.Arn
+      Definition:
+        IamActionDefinition:
+          PolicyArn: !Ref SpendStopPolicy
+          Roles: [!Ref GitHubRole]
+      Subscribers:
+        - {Type: EMAIL, Address: !Ref AlertEmail}
 
 Outputs:
   GitHubRoleArn:

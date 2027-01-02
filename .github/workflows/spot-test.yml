@@ -84,6 +84,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: aws-actions/configure-aws-credentials@v4
         with: { role-to-assume: "${{ vars.AWS_ROLE_ARN }}", aws-region: "${{ env.REGION }}", mask-aws-account-id: true, role-duration-seconds: 7200 }
+      - name: Spend check (refuse to launch past the monthly cap)
+        run: |
+          CAP=${{ vars.SPEND_CAP || '40' }}
+          MTD=$(aws ce get-cost-and-usage --region us-east-1 --granularity MONTHLY --metrics UnblendedCost \
+            --time-period Start=$(date -u +%Y-%m-01),End=$(date -u -d tomorrow +%Y-%m-%d) \
+            --query 'ResultsByTime[0].Total.UnblendedCost.Amount' --output text 2>/dev/null || echo 0)
+          echo "month-to-date spend \$$MTD (cap \$$CAP; Cost Explorer lags up to a day)"
+          awk -v m="$MTD" -v c="$CAP" 'BEGIN{exit !(m+0 < c+0)}' || { echo "::error::monthly spend cap reached"; exit 1; }
       - name: Launch spot machines
         run: |
           N=${{ inputs.machines }}; [ "$N" -gt 4 ] && N=4; PM=${{ inputs.playmin }}
