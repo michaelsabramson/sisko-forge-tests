@@ -2634,10 +2634,84 @@ index a0724c2b..ab1221a8 100644
      }
  }
 diff --git a/forge-ai/src/main/java/forge/ai/V6Model.java b/forge-ai/src/main/java/forge/ai/V6Model.java
-index c6a65a13..7dab62b6 100644
+index c6a65a13..3963007d 100644
 --- a/forge-ai/src/main/java/forge/ai/V6Model.java
 +++ b/forge-ai/src/main/java/forge/ai/V6Model.java
-@@ -189,13 +189,55 @@ public final class V6Model {
+@@ -41,6 +41,8 @@ public final class V6Model {
+     static double[] linW;
+ 
+     static double[] seatW;
++    /** Refit test (Jan 2, 2027): -Dsisko.seatW weights, used only when the deciding player is the tested seat (TestScope). */
++    static double[] seatW2;
+ 
+     static {
+         if (SEAT) {
+@@ -48,6 +50,17 @@ public final class V6Model {
+             final String[] w = lines[0].substring(2).trim().split(" ");
+             seatW = new double[w.length];
+             for (int i = 0; i < w.length; i++) seatW[i] = Double.parseDouble(w[i]);
++            // refit test (Jan 2, 2027): -Dsisko.seatW=w1,...,w25 gives the tested seat (TestScope) its own weights; every
++            // other seat, and the self-check below, keep the built-in ones
++            final String ow = System.getProperty("sisko.seatW");
++            if (ow != null && !ow.isEmpty()) {
++                final String[] o = ow.split(",");
++                if (o.length == seatW.length) {
++                    seatW2 = new double[o.length];
++                    for (int i = 0; i < o.length; i++) seatW2[i] = Double.parseDouble(o[i].trim());
++                    System.out.println("MPV6SEATW override " + o.length);
++                } else System.out.println("MPV6SEATW ignored: " + o.length + " weights, need " + seatW.length);
++            }
+             double maxd = 0;
+             for (int k = 1; k < lines.length; k++) {
+                 final String[] x = lines[k].substring(2).trim().split(" ");
+@@ -145,7 +158,7 @@ public final class V6Model {
+     }
+ 
+     /** A seat's own score (value_model_seat_fit.py sf()). */
+-    static double seatScore(final double[] v) {
++    static double[] sf(final double[] v) {
+         final double[] f = new double[25];
+         int i = 0;
+         f[i++] = Math.log(Math.max(1, c(v[0], 100)));
+@@ -158,19 +171,34 @@ public final class V6Model {
+         for (int k = 0; k < 10; k++) f[i++] = c(v[26 + k], 30);
+         f[i++] = Math.log1p(c(v[65], 50)); f[i++] = c(v[10], 30); f[i++] = c(v[21], 100);
+         f[i++] = Math.log1p(c(v[40], 200)); f[i++] = c(v[42], 20); f[i++] = c(v[44], 30);
++        return f;
++    }
++
++    static double seatScore(final double[] v) {
++        return seatScore(v, seatW);
++    }
++
++    static double seatScore(final double[] v, final double[] w) {
++        final double[] f = sf(v);
+         double sc = 0;
+-        for (int k = 0; k < f.length; k++) sc += seatW[k] * f[k];
++        for (int k = 0; k < f.length; k++) sc += w[k] * f[k];
+         return sc;
+     }
+ 
++    /** The seat model's inputs for p, as seatScore uses them (refit log, Jan 1, 2027: runner -Dsisko.seatLog). */
++    public static double[] seatInputs(final Player p) {
++        return sf(seat(p));
++    }
++
+     /** Log-odds of p's share of the table's win chance (softmax of the seat scores over live players). */
+     static double seatEval(final Game game, final Player p) {
+-        final double mine = seatScore(seat(p));
++        final double[] w = seatW2 != null && TestScope.applies(p) ? seatW2 : seatW;
++        final double mine = seatScore(seat(p), w);
+         double z = 0;
+         boolean any = false;
+         for (final Player o : game.getPlayers()) {
+             if (o == p || o.hasLost() || !o.isOpponentOf(p)) continue;
+-            z += Math.exp(seatScore(seat(o)) - mine);
++            z += Math.exp(seatScore(seat(o), w) - mine);
+             any = true;
+         }
+         if (!any) return 100;
+@@ -189,13 +217,55 @@ public final class V6Model {
          return Math.max(0, Math.min(v, m));
      }
  
@@ -2693,7 +2767,7 @@ index c6a65a13..7dab62b6 100644
              if (!c.getManaAbilities().isEmpty()) {
                  srcs++;
                  if (c.isUntapped()) unt++;
-@@ -203,7 +245,8 @@ public final class V6Model {
+@@ -203,7 +273,8 @@ public final class V6Model {
              if (ModelPlanner.repeatingTrigger(c)) eng++;
              if (c.isCreature()) {
                  cre++;
@@ -2703,7 +2777,7 @@ index c6a65a13..7dab62b6 100644
                  pw += pw0;
                  tou += t;
                  final boolean fly = c.hasKeyword(Keyword.FLYING), air = fly || c.hasKeyword(Keyword.REACH);
-@@ -219,7 +262,7 @@ public final class V6Model {
+@@ -219,7 +290,7 @@ public final class V6Model {
                  }
                  for (int k = 0; k < 10; k++) {
                      if (c.hasKeyword(KW[k]) || k == 8 && c.hasKeyword(Keyword.WARD)) {
@@ -2712,7 +2786,7 @@ index c6a65a13..7dab62b6 100644
                          kwP[k] += pw0;
                      }
                  }
-@@ -283,7 +326,13 @@ public final class V6Model {
+@@ -283,7 +354,13 @@ public final class V6Model {
          s[8] = cast; s[10] = eng; s[12] = cd; s[19] = tou; s[20] = ub; s[21] = ubT; s[22] = ua; s[23] = uaT; s[24] = flyP; s[25] = unbP;
          for (int k = 0; k < 10; k++) s[26 + k] = kw[k];
          s[36] = lih;
@@ -2727,7 +2801,7 @@ index c6a65a13..7dab62b6 100644
          for (int k = 0; k < 10; k++) s[45 + k] = kwP[k];
          s[55] = dtTr; s[56] = flDt; s[57] = llEv; s[58] = dsP; s[59] = infP;
          s[60] = hc; s[61] = hr; s[62] = hp; s[63] = hf;
-@@ -296,6 +345,7 @@ public final class V6Model {
+@@ -296,6 +373,7 @@ public final class V6Model {
      static int manaProduction(final Player p) {
          int manaProd = 0;
          for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
@@ -2735,7 +2809,7 @@ index c6a65a13..7dab62b6 100644
              int best = 0;
              for (final SpellAbility ma : c.getManaAbilities()) {
                  int amt;
-@@ -318,6 +368,7 @@ public final class V6Model {
+@@ -318,6 +396,7 @@ public final class V6Model {
          s[64] = ComboShortcut.closestComboMissing(p);
          int manaProd = 0;
          for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
