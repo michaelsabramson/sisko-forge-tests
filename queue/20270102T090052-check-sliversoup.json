@@ -1,0 +1,15 @@
+{
+  "mode": "usage",
+  "base": "SliverSoup",
+  "name": "Setup of SliverSoup",
+  "minutes": 25,
+  "shards": 38,
+  "opponents": [
+    "B2Ghalta",
+    "B2Gisa",
+    "B2Zurgo",
+    "B2ShikoNarset",
+    "B2Kotis"
+  ],
+  "reason": "deck saved"
+}
