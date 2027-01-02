@@ -37,3 +37,6 @@ jobs:
             --instance-types m7a.large c7a.large m6a.large c6a.large m7i.large c7i.large \
             --start-time "$(date -u +%Y-%m-%dT%H:%M:%S)" \
             --query 'SpotPriceHistory[].[InstanceType,AvailabilityZone,SpotPrice]' --output text | sort -k3 -n | head -12
+      - name: Machines in this region (any state)
+        run: |
+          aws ec2 describe-instances --query 'Reservations[].Instances[].[InstanceType,State.Name,LaunchTime,InstanceLifecycle||`on-demand`]' --output text || true
