@@ -1,0 +1,15 @@
+{
+  "mode": "audit",
+  "base": "SliverSoup",
+  "name": "Ranking of SliverSoup",
+  "rank_games": 20000,
+  "shards": 38,
+  "opponents": [
+    "B2Ghalta",
+    "B2Gisa",
+    "B2Zurgo",
+    "B2ShikoNarset",
+    "B2Kotis"
+  ],
+  "submitted": "2027-01-02T09:03:27.895Z"
+}
