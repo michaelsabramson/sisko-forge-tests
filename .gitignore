@@ -6,3 +6,4 @@ backend
 decks/ref/TD-*.dck
 decks/ref/SYN-*.dck
 decks/ref/ARC-*.dck
+decks/values/*.json

@@ -42,10 +42,9 @@ def engine_sig():
             parts.append(open(extra, "rb").read())
         except FileNotFoundError:
             pass
-    # tutor targets come from each deck's card values (TutorValues): a snapshot, refreshed on purpose, part of the engine
-    import glob as _g
-    for vf in sorted(_g.glob("decks/values/*.json")):
-        parts.append(vf.encode() + b"=" + open(vf, "rb").read())
+    # tutor targets come from each deck's card values (TutorValues). Since Jan 2, 2027 every finished Rank refreshes its
+    # deck's snapshot, so the snapshots enter each game's key per deck at the table (values_sig, in full_key), not here:
+    # one deck's new values don't void every other deck's cached games
     return _h(b"\0".join(parts) + RUNNER_VERSION.encode() + SETTINGS.encode())[:16]
 
 
@@ -85,9 +84,23 @@ def card_patch_sig(decks):
     return ""
 
 
+def values_sig(decks):
+    """'' when no deck at the table has a tutor snapshot (decks/values/<deck>.json); else a hash of those snapshots"""
+    parts = []
+    for d in sorted(set(decks)):
+        try:
+            parts.append(d.encode() + b"=" + open(f"decks/values/{d}.json", "rb").read())
+        except FileNotFoundError:
+            pass
+    return _h(b"\0".join(parts))[:12] if parts else ""
+
+
 def full_key(arm, opponents, band, engine=None, profile=None, opp_profile=None, mc=None, opp_mc=None, game_timeout=None):
     """arm_key plus Forge's lookahead switches and the game time limit (kept out of arm_key so older keys stay valid)."""
     k = arm_key(arm, opponents, band, engine, profile, opp_profile)
+    vs = values_sig([arm["deck"], *opponents])
+    if vs:
+        k = _h((k + "|values=" + vs).encode())[:20]
     cp = card_patch_sig([arm["deck"], *opponents])
     if cp:
         k = _h((k + "|cards=" + cp).encode())[:20]

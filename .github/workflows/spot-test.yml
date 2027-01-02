@@ -45,7 +45,7 @@ jobs:
         id: pack
         run: |
           cd pack && cp -r ../forge/forge-gui/res res && mkdir -p decks
-          cp ../decks/combos.txt.gz ../decks/payoffs.txt decks/ && cp -r ../decks/values decks/
+          cp ../decks/combos.txt.gz ../decks/payoffs.txt decks/ && { cp -r ../decks/values decks/ 2>/dev/null || true; }
           P=($(jq -r '.pools["3b"].decks[:4][]' ../decks/lab.json)); DK=""
           for n in "${P[@]}"; do cp ../decks/$n.dck decks/; DK="$DK decks/$n.dck"; done
           echo "$DK" > decks.txt

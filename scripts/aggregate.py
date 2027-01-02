@@ -353,9 +353,29 @@ if req.get('mode') == 'audit':
     # mid-run tutor calibration: an early read of a Rank hands the running games its card values so far
     # (calib/<deck>.json -> peek.yml -> refs/calib/<run>/<n> -> shard.sh -> -Dsisko.tutorValuesLive); a new deck's tutors
     # then pick by this deck's own values instead of the default choice. Cards need 30+ games seen either way (above).
-    if PEEK and rows and req.get('mode') == 'audit':
+    # Jan 2, 2027 (user: 'Do it'): a deck with a saved snapshot (decks/values/<deck>.json) keeps it for the whole Rank, so
+    # every game of the Rank uses one tutor policy (the replay check found a new deck's Rank mixing default tutor picks in
+    # its first ~20 games per process, 14.6% won, with calibrated picks later, ~16.6%)
+    _snap = os.path.exists(f"decks/values/{arms[0]['deck']}.json")
+    if PEEK and rows and req.get('mode') == 'audit' and not _snap:
         os.makedirs('calib', exist_ok=True)
         json.dump({r["card"]: r["diff"] for r in rows}, open(f"calib/{arms[0]['deck']}.json", "w"), indent=0)
+    # ...and a finished Rank saves its card values as the deck's tutor snapshot, so later tests and Ranks of the deck tutor
+    # the same way from the first game. Private decks (EDH-/TD-/SYN-/ARC-) never get a public file; replay checks and
+    # other audit runs that aren't Ranks don't overwrite it.
+    if (not PEEK and rows and req.get('mode') == 'audit' and not re.match(r'(EDH|TD|SYN|ARC)-', arms[0]['deck'])
+            and 'ranking' in (str(req.get('name', '')) + str(req.get('title', ''))).lower() and not req.get('keep_values')):
+        # written at exit: this run's cache keys (below) must still see the snapshot its games were played with
+        import atexit
+        # card values are private: the snapshot lives in the private backend (backend/values/<deck>.json, saved by
+        # backend.sh save); decks/values/ is git-ignored here and only ever holds staged or decrypted copies
+        def _save_values(d_=arms[0]['deck'], v_={r["card"]: r["diff"] for r in rows}):
+            for dir_ in ('decks/values', 'backend/values') if os.path.isdir('backend') else ('decks/values',):
+                os.makedirs(dir_, exist_ok=True)
+                with open(f"{dir_}/{d_}.json", "w") as fh_:
+                    json.dump(v_, fh_, indent=0)
+            print(f"tutor values saved for {d_} ({len(v_)} cards){'' if os.path.isdir('backend') else ' (no backend: not kept)'}")
+        atexit.register(_save_values)
     # Rank sized by precision: stop once the typical card's 95% range is within the target (req target_ci), with at
     # least a quarter of the planned games in. The plan is sized for the slowest decks (a card seen in 10% of games);
     # decks that see more of their cards get there sooner. The early read leaves stop.flag (see slot tests above).
