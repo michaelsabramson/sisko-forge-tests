@@ -10,6 +10,10 @@ Parameters:
     Type: String
     Default: michaelsabramson/sisko-forge-tests
     Description: owner/repo whose main-branch workflows may use this account
+  GitHubRepoWithIds:
+    Type: String
+    Default: michaelsabramson@56890164/sisko-forge-tests@1464892469
+    Description: same repo in GitHub's newer token format (owner@ownerId/repo@repoId)
   CreateOidcProvider:
     Type: String
     Default: "yes"
@@ -91,7 +95,9 @@ Resources:
             Condition:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
-                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubRepo}:ref:refs/heads/main
+                token.actions.githubusercontent.com:sub:
+                  - !Sub repo:${GitHubRepo}:ref:refs/heads/main
+                  - !Sub repo:${GitHubRepoWithIds}:ref:refs/heads/main
       Policies:
         - PolicyName: decklab-compute
           PolicyDocument:
