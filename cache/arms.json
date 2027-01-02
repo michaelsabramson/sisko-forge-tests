@@ -25224,6 +25224,47 @@
   ],
   "wins": 1831.0833333333326
  },
+ "661af0b79c78ccc69712": {
+  "card": "",
+  "deck": "Dathon",
+  "games": 3815,
+  "pace": {
+   "games": 3815,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 40,
+   "won": [
+    1,
+    1,
+    26,
+    205,
+    514,
+    824,
+    1032,
+    1147,
+    1208,
+    1223,
+    1237,
+    1247
+   ]
+  },
+  "runs": [
+   "cumulative_upkeep_by_planned_lines_evoke_needs_a_target_on_dathon:53257987087"
+  ],
+  "wins": 1260.6666666666663
+ },
  "6644d1728c7e7f9e48da": {
   "card": "@audit",
   "cards": {
@@ -44504,6 +44545,47 @@
    "package_deep_space_9_seedborn_muse_aura_shards_for_counterspell_an_offer_you_can_3:52203443461"
   ],
   "wins": 574.8333333333334
+ },
+ "a6485cb727404e6dd636": {
+  "card": "",
+  "deck": "Dathon",
+  "games": 3809,
+  "pace": {
+   "games": 3809,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 41,
+   "won": [
+    1,
+    1,
+    25,
+    206,
+    512,
+    827,
+    1006,
+    1114,
+    1173,
+    1196,
+    1209,
+    1215
+   ]
+  },
+  "runs": [
+   "cumulative_upkeep_by_planned_lines_evoke_needs_a_target_on_dathon:53257987087"
+  ],
+  "wins": 1229.7499999999995
  },
  "a68a9791601c89935efa": {
   "card": "",
