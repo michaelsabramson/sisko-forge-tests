@@ -278,10 +278,15 @@ def main():
         # whose changes are all behind flags, so the arm without flags plays production). Paired games, logs encrypted
         # like every private test. {"mode":"settings","base":"SiskoFinal","engine_ref":"<branch>",
         #  "variants":[{"label":..,"flags":"-D..."}], "rank_games" or "minutes", "opponents":[..]}
-        arms.append({"deck": r["base"], "card": "", "label": r.get("base_label", "Production"), "flags": r.get("base_flags", "-Dsisko.testTracked=true")})
-        for v in r["variants"]:
-            arms.append({"deck": r["base"], "card": "", "label": v["label"], "flags": v["flags"]})
-            compare.append([0, len(arms) - 1])
+        # "bases": [..] (Jan 2, 2027, user: "test the seat model with all of me and my friends decks"): the same
+        # production-vs-variants comparison for each listed deck, one run; each deck's arms are compared only with each other
+        for b in (r.get("bases") or [r["base"]]):
+            i0 = len(arms)
+            multi = bool(r.get("bases"))
+            arms.append({"deck": b, "card": "", "label": (b + ": " if multi else "") + r.get("base_label", "Production"), "flags": r.get("base_flags", "-Dsisko.testTracked=true")})
+            for v in r["variants"]:
+                arms.append({"deck": b, "card": "", "label": (b + ": " if multi else "") + v["label"], "flags": v["flags"]})
+                compare.append([i0, len(arms) - 1])
     elif r.get("mode") == "pilot":
         # backend only (no app button): the same list piloted by different Forge AI profiles, opponents on Default,
         # nothing forced. Measures how much a profile's extra thinking is worth with this deck.

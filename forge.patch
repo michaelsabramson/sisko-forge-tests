@@ -2903,6 +2903,95 @@ index 00000000..9954f777
 +        return mv >= 4;
 +    }
 +}
+diff --git a/forge-ai/src/main/java/forge/ai/CumUpkeep.java b/forge-ai/src/main/java/forge/ai/CumUpkeep.java
+new file mode 100644
+index 00000000..1b42b6ef
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/CumUpkeep.java
+@@ -0,0 +1,83 @@
++package forge.ai;
++
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.List;
++import java.util.Map;
++import java.util.WeakHashMap;
++
++import forge.game.Game;
++import forge.game.ability.ApiType;
++import forge.game.card.Card;
++import forge.game.card.CounterEnumType;
++import forge.game.cost.Cost;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.trigger.Trigger;
++import forge.game.trigger.TriggerType;
++
++/**
++ * Cumulative upkeep on a permanent that draws off opponents' spells (Mystic Remora), Jan 2, 2027 (user: "check other
++ * players planned chains for triggers"). Forge pays every upkeep it can afford (cardlog: up to 10 upkeeps, 55 mana).
++ * At the third and later upkeeps, pay only while the expected draws next round are worth the mana (a card ~ 2 mana):
++ * expected triggers per opponent = half their planned line's noncreature spells (the planner's stored line, no new
++ * search) + half the prompts they got last round; times the share of those prompts they let through (Laplace prior).
++ * Production Jan 2, 2027 at every seat (Dathon paired test +0.9 +/- 0.8); -Dsisko.cumUpkeep=false restores Forge's choice.
++ */
++final class CumUpkeep {
++    private CumUpkeep() { }
++
++    private static final Map<Player, int[]> PAY = Collections.synchronizedMap(new WeakHashMap<>());          // payer -> {prompts, paid}
++    private static final Map<Player, List<Integer>> TURNS = Collections.synchronizedMap(new WeakHashMap<>()); // payer -> prompt turns
++    static final boolean LOG = Boolean.getBoolean("sisko.cardLog");
++
++    /** Every "draw unless that player pays" prompt, at every seat (the tested seat reads them). */
++    static void recordUnless(final Player payer, final SpellAbility sa, final boolean paid) {
++        if (payer == null || sa == null || sa.getApi() != ApiType.Draw || !sa.hasParam("UnlessCost")) return;
++        if (payer.getGame().isSimulationCopy() || Stakes.simulating()) return;   // real prompts only (planner/stakes lines ask too)
++        if (sa.getHostCard() == null || !drawsOffOpponents(sa.getHostCard())) return;
++        final Player drawer = sa.getActivatingPlayer();
++        if (drawer == null || drawer == payer) return;
++        final int[] a = PAY.computeIfAbsent(payer, k -> new int[2]);
++        a[0]++;
++        if (paid) a[1]++;
++        TURNS.computeIfAbsent(payer, k -> Collections.synchronizedList(new ArrayList<>())).add(payer.getGame().getPhaseHandler().getTurn());
++        if (LOG) System.out.println("CUMTAX\t" + payer.getName() + "\tpaid=" + paid + "\tfor " + drawer.getName() + " " + sa.getHostCard().getName());
++    }
++
++    static boolean drawsOffOpponents(final Card c) {
++        for (final Trigger t : c.getTriggers()) {
++            if (t.getMode() == TriggerType.SpellCast && "Opponent".equals(t.getParam("ValidActivatingPlayer"))) {
++                final SpellAbility ex = t.ensureAbility();
++                if (ex != null && ex.getApi() == ApiType.Draw) return true;
++            }
++        }
++        return false;
++    }
++
++    /** null: no opinion (Forge's own choice); false: let it go. */
++    static Boolean decide(final Player me, final SpellAbility sa, final Cost cost) {
++        final Card host = sa.getHostCard();
++        if (host == null || me.getGame().isSimulationCopy() || Stakes.simulating()) return null;
++        final int n = host.getCounters(CounterEnumType.AGE);
++        if (n <= 2 || !drawsOffOpponents(host)) return null;
++        final Game g = me.getGame();
++        final int turn = g.getPhaseHandler().getTurn();
++        final int np = Math.max(1, g.getRegisteredPlayers().size());
++        double draws = 0;
++        for (final Player o : me.getOpponents()) {
++            if (o.hasLost()) continue;
++            final int planned = ChainCredit.plannedNoncreature(o);
++            int seen = 0;
++            final List<Integer> ts = TURNS.get(o);
++            if (ts != null) synchronized (ts) { for (final int t : ts) if (turn - t < np) seen++; }
++            final double exp = planned >= 0 ? 0.5 * planned + 0.5 * seen : seen;
++            final int[] a = PAY.get(o);
++            final double payRate = a == null ? 0.5 : (a[1] + 1.0) / (a[0] + 2.0);
++            draws += exp * (1 - payRate);
++        }
++        final boolean pay = draws * 2.0 >= n;
++        if (LOG) System.out.println("CUMUP\t" + me.getName() + "\t" + host.getName() + "\tupkeep " + n + "\texpDraws " + String.format("%.2f", draws) + "\tpay=" + pay + "\tturn " + turn);
++        return pay ? null : Boolean.FALSE;
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/EotHold.java b/forge-ai/src/main/java/forge/ai/EotHold.java
 new file mode 100644
 index 00000000..1f8aa2f2
@@ -7726,6 +7815,131 @@ index 00000000..ee54c5f3
 +            for (final Card t : candidates(o)) best = Math.max(best, removalGain(ai, t));
 +        }
 +        return best;
++    }
++}
+diff --git a/forge-ai/src/main/java/forge/ai/SylvanPlan.java b/forge-ai/src/main/java/forge/ai/SylvanPlan.java
+new file mode 100644
+index 00000000..3849bd9a
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/SylvanPlan.java
+@@ -0,0 +1,119 @@
++package forge.ai;
++
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.HashSet;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import java.util.WeakHashMap;
++
++import forge.ai.simulation.GameSimulator;
++import forge.game.Game;
++import forge.game.card.Card;
++import forge.game.keyword.Keyword;
++import forge.game.phase.PhaseType;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.zone.ZoneType;
++import forge.util.AITimeoutTracker;
++
++/**
++ * Sylvan Library (and any "pay N life or put this drawn card back" choice) decided by the turn's own plan, Jan 2, 2027
++ * (user: "push this sylvan decision to the main phase standard planning phase so we don't double plan"; "a kept card
++ * needs to be either casted or intentionally held with open mana"). The choice comes in the draw step, so at its first
++ * prompt the AI plays out this turn's main phase on a copy for each option (keep none, either card, both), paying the
++ * life in the copy. An option counts only if every kept card is cast or played in that line, or is an instant/flash
++ * card still in hand with enough untapped mana to cast it. The best line's position (seat model, life included) wins;
++ * its steps are stored as the main phase plan, which the planner then follows instead of planning the turn again.
++ * A put-back card is not lost (it is the next draw), so paying only buys the tempo of using it now.
++ * -Dsisko.lifeKeepPlan=true, the tested seat only (TestScope).
++ */
++final class SylvanPlan {
++    private SylvanPlan() { }
++
++    private static final Map<Player, Object[]> DECIDED = Collections.synchronizedMap(new WeakHashMap<>());   // {game, turn, keep ids}
++    static final boolean LOG = Boolean.getBoolean("sisko.cardLog");
++
++    /** null: no opinion (Forge's own choice); otherwise whether to pay for card at. */
++    static Boolean decide(final Player p, final SpellAbility sa, final Card at, final int n) {
++        final Game g = p.getGame();
++        if (at == null || g.isSimulationCopy() || Stakes.simulating()) return null;
++        final int turn = g.getPhaseHandler().getTurn();
++        Object[] d = DECIDED.get(p);
++        if (d == null || d[0] != g || (Integer) d[1] != turn) {
++            d = new Object[] {g, turn, plan(p, sa, n)};
++            DECIDED.put(p, d);
++        }
++        @SuppressWarnings("unchecked") final Set<Integer> keep = (Set<Integer>) d[2];
++        if (keep == null) return null;
++        return keep.contains(at.getId());
++    }
++
++    private static Set<Integer> plan(final Player p, final SpellAbility sa, final int n) {
++        final Game g = p.getGame();
++        final List<Card> stake = new ArrayList<>();
++        for (final Object o : sa.getHostCard().getRemembered()) if (o instanceof Card c && c.isInZone(ZoneType.Hand) && c.getOwner() == p) stake.add(c);
++        if (sa.getHostCard().getChosenCards() != null) for (final Card c : sa.getHostCard().getChosenCards()) if (c.isInZone(ZoneType.Hand) && !stake.contains(c)) stake.add(c);
++        if (stake.isEmpty() || stake.size() > 3) return null;
++        final List<Set<Integer>> opts = new ArrayList<>();
++        final int m = stake.size();
++        for (int mask = 0; mask < (1 << m); mask++) {
++            final Set<Integer> s = new HashSet<>();
++            for (int i = 0; i < m; i++) if ((mask & (1 << i)) != 0) s.add(stake.get(i).getId());
++            opts.add(s);
++        }
++        final int turn = g.getPhaseHandler().getTurn();
++        double best = Double.NEGATIVE_INFINITY;
++        Set<Integer> bestSet = null;
++        List<int[]> bestRec = null;
++        final StringBuilder dbg = LOG ? new StringBuilder() : null;
++        for (final Set<Integer> opt : opts) {
++            final int life = n * opt.size();
++            if (life > 0 && (p.getLife() - life <= 0 || !p.canPayLife(life, true, sa))) continue;
++            try {
++                final GameSimulator sim = new GameSimulator(g, p);
++                final Game cg = sim.getSimulatedGameState();
++                final Player cp = sim.getSimulatedAiPlayer();
++                for (final Card c : stake) {
++                    if (opt.contains(c.getId())) continue;
++                    final Card cc = cg.findById(c.getId());
++                    if (cc != null) cg.getAction().moveToLibrary(cc, 0, null);
++                }
++                if (life > 0) cp.setLife(cp.getLife() - life, null);
++                cg.getPhaseHandler().devModeSet(PhaseType.MAIN1, cp, false, turn);
++                cg.getTriggerHandler().resetActiveTriggers();
++                ModelPlanner.restOfTurnFrom(cg, cp);   // its land drop (and upkeep, already past in the real game, is a no-op here)
++                final List<int[]> rec = new ArrayList<>();
++                final Object[] r = ModelPlanner.bestOrder(cg, cp, rec);
++                final Game fg = (Game) r[0];
++                final Player fp = (Player) r[1];
++                boolean ok = true;
++                for (final int id : opt) {
++                    boolean cast = false;
++                    for (final int[] s : rec) if (s[0] == id) cast = true;
++                    final Card h = fg.findById(id);
++                    final boolean played = h != null && !h.isInZone(ZoneType.Hand) && !h.isInZone(ZoneType.Library);
++                    final boolean held = h != null && h.isInZone(ZoneType.Hand) && (h.isInstant() || h.hasKeyword(Keyword.FLASH))
++                            && ModelPlanner.untappedManaCeiling(fp) >= h.getCMC();
++                    if (!cast && !played && !held) ok = false;
++                }
++                final double v = ModelPlanner.eval(fg, fp);
++                if (dbg != null) dbg.append(" keep").append(opt.size()).append(ok ? "" : "(unused)").append('=').append(String.format("%.3f", v));
++                if (ok && v > best) {
++                    best = v;
++                    bestSet = opt;
++                    bestRec = rec;
++                }
++            } catch (final AITimeoutTracker.Expired e) {
++                throw e;
++            } catch (final RuntimeException e) {
++                if (dbg != null) dbg.append(" err:").append(e.getClass().getSimpleName());
++            }
++        }
++        if (bestSet == null) return null;
++        if (!bestSet.isEmpty() || bestRec != null) ModelPlanner.storeFollowPlan(p, g, turn, PhaseType.MAIN1, bestRec);
++        if (LOG) System.out.println("SYLVANPLAN\t" + p.getName() + "\tlife " + p.getLife() + "\tstake " + stake.size() + "\tkeep " + bestSet.size() + "\t" + dbg);
++        return bestSet;
 +    }
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/TableThreat.java b/forge-ai/src/main/java/forge/ai/TableThreat.java
