@@ -223,7 +223,8 @@ if PEEK and sum(g for _, g in new) == 0:
     print("no games saved yet; skipping early read"); sys.exit(0)
 
 def p(i): w, n = res[i]; return w / max(1, n), n
-intro = ("Same list piloted by different Forge AI profiles (opponents on Default), nothing forced into the opening hand." if req.get('mode') == 'pilot'
+intro = ("Natural draws: nothing forced into the opening hand; every card is scored from the hands and draws it actually came up in." if req.get('mode') == 'audit'
+         else "Same list piloted by different Forge AI profiles (opponents on Default), nothing forced into the opening hand." if req.get('mode') == 'pilot'
          else "Whole lists compared, nothing forced into the opening hand." if req.get('mode') == 'decks'
          else ("Natural draws: nothing forced into the opening hand; each new card is dealt where the card it replaces would have been, and the AI keeps or mulligans its real hand." + (" Paired games: every list played the same games." if req.get('paired') else "")) if req.get('natural')
          else "Package swap: each game forces one card of the package (or of the cards it replaces) into the opening hand, rotating through them." if req.get('mode') == 'package'
