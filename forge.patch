@@ -2905,10 +2905,10 @@ index 00000000..9954f777
 +}
 diff --git a/forge-ai/src/main/java/forge/ai/CumUpkeep.java b/forge-ai/src/main/java/forge/ai/CumUpkeep.java
 new file mode 100644
-index 00000000..71112fa4
+index 00000000..4cb57ad4
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/CumUpkeep.java
-@@ -0,0 +1,81 @@
+@@ -0,0 +1,83 @@
 +package forge.ai;
 +
 +import java.util.ArrayList;
@@ -2945,6 +2945,8 @@ index 00000000..71112fa4
 +    /** Every "draw unless that player pays" prompt, at every seat (the tested seat reads them). */
 +    static void recordUnless(final Player payer, final SpellAbility sa, final boolean paid) {
 +        if (payer == null || sa == null || sa.getApi() != ApiType.Draw || !sa.hasParam("UnlessCost")) return;
++        if (payer.getGame().isSimulationCopy() || Stakes.simulating()) return;   // real prompts only (planner/stakes lines ask too)
++        if (sa.getHostCard() == null || !drawsOffOpponents(sa.getHostCard())) return;
 +        final Player drawer = sa.getActivatingPlayer();
 +        if (drawer == null || drawer == payer) return;
 +        final int[] a = PAY.computeIfAbsent(payer, k -> new int[2]);
@@ -2967,7 +2969,7 @@ index 00000000..71112fa4
 +    /** null: no opinion (Forge's own choice); false: let it go. */
 +    static Boolean decide(final Player me, final SpellAbility sa, final Cost cost) {
 +        final Card host = sa.getHostCard();
-+        if (host == null) return null;
++        if (host == null || me.getGame().isSimulationCopy() || Stakes.simulating()) return null;
 +        final int n = host.getCounters(CounterEnumType.AGE);
 +        if (n <= 2 || !drawsOffOpponents(host)) return null;
 +        final Game g = me.getGame();
