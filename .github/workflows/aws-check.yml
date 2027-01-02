@@ -40,3 +40,8 @@ jobs:
       - name: Machines in this region (any state)
         run: |
           aws ec2 describe-instances --query 'Reservations[].Instances[].[InstanceType,State.Name,LaunchTime,InstanceLifecycle||`on-demand`]' --output text || true
+      - name: Spend stop (budget and its automatic action)
+        run: |
+          A=$(aws sts get-caller-identity --query Account --output text)
+          aws budgets describe-budgets --account-id $A --region us-east-1 --query 'Budgets[].[BudgetName,BudgetLimit.Amount,CalculatedSpend.ActualSpend.Amount]' --output text || true
+          aws budgets describe-budget-actions-for-account --account-id $A --region us-east-1 --query 'Actions[].[BudgetName,ActionType,Status,ActionThreshold.ActionThresholdValue]' --output text 2>&1 | sed -E 's/[0-9]{12}/<acct>/g' | head -3 || true
