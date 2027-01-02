@@ -342,10 +342,10 @@ index befe46f9..16109ca6 100644
                          if (extrasOut != null && isLegalDiscovery(sa, opinion)) {
 diff --git a/forge-ai/src/main/java/forge/ai/ChainCredit.java b/forge-ai/src/main/java/forge/ai/ChainCredit.java
 new file mode 100644
-index 00000000..f9c47898
+index 00000000..6bc0454b
 --- /dev/null
 +++ b/forge-ai/src/main/java/forge/ai/ChainCredit.java
-@@ -0,0 +1,428 @@
+@@ -0,0 +1,440 @@
 +package forge.ai;
 +
 +import java.util.HashMap;
@@ -536,6 +536,18 @@ index 00000000..f9c47898
 +        if (pc.real.get() != g) return null;
 +        if (g.getPhaseHandler().getTurn() - pc.turn >= Math.max(1, g.getRegisteredPlayers().size())) return null;   // older than a round
 +        return pc;
++    }
++
++    /** Noncreature spells in owner's stored planner line (less than a round old), or -1 (CumUpkeep, Jan 2, 2027). */
++    static int plannedNoncreature(final Player owner) {
++        final PlanChain pc = planFor(owner);
++        if (pc == null || pc.rec == null || pc.g == null) return -1;
++        int n = 0;
++        for (final int id : new java.util.ArrayList<>(pc.rec.paid.keySet())) {
++            final Card c = pc.g.findById(id);
++            if (c != null && !c.isCreature()) n++;
++        }
++        return n;
 +    }
 +
 +    private static double planCredit(final PlanChain pc, final int id) {
@@ -945,7 +957,7 @@ index 2a4dbdb1..d63facb9 100644
  
      private static boolean sortCreatureSpells(final List<SpellAbility> all) {
 diff --git a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java b/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
-index 327e9ab5..6dacc039 100644
+index 327e9ab5..08e09dd7 100644
 --- a/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
 +++ b/forge-ai/src/main/java/forge/ai/ComputerUtilCard.java
 @@ -625,6 +625,11 @@ public class ComputerUtilCard {
@@ -960,6 +972,54 @@ index 327e9ab5..6dacc039 100644
          if (TableThreat.on(ai)) {
              // cards of the player who leads the table (or is about to win) count for more
              return Aggregates.itemWithMax(list, c -> (int) Math.round(evaluateRemovalTargetPriority(ai, c) * TableThreat.ownerWeight(ai, c.getController())));
+@@ -2317,6 +2322,34 @@ public class ComputerUtilCard {
+         return oppCards;
+     }
+ 
++    /** True unless every targeted harmful enters trigger of card (damage, destroy, exile/bounce) lacks an opposing target. */
++    static boolean evokeHasOpposingTarget(final Card card, final SpellAbility sa) {
++        final Player me = sa.getActivatingPlayer();
++        boolean sawHarmful = false;
++        for (final Trigger t : card.getTriggers()) {
++            if (t.getMode() != TriggerType.ChangesZone || !"Battlefield".equals(t.getParam("Destination"))) {
++                continue;
++            }
++            final SpellAbility ex = t.ensureAbility();
++            if (ex == null || !ex.usesTargeting() || ex.getTargetRestrictions() == null) {
++                continue;
++            }
++            final ApiType api = ex.getApi();
++            if (api != ApiType.DealDamage && api != ApiType.Destroy && api != ApiType.ChangeZone) {
++                continue;
++            }
++            sawHarmful = true;
++            final CardCollectionView valid = CardLists.getValidCards(card.getGame().getCardsIn(ZoneType.Battlefield),
++                    ex.getTargetRestrictions().getValidTgts(), me, card, ex);
++            for (final Card c : valid) {
++                if (me != null && c.getController() != null && c.getController().isOpponentOf(me)) {
++                    return true;
++                }
++            }
++        }
++        return !sawHarmful;
++    }
++
+     public static AiPlayDecision checkNeedsToPlayReqs(final Card card, final SpellAbility sa) {
+         Game game = card.getGame();
+         String needsToPlayName = "NeedsToPlay";
+@@ -2324,6 +2357,12 @@ public class ComputerUtilCard {
+ 
+         // TODO: if there are ever split cards with Evoke or Kicker, factor in the right split option above
+         if (sa != null) {
++            if (sa.isEvoke() && !card.hasSVar("NeedsToPlayEvoked") && Boolean.getBoolean("sisko.evokeTargets")
++                    && TestScope.applies(sa.getActivatingPlayer()) && !evokeHasOpposingTarget(card, sa)) {
++                // Jan 2, 2027 (user: Fury evoked into an empty board hit itself): an evoked creature is worth only its
++                // enters trigger, so a targeted harmful one needs an opponent's permanent to hit
++                return AiPlayDecision.MissingNeededCards;
++            }
+             if (sa.isEvoke()) {
+                 // if the spell is evoked, will use NeedsToPlayEvoked if available (otherwise falls back to NeedsToPlay)
+                 if (card.hasSVar("NeedsToPlayEvoked")) {
 diff --git a/forge-ai/src/main/java/forge/ai/CreditUses.java b/forge-ai/src/main/java/forge/ai/CreditUses.java
 new file mode 100644
 index 00000000..a632d354
@@ -1780,7 +1840,7 @@ index 99e8baac..bbcadb99 100644
              dbg.append(" -> ").append(best.getHostCard() == null ? best.toString() : best.getHostCard().getName())
                 .append(" (rules: ").append(approved.get(0).getHostCard() == null ? approved.get(0).toString() : approved.get(0).getHostCard().getName()).append(')');
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
-index de60776b..d7c7eba4 100644
+index de60776b..b2fd5818 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 +++ b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 @@ -900,9 +900,26 @@ public class PlayerControllerAi extends PlayerController {
@@ -1827,7 +1887,26 @@ index de60776b..d7c7eba4 100644
          if (brains.useSmartMulligan()) {
              try {
                  return CardCollection.getView(OpeningHand.toBottom(player, hand, cardsToReturn,
-@@ -1663,6 +1690,13 @@ public class PlayerControllerAi extends PlayerController {
+@@ -1485,6 +1512,7 @@ public class PlayerControllerAi extends PlayerController {
+     public boolean payCostToPreventEffect(Cost cost, SpellAbility sa, boolean alreadyPaid, FCollectionView<Player> allPayers) {
+         final boolean paid = payCostToPreventEffect0(cost, sa, alreadyPaid, allPayers);
+         decideLog("pay to prevent", sa, cost.toSimpleString(), paid);
++        CumUpkeep.recordUnless(player, sa, paid);
+         if (Boolean.getBoolean("sisko.cardLog") && "Sylvan Library".equals(sa.getHostCard().getName())) {
+             System.out.println("SYLVAN\tpay 4 life to keep\t" + player.getName() + "\t" + paid + "\tlife " + player.getLife()
+                     + "\tturn " + getGame().getPhaseHandler().getTurn());
+@@ -1495,6 +1523,10 @@ public class PlayerControllerAi extends PlayerController {
+     private static final java.util.Map<Player, Integer> KEPT_TURN = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+ 
+     private boolean payCostToPreventEffect0(Cost cost, SpellAbility sa, boolean alreadyPaid, FCollectionView<Player> allPayers) {
++        if (sa.hasParam("CumulativeUpkeep") && Boolean.getBoolean("sisko.cumUpkeep") && TestScope.applies(player)
++                && Boolean.FALSE.equals(CumUpkeep.decide(player, sa, cost))) {
++            return false;
++        }
+         // local testing patch (-Dsisko.lifeKeep): "pay N life or put this card back" (Sylvan Library): Forge never pays.
+         // Pay while life stays comfortable (24+ after paying), keeping the card.
+         if (FixSeats.on("sisko.lifeKeep", player) && sa.getApi() == forge.game.ability.ApiType.ChangeZone
+@@ -1663,6 +1695,13 @@ public class PlayerControllerAi extends PlayerController {
  
      @Override
      public TargetChoices chooseNewTargetsFor(SpellAbility ability, Predicate<GameObject> filter, boolean optional) {
@@ -2634,10 +2713,84 @@ index a0724c2b..ab1221a8 100644
      }
  }
 diff --git a/forge-ai/src/main/java/forge/ai/V6Model.java b/forge-ai/src/main/java/forge/ai/V6Model.java
-index c6a65a13..7dab62b6 100644
+index c6a65a13..3963007d 100644
 --- a/forge-ai/src/main/java/forge/ai/V6Model.java
 +++ b/forge-ai/src/main/java/forge/ai/V6Model.java
-@@ -189,13 +189,55 @@ public final class V6Model {
+@@ -41,6 +41,8 @@ public final class V6Model {
+     static double[] linW;
+ 
+     static double[] seatW;
++    /** Refit test (Jan 2, 2027): -Dsisko.seatW weights, used only when the deciding player is the tested seat (TestScope). */
++    static double[] seatW2;
+ 
+     static {
+         if (SEAT) {
+@@ -48,6 +50,17 @@ public final class V6Model {
+             final String[] w = lines[0].substring(2).trim().split(" ");
+             seatW = new double[w.length];
+             for (int i = 0; i < w.length; i++) seatW[i] = Double.parseDouble(w[i]);
++            // refit test (Jan 2, 2027): -Dsisko.seatW=w1,...,w25 gives the tested seat (TestScope) its own weights; every
++            // other seat, and the self-check below, keep the built-in ones
++            final String ow = System.getProperty("sisko.seatW");
++            if (ow != null && !ow.isEmpty()) {
++                final String[] o = ow.split(",");
++                if (o.length == seatW.length) {
++                    seatW2 = new double[o.length];
++                    for (int i = 0; i < o.length; i++) seatW2[i] = Double.parseDouble(o[i].trim());
++                    System.out.println("MPV6SEATW override " + o.length);
++                } else System.out.println("MPV6SEATW ignored: " + o.length + " weights, need " + seatW.length);
++            }
+             double maxd = 0;
+             for (int k = 1; k < lines.length; k++) {
+                 final String[] x = lines[k].substring(2).trim().split(" ");
+@@ -145,7 +158,7 @@ public final class V6Model {
+     }
+ 
+     /** A seat's own score (value_model_seat_fit.py sf()). */
+-    static double seatScore(final double[] v) {
++    static double[] sf(final double[] v) {
+         final double[] f = new double[25];
+         int i = 0;
+         f[i++] = Math.log(Math.max(1, c(v[0], 100)));
+@@ -158,19 +171,34 @@ public final class V6Model {
+         for (int k = 0; k < 10; k++) f[i++] = c(v[26 + k], 30);
+         f[i++] = Math.log1p(c(v[65], 50)); f[i++] = c(v[10], 30); f[i++] = c(v[21], 100);
+         f[i++] = Math.log1p(c(v[40], 200)); f[i++] = c(v[42], 20); f[i++] = c(v[44], 30);
++        return f;
++    }
++
++    static double seatScore(final double[] v) {
++        return seatScore(v, seatW);
++    }
++
++    static double seatScore(final double[] v, final double[] w) {
++        final double[] f = sf(v);
+         double sc = 0;
+-        for (int k = 0; k < f.length; k++) sc += seatW[k] * f[k];
++        for (int k = 0; k < f.length; k++) sc += w[k] * f[k];
+         return sc;
+     }
+ 
++    /** The seat model's inputs for p, as seatScore uses them (refit log, Jan 1, 2027: runner -Dsisko.seatLog). */
++    public static double[] seatInputs(final Player p) {
++        return sf(seat(p));
++    }
++
+     /** Log-odds of p's share of the table's win chance (softmax of the seat scores over live players). */
+     static double seatEval(final Game game, final Player p) {
+-        final double mine = seatScore(seat(p));
++        final double[] w = seatW2 != null && TestScope.applies(p) ? seatW2 : seatW;
++        final double mine = seatScore(seat(p), w);
+         double z = 0;
+         boolean any = false;
+         for (final Player o : game.getPlayers()) {
+             if (o == p || o.hasLost() || !o.isOpponentOf(p)) continue;
+-            z += Math.exp(seatScore(seat(o)) - mine);
++            z += Math.exp(seatScore(seat(o), w) - mine);
+             any = true;
+         }
+         if (!any) return 100;
+@@ -189,13 +217,55 @@ public final class V6Model {
          return Math.max(0, Math.min(v, m));
      }
  
@@ -2693,7 +2846,7 @@ index c6a65a13..7dab62b6 100644
              if (!c.getManaAbilities().isEmpty()) {
                  srcs++;
                  if (c.isUntapped()) unt++;
-@@ -203,7 +245,8 @@ public final class V6Model {
+@@ -203,7 +273,8 @@ public final class V6Model {
              if (ModelPlanner.repeatingTrigger(c)) eng++;
              if (c.isCreature()) {
                  cre++;
@@ -2703,7 +2856,7 @@ index c6a65a13..7dab62b6 100644
                  pw += pw0;
                  tou += t;
                  final boolean fly = c.hasKeyword(Keyword.FLYING), air = fly || c.hasKeyword(Keyword.REACH);
-@@ -219,7 +262,7 @@ public final class V6Model {
+@@ -219,7 +290,7 @@ public final class V6Model {
                  }
                  for (int k = 0; k < 10; k++) {
                      if (c.hasKeyword(KW[k]) || k == 8 && c.hasKeyword(Keyword.WARD)) {
@@ -2712,7 +2865,7 @@ index c6a65a13..7dab62b6 100644
                          kwP[k] += pw0;
                      }
                  }
-@@ -283,7 +326,13 @@ public final class V6Model {
+@@ -283,7 +354,13 @@ public final class V6Model {
          s[8] = cast; s[10] = eng; s[12] = cd; s[19] = tou; s[20] = ub; s[21] = ubT; s[22] = ua; s[23] = uaT; s[24] = flyP; s[25] = unbP;
          for (int k = 0; k < 10; k++) s[26 + k] = kw[k];
          s[36] = lih;
@@ -2727,7 +2880,7 @@ index c6a65a13..7dab62b6 100644
          for (int k = 0; k < 10; k++) s[45 + k] = kwP[k];
          s[55] = dtTr; s[56] = flDt; s[57] = llEv; s[58] = dsP; s[59] = infP;
          s[60] = hc; s[61] = hr; s[62] = hp; s[63] = hf;
-@@ -296,6 +345,7 @@ public final class V6Model {
+@@ -296,6 +373,7 @@ public final class V6Model {
      static int manaProduction(final Player p) {
          int manaProd = 0;
          for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
@@ -2735,7 +2888,7 @@ index c6a65a13..7dab62b6 100644
              int best = 0;
              for (final SpellAbility ma : c.getManaAbilities()) {
                  int amt;
-@@ -318,6 +368,7 @@ public final class V6Model {
+@@ -318,6 +396,7 @@ public final class V6Model {
          s[64] = ComboShortcut.closestComboMissing(p);
          int manaProd = 0;
          for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
