@@ -309,6 +309,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Free disk space (big runs' logs fill the runner, Jan 2, 2027)
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost 2>/dev/null; df -h / | tail -1
       - uses: actions/download-artifact@v4
         with: { pattern: out-*, path: out }
       - name: Wait for the helper runners
