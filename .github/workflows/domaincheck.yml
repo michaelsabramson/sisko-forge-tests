@@ -1,0 +1,36 @@
+name: domaincheck
+# Is a domain name registered? (Jan 2, 2027, user: brainstorm names "and make sure not taken elsewhere".) Asks each
+# registry's public RDAP service (rdap.org routes to the right one): 404 = not registered, 200 = taken. The answers go to
+# the private backend (experiments/domains/), not to this public log, so candidate names aren't published before purchase.
+on:
+  workflow_dispatch:
+    inputs:
+      names: { description: "space-separated names without TLD", required: true }
+      tlds: { description: "space-separated TLDs", default: "com io app gg" }
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask RDAP
+        env: { NAMES: "${{ inputs.names }}", TLDS: "${{ inputs.tlds }}" }
+        run: |
+          mkdir -p dc; out=dc/check-$(date -u +%Y%m%dT%H%M%S).tsv
+          printf "name\t%s\n" "$(echo $TLDS | tr ' ' '\t')" > $out
+          for n in $NAMES; do
+            row="$n"
+            for t in $TLDS; do
+              c=$(curl -s -L -o /dev/null -w "%{http_code}" --max-time 20 "https://rdap.org/domain/$n.$t")
+              case "$c" in 404) r=free;; 200) r=taken;; *) r="?$c";; esac
+              row="$row\t$r"; sleep 1
+            done
+            printf "%b\n" "$row" >> $out
+          done
+          echo "checked $(($(wc -l < $out) - 1)) names"
+      - name: Save to the private backend
+        env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
+        run: bash scripts/backend_push.sh dc experiments/domains "domain check"
