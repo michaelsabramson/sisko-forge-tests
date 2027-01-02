@@ -440,6 +440,47 @@
   ],
   "wins": 709.0833333333335
  },
+ "011c442558b671f51d77": {
+  "card": "",
+  "deck": "Necrobloom",
+  "games": 273,
+  "pace": {
+   "games": 273,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 13,
+   "won": [
+    0,
+    0,
+    0,
+    2,
+    6,
+    15,
+    24,
+    30,
+    35,
+    36,
+    36,
+    36
+   ]
+  },
+  "runs": [
+   "seat_model_refit_weights_on_every_lab_deck_vs_the_database_pool:53303000389"
+  ],
+  "wins": 41.333333333333336
+ },
  "025179af81a8711431d8": {
   "card": "@usage",
   "deck": "Kess",
@@ -3618,6 +3659,47 @@
   ],
   "wins": 52
  },
+ "0ca4bdf7367cb322b9a3": {
+  "card": "",
+  "deck": "Dathon",
+  "games": 528,
+  "pace": {
+   "games": 528,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 7,
+   "won": [
+    0,
+    1,
+    7,
+    30,
+    68,
+    110,
+    133,
+    154,
+    161,
+    165,
+    167,
+    168
+   ]
+  },
+  "runs": [
+   "seat_model_refit_weights_on_every_lab_deck_vs_the_database_pool:53303000389"
+  ],
+  "wins": 171.16666666666669
+ },
  "0d4f87380a243991eef7": {
   "card": "@audit",
   "cards": {
@@ -4055,6 +4137,47 @@
    "power_ladder_calibration:45290614068"
   ],
   "wins": 42
+ },
+ "103f8a1dbfa21ff492bf": {
+  "card": "",
+  "deck": "Necrobloom",
+  "games": 274,
+  "pace": {
+   "games": 274,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 11,
+   "won": [
+    0,
+    0,
+    0,
+    2,
+    14,
+    28,
+    39,
+    41,
+    42,
+    44,
+    44,
+    44
+   ]
+  },
+  "runs": [
+   "seat_model_refit_weights_on_every_lab_deck_vs_the_database_pool:53303000389"
+  ],
+  "wins": 47.75000000000001
  },
  "111353c1d16dd8440308": {
   "card": "",
@@ -10271,6 +10394,47 @@
   ],
   "wins": 457.0833333333333
  },
+ "30979161d61f14feea23": {
+  "card": "",
+  "deck": "Ironman",
+  "games": 804,
+  "pace": {
+   "games": 804,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 9,
+   "won": [
+    0,
+    0,
+    0,
+    7,
+    27,
+    60,
+    80,
+    90,
+    95,
+    97,
+    97,
+    97
+   ]
+  },
+  "runs": [
+   "seat_model_refit_weights_on_every_lab_deck_vs_the_database_pool:53303000389"
+  ],
+  "wins": 99.91666666666666
+ },
  "30ac7c8515a6b078ba6f": {
   "card": "",
   "deck": "Breya_B3",
@@ -13504,6 +13668,47 @@
    "deep_space_9_for_counterspell_2:47142360935"
   ],
   "wins": 6697.08333333333
+ },
+ "3a8ec98d23f006d2ba75": {
+  "card": "",
+  "deck": "SliverSoup",
+  "games": 210,
+  "pace": {
+   "games": 210,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 18,
+   "won": [
+    0,
+    0,
+    0,
+    2,
+    13,
+    18,
+    21,
+    28,
+    31,
+    34,
+    34,
+    34
+   ]
+  },
+  "runs": [
+   "seat_model_refit_weights_on_every_lab_deck_vs_the_database_pool:53303000389"
+  ],
+  "wins": 41.83333333333333
  },
  "3adcddcc6e8ff6cb524d": {
   "card": "@audit",
@@ -17414,6 +17619,47 @@
   ],
   "wins": 43
  },
+ "41fd933d3c111b9695bd": {
+  "card": "",
+  "deck": "Dathon",
+  "games": 500,
+  "pace": {
+   "games": 500,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 7,
+   "won": [
+    0,
+    0,
+    2,
+    21,
+    63,
+    103,
+    130,
+    144,
+    154,
+    158,
+    161,
+    162
+   ]
+  },
+  "runs": [
+   "seat_model_refit_weights_on_every_lab_deck_vs_the_database_pool:53303000389"
+  ],
+  "wins": 164.25
+ },
  "4236fe97ecc7f87a3014": {
   "card": "",
   "deck": "SiskoFinal",
@@ -17454,6 +17700,47 @@
    "chain_credit_for_targets_wipes_protection_and_sacrifice_on_siskofinal:53045821448"
   ],
   "wins": 919.9166666666667
+ },
+ "435e679dbf327f4a13d3": {
+  "card": "",
+  "deck": "SliverSoup",
+  "games": 300,
+  "pace": {
+   "games": 300,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 11,
+   "won": [
+    0,
+    0,
+    1,
+    3,
+    12,
+    27,
+    40,
+    48,
+    51,
+    57,
+    58,
+    60
+   ]
+  },
+  "runs": [
+   "seat_model_refit_weights_on_every_lab_deck_vs_the_database_pool:53303000389"
+  ],
+  "wins": 64.83333333333334
  },
  "44d2b8723593dae66563": {
   "card": "",
@@ -18368,6 +18655,88 @@
    "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
   ],
   "wins": 998.0833333333334
+ },
+ "4760cd7a912c31bb0c94": {
+  "card": "",
+  "deck": "Irulan",
+  "games": 291,
+  "pace": {
+   "games": 291,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 15,
+   "won": [
+    0,
+    0,
+    0,
+    2,
+    15,
+    42,
+    65,
+    78,
+    87,
+    89,
+    91,
+    96
+   ]
+  },
+  "runs": [
+   "seat_model_refit_weights_on_every_lab_deck_vs_the_database_pool:53303000389"
+  ],
+  "wins": 100.99999999999999
+ },
+ "47644f99942f51f6db65": {
+  "card": "",
+  "deck": "KW-Najeela-1123",
+  "games": 881,
+  "pace": {
+   "games": 881,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 7,
+   "won": [
+    4,
+    26,
+    84,
+    143,
+    181,
+    207,
+    214,
+    219,
+    223,
+    223,
+    223,
+    224
+   ]
+  },
+  "runs": [
+   "seat_model_refit_weights_on_every_lab_deck_vs_the_database_pool:53303000389"
+  ],
+  "wins": 227.33333333333334
  },
  "47e3c83b370fac4eda3f": {
   "card": "Grand Abolisher",
@@ -21577,6 +21946,47 @@
   ],
   "wins": 425
  },
+ "520b085da5665499496b": {
+  "card": "",
+  "deck": "Chatterfang",
+  "games": 154,
+  "pace": {
+   "games": 154,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 3,
+   "won": [
+    0,
+    2,
+    7,
+    10,
+    16,
+    26,
+    33,
+    36,
+    39,
+    40,
+    40,
+    40
+   ]
+  },
+  "runs": [
+   "seat_model_refit_weights_on_every_lab_deck_vs_the_database_pool:53303000389"
+  ],
+  "wins": 40.916666666666664
+ },
  "52138dda6cfdc16ec6b3": {
   "card": "@audit",
   "cards": {
@@ -22446,6 +22856,47 @@
    "open_mana_counts_as_free_with_paid_first_on_siskofinal_2:52837762008"
   ],
   "wins": 1441.083333333333
+ },
+ "56728d1034b7af000345": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 625,
+  "pace": {
+   "games": 625,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 10,
+   "won": [
+    0,
+    0,
+    7,
+    52,
+    112,
+    173,
+    218,
+    231,
+    243,
+    249,
+    252,
+    252
+   ]
+  },
+  "runs": [
+   "seat_model_refit_weights_on_every_lab_deck_vs_the_database_pool:53303000389"
+  ],
+  "wins": 255.91666666666669
  },
  "569624bb693d80e399db": {
   "card": "",
@@ -28111,6 +28562,47 @@
   ],
   "wins": 1973.8333333333237
  },
+ "736c7ab796d014e69c11": {
+  "card": "",
+  "deck": "KW-Najeela-1123",
+  "games": 836,
+  "pace": {
+   "games": 836,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 6,
+   "won": [
+    4,
+    39,
+    89,
+    156,
+    196,
+    214,
+    221,
+    229,
+    231,
+    236,
+    236,
+    236
+   ]
+  },
+  "runs": [
+   "seat_model_refit_weights_on_every_lab_deck_vs_the_database_pool:53303000389"
+  ],
+  "wins": 237.91666666666666
+ },
  "738692589ec941e4a136": {
   "card": "@audit",
   "cards": {
@@ -33353,6 +33845,47 @@
   ],
   "wins": 1870.3333333333323
  },
+ "8712f0ac6cde48cbdf58": {
+  "card": "",
+  "deck": "Willy",
+  "games": 240,
+  "pace": {
+   "games": 240,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 9,
+   "won": [
+    0,
+    0,
+    9,
+    41,
+    80,
+    105,
+    119,
+    128,
+    128,
+    128,
+    128,
+    128
+   ]
+  },
+  "runs": [
+   "seat_model_refit_weights_on_every_lab_deck_vs_the_database_pool:53303000389"
+  ],
+  "wins": 130.08333333333334
+ },
  "871c299f2ae17ad50a2b": {
   "card": "@usage",
   "deck": "NorinB3",
@@ -35914,6 +36447,47 @@
   ],
   "wins": 2204.8333333333317
  },
+ "8c8432bec560e60f0ad1": {
+  "card": "",
+  "deck": "Willy",
+  "games": 544,
+  "pace": {
+   "games": 544,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 9,
+   "won": [
+    0,
+    3,
+    16,
+    67,
+    164,
+    240,
+    269,
+    281,
+    285,
+    287,
+    288,
+    288
+   ]
+  },
+  "runs": [
+   "seat_model_refit_weights_on_every_lab_deck_vs_the_database_pool:53303000389"
+  ],
+  "wins": 291.75
+ },
  "8cf173861711c2fd7bfe": {
   "card": "",
   "deck": "TheUrDragon_B4",
@@ -37612,6 +38186,47 @@
    "package_deep_space_9_seedborn_muse_aura_shards_for_counterspell_an_offer_you_can_2:52197909118"
   ],
   "wins": 941.25
+ },
+ "94349e2404d93c2f7cab": {
+  "card": "",
+  "deck": "Irulan",
+  "games": 404,
+  "pace": {
+   "games": 404,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 12,
+   "won": [
+    0,
+    0,
+    0,
+    0,
+    22,
+    52,
+    80,
+    100,
+    114,
+    120,
+    125,
+    125
+   ]
+  },
+  "runs": [
+   "seat_model_refit_weights_on_every_lab_deck_vs_the_database_pool:53303000389"
+  ],
+  "wins": 132.16666666666666
  },
  "94a3f35aaece8e19a8d9": {
   "card": "@audit",
@@ -39465,6 +40080,47 @@
   ],
   "wins": 1222.5833333333344
  },
+ "98d9f45478d93666c07e": {
+  "card": "",
+  "deck": "Ironman",
+  "games": 889,
+  "pace": {
+   "games": 889,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 5,
+   "won": [
+    0,
+    0,
+    1,
+    11,
+    35,
+    69,
+    96,
+    109,
+    114,
+    117,
+    118,
+    118
+   ]
+  },
+  "runs": [
+   "seat_model_refit_weights_on_every_lab_deck_vs_the_database_pool:53303000389"
+  ],
+  "wins": 119.58333333333334
+ },
  "991f6a7f42da52fc8100": {
   "card": "@audit",
   "cards": {
@@ -40437,6 +41093,47 @@
    "par_games_engine_batch_branch_test_the_bracket_3_pool_against_itself_played_to_t:46794271949"
   ],
   "wins": 1063.0833333333335
+ },
+ "9b5908de1d51a4cd216c": {
+  "card": "",
+  "deck": "Kess",
+  "games": 753,
+  "pace": {
+   "games": 753,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 10,
+   "won": [
+    0,
+    0,
+    1,
+    3,
+    8,
+    25,
+    55,
+    76,
+    96,
+    110,
+    117,
+    123
+   ]
+  },
+  "runs": [
+   "seat_model_refit_weights_on_every_lab_deck_vs_the_database_pool:53303000389"
+  ],
+  "wins": 134.16666666666669
  },
  "9c61ad51b0504e6f3242": {
   "card": "@audit",
@@ -50613,6 +51310,47 @@
   ],
   "wins": 1329.5833333333333
  },
+ "ba6527ef72c5165a1e02": {
+  "card": "",
+  "deck": "Chatterfang",
+  "games": 494,
+  "pace": {
+   "games": 494,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 7,
+   "won": [
+    0,
+    6,
+    15,
+    30,
+    41,
+    53,
+    64,
+    76,
+    83,
+    86,
+    88,
+    88
+   ]
+  },
+  "runs": [
+   "seat_model_refit_weights_on_every_lab_deck_vs_the_database_pool:53303000389"
+  ],
+  "wins": 90.08333333333334
+ },
  "ba712d021fb7a6caade4": {
   "card": "@audit",
   "cards": {
@@ -56386,6 +57124,47 @@
   ],
   "wins": 1795.9999999999966
  },
+ "d7bd050c9f1080b7a002": {
+  "card": "",
+  "deck": "Kess",
+  "games": 693,
+  "pace": {
+   "games": 693,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 10,
+   "won": [
+    0,
+    0,
+    0,
+    1,
+    10,
+    28,
+    55,
+    75,
+    90,
+    99,
+    115,
+    120
+   ]
+  },
+  "runs": [
+   "seat_model_refit_weights_on_every_lab_deck_vs_the_database_pool:53303000389"
+  ],
+  "wins": 131.0
+ },
  "d80b865555c194579dd4": {
   "card": "@audit",
   "cards": {
@@ -57365,6 +58144,47 @@
    "chain_credit_with_mana_credit_on_siskofinal:52928821590"
   ],
   "wins": 1493.416666666667
+ },
+ "dab4669f3a3c77821d06": {
+  "card": "",
+  "deck": "NorinB3",
+  "games": 768,
+  "pace": {
+   "games": 768,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 8,
+   "won": [
+    2,
+    9,
+    33,
+    80,
+    148,
+    181,
+    219,
+    239,
+    246,
+    251,
+    252,
+    255
+   ]
+  },
+  "runs": [
+   "seat_model_refit_weights_on_every_lab_deck_vs_the_database_pool:53303000389"
+  ],
+  "wins": 257.08333333333337
  },
  "dc888e30f662cbd55eb1": {
   "card": "@audit",
@@ -63559,6 +64379,47 @@
   ],
   "wins": 1492.9999999999995
  },
+ "ef5b1d56f162f53f0fd4": {
+  "card": "",
+  "deck": "SiskoFinal",
+  "games": 548,
+  "pace": {
+   "games": 548,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 11,
+   "won": [
+    0,
+    0,
+    7,
+    29,
+    90,
+    127,
+    154,
+    173,
+    182,
+    187,
+    189,
+    189
+   ]
+  },
+  "runs": [
+   "seat_model_refit_weights_on_every_lab_deck_vs_the_database_pool:53303000389"
+  ],
+  "wins": 192.91666666666666
+ },
  "ef887ab9d7d029e71758": {
   "card": "@audit",
   "cards": {
@@ -64824,6 +65685,47 @@
    "par_games_value_sacrifices_engines_tutors_the_bracket_3_pool_against_itself_play:47683855455"
   ],
   "wins": 1404.2499999999998
+ },
+ "f3a3e091faaadbf9918f": {
+  "card": "",
+  "deck": "NorinB3",
+  "games": 654,
+  "pace": {
+   "games": 654,
+   "rounds": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stalls": 4,
+   "won": [
+    1,
+    6,
+    16,
+    58,
+    116,
+    159,
+    189,
+    218,
+    231,
+    235,
+    237,
+    238
+   ]
+  },
+  "runs": [
+   "seat_model_refit_weights_on_every_lab_deck_vs_the_database_pool:53303000389"
+  ],
+  "wins": 240.16666666666669
  },
  "f3c1401e88f70374f853": {
   "card": "Counterspell|An Offer You Can't Refuse|Consider the Prime Directive",
