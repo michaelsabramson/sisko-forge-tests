@@ -10,6 +10,7 @@ on:
       cards: { description: "cards to force, separated by |", default: "Mystic Remora|Sylvan Library|Deflecting Swat|Fury" }
       opponents: { description: "public opponent decks", default: "Edgar UrDragon Prossh" }
       minutes: { description: "minutes of play per process", default: "25" }
+      full: { description: "also save the full game logs (private backend)", default: "false" }
 
 permissions:
   contents: read
@@ -51,6 +52,7 @@ jobs:
             grep -a -e "$PAT" -e '^G[0-9]* winner=' -e '^POD ' -e 'FORCE\|EARLY' -e 'Turn [0-9]' -e '[Uu]pkeep' -e 'age counter' g$p.log > cl/p$p.txt || true
           done
           echo "games: $(cat g*.log | grep -ac '^G[0-9]* winner=')  kept lines: $(cat cl/*.txt | wc -l)  log size: $(du -ch g*.log | tail -1 | cut -f1)"
+          if [ "${{ inputs.full }}" = true ]; then for p in 1 2; do cp g$p.log cl/full$p.txt; done; fi
           gzip -9 cl/*.txt
       - name: Save the card lines to the private backend
         env: { BACKEND_TOKEN: "${{ secrets.BACKEND_TOKEN }}" }
