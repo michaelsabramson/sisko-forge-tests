@@ -131,7 +131,32 @@ public class Run {
     String txt=c.getOracleText()==null?"":c.getOracleText().toLowerCase(); if(txt.contains("enters tapped")||txt.contains("enters the battlefield tapped")) return 0;
     int best=0; for(var m:c.getManaAbilities()){ if(m.getPayCosts()!=null && m.getPayCosts().getTotalMana()!=null && m.getPayCosts().getTotalMana().getCMC()>0) continue; best=Math.max(best,produced(m)); }
     return best-cost; }
+  /** Jan 2, 2027 (user: "Fix the flood"): a game once wrote 65 GB to stderr. Each distinct line is kept at most 200 times,
+   *  and stderr stops after 200 MB per process (one notice each), so a looping warning can't fill a runner's disk.
+   *  -Dsisko.errCapMB=0 turns the cap off. */
+  static void capStderr(){
+    final long capMB=Long.getLong("sisko.errCapMB",200L); if(capMB<=0) return;
+    final java.io.PrintStream raw=System.err; final long cap=capMB<<20;
+    final java.util.Map<String,Integer> seen=new java.util.HashMap<>();
+    System.setErr(new java.io.PrintStream(new java.io.OutputStream(){
+      final java.io.ByteArrayOutputStream line=new java.io.ByteArrayOutputStream(); long bytes=0; boolean full=false;
+      @Override public synchronized void write(int b){
+        if(b=='\n'){ flushLine(); } else if(line.size()<8000) line.write(b); }
+      @Override public synchronized void write(byte[] buf,int off,int len){ for(int i=0;i<len;i++) write(buf[off+i]); }
+      void flushLine(){
+        String l=line.toString(java.nio.charset.StandardCharsets.UTF_8); line.reset(); if(full) return;
+        String key=l.length()>300?l.substring(0,300):l;
+        int c=seen.size()<200000?seen.merge(key,1,Integer::sum):201;
+        if(c>200){ if(c==201) { raw.println("[stderr: further copies of this line dropped] "+key); bytes+=key.length()+40; } return; }
+        raw.println(l); bytes+=l.length()+1;
+        if(bytes>cap){ full=true; raw.println("[stderr: "+capMB+" MB cap reached, rest dropped]"); raw.flush(); }
+      }
+      @Override public synchronized void flush(){ raw.flush(); }
+    }, true));
+  }
+
   public static void main(String[] a) throws Exception {
+    capStderr();
     String res=a[0]; int n=Integer.parseInt(a[1]); long seed=Long.parseLong(a[2]); int timeout=Integer.parseInt(a[3]); boolean log=a[4].equals("log");
     List<String> decks=Arrays.asList(a).subList(5,a.length);
     Lang.createInstance("en-US");
