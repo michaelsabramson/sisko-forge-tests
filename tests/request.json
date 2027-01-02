@@ -1,13 +1,13 @@
 {
-  "name": "cumulative_upkeep_by_planned_lines_evoke_needs_a_target_on_dathon",
-  "title": "Cumulative upkeep by planned lines + evoke needs a target, on Dathon",
+  "name": "sylvan_library_decided_by_the_turn_s_own_plan_on_dathon",
+  "title": "Sylvan Library decided by the turn's own plan, on Dathon",
   "arms": [
     {
       "deck": "Dathon",
       "card": "",
       "label": "Production",
       "flags": "-Dsisko.testTracked=true",
-      "key": "a6485cb727404e6dd636",
+      "key": "ce064c82f3cf52067f1c",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 3942,
@@ -16,9 +16,9 @@
     {
       "deck": "Dathon",
       "card": "",
-      "label": "Remora-type upkeep paid only while expected draws are worth it; evoke (Fury) only with an opposing target",
-      "flags": "-Dsisko.testTracked=true -Dsisko.cumUpkeep=true -Dsisko.evokeTargets=true",
-      "key": "661af0b79c78ccc69712",
+      "label": "Pay life to keep a card only if this turn's line casts it or holds it with open mana (plan reused in main phase)",
+      "flags": "-Dsisko.testTracked=true -Dsisko.lifeKeepPlan=true",
+      "key": "a5d5434a161ff155c2b4",
       "prior_games": 0,
       "prior_wins": 0,
       "target_new": 3942,
@@ -35,11 +35,11 @@
   "minutes": 47,
   "shards": 96,
   "mode": "settings",
-  "queued_from": "20270102-0530-settings-dathon-cumfury.json",
-  "started": "2027-01-02T06:06:25Z",
+  "queued_from": "20270102-0600-settings-dathon-lifekeep.json",
+  "started": "2027-01-02T06:57:49Z",
   "paired": true,
   "natural": true,
-  "engine_ref": "cumfury-2027-01-02",
+  "engine_ref": "lifekeep-2027-01-02",
   "opponents": [
     "ARC-Aang-2",
     "ARC-Aang-7",
@@ -3822,8 +3822,8 @@
   ],
   "refill": false,
   "gpm": [
-    1.292,
-    1.292
+    1.308,
+    1.308
   ],
   "quota": [
     42,
@@ -3844,5 +3844,5 @@
   ],
   "capped": false,
   "allcached": false,
-  "seedbase": 196243200
+  "seedbase": 196253400
 }
