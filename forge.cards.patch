@@ -1840,7 +1840,7 @@ index 99e8baac..bbcadb99 100644
              dbg.append(" -> ").append(best.getHostCard() == null ? best.toString() : best.getHostCard().getName())
                 .append(" (rules: ").append(approved.get(0).getHostCard() == null ? approved.get(0).toString() : approved.get(0).getHostCard().getName()).append(')');
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
-index de60776b..44a4f603 100644
+index de60776b..a58c4cd1 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 +++ b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 @@ -900,9 +900,26 @@ public class PlayerControllerAi extends PlayerController {
@@ -1895,7 +1895,7 @@ index de60776b..44a4f603 100644
          if (Boolean.getBoolean("sisko.cardLog") && "Sylvan Library".equals(sa.getHostCard().getName())) {
              System.out.println("SYLVAN\tpay 4 life to keep\t" + player.getName() + "\t" + paid + "\tlife " + player.getLife()
                      + "\tturn " + getGame().getPhaseHandler().getTurn());
-@@ -1495,8 +1523,24 @@ public class PlayerControllerAi extends PlayerController {
+@@ -1495,8 +1523,29 @@ public class PlayerControllerAi extends PlayerController {
      private static final java.util.Map<Player, Integer> KEPT_TURN = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
  
      private boolean payCostToPreventEffect0(Cost cost, SpellAbility sa, boolean alreadyPaid, FCollectionView<Player> allPayers) {
@@ -1911,16 +1911,21 @@ index de60776b..44a4f603 100644
 +                && "Hand".equals(sa.getParam("Origin")) && "Library".equals(sa.getParam("Destination"))
 +                && cost.getCostParts().size() == 1 && cost.getCostParts().get(0) instanceof forge.game.cost.CostPayLife) {
 +            final int n = cost.getCostParts().get(0).getAbilityAmount(sa);
-+            final double d = V6Model.lifeForCard(player, n);
++            forge.game.card.Card at = null;   // the card being decided: RepeatEach remembers it on the host
++            for (final Object o : sa.getHostCard().getRemembered()) {
++                if (o instanceof forge.game.card.Card rc && rc.isInZone(ZoneType.Hand) && rc.getOwner() == player) at = rc;
++            }
++            if (at == null && sa.getHostCard().getChosenCards() != null && sa.getHostCard().getChosenCards().size() == 1) at = sa.getHostCard().getChosenCards().get(0);
++            final double d = V6Model.lifeForCard(player, n, at);
 +            final boolean pay = !Double.isNaN(d) && d > 0 && player.canPayLife(n, true, sa) && player.getLife() - n > 0;
 +            if (Boolean.getBoolean("sisko.cardLog")) System.out.println("LIFEKEEP\t" + player.getName() + "\t" + sa.getHostCard().getName()
-+                    + "\tlife " + player.getLife() + "\tdelta " + String.format("%.3f", d) + "\tpay=" + pay);
++                    + "\tlife " + player.getLife() + "\tcard " + (at == null ? "?" : (at.isLand() ? "land" : "cmc" + at.getCMC()) + " " + at.getName()) + "\tdelta " + String.format("%.3f", d) + "\tpay=" + pay);
 +            return pay && new CostPayment(cost, sa).payComputerCosts(new AiCostDecision(player, sa, true));
 +        }
          if (FixSeats.on("sisko.lifeKeep", player) && sa.getApi() == forge.game.ability.ApiType.ChangeZone
                  && "Hand".equals(sa.getParam("Origin")) && "Library".equals(sa.getParam("Destination"))
                  && cost.getCostParts().size() == 1 && cost.getCostParts().get(0) instanceof forge.game.cost.CostPayLife) {
-@@ -1663,6 +1707,13 @@ public class PlayerControllerAi extends PlayerController {
+@@ -1663,6 +1712,13 @@ public class PlayerControllerAi extends PlayerController {
  
      @Override
      public TargetChoices chooseNewTargetsFor(SpellAbility ability, Predicate<GameObject> filter, boolean optional) {
@@ -2727,7 +2732,7 @@ index a0724c2b..ab1221a8 100644
      }
  }
 diff --git a/forge-ai/src/main/java/forge/ai/V6Model.java b/forge-ai/src/main/java/forge/ai/V6Model.java
-index c6a65a13..0c34a815 100644
+index c6a65a13..259854cd 100644
 --- a/forge-ai/src/main/java/forge/ai/V6Model.java
 +++ b/forge-ai/src/main/java/forge/ai/V6Model.java
 @@ -41,6 +41,8 @@ public final class V6Model {
@@ -2766,7 +2771,7 @@ index c6a65a13..0c34a815 100644
          final double[] f = new double[25];
          int i = 0;
          f[i++] = Math.log(Math.max(1, c(v[0], 100)));
-@@ -158,19 +171,50 @@ public final class V6Model {
+@@ -158,19 +171,58 @@ public final class V6Model {
          for (int k = 0; k < 10; k++) f[i++] = c(v[26 + k], 30);
          f[i++] = Math.log1p(c(v[65], 50)); f[i++] = c(v[10], 30); f[i++] = c(v[21], 100);
          f[i++] = Math.log1p(c(v[40], 200)); f[i++] = c(v[42], 20); f[i++] = c(v[44], 30);
@@ -2786,19 +2791,27 @@ index c6a65a13..0c34a815 100644
      }
  
 +    /**
-+     * Jan 2, 2027 (user: "Doesn't the AI know the trade off between 4 life and a card for sylvan?"): the change in p's
-+     * own seat score from paying n life to keep one more castable card in hand (the other seats are unchanged, so the
-+     * sign of this decides). NaN when the seat model is off.
++     * Jan 2, 2027 (user: "Doesn't the AI know the trade off between 4 life and a card for sylvan?", then "judge based on
++     * what's keepable"): the change in p's own seat score from paying n life to keep card c (already in hand) instead of
++     * putting it back. The seat model sees what the card is: a land (lands in hand), a spell castable with p's mana
++     * sources next turn, or a spell it can't cast yet; the other seats are unchanged, so the sign decides. c == null:
++     * a castable spell. NaN when the seat model is off.
 +     */
-+    static double lifeForCard(final Player p, final int n) {
++    static double lifeForCard(final Player p, final int n, final Card c) {
 +        if (!SEAT || seatW == null) return Double.NaN;
 +        final double[] w = seatW2 != null && TestScope.applies(p) ? seatW2 : seatW;
-+        final double[] v = seat(p);
-+        final double[] after = v.clone();
-+        after[0] = v[0] - n;   // life
-+        after[1] = v[1] + 1;   // cards in hand
-+        after[8] = v[8] + 1;   // castable cards in hand (Sylvan keeps the best of the three)
-+        return seatScore(after, w) - seatScore(v, w);
++        final double[] keep = seat(p);
++        keep[0] = keep[0] - n;                 // pay the life, the card stays
++        final double[] back = seat(p);         // keep the life, the card leaves the hand
++        back[1] = back[1] - 1;
++        if (c != null && c.isLand()) {
++            back[36] = back[36] - 1;
++        } else {
++            int srcs = 0;
++            for (final Card x : p.getCardsIn(ZoneType.Battlefield)) if (!x.getManaAbilities().isEmpty()) srcs++;
++            if (c == null || c.getCMC() <= srcs + 1) back[8] = back[8] - 1;
++        }
++        return seatScore(keep, w) - seatScore(back, w);
 +    }
 +
 +    /** The seat model's inputs for p, as seatScore uses them (refit log, Jan 1, 2027: runner -Dsisko.seatLog). */
@@ -2820,7 +2833,7 @@ index c6a65a13..0c34a815 100644
              any = true;
          }
          if (!any) return 100;
-@@ -189,13 +233,55 @@ public final class V6Model {
+@@ -189,13 +241,55 @@ public final class V6Model {
          return Math.max(0, Math.min(v, m));
      }
  
@@ -2876,7 +2889,7 @@ index c6a65a13..0c34a815 100644
              if (!c.getManaAbilities().isEmpty()) {
                  srcs++;
                  if (c.isUntapped()) unt++;
-@@ -203,7 +289,8 @@ public final class V6Model {
+@@ -203,7 +297,8 @@ public final class V6Model {
              if (ModelPlanner.repeatingTrigger(c)) eng++;
              if (c.isCreature()) {
                  cre++;
@@ -2886,7 +2899,7 @@ index c6a65a13..0c34a815 100644
                  pw += pw0;
                  tou += t;
                  final boolean fly = c.hasKeyword(Keyword.FLYING), air = fly || c.hasKeyword(Keyword.REACH);
-@@ -219,7 +306,7 @@ public final class V6Model {
+@@ -219,7 +314,7 @@ public final class V6Model {
                  }
                  for (int k = 0; k < 10; k++) {
                      if (c.hasKeyword(KW[k]) || k == 8 && c.hasKeyword(Keyword.WARD)) {
@@ -2895,7 +2908,7 @@ index c6a65a13..0c34a815 100644
                          kwP[k] += pw0;
                      }
                  }
-@@ -283,7 +370,13 @@ public final class V6Model {
+@@ -283,7 +378,13 @@ public final class V6Model {
          s[8] = cast; s[10] = eng; s[12] = cd; s[19] = tou; s[20] = ub; s[21] = ubT; s[22] = ua; s[23] = uaT; s[24] = flyP; s[25] = unbP;
          for (int k = 0; k < 10; k++) s[26 + k] = kw[k];
          s[36] = lih;
@@ -2910,7 +2923,7 @@ index c6a65a13..0c34a815 100644
          for (int k = 0; k < 10; k++) s[45 + k] = kwP[k];
          s[55] = dtTr; s[56] = flDt; s[57] = llEv; s[58] = dsP; s[59] = infP;
          s[60] = hc; s[61] = hr; s[62] = hp; s[63] = hf;
-@@ -296,6 +389,7 @@ public final class V6Model {
+@@ -296,6 +397,7 @@ public final class V6Model {
      static int manaProduction(final Player p) {
          int manaProd = 0;
          for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
@@ -2918,7 +2931,7 @@ index c6a65a13..0c34a815 100644
              int best = 0;
              for (final SpellAbility ma : c.getManaAbilities()) {
                  int amt;
-@@ -318,6 +412,7 @@ public final class V6Model {
+@@ -318,6 +420,7 @@ public final class V6Model {
          s[64] = ComboShortcut.closestComboMissing(p);
          int manaProd = 0;
          for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
