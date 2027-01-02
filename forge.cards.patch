@@ -1840,7 +1840,7 @@ index 99e8baac..bbcadb99 100644
              dbg.append(" -> ").append(best.getHostCard() == null ? best.toString() : best.getHostCard().getName())
                 .append(" (rules: ").append(approved.get(0).getHostCard() == null ? approved.get(0).toString() : approved.get(0).getHostCard().getName()).append(')');
 diff --git a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
-index de60776b..a58c4cd1 100644
+index de60776b..47ebc722 100644
 --- a/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 +++ b/forge-ai/src/main/java/forge/ai/PlayerControllerAi.java
 @@ -900,9 +900,26 @@ public class PlayerControllerAi extends PlayerController {
@@ -1895,7 +1895,7 @@ index de60776b..a58c4cd1 100644
          if (Boolean.getBoolean("sisko.cardLog") && "Sylvan Library".equals(sa.getHostCard().getName())) {
              System.out.println("SYLVAN\tpay 4 life to keep\t" + player.getName() + "\t" + paid + "\tlife " + player.getLife()
                      + "\tturn " + getGame().getPhaseHandler().getTurn());
-@@ -1495,8 +1523,29 @@ public class PlayerControllerAi extends PlayerController {
+@@ -1495,8 +1523,31 @@ public class PlayerControllerAi extends PlayerController {
      private static final java.util.Map<Player, Integer> KEPT_TURN = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
  
      private boolean payCostToPreventEffect0(Cost cost, SpellAbility sa, boolean alreadyPaid, FCollectionView<Player> allPayers) {
@@ -1915,7 +1915,9 @@ index de60776b..a58c4cd1 100644
 +            for (final Object o : sa.getHostCard().getRemembered()) {
 +                if (o instanceof forge.game.card.Card rc && rc.isInZone(ZoneType.Hand) && rc.getOwner() == player) at = rc;
 +            }
-+            if (at == null && sa.getHostCard().getChosenCards() != null && sa.getHostCard().getChosenCards().size() == 1) at = sa.getHostCard().getChosenCards().get(0);
++            if (at == null && sa.getHostCard().getChosenCards() != null && sa.getHostCard().getChosenCards().size() == 1) {
++                for (final forge.game.card.Card x : sa.getHostCard().getChosenCards()) at = x;
++            }
 +            final double d = V6Model.lifeForCard(player, n, at);
 +            final boolean pay = !Double.isNaN(d) && d > 0 && player.canPayLife(n, true, sa) && player.getLife() - n > 0;
 +            if (Boolean.getBoolean("sisko.cardLog")) System.out.println("LIFEKEEP\t" + player.getName() + "\t" + sa.getHostCard().getName()
@@ -1925,7 +1927,7 @@ index de60776b..a58c4cd1 100644
          if (FixSeats.on("sisko.lifeKeep", player) && sa.getApi() == forge.game.ability.ApiType.ChangeZone
                  && "Hand".equals(sa.getParam("Origin")) && "Library".equals(sa.getParam("Destination"))
                  && cost.getCostParts().size() == 1 && cost.getCostParts().get(0) instanceof forge.game.cost.CostPayLife) {
-@@ -1663,6 +1712,13 @@ public class PlayerControllerAi extends PlayerController {
+@@ -1663,6 +1714,13 @@ public class PlayerControllerAi extends PlayerController {
  
      @Override
      public TargetChoices chooseNewTargetsFor(SpellAbility ability, Predicate<GameObject> filter, boolean optional) {
