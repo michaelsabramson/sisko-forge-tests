@@ -1,0 +1,11 @@
+{
+  "mode": "audit",
+  "base": "SliverSoup",
+  "name": "Replay check of the SliverSoup ranking seeds",
+  "minutes": 30,
+  "shards": 38,
+  "seedbase": 196327200,
+  "no_feed_db": true,
+  "opponents": ["B2Ghalta", "B2Gisa", "B2Zurgo", "B2ShikoNarset", "B2Kotis"],
+  "why": "user Jan 2: find why the swap test's current list won 13.9% vs the ranking's 16.2%. Same seeds as ranking run 53301557096 on today's engine: matching games should play out identically (deterministic engine clock); compare game by game."
+}

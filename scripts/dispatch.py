@@ -585,6 +585,8 @@ def main():
             a["cached"] = a["prior_games"] >= 0.9 * est
     req["allcached"] = all(a["cached"] for a in arms)
     req["seedbase"] = 10000 + (int(time.time()) // 60 % 1_000_000) * 200   # fresh seeds every run
+    if r.get("seedbase"): req["seedbase"] = int(r["seedbase"])   # replay check (Jan 2, 2027): reuse an earlier run's seeds; the
+    # engine clock is deterministic (SimClock), so a game with the same seed, pod and engine plays out the same way
     # Rankings get one run (user, Dec 26, 2026): no automatic follow-up runs to reach the target precision. A Ranking
     # that ends short of it says so in its report, and whether to run more is decided separately.
     one_run = req.get("mode") == "audit"
