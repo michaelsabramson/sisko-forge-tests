@@ -1,0 +1,16 @@
+{
+  "mode": "audit",
+  "base": "SliverSoup",
+  "name": "Ranking of SliverSoup",
+  "rank_games": 20000,
+  "shards": 38,
+  "opponents": [
+    "B2Ghalta",
+    "B2Gisa",
+    "B2Zurgo",
+    "B2ShikoNarset",
+    "B2Kotis"
+  ],
+  "submitted": "2027-01-02T19:40:00Z",
+  "note": "Jan 2, 2027 (user: 'Do it'): rerank with the deck's tutor snapshot from game 1 (one tutor policy for the whole Rank; the last Rank mixed default and mid-run calibrated tutor picks)"
+}
