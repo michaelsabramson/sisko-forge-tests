@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       names: { description: "space-separated names without TLD", required: true }
-      tlds: { description: "space-separated TLDs", default: "com io app gg" }
+      tlds: { description: "space-separated TLDs", default: "com app io" }
 
 permissions:
   contents: read
@@ -24,7 +24,13 @@ jobs:
           for n in $NAMES; do
             row="$n"
             for t in $TLDS; do
-              c=$(curl -s -L -o /dev/null -w "%{http_code}" --max-time 20 "https://rdap.org/domain/$n.$t")
+              case "$t" in
+                com) u="https://rdap.verisign.com/com/v1/domain/$n.com";;
+                net) u="https://rdap.verisign.com/net/v1/domain/$n.net";;
+                app|dev) u="https://pubapi.registry.google/rdap/domain/$n.$t";;
+                *) u="https://rdap.org/domain/$n.$t";;
+              esac
+              c=$(curl -s -L -o /dev/null -w "%{http_code}" --max-time 20 "$u" || true)
               case "$c" in 404) r=free;; 200) r=taken;; *) r="?$c";; esac
               row="$row\t$r"; sleep 1
             done
