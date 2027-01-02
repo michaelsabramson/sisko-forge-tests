@@ -2903,6 +2903,95 @@ index 00000000..9954f777
 +        return mv >= 4;
 +    }
 +}
+diff --git a/forge-ai/src/main/java/forge/ai/CumUpkeep.java b/forge-ai/src/main/java/forge/ai/CumUpkeep.java
+new file mode 100644
+index 00000000..4cb57ad4
+--- /dev/null
++++ b/forge-ai/src/main/java/forge/ai/CumUpkeep.java
+@@ -0,0 +1,83 @@
++package forge.ai;
++
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.List;
++import java.util.Map;
++import java.util.WeakHashMap;
++
++import forge.game.Game;
++import forge.game.ability.ApiType;
++import forge.game.card.Card;
++import forge.game.card.CounterEnumType;
++import forge.game.cost.Cost;
++import forge.game.player.Player;
++import forge.game.spellability.SpellAbility;
++import forge.game.trigger.Trigger;
++import forge.game.trigger.TriggerType;
++
++/**
++ * Cumulative upkeep on a permanent that draws off opponents' spells (Mystic Remora), Jan 2, 2027 (user: "check other
++ * players planned chains for triggers"). Forge pays every upkeep it can afford (cardlog: up to 10 upkeeps, 55 mana).
++ * At the third and later upkeeps, pay only while the expected draws next round are worth the mana (a card ~ 2 mana):
++ * expected triggers per opponent = half their planned line's noncreature spells (the planner's stored line, no new
++ * search) + half the prompts they got last round; times the share of those prompts they let through (Laplace prior).
++ * -Dsisko.cumUpkeep=true, the tested seat only (TestScope).
++ */
++final class CumUpkeep {
++    private CumUpkeep() { }
++
++    private static final Map<Player, int[]> PAY = Collections.synchronizedMap(new WeakHashMap<>());          // payer -> {prompts, paid}
++    private static final Map<Player, List<Integer>> TURNS = Collections.synchronizedMap(new WeakHashMap<>()); // payer -> prompt turns
++    static final boolean LOG = Boolean.getBoolean("sisko.cardLog");
++
++    /** Every "draw unless that player pays" prompt, at every seat (the tested seat reads them). */
++    static void recordUnless(final Player payer, final SpellAbility sa, final boolean paid) {
++        if (payer == null || sa == null || sa.getApi() != ApiType.Draw || !sa.hasParam("UnlessCost")) return;
++        if (payer.getGame().isSimulationCopy() || Stakes.simulating()) return;   // real prompts only (planner/stakes lines ask too)
++        if (sa.getHostCard() == null || !drawsOffOpponents(sa.getHostCard())) return;
++        final Player drawer = sa.getActivatingPlayer();
++        if (drawer == null || drawer == payer) return;
++        final int[] a = PAY.computeIfAbsent(payer, k -> new int[2]);
++        a[0]++;
++        if (paid) a[1]++;
++        TURNS.computeIfAbsent(payer, k -> Collections.synchronizedList(new ArrayList<>())).add(payer.getGame().getPhaseHandler().getTurn());
++        if (LOG) System.out.println("CUMTAX\t" + payer.getName() + "\tpaid=" + paid + "\tfor " + drawer.getName() + " " + sa.getHostCard().getName());
++    }
++
++    static boolean drawsOffOpponents(final Card c) {
++        for (final Trigger t : c.getTriggers()) {
++            if (t.getMode() == TriggerType.SpellCast && "Opponent".equals(t.getParam("ValidActivatingPlayer"))) {
++                final SpellAbility ex = t.ensureAbility();
++                if (ex != null && ex.getApi() == ApiType.Draw) return true;
++            }
++        }
++        return false;
++    }
++
++    /** null: no opinion (Forge's own choice); false: let it go. */
++    static Boolean decide(final Player me, final SpellAbility sa, final Cost cost) {
++        final Card host = sa.getHostCard();
++        if (host == null || me.getGame().isSimulationCopy() || Stakes.simulating()) return null;
++        final int n = host.getCounters(CounterEnumType.AGE);
++        if (n <= 2 || !drawsOffOpponents(host)) return null;
++        final Game g = me.getGame();
++        final int turn = g.getPhaseHandler().getTurn();
++        final int np = Math.max(1, g.getRegisteredPlayers().size());
++        double draws = 0;
++        for (final Player o : me.getOpponents()) {
++            if (o.hasLost()) continue;
++            final int planned = ChainCredit.plannedNoncreature(o);
++            int seen = 0;
++            final List<Integer> ts = TURNS.get(o);
++            if (ts != null) synchronized (ts) { for (final int t : ts) if (turn - t < np) seen++; }
++            final double exp = planned >= 0 ? 0.5 * planned + 0.5 * seen : seen;
++            final int[] a = PAY.get(o);
++            final double payRate = a == null ? 0.5 : (a[1] + 1.0) / (a[0] + 2.0);
++            draws += exp * (1 - payRate);
++        }
++        final boolean pay = draws * 2.0 >= n;
++        if (LOG) System.out.println("CUMUP\t" + me.getName() + "\t" + host.getName() + "\tupkeep " + n + "\texpDraws " + String.format("%.2f", draws) + "\tpay=" + pay + "\tturn " + turn);
++        return pay ? null : Boolean.FALSE;
++    }
++}
 diff --git a/forge-ai/src/main/java/forge/ai/EotHold.java b/forge-ai/src/main/java/forge/ai/EotHold.java
 new file mode 100644
 index 00000000..1f8aa2f2
