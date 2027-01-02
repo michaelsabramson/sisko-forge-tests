@@ -61,6 +61,18 @@ def bracket3(cards):
                 return "early two-card combo"
     return None
 
+def bracket2(cards):
+    """None if the deck fits bracket 2 (Jan 2, 2027), else the first rule it breaks: no Game Changers, no mass land
+    denial, no chained extra turns, no two-card winning combo at any cost or speed."""
+    cs = set(cards)
+    if any(c in gc for c in cs): return "Game Changer"
+    if cs & MLD: return "mass land denial"
+    if len(cs & TURNS) >= 2: return "chained extra turns"
+    for a in cs:
+        for b in by_piece.get(a, ()):
+            if b in cs: return "two-card combo"
+    return None
+
 def post(body):
     req = urllib.request.Request("https://topdeck.gg/api/v2/tournaments", data=json.dumps(body).encode(),
                                  headers={"Authorization": KEY, "Content-Type": "application/json",

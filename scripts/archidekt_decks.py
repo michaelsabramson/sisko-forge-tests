@@ -25,8 +25,11 @@ B = "backend"
 DELAY = float(os.environ.get("DELAY", "2.5")); MINUTES = float(os.environ.get("MINUTES", "330"))
 TOP = int(os.environ.get("TOP", "500")); PER_TOP = int(os.environ.get("PER_TOP", "15")); PER_REST = int(os.environ.get("PER_REST", "5"))
 MAX_CMD = int(os.environ.get("MAX_COMMANDERS", "2000"))
+# BRACKET=2 (Jan 2, 2027, user: "pull a bunch of b2 decks from arch for the db"): author bracket exactly 2, the bracket 2
+# check (topdeck_probe.bracket2), files ARC2-<name>-<n>.dck, its own state file; the caps count only ARC2- lists
+BRACKET = int(os.environ.get("BRACKET", "3")); SUF = "" if BRACKET == 3 else f"-b{BRACKET}"; PFX = "ARC-" if BRACKET == 3 else f"ARC{BRACKET}-"
 UA = "DeckLab-research/1.0 (slow, cached; see archidekt.com/forum/thread/29244859)"
-STATE = f"{B}/archidekt/state.json"
+STATE = f"{B}/archidekt/state{SUF}.json"
 t0 = time.time()
 os.makedirs(f"{B}/archidekt", exist_ok=True)
 st = json.load(open(STATE)) if os.path.exists(STATE) else {"seen": [], "pages": {}, "done": [], "made": 0, "requests": 0}
@@ -74,7 +77,8 @@ have = collections.defaultdict(list)   # commander key -> [card name sets]
 used = set()
 for f in glob.glob(f"{B}/decks/*.dck"):
     nm = os.path.basename(f)[:-4]; used.add(nm)
-    if not nm.startswith(("TD-", "EDH-", "ARC-")): continue
+    if BRACKET == 3 and not nm.startswith(("TD-", "EDH-", "ARC-")): continue
+    if BRACKET != 3 and not nm.startswith(PFX): continue
     t = open(f, encoding="utf-8").read(); main = t.split("[Main]")[1] if "[Main]" in t else ""
     have[cmd_of(f)].append({x.split(" ", 1)[1] for x in main.strip().split("\n") if re.match(r"\d+ ", x)} - {"Plains", "Island", "Swamp", "Mountain", "Forest", "Wastes"})
 
@@ -117,7 +121,7 @@ for i, t in enumerate(top):
     page = st["pages"].get(t["name"], 0); res = [None]
     while len(kept) < cap and time.time() - t0 < MINUTES * 60:
         page += 1
-        q = urllib.parse.urlencode({"commanderName": cmds[0], "deckFormat": 3, "orderBy": "-viewCount", "page": page, "edhBracket": 3}
+        q = urllib.parse.urlencode({"commanderName": cmds[0], "deckFormat": 3, "orderBy": "-viewCount", "page": page, "edhBracket": BRACKET}
                                    | ({"cardName": cmds[1]} if len(cmds) > 1 else {}))
         html = get(f"https://archidekt.com/search/decks?{q}", as_json=False)
         m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', html or "", re.S)
@@ -136,7 +140,7 @@ for i, t in enumerate(top):
             except Exception: pass
             d = get(f"https://archidekt.com/api/decks/{did}/")
             if not d or d.get("deckFormat") != 3 or d.get("private") or d.get("unlisted"): continue
-            if d.get("edhBracket") not in (None, 0, 3): continue
+            if d.get("edhBracket") not in ((None, 0, 3) if BRACKET == 3 else (BRACKET,)): continue
             dc, main = board(d)
             if sorted(dc) != sorted(cmds): continue
             if sum(main.values()) + len(dc) != 100: continue
@@ -146,14 +150,14 @@ for i, t in enumerate(top):
                 if y is None: mm = None; break
                 mm[y] += k
             if mm is None or None in cc: continue
-            if tp.bracket3(list(mm) + cc): continue
+            if (tp.bracket3 if BRACKET == 3 else tp.bracket2)(list(mm) + cc): continue
             names = set(mm) - {"Plains", "Island", "Swamp", "Mountain", "Forest", "Wastes"}
             if any(len(names & K) > 0.85 * max(1, len(names)) for K in kept): continue
-            base = f"ARC-{slug(cmds[0])}"; n = 1
+            base = f"{PFX}{slug(cmds[0])}"; n = 1
             while f"{base}-{n}" in used: n += 1
             nm = f"{base}-{n}"; used.add(nm); kept.append(names)
             lines = ["[metadata]", f"Name={nm}",
-                     f"Description=Bracket 3 {' + '.join(cmds)} list from Archidekt (https://archidekt.com/decks/{did}), author bracket {d.get('edhBracket') or 'unset'}. Deck data from Archidekt (https://archidekt.com); credit to the deck's owner.",
+                     f"Description=Bracket {BRACKET} {' + '.join(cmds)} list from Archidekt (https://archidekt.com/decks/{did}), author bracket {d.get('edhBracket') or 'unset'}. Deck data from Archidekt (https://archidekt.com); credit to the deck's owner.",
                      "[Commander]"] + [f"1 {c}" for c in cc] + ["[Main]"] + [f"{k} {x}" for x, k in sorted(mm.items())]
             open(f"{B}/decks/{nm}.dck", "w", encoding="utf-8").write("\n".join(lines) + "\n")
             made_now += 1; st["made"] += 1
@@ -164,4 +168,4 @@ for i, t in enumerate(top):
 save()
 left = sum(1 for t in top if t["name"] not in done)
 print(f"archidekt: {made_now} lists this run, {st['made']} in all; {len(done)} commanders done, {left} left; {st['requests']} requests so far")
-open(f"{B}/archidekt/left.txt", "w").write(str(left))
+open(f"{B}/archidekt/left{SUF}.txt", "w").write(str(left))
