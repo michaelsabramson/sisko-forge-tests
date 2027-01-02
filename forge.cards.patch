@@ -3776,6 +3776,49 @@ index 57f9ed83..422ffba8 100644
          counters.setCount(counterType, num);
      }
  
+diff --git a/forge-game/src/main/java/forge/game/ability/effects/RollDiceEffect.java b/forge-game/src/main/java/forge/game/ability/effects/RollDiceEffect.java
+index b06c6c83..05b70879 100644
+--- a/forge-game/src/main/java/forge/game/ability/effects/RollDiceEffect.java
++++ b/forge-game/src/main/java/forge/game/ability/effects/RollDiceEffect.java
+@@ -171,8 +171,10 @@ public class RollDiceEffect extends SpellAbilityEffect {
+                 naturalRolls.addAll(rerolls);
+                 activationsThisTurn += 1;
+                 c.setSVar("ModsThisTurn", "Number$" + activationsThisTurn);
+-                canRerollDice.remove(c);
+             }
++            // Jan 2, 2027 (Deck Lab): an unpaid reroll left c in the list, so a player who chose dice but couldn't pay
++            // was asked again forever (the game hung and its stderr reached 65 GB); each card is offered once
++            canRerollDice.remove(c);
+         }
+ 
+         // Modification Phase:
+@@ -211,13 +213,15 @@ public class RollDiceEffect extends SpellAbilityEffect {
+                         rollToModify += increment;
+                         activationsThisTurn += 1;
+                         c.setSVar("ModsThisTurn", "Number$" + activationsThisTurn);
+-                        canIncrementThisRoll.remove(c);
+                     }
++                    canIncrementThisRoll.remove(c);   // Jan 2, 2027: unpaid, it was offered again forever (see above)
+                 } while (!canIncrementThisRoll.isEmpty());
+                 if (modified) {
+                     dieResult.setModifiedValue(rollToModify);
+                     resultsList.add(dieResult);
+                     hasBeenModified = true;
++                } else {
++                    break;   // nothing could be paid for: asking again would loop forever
+                 }
+                 canIncrementDice = getIncrementCards(player, xenoKeyword, nightShiftKeyword);
+             } while (!naturalRolls.isEmpty() && !canIncrementDice.isEmpty());
+@@ -256,8 +260,8 @@ public class RollDiceEffect extends SpellAbilityEffect {
+                     } else {
+                         throw new IllegalStateException("Unexpected value: " + powerOrToughness);
+                     }
+-                    vedalkenSwaps.remove(c);
+                 }
++                vedalkenSwaps.remove(c);   // Jan 2, 2027: declined, it was offered again forever
+             } while (!vedalkenSwaps.isEmpty());
+         }
+ 
 diff --git a/forge-game/src/main/java/forge/game/card/Card.java b/forge-game/src/main/java/forge/game/card/Card.java
 index 4eb0a7a6..8d972279 100644
 --- a/forge-game/src/main/java/forge/game/card/Card.java
